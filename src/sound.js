@@ -57,6 +57,21 @@ export class Sound {
     o.start(t); o.stop(t + dur + 0.05);
   }
 
+  // a sheet of paper turning over: a soft rustle that brightens as the page lifts
+  page() {
+    if (!this.ready()) return;
+    const c = this.ctx, t = c.currentTime;
+    const src = c.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(1100, t); bp.frequency.exponentialRampToValueAtTime(3600, t + 0.34);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
+    src.connect(bp).connect(g).connect(this.master);
+    src.start(t); src.stop(t + 0.46);
+  }
+
   move() { this.clack(0, 1); }
   capture() { this.clack(0, 1.2, 0.9); this.clack(0.05, 0.8, 1.25); }
   castle() { this.clack(0, 0.9); this.clack(0.12, 0.8, 1.1); }

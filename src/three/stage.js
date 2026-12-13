@@ -3,6 +3,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
 import { BLACK, KNIGHT, BISHOP, ROOK, QUEEN } from '../engine/chess.js';
 
@@ -44,6 +48,7 @@ export class Stage {
     });
     this.controls.target.copy(this.target);
     this.controls.addEventListener('change', () => this.invalidate());
+    canvas.style.cursor = ''; // the controls set 'auto' inline, which would hide the custom cursors from the stylesheet
 
     this.tweens = [];
     this.pieces = new Map(); // sq -> piece group on the board
@@ -77,7 +82,7 @@ export class Stage {
     pm.dispose();
     hdr.dispose();
     // key light for real shadows (medium/high); the studio HDRI does the rest
-    this.key = new THREE.DirectionalLight(0xffffff, 1.25);
+    this.key = new THREE.DirectionalLight(0xfff0dc, 1.3); // a touch warm, like a lamp over the table
     this.key.position.set(-4, 10, 6);
     Object.assign(this.key.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, near: 2, far: 30 });
     this.key.shadow.bias = -0.0004;
@@ -124,20 +129,8 @@ export class Stage {
   }
 
   buildTable() {
-    const tex = canvasTexture(512, 512, (ctx, w) => {
-      ctx.fillStyle = '#111114'; ctx.fillRect(0, 0, w, w);
-      // faint brushed grain
-      for (let i = 0; i < 1400; i++) {
-        const y = Math.random() * w, l = 40 + Math.random() * 200, x = Math.random() * w;
-        ctx.strokeStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${0.015 + Math.random() * 0.03})`;
-        ctx.lineWidth = 1 + Math.random() * 2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y + (Math.random() - 0.5) * 4); ctx.stroke();
-      }
-    });
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(10, 10);
-    this.table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
-      new THREE.MeshStandardMaterial({ color: 0x6a6a70, map: tex, roughness: 0.45, metalness: 0.0, envMapIntensity: 0.35 }));
+    // dark varnished wood once the textures are in (see makeMaterials)
+    this.table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x0d0b0a, roughness: 0.5 }));
     this.table.rotation.x = -Math.PI / 2;
     this.table.position.y = TABLE_Y;
     this.table.receiveShadow = true;
@@ -172,6 +165,13 @@ export class Stage {
     this.key.shadow.map = null;
     if (this.reflector) { this.scene.remove(this.reflector); this.reflector.dispose(); this.reflector = null; }
     if (q > 0) this.reflector = this.makeReflector(q);
+    // high: a soft glow on the brightest highlights (rendered through a multisampled HDR target)
+    if (q > 1 && !this.composer) {
+      this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+      this.composer.addPass(new RenderPass(this.scene, this.camera));
+      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.55, 0.88));
+      this.composer.addPass(new OutputPass());
+    }
     const size = q === 0 ? 1024 : 2048;
     this.texCache ??= {};
     for (const k of Object.keys(this.texCache)) {
@@ -182,6 +182,7 @@ export class Stage {
     const old = this.mats;
     this.mats = this.makeMaterials(tex, q);
     this.board.material = this.mats.board;
+    this.table.material = this.mats.table;
     for (const g of [...this.pieces.values(), ...this.captured]) this.dressPiece(g);
     if (old) Object.values(old).forEach((m) => m.dispose());
     this.shadowMat.opacity = q > 0 ? 0.5 : 0.85; // real shadows take over from medium up
@@ -218,7 +219,7 @@ export class Stage {
         : new THREE.MeshStandardMaterial({ ...p, roughness: 0.55 });
     };
     // light squares a touch darker than the white pieces, so the pieces stand out
-    const board = mk('board', { color: new THREE.Color(0.8, 0.8, 0.8) });
+    const board = mk('board', { color: new THREE.Color(0.76, 0.75, 0.73) });
     if (this.reflector) {
       const tReflect = this.reflector.getRenderTarget().texture, reflMatrix = this.reflMatrix;
       board.onBeforeCompile = (sh) => {
@@ -235,7 +236,12 @@ export class Stage {
             #include <opaque_fragment>`);
       };
     }
-    return { white: mk('pieces_white'), black: mk('pieces_black'), board };
+    // dark varnished wood, tiled; the fog fades it into the background
+    const tile = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); return t; };
+    const tp = { map: tile(tex.table_diff), normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm), color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
+    const table = q > 0 ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: 0.55, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
+    // white pieces in warm ivory instead of paper white
+    return { white: mk('pieces_white', { color: new THREE.Color('#e8d6b8') }), black: mk('pieces_black'), board, table };
   }
 
   resize() {
@@ -250,6 +256,7 @@ export class Stage {
       this.camera.position.copy(this.controls.target).add(off);
     }
     this.fit = fit;
+    if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); }
     if (this.reflector) {
       const pr = this.renderer.getPixelRatio() * (this.quality > 1 ? 1 : 0.5);
       this.reflector.getRenderTarget().setSize(Math.round(w * pr), Math.round(h * pr));
@@ -462,11 +469,25 @@ export class Stage {
     this.invalidate();
   }
 
-  // Generic picking for props (e.g. the score sheet).
-  hits(clientX, clientY, objects) {
+  // Generic picking for props (e.g. the score sheet): the nearest object hit, or null.
+  hit(clientX, clientY, objects) {
     const ray = new THREE.Raycaster();
     ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
-    return ray.intersectObjects(objects, false).length > 0;
+    return ray.intersectObjects(objects, false)[0]?.object ?? null;
+  }
+  hits(clientX, clientY, objects) { return !!this.hit(clientX, clientY, objects); }
+
+  // Fly the camera to look at `target` from `pos`, arcing up a little on the way.
+  flyTo(pos, target, dur = 950) {
+    const p0 = this.camera.position.clone(), t0 = this.controls.target.clone();
+    const lift = Math.min(2.5, p0.distanceTo(pos) * 0.12);
+    return this.tween(dur, (t) => {
+      const e = ease(t);
+      this.controls.target.lerpVectors(t0, target, e);
+      this.camera.position.lerpVectors(p0, pos, e);
+      this.camera.position.y += Math.sin(Math.PI * e) * lift;
+      this.camera.lookAt(this.controls.target);
+    });
   }
 
   // Dragging: piece follows the pointer, lifted.
@@ -646,7 +667,7 @@ export class Stage {
     if (!this.dirty || this.covered?.()) return; // nothing new, or hidden behind a full-screen page
     this.dirty = false;
     const t0 = performance.now();
-    this.renderer.render(this.scene, this.camera);
+    if (this.quality > 1 && this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
     this.stats = { ms: performance.now() - t0, calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles };
     this.frames = (this.frames || 0) + 1;
   }

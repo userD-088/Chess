@@ -11,6 +11,15 @@
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
 
+## Neu in 1.2
+
+- Partieformular lesen: Die Kamera fliegt zum Klemmbrett, die Blätter biegen sich beim Umblättern über die Klammer (Klick, Mausrad, Pfeiltasten). Volle Seiten werden während der Partie umgeschlagen.
+- Das Archiv ist ein Karteikasten aus Holz: Jede Partie ist eine Mappe mit Reiter, Monate haben Trennkarten. Beim Durchblättern wird das Formular mit dem angeklammerten Stellungsfoto herausgezogen.
+- Schachuhr: Bullet, Blitz, Schnell, Klassisch und eigene Bedenkzeit mit Zeitbonus pro Zug.
+- Eigene Mauszeiger.
+- Esc beendet das Vollbild nicht mehr, F11 schaltet es um. Die App startet so, wie sie beendet wurde.
+- Elfenbeinfarbene weiße Figuren, Holztisch, wärmeres Licht und auf „Hoch“ ein leichtes Leuchten.
+
 ## Neu in 1.1
 
 - Neues Figurenset und Brett mit echten Marmortexturen, Studiolicht, mehr Kontrast, auch aus der Sicht von Schwarz.
@@ -37,4 +46,5 @@ Jeder Push baut über GitHub Actions eine neue exe und veröffentlicht sie als R
 
 - Figuren und Brett: „Chess Set“ von Riley Queen, [Poly Haven](https://polyhaven.com/a/chess_set), CC0.
 - Licht: „Monochrome Studio 02“, [Poly Haven](https://polyhaven.com/a/monochrome_studio_02), CC0.
+- Tischholz: „Wood Table 001“ von Dimitrios Savva und Rico Cilliers, [Poly Haven](https://polyhaven.com/a/wood_table_001), CC0.
 - Schriften Cormorant Garamond, Jost und Caveat: SIL Open Font License 1.1, siehe `public/CREDITS.txt`.

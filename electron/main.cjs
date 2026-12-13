@@ -17,7 +17,10 @@ function createWindow() {
     backgroundColor: '#060607', show: false, title: 'Marble Chess',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true },
   });
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.once('ready-to-show', () => { if (!win.isFullScreen()) win.maximize(); win.show(); });
+  // native fullscreen: unlike the HTML fullscreen API, Esc does not leave it (F11 does, via the renderer)
+  win.on('enter-full-screen', () => win.webContents.send('fullscreen', true));
+  win.on('leave-full-screen', () => win.webContents.send('fullscreen', false));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadURL('app://game/index.html');
 }
@@ -32,6 +35,7 @@ app.whenReady().then(() => {
   });
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());
+  ipcMain.on('fullscreen', (_e, on) => win?.setFullScreen(!!on));
   createWindow();
 });
 

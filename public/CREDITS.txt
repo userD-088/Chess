@@ -1,5 +1,6 @@
 Chess Set model and textures: "Chess Set" by Riley Queen, https://polyhaven.com/a/chess_set (CC0)
 Studio lighting: "Monochrome Studio 02", https://polyhaven.com/a/monochrome_studio_02 (CC0)
+Table wood: "Wood Table 001" by Dimitrios Savva and Rico Cilliers, https://polyhaven.com/a/wood_table_001 (CC0)
 The black piece texture was desaturated; the textures were re-encoded.
 
 Fonts (bundled):

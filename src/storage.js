@@ -3,7 +3,7 @@ const SETTINGS_KEY = 'marblechess.settings.v1';
 const ARCHIVE_KEY = 'marblechess.archive.v1';
 
 export const DEFAULT_SETTINGS = {
-  lang: 'en', quality: 'auto', camera: 'free', showMoves: true, allowUndo: false, allowHints: false, volume: 0.7,
+  lang: 'en', quality: 'auto', camera: 'free', showMoves: true, allowUndo: false, allowHints: false, volume: 0.7, fullscreen: false,
   setup: { color: 'white', level: 4, time: 'none' },
 };
 

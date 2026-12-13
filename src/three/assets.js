@@ -1,5 +1,5 @@
-// The marble set and the studio light. Both are CC0 from polyhaven.com:
-// model "Chess Set" by Riley Queen, HDRI "Monochrome Studio 02".
+// The marble set, the studio light and the table wood, all CC0 from polyhaven.com:
+// model "Chess Set" by Riley Queen, HDRI "Monochrome Studio 02", texture "Wood Table 001".
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -8,7 +8,7 @@ import { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING } from '../engine/chess.js';
 
 const SCALE = 1 / 0.058; // the model's squares are 58 mm, ours are 1 unit
 const TYPES = { pawn: PAWN, knight: KNIGHT, bishop: BISHOP, rook: ROOK, queen: QUEEN, king: KING };
-const TEXTURES = ['pieces_white', 'pieces_black', 'board'];
+const TEXTURES = ['pieces_white', 'pieces_black', 'board', 'table'];
 
 // Filled by loadAssets(): height and base radius per piece type, in board units.
 export const PIECE_HEIGHT = {}, PIECE_RADIUS = {};

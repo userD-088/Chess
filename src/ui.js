@@ -37,9 +37,13 @@ const ICON = {
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
 };
 
-export const TIME_CONTROLS = {
-  none: null, '1+0': [1, 0], '3+0': [3, 0], '3+2': [3, 2], '5+0': [5, 0], '10+0': [10, 0], '15+10': [15, 10], '30+0': [30, 0],
-};
+// A time control is 'none' or 'minutes+increment' (seconds per move), e.g. '3+2'.
+export const parseTc = (s) => { const m = /^(\d+)\+(\d+)$/.exec(s || ''); return m ? [+m[1], +m[2]] : null; };
+const TC_GROUPS = [['tcBullet', ['1+0', '2+1']], ['tcBlitz', ['3+0', '3+2', '5+0']], ['tcRapid', ['10+0', '10+5', '15+10']], ['tcClassical', ['30+0', '30+20']]];
+const MINUTES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 45, 60, 90, 120, 180];
+const INCREMENTS = [0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 45, 60];
+// named by the expected game length (base + 40 moves of increment), as chess sites do
+const tcBand = ([m, i]) => { const est = m * 60 + 40 * i; return t(est < 180 ? 'tcBullet' : est < 480 ? 'tcBlitz' : est < 1500 ? 'tcRapid' : 'tcClassical'); };
 
 const levelBand = (n) => t(n <= 3 ? 'diff1' : n <= 6 ? 'diff2' : n <= 8 ? 'diff3' : 'diff4');
 const resultText = (r) => r.replace('1/2-1/2', '½–½').replace('-', '–');
@@ -68,7 +72,7 @@ export class UI {
   panel(build, kind = 'veil', keys = null) {
     this.keys = keys;
     this.render = () => {
-      this.io?.disconnect();
+      this.observer?.disconnect();
       this.layer.className = 'layer is-' + kind;
       this.layer.replaceChildren(...[build()].flat().filter(Boolean));
     };
@@ -76,7 +80,7 @@ export class UI {
   }
 
   closePanel() {
-    this.io?.disconnect();
+    this.observer?.disconnect();
     this.render = null;
     this.keys = null;
     this.layer.replaceChildren();
@@ -128,8 +132,8 @@ export class UI {
         fields.push(field([h('span', {}, t('difficulty')), band], choice(Array.from({ length: 10 }, (_, i) => [i + 1, String(i + 1)]), s.level,
           (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: v }) })));
       }
-      fields.push(field(t('timeControl'), choice(Object.keys(TIME_CONTROLS).map((k) => [k, k === 'none' ? t('noClock') : k.replace('+', ' + ')]), s.time,
-        (v) => { s.time = v; }, { cls: 'tc' })));
+      const tcName = h('em');
+      fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
       return h('div', { class: 'page' },
         h('div', { class: 'overline' }, t('newGame')),
         h('h1', { class: 'title' }, mode === 'ai' ? t('playComputer') : t('twoPlayers')),
@@ -152,7 +156,7 @@ export class UI {
       row(t('allowUndo'), check(t('allowUndo'), settings.allowUndo, (v) => onChange('allowUndo', v))),
       row(t('allowHints'), check(t('allowHints'), settings.allowHints, (v) => onChange('allowHints', v))),
       row(t('volume'), volume(settings.volume, (v) => onChange('volume', v), t('volume'))),
-      row(t('fullscreen'), check(t('fullscreen'), !!document.fullscreenElement, (v) => onChange('fullscreen', v))),
+      row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, (v) => onChange('fullscreen', v))),
       h('div', { class: 'actions' }, h('button', { class: 'link', onclick: onBack }, t('back')))),
     'veil', escTo(onBack));
   }
@@ -188,43 +192,145 @@ export class UI {
     'band');
   }
 
-  // ---------- the score sheet, large, with page turning ----------
-  showReader(data, onClose) {
-    let view;
-    this.panel(() => {
-      view = sheetViewer(data);
-      return h('div', { class: 'reader', onclick: (e) => { if (e.target === e.currentTarget) onClose(); } },
-        view.el,
-        h('button', { class: 'close-text', onclick: onClose }, t('close'), h('span', { html: ICON.close })));
-    }, 'desk', (e) => (e.key === 'Escape' ? (onClose(), true) : view.key(e)));
-  }
-
-  // ---------- archive: a drawer of score sheets ----------
+  // ---------- archive: a filing drawer ----------
+  // Every game is a folder in a wooden drawer, the newest in front. Flipping through (wheel, arrow keys, a click on
+  // a folder) tips the folders in front of the chosen one forward and pulls its score sheet up out of the folder,
+  // with a snapshot of the final position clipped on. The sheet opens large for reading.
   // cb: { paper(entry) → sheet data, onOpen, onMark(entry) → updated entry, onCopy, onDelete, onBack }
   showArchive(entries, cb) {
-    let filter = 'all', open = null, scroll = 0, view = null;
-    const back = () => {
-      if (!open) return cb.onBack();
-      open = null;
+    entries = [...entries].sort((a, b) => b.created - a.created);
+    const FRONT = 5, BACK = 14; // folders kept in the DOM in front of / behind the chosen one
+    let filter = 'all', sel = 0, reading = false, view = null, lastStep = 0;
+    let list = [], items = [], els = new Map(), files = null, side = null;
+    const papers = new Map();
+    const paperOf = (e) => papers.get(e) || papers.set(e, cb.paper(e)).get(e);
+    const monthOf = (e) => new Date(e.created).toLocaleDateString(getLang(), { month: 'short', year: 'numeric' });
+
+    const step = (d) => {
+      const n = Math.max(0, Math.min(list.length - 1, sel + d));
+      if (n !== sel) { sel = n; update(); }
+    };
+    const choose = (i) => { if (i === sel) openSheet(); else { sel = i; update(); } };
+    const openSheet = () => { if (list.length) { reading = true; this.render(); } };
+    const closeSheet = () => { reading = false; this.render(); };
+    const wheel = (ev) => {
+      if (reading || Math.abs(ev.deltaY) < 2 || ev.timeStamp - lastStep < 80) return;
+      lastStep = ev.timeStamp;
+      step(Math.sign(ev.deltaY));
+    };
+    const mark = () => {
+      const u = cb.onMark(list[sel]);
+      entries = entries.map((x) => (x.id === u.id ? u : x));
       this.render();
-      this.layer.querySelector('.drawer')?.scrollTo(0, scroll);
+    };
+    const remove = async () => {
+      const e = list[sel];
+      if (!(await this.confirm(t('confirmDelete')))) return;
+      cb.onDelete(e);
+      entries = entries.filter((x) => x.id !== e.id);
+      this.render();
     };
 
-    const grid = () => {
-      const drawer = h('div', { class: 'drawer' });
-      const io = this.io = new IntersectionObserver((list) => list.forEach((x) => {
-        if (x.isIntersecting) { io.unobserve(x.target); x.target.paint(); }
-      }), { rootMargin: '400px 0px' });
-      const kids = [];
+    const folder = (e, i) => h('div', { class: 'file' + (e.result ? '' : ' live') + (e.marked ? ' marked' : ''), style: `--tab:${i % 2}`, onclick: () => choose(i) },
+      h('div', { class: 'file-tab' },
+        h('span', { class: 'file-date' }, new Date(e.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' })),
+        h('b', {}, e.result ? resultText(e.result) : '···'),
+        h('span', { class: 'file-who' }, e.mode === 'ai' ? `${t('computer')} · ${t('level', { n: e.level })}` : t('twoPlayers'))),
+      e.marked && h('span', { class: 'ribbon' }),
+      h('div', { class: 'file-front' }));
+    const divider = (month) => h('div', { class: 'file divider' }, h('div', { class: 'file-tab' }, month));
+
+    // The chosen game's first page with the final position clipped to its top edge: the clip's back loop shows
+    // above the paper, its front loop lies over the photo.
+    const pulled = (e) => {
+      const paper = h('canvas', { width: 640, height: Math.round(640 * PAPER_RATIO) });
+      const photo = h('canvas', { width: 240, height: 240 });
+      drawPaper(paper.getContext('2d'), paper.width, paper.height, { ...paperOf(e), page: 0, current: -1 });
+      drawDiagram(photo.getContext('2d'), 0, 0, 240, new Position(e.finalFen || e.startFen).board);
+      return h('div', { class: 'pulled', title: t('readSheet'), onclick: (ev) => { ev.stopPropagation(); openSheet(); } },
+        h('span', { class: 'clip back', html: CLIP_BACK }), paper,
+        h('div', { class: 'photo' }, photo), h('span', { class: 'clip', html: CLIP_FRONT }));
+    };
+
+    // d < 0: in front of the chosen folder, tipped forward · 0: the chosen one, lifted · d > 0: standing behind it
+    const place = (el, d) => {
+      const k = Math.abs(d);
+      const [y, z, rx, shade] = d < 0 ? [0, 30 + 15 * k, -(28 + 3 * k), 0.15 + 0.07 * k] : d === 0 ? [-30, 0, 0, 0] : [0, -26 * k, 0, Math.min(0.8, 0.12 + 0.05 * k)];
+      el.style.transform = `translate3d(0, ${y}px, ${z}px) rotateX(${rx}deg)`;
+      el.style.setProperty('--shade', shade);
+      el.style.opacity = d <= -FRONT || d >= BACK - 1 ? 0 : 1; // fade out towards the ends of the window
+      el.style.zIndex = 100 - d; // clicks go by stacking order, not 3D depth: nearer folders on top
+      el.classList.toggle('chosen', d === 0);
+    };
+
+    const update = () => {
+      const at = items.findIndex((it) => it.i === sel);
+      const keep = new Set();
+      items.forEach((it, slot) => {
+        const d = slot - at;
+        if (d < -FRONT || d > BACK) return;
+        const key = it.e ? it.e.id : it.month;
+        keep.add(key);
+        let el = els.get(key);
+        if (!el) { el = it.e ? folder(it.e, it.i) : divider(it.month); els.set(key, el); files.append(el); }
+        place(el, d);
+      });
+      for (const [k, el] of els) if (!keep.has(k)) { el.remove(); els.delete(k); }
+      const e = list[sel], chosen = e && els.get(e.id);
+      for (const old of files.querySelectorAll('.pulled')) if (old.parentNode !== chosen) old.remove();
+      if (chosen && !chosen.querySelector('.pulled')) chosen.insertBefore(pulled(e), chosen.lastChild);
+      side.replaceChildren(...info(e));
+      side.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    };
+
+    const info = (e) => {
+      if (!e) return [h('p', { class: 'empty' }, t('archiveEmpty'))];
+      const d = paperOf(e);
+      const meta = [
+        [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
+        [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
+      ];
+      return [
+        h('div', { class: 'overline' }, new Date(e.created).toLocaleString(getLang(), { dateStyle: 'long', timeStyle: 'short' })),
+        h('h1', { class: 'title' }, `${d.white} – ${d.black}`),
+        h('dl', { class: 'meta' }, meta.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
+        h('div', { class: 'actions stacked' },
+          h('button', { class: 'primary', onclick: () => cb.onOpen(e) }, e.result ? t('replay') : t('continueGame')),
+          h('button', { class: 'link', onclick: openSheet }, t('readSheet')),
+          h('button', { class: 'link', onclick: mark }, e.marked ? t('unmark') : t('mark')),
+          h('button', { class: 'link', onclick: () => cb.onCopy(e) }, t('copyPgn')),
+          h('button', { class: 'link danger', onclick: remove }, t('delete'))),
+        h('p', { class: 'file-hint' }, h('b', {}, `${sel + 1} / ${list.length}`), t('archiveHint')),
+      ];
+    };
+
+    const reader = () => {
+      view = sheetViewer(paperOf(list[sel]), 0); // archived sheets are read from the top
+      return h('div', { class: 'file-reader', onclick: (ev) => { if (ev.target === ev.currentTarget) closeSheet(); } },
+        view.el, h('button', { class: 'link file-reader-close', onclick: closeSheet }, t('close')));
+    };
+
+    const build = () => {
+      list = entries.filter((x) => matches(x, filter));
+      sel = Math.max(0, Math.min(sel, list.length - 1));
+      items = [];
       let month = '';
-      for (const e of entries.filter((x) => matches(x, filter))) {
-        const m = new Date(e.created).toLocaleDateString(getLang(), { month: 'long', year: 'numeric' });
-        if (m !== month) kids.push(h('h3', { class: 'month' }, (month = m)));
-        const card = sheetCard(e, cb.paper, () => { scroll = drawer.scrollTop; open = e; this.render(); });
-        io.observe(card);
-        kids.push(card);
-      }
-      drawer.append(h('div', { class: 'sheets' }, kids.length ? kids : h('p', { class: 'empty' }, t('archiveEmpty'))));
+      list.forEach((e, i) => {
+        if (monthOf(e) !== month) items.push({ month: (month = monthOf(e)) });
+        items.push({ e, i });
+      });
+      els = new Map();
+      files = h('div', { class: 'files' });
+      side = h('aside', { class: 'file-side' });
+      const world = h('div', { class: 'dw' },
+        h('div', { class: 'dw-floor' }), h('div', { class: 'dw-wall back' }), h('div', { class: 'dw-wall left' }), h('div', { class: 'dw-wall right' }),
+        files,
+        h('div', { class: 'dw-front' }, h('div', { class: 'dw-label' }, t('archive')), h('div', { class: 'dw-pull' })), h('div', { class: 'dw-rim' }));
+      const cabinet = h('div', { class: 'cabinet', onwheel: wheel }, world);
+      // scale the drawer to the space it gets
+      this.observer = new ResizeObserver(() => world.style.setProperty('--k', Math.min(1.25, cabinet.clientWidth / 820, cabinet.clientHeight / 760)));
+      this.observer.observe(cabinet);
+      update();
       const tabs = [['all', t('all')], ['ongoing', t('ongoing')], ['finished', t('finished')], ['marked', t('marked')]];
       return h('div', { class: 'archive' },
         h('header', { class: 'archive-head' },
@@ -232,51 +338,20 @@ export class UI {
           h('nav', { class: 'tabs' },
             h('div', { role: 'tablist', class: 'tablist' }, tabs.map(([v, label]) => h('button', {
               class: 'tab' + (v === filter ? ' on' : ''), role: 'tab', 'aria-selected': String(v === filter),
-              onclick: () => { filter = v; this.render(); },
+              onclick: () => { filter = v; sel = 0; this.render(); },
             }, label, h('sup', {}, entries.filter((x) => matches(x, v)).length)))),
             h('button', { class: 'link', onclick: cb.onBack }, t('back')))),
-        drawer);
+        h('div', { class: 'archive-body' }, cabinet, side),
+        reading && reader());
     };
 
-    const detail = (e) => {
-      const d = cb.paper(e);
-      view = sheetViewer(d, 0); // archived sheets are read from the top
-      const photo = h('canvas', { width: 360, height: 360 });
-      drawDiagram(photo.getContext('2d'), 0, 0, 360, new Position(e.finalFen || e.startFen).board);
-      const meta = [
-        [t('date'), new Date(e.created).toLocaleString(getLang(), { dateStyle: 'long', timeStyle: 'short' })],
-        [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
-        [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
-      ];
-      const remove = async () => {
-        if (!(await this.confirm(t('confirmDelete')))) return;
-        cb.onDelete(e);
-        entries = entries.filter((x) => x.id !== e.id);
-        back();
-      };
-      return h('div', { class: 'archive-detail' },
-        view.el,
-        h('aside', { class: 'detail-side' },
-          h('div', { class: 'overline' }, t('scoreSheet')),
-          h('h1', { class: 'title' }, `${d.white} – ${d.black}`),
-          h('dl', { class: 'meta' }, meta.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
-          h('div', { class: 'photo still' }, photo),
-          h('div', { class: 'actions stacked' },
-            h('button', { class: 'primary', onclick: () => cb.onOpen(e) }, e.result ? t('replay') : t('continueGame')),
-            h('button', { class: 'link', onclick: () => {
-              const u = cb.onMark(e);
-              entries = entries.map((x) => (x.id === u.id ? u : x));
-              open = u;
-              this.render();
-            } }, e.marked ? t('unmark') : t('mark')),
-            h('button', { class: 'link', onclick: () => cb.onCopy(e) }, t('copyPgn')),
-            h('button', { class: 'link danger', onclick: remove }, t('delete')),
-            h('button', { class: 'link', onclick: back }, t('back')))));
-    };
-
-    this.panel(() => (open ? detail(open) : grid()), 'desk', (e) => {
-      if (e.key === 'Escape') { back(); return true; }
-      return open ? view.key(e) : false;
+    this.panel(build, 'desk', (ev) => {
+      if (reading) return ev.key === 'Escape' ? (closeSheet(), true) : view.key(ev);
+      if (ev.key === 'Escape') { cb.onBack(); return true; }
+      const d = { ArrowUp: -1, ArrowLeft: -1, PageUp: -5, Home: -1e6, ArrowDown: 1, ArrowRight: 1, PageDown: 5, End: 1e6 }[ev.key];
+      if (d) { step(d); return true; }
+      if (ev.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { openSheet(); return true; }
+      return false;
     });
   }
 
@@ -349,6 +424,21 @@ export class UI {
     this.statusEl.replaceChildren(...kids);
   }
 
+  // Reading the score sheet up close: page turning and the way back. o: { page, pages, onPrev, onNext, onClose } or null.
+  sheetBar(o) {
+    this.barEl?.remove();
+    this.barEl = null;
+    this.hudEl.classList.toggle('reading', !!o);
+    if (!o) return;
+    const b = (icon, fn, label, off) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: off });
+    this.barEl = h('div', { class: 'sheet-bar' },
+      o.pages > 1 && b(ICON.left, o.onPrev, t('prevPage'), o.page <= 0),
+      o.pages > 1 && h('span', { class: 'replay-pos' }, t('pageOf', { n: o.page + 1, m: o.pages })),
+      o.pages > 1 && b(ICON.right, o.onNext, t('nextPage'), o.page >= o.pages - 1),
+      h('button', { class: 'link replay-close', onclick: o.onClose }, t('close')));
+    this.root.append(this.barEl);
+  }
+
   // replay: { ply, total, playing, onFirst, onPrev, onNext, onLast, onToggle, onClose }
   replayBar(r) {
     const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label });
@@ -392,6 +482,43 @@ function choice(options, value, onChange, { deco, cls = '', label } = {}) {
   return h('div', { class: 'choice ' + cls, role: 'radiogroup' }, btns);
 }
 
+// Clock presets in columns by speed, "off", and own minutes + increment underneath; every change is one time-control string.
+function clockPicker(value, onChange, nameEl) {
+  let last = parseTc(value) || [10, 0];
+  const opts = [];
+  const opt = (v, text) => { const b = h('button', { class: 'opt', role: 'radio', onclick: () => set(v) }, text); b.dataset.v = v; opts.push(b); return b; };
+  const col = (head, kids) => h('div', { class: 'tc-col' }, h('span', { class: 'tc-head' }, head), kids);
+  const nums = [h('b', { class: 'tc-num' }), h('b', { class: 'tc-num' })];
+  const bump = (k, d) => {
+    const list = k ? INCREMENTS : MINUTES, x = last[k];
+    const next = d > 0 ? list.find((y) => y > x) : list.findLast((y) => y < x);
+    if (next === undefined) return;
+    last = k ? [last[0], next] : [next, last[1]];
+    set(last.join('+'));
+  };
+  const stepper = (k, unit) => [
+    h('button', { class: 'tc-step', 'aria-label': `${t(k ? 'increment' : 'minutes')} −`, onclick: () => bump(k, -1), html: ICON.left }),
+    nums[k],
+    h('button', { class: 'tc-step', 'aria-label': `${t(k ? 'increment' : 'minutes')} +`, onclick: () => bump(k, 1), html: ICON.right }),
+    h('span', { class: 'tc-unit' }, unit)];
+  const custom = h('div', { class: 'tc-custom' }, h('span', { class: 'tc-head' }, t('tcCustom')), stepper(0, t('minShort')), h('span', { class: 'tc-plus' }, '+'), stepper(1, t('secShort')));
+  const show = () => {
+    const tc = parseTc(value);
+    if (tc) last = tc;
+    for (const b of opts) { const on = b.dataset.v === value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }
+    nums[0].textContent = last[0]; nums[1].textContent = last[1];
+    custom.classList.toggle('on', !!tc && !opts.some((b) => b.dataset.v === value));
+    custom.classList.toggle('off', !tc);
+    nameEl.textContent = tc ? `${tcBand(tc)} · ${value.replace('+', ' + ')}` : t('noClock');
+  };
+  const set = (v) => { value = v; show(); onChange(v); };
+  const el = h('div', { class: 'clock-pick', role: 'radiogroup', 'aria-label': t('timeControl') },
+    h('div', { class: 'tc-grid' }, col('', opt('none', t('noClock'))), TC_GROUPS.map(([key, list]) => col(t(key), list.map((v) => opt(v, v.replace('+', ' + ')))))),
+    custom);
+  show();
+  return el;
+}
+
 function select(options, value, onChange, label) {
   const el = h('select', { class: 'select', 'aria-label': label }, options.map(([v, text]) => h('option', { value: v, selected: v === value }, text)));
   el.addEventListener('change', () => onChange(el.value));
@@ -410,37 +537,26 @@ function volume(value, onChange, label) {
   return r;
 }
 
-// A sheet in the archive drawer: the first page of its score sheet, a snapshot of the final position
-// clipped to it, a red ribbon when marked. Drawn when it scrolls into view.
-function sheetCard(e, paperOf, onOpen) {
-  const paper = h('canvas', { width: 320, height: Math.round(320 * PAPER_RATIO) });
-  const photo = h('canvas', { width: 160, height: 160 });
-  const tilt = ((parseInt(e.id.slice(-4), 36) || 0) % 9 - 4) * 0.35; // stable per game
-  const who = e.mode === 'ai' ? `${t('vsComputer')} · ${t('level', { n: e.level })}` : t('twoPlayers');
-  const when = new Date(e.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' });
-  const state = e.result ? `${resultText(e.result)} · ${t('s_' + e.reason)}` : `${t('ongoing')} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`;
-  const card = h('button', { class: 'card' + (e.result ? '' : ' live') + (e.marked ? ' marked' : ''), style: `--tilt:${tilt}deg`, onclick: onOpen },
-    h('div', { class: 'paper' }, paper, h('div', { class: 'photo' }, photo, h('span', { class: 'clip' })), e.marked && h('span', { class: 'ribbon' })),
-    h('span', { class: 'cap-title' }, who),
-    h('span', { class: 'cap-meta' }, `${when} · ${state}`));
-  card.paint = () => {
-    drawPaper(paper.getContext('2d'), paper.width, paper.height, { ...paperOf(e), page: 0, current: -1 });
-    drawDiagram(photo.getContext('2d'), 0, 0, 160, new Position(e.finalFen || e.startFen).board);
-  };
-  return card;
-}
+// The paperclip on the archive's sheets, in two halves: the back loop goes behind the paper (only its part above
+// the top edge shows), the front loop lies over the clipped photo.
+const wire = (d) => `<svg viewBox="0 0 20 60"><path d="${d}" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="3.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e2dfd8" stroke-width="2" stroke-linecap="round"/></svg>`;
+const CLIP_BACK = wire('M17 12 V50 a7 7 0 0 1 -14 0 V9 a5 5 0 0 1 10 0 V15');
+const CLIP_FRONT = wire('M13 14 V45 a2.5 2.5 0 0 1 -5 0 V18');
 
-// One score sheet at reading size with page turning (buttons, arrow keys, mouse wheel).
+// One score sheet at reading size. Its pages turn over the top edge like on a clipboard: forward lifts the
+// page towards you and over, back lays the earlier page down again. Buttons, arrow keys and the mouse wheel.
 // Opens at the page of the current (or newest) move unless `first` is given.
 function sheetViewer(data, first) {
   const pages = pageCount(data.sans.length);
   let page = first ?? Math.min(pages - 1, pageOfPly(data.current >= 0 ? data.current : Math.max(0, data.sans.length - 1)));
-  const canvas = h('canvas', { class: 'sheet-canvas', width: 1200, height: Math.round(1200 * PAPER_RATIO) });
+  const size = { width: 1200, height: Math.round(1200 * PAPER_RATIO) };
+  const canvas = h('canvas', { class: 'sheet-canvas', ...size });
   const prev = h('button', { class: 'turn', title: t('prevPage'), 'aria-label': t('prevPage'), onclick: () => go(-1), html: ICON.left });
   const next = h('button', { class: 'turn', title: t('nextPage'), 'aria-label': t('nextPage'), onclick: () => go(1), html: ICON.right });
   const label = h('div', { class: 'sheet-page' });
-  const draw = () => {
-    drawPaper(canvas.getContext('2d'), canvas.width, canvas.height, { ...data, page });
+  const paper = h('div', { class: 'sheet-paper' }, canvas, label);
+  const paint = (c) => drawPaper(c.getContext('2d'), c.width, c.height, { ...data, page });
+  const controls = () => {
     prev.disabled = page === 0;
     next.disabled = page >= pages - 1;
     prev.classList.toggle('hidden', pages < 2);
@@ -450,9 +566,17 @@ function sheetViewer(data, first) {
   const go = (d) => {
     const p = Math.max(0, Math.min(pages - 1, page + d));
     if (p === page) return;
+    const leaf = h('canvas', { class: 'sheet-canvas leaf', ...size });
+    if (d > 0) leaf.getContext('2d').drawImage(canvas, 0, 0); // the old page lifts away from the new one
     page = p;
-    draw();
-    canvas.animate([{ opacity: 0.35, transform: `translateX(${d * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+    controls();
+    if (d > 0) paint(canvas); else paint(leaf); // the earlier page comes down over the later one
+    paper.append(leaf);
+    const flat = { transform: 'perspective(2600px) rotateX(0deg)', opacity: 1 };
+    const over = { transform: 'perspective(2600px) rotateX(112deg)', opacity: 0 };
+    leaf.animate(d > 0 ? [flat, { opacity: 1, offset: 0.6 }, over] : [over, { opacity: 1, offset: 0.4 }, flat],
+      { duration: 560, easing: d > 0 ? 'cubic-bezier(.45,0,.75,.5)' : 'cubic-bezier(.25,.5,.55,1)' })
+      .finished.then(() => { if (d < 0) paint(canvas); leaf.remove(); });
   };
   let lastWheel = 0;
   canvas.addEventListener('wheel', (e) => {
@@ -460,12 +584,13 @@ function sheetViewer(data, first) {
     const now = performance.now();
     if (now - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = now; go(Math.sign(e.deltaY)); }
   }, { passive: false });
-  draw();
+  paint(canvas);
+  controls();
   const key = (e) => {
     const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];
     if (!d) return false;
     go(d);
     return true;
   };
-  return { el: h('div', { class: 'sheet-view' }, prev, h('div', { class: 'sheet-paper' }, canvas, label), next), key };
+  return { el: h('div', { class: 'sheet-view' }, prev, paper, next), key };
 }

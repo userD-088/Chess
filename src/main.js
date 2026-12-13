@@ -14,12 +14,14 @@ import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, mTo, mFlags, mPromo, sqFromName } from './engine/chess.js';
 import { AI } from './ai.js';
 import { Sound } from './sound.js';
-import { UI, TIME_CONTROLS } from './ui.js';
+import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
 import { loadSettings, saveSettings, loadArchive, saveEntry, deleteEntry } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
+if (!window.desktop) settings.fullscreen = false; // a browser always starts windowed
+else if (settings.fullscreen) window.desktop.setFullscreen(true);
 const canvas = document.getElementById('scene');
 const ui = new UI(document.getElementById('ui'));
 let stage;
@@ -79,6 +81,7 @@ function seatColor() {
 }
 
 function lookFromSeat(animate = true) {
+  if (reading) return; // the camera is at the score sheet
   const c = seatColor();
   stage.setView(c, animate);
   sheet.face(c, animate);
@@ -108,13 +111,50 @@ function sheetNow() {
   if (!S) return { white: '', black: '', date: '', info: '', sans: [], current: -1, result: '', stamp: '' };
   return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
 }
-const drawSheet = () => sheet.draw(sheetNow());
+const drawSheet = (animate = true) => sheet.draw(sheetNow(), animate);
+sheet.onTurn = () => sound.page();
 
+// Reading the score sheet: the camera flies to the clipboard and the pages turn over its clip.
+// The game goes on meanwhile (the clock runs, the computer moves), as at a real board.
+let reading = null; // { pos, target, restore } to go back to
 function openReader() {
-  if (!S || S.promo || (ui.panelOpen && !S.game.result)) return;
-  const restore = ui.snapshot();
-  ui.showReader(sheetNow(), () => (restore ? restore() : ui.closePanel()));
+  if (!S || S.promo || reading || drag || (ui.panelOpen && !S.game.result)) return;
+  if (autoplay) { stopAutoplay(); showReplayHud(); }
+  reading = { pos: stage.camera.position.clone(), target: stage.controls.target.clone(), restore: ui.snapshot() };
+  ui.closePanel();
+  S.selected = -1; S.hover = -1;
+  refresh();
+  stage.controls.enabled = false;
+  stage.orbiting = false;
+  sheet.reading = true;
+  showSheetBar();
+  const { pos, target } = sheet.readPose(stage.camera.aspect);
+  stage.flyTo(pos, target);
 }
+
+// Leave the sheet. With `back` the camera flies back and what was showing returns; otherwise the caller moves on.
+function closeReader(back = true) {
+  if (!reading) return;
+  const r = reading;
+  reading = null;
+  sheet.reading = false;
+  ui.sheetBar(null);
+  canvas.dataset.cursor = '';
+  drawSheet();
+  if (!back) { applyControls(); return; }
+  stage.flyTo(r.pos, r.target).then(() => { if (!reading) applyControls(); });
+  r.restore?.();
+}
+
+function turnSheet(d) {
+  if (!reading) return;
+  sheet.turn(d);
+  showSheetBar();
+}
+
+const showSheetBar = () => ui.sheetBar({
+  page: sheet.goal, pages: sheet.pages.length, onPrev: () => turnSheet(-1), onNext: () => turnSheet(1), onClose: () => closeReader(),
+});
 
 // ---------- marks & status ----------
 function refresh() {
@@ -218,7 +258,7 @@ const whenResumed = (s) => (s.paused ? new Promise((r) => (s.resumeWaiters ||= [
 // ---------- sessions ----------
 function newEntry(mode, setup) {
   const human = mode === 'ai' ? (setup.color === 'random' ? (Math.random() < 0.5 ? WHITE : BLACK) : setup.color === 'black' ? BLACK : WHITE) : null;
-  const tc = TIME_CONTROLS[setup.time];
+  const tc = parseTc(setup.time);
   const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode, level: setup.level, human,
@@ -228,6 +268,7 @@ function newEntry(mode, setup) {
 }
 
 function openSession(entry) {
+  closeReader(false);
   ai.cancel();
   const game = new Game(entry.startFen, entry.moves);
   if (entry.result) game.finish(entry.result, entry.reason);
@@ -245,7 +286,7 @@ function openSession(entry) {
   sheet.visible = true;
   clock3d.state = '';
   if (S.clock) clock3d.update(S.times, -1);
-  drawSheet();
+  drawSheet(false);
   applyCameraMode();
   showGameHud();
   refresh();
@@ -364,6 +405,7 @@ function choosePromotion(from, to) {
 }
 
 function finishGame() {
+  closeReader();
   const s = S;
   s.running = false;
   s.thinking = false;
@@ -450,6 +492,7 @@ function latestOngoing() { return loadArchive().find((e) => !e.result); }
 
 function goMainMenu() {
   if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
+  closeReader(false);
   ai.cancel();
   stopAutoplay();
   S = null;
@@ -458,7 +501,7 @@ function goMainMenu() {
   stage.setMarks([]);
   clock3d.visible = false;
   sheet.visible = false; // the menu shows only the board
-  drawSheet();
+  drawSheet(false);
   stage.setView(WHITE, true, 1200).then(() => { if (!S) stage.orbiting = true; });
   showMainMenu();
 }
@@ -525,6 +568,7 @@ function showArchive(back) {
 
 function openPause() {
   if (!S) return;
+  closeReader();
   if (S.mode === 'replay') return closeReplay();
   pause();
   const back = () => openPause();
@@ -537,16 +581,22 @@ function openPause() {
   });
 }
 
-function toggleFullscreen(on = !document.fullscreenElement) {
+// The desktop app uses the window's own fullscreen (Esc does not end it, F11 toggles); a browser uses the HTML API.
+function toggleFullscreen(on = !settings.fullscreen) {
+  if (desktop?.setFullscreen) return desktop.setFullscreen(on);
   if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   if (!on && document.fullscreenElement) document.exitFullscreen?.();
 }
+const setFullscreenFlag = (on) => { settings.fullscreen = on; saveSettings(settings); };
+desktop?.onFullscreen?.(setFullscreenFlag);
+document.addEventListener('fullscreenchange', () => setFullscreenFlag(!!document.fullscreenElement));
 
 // ---------- replay ----------
 let autoplay = null;
 function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
 
 function openReplay(entry) {
+  closeReader(false);
   ai.cancel();
   stopAutoplay();
   const full = new Game(entry.startFen, entry.moves);
@@ -557,7 +607,7 @@ function openReplay(entry) {
   clock3d.visible = false;
   sheet.visible = true;
   lookFromSeat();
-  drawSheet();
+  drawSheet(false);
   showReplayHud();
   refresh();
 }
@@ -615,6 +665,12 @@ function closeReplay() { stopAutoplay(); goMainMenu(); }
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
+  if (reading) {
+    // click the open page to turn it, the turned pile to turn back; anywhere off the clipboard (or right-click) goes back
+    const part = e.button === 0 ? sheet.partAt(e.clientX, e.clientY) : null;
+    if (part === 'open') turnSheet(1); else if (part === 'turned') turnSheet(-1); else if (part !== 'clipboard') closeReader();
+    return;
+  }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
@@ -645,7 +701,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   if (drag) {
-    if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.style.cursor = 'grabbing'; }
+    if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.dataset.cursor = 'grabbing'; }
     if (drag.active) {
       const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
       if (p) {
@@ -659,19 +715,24 @@ canvas.addEventListener('pointermove', (e) => {
   if (S?.promo) {
     const type = stage.promotionAt(e.clientX, e.clientY);
     stage.hoverPromotion(type);
-    canvas.style.cursor = type ? 'pointer' : 'default';
+    canvas.dataset.cursor = type ? 'pointer' : '';
+    return;
+  }
+  if (reading) {
+    const part = sheet.partAt(e.clientX, e.clientY);
+    canvas.dataset.cursor = (part === 'open' && sheet.goal < sheet.pages.length - 1) || part === 'turned' ? 'pointer' : '';
     return;
   }
   if (e.buttons || !S) return;
   const piece = humanTurn() ? stage.pickPiece(e.clientX, e.clientY) : null;
-  canvas.style.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom-in' : 'default';
+  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
   if (!drag) return;
   const d = drag;
   drag = null;
-  canvas.style.cursor = 'default';
+  canvas.dataset.cursor = '';
   S.hover = -1;
   if (d.active) {
     const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
@@ -686,6 +747,12 @@ canvas.addEventListener('pointerup', async (e) => {
   applyControls();
 });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+let lastWheel = 0;
+canvas.addEventListener('wheel', (e) => {
+  if (!reading) return;
+  e.preventDefault();
+  if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }
+}, { passive: false });
 
 function applyControls() { stage.controls.enabled = settings.camera !== 'fixed'; }
 
@@ -693,6 +760,11 @@ window.addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
+  if (reading) {
+    const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];
+    if (d) { e.preventDefault(); turnSheet(d); } else if (e.key === 'Escape') closeReader();
+    return;
+  }
   if (ui.keys?.(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
@@ -722,4 +794,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, sheet, clock3d, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu };
+window.__mc = { stage, ui, sheet, clock3d, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay };
