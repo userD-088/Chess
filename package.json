@@ -1,0 +1,52 @@
+{
+  "name": "marble-chess",
+  "productName": "Marble Chess",
+  "version": "1.0.0",
+  "description": "3D high-gloss chess",
+  "author": "Marble Chess",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node test/engine.test.js",
+    "app": "vite build && electron .",
+    "dist": "vite build && electron-builder --win portable --x64 --publish never"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "three": "^0.187.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "vite": "^8.4.2"
+  },
+  "build": {
+    "appId": "com.marblechess.app",
+    "productName": "Marble Chess",
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "MarbleChess-${version}-portable.exe"
+    }
+  }
+}

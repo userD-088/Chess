@@ -1,0 +1,657 @@
+// Game controller: wires rules, AI, 3D stage, clock, score sheet, sounds, archive and UI together.
+import './style.css';
+import { Stage } from './three/stage.js';
+import { ChessClock, ScoreSheet } from './three/props.js';
+import { Game } from './engine/game.js';
+import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, mTo, mFlags, mPromo, sqFromName } from './engine/chess.js';
+import { AI } from './ai.js';
+import { Sound } from './sound.js';
+import { UI, TIME_CONTROLS, h } from './ui.js';
+import { t, setLang } from './i18n.js';
+import { loadSettings, saveSettings, loadArchive, saveEntry, deleteEntry } from './storage.js';
+
+const settings = loadSettings();
+setLang(settings.lang);
+const canvas = document.getElementById('scene');
+const ui = new UI(document.getElementById('ui'));
+let stage;
+try {
+  stage = new Stage(canvas);
+} catch (e) {
+  // no WebGL 2 (blocked or outdated graphics driver): say so instead of leaving a black window
+  ui.panel(() => [h('div', { class: 'brand' }, h('div', { class: 'logo' }, '♚'), h('h1', {}, 'Marble Chess'), h('p', { class: 'tagline' }, t('noWebgl')))], 'main-card');
+  throw e;
+}
+const autoQuality = detectQuality();
+applyQuality();
+const clock3d = new ChessClock(stage);
+const sheet = new ScoreSheet(stage);
+const sound = new Sound(settings.volume);
+const ai = new AI();
+const desktop = window.desktop; // set by the Electron preload script
+
+let S = null; // the current session (game being played or replayed)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- quality ----------
+function detectQuality() {
+  const gl = stage.renderer.getContext();
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return 0;
+  if (/intel|uhd|iris|hd graphics|mali|adreno|powervr|radeon\(tm\) graphics|vega \d+ graphics/i.test(name) && !/arc/i.test(name)) return 1;
+  return 2;
+}
+function applyQuality() {
+  const q = settings.quality === 'auto' ? autoQuality : { low: 0, medium: 1, high: 2 }[settings.quality];
+  if (q !== stage.quality) stage.setQuality(q);
+}
+// In "auto" mode, step down once if the menu's slow orbit can't hold ~25 fps.
+let slowFrames = 0;
+stage.onFrame((now, dt) => {
+  if (settings.quality !== 'auto' || !stage.orbiting || stage.quality === 0 || document.hidden) { slowFrames = 0; return; }
+  slowFrames = dt > 0.04 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+  if (slowFrames > 90) { slowFrames = 0; stage.setQuality(stage.quality - 1); }
+});
+
+// ---------- helpers ----------
+const capturedOf = (game) => game.moves.filter((m) => m.captured).map((m) => m.captured);
+const sans = (game) => game.moves.map((m) => m.san);
+const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy &&
+  (S.mode === 'pvp' || S.game.turn === S.human);
+const ownsPiece = (p) => p && (p & BLACK) === S.game.turn;
+
+function seatColor() {
+  if (!S) return WHITE;
+  if (S.mode === 'ai') return S.human;
+  if (S.mode === 'replay') return S.entry.human ?? WHITE;
+  return settings.camera === 'auto' ? S.game.turn : WHITE;
+}
+
+function lookFromSeat(animate = true) {
+  const c = seatColor();
+  stage.setView(c, animate);
+  sheet.face(c, animate);
+}
+
+function applyCameraMode() {
+  stage.controls.enabled = settings.camera !== 'fixed';
+  if (S) lookFromSeat();
+}
+
+function sheetHeader(entry) {
+  const name = (color) => entry.mode === 'ai'
+    ? (entry.human === color ? t('you') : `${t('computer')} · ${t('level', { n: entry.level })}`)
+    : t(color === WHITE ? 'white' : 'black');
+  return { white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(document.documentElement.lang) };
+}
+
+function drawSheet() {
+  if (!S) return sheet.draw({ white: '', black: '', date: '' }, []);
+  if (S.mode === 'replay') return sheet.draw(sheetHeader(S.entry), sans(S.full), S.game.moves.length - 1);
+  sheet.draw(sheetHeader(S.entry), sans(S.game));
+}
+
+// ---------- marks & status ----------
+function refresh() {
+  if (!S) { stage.setMarks([]); return; }
+  const g = S.game, marks = [];
+  const last = g.moves.at(-1);
+  if (last) marks.push({ sq: last.from, kind: 'last' }, { sq: last.to, kind: 'last' });
+  if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
+  if (S.selected >= 0) {
+    marks.push({ sq: S.selected, kind: 'select' });
+    if (settings.showMoves) {
+      const seen = new Set();
+      for (const m of g.movesFrom(S.selected)) {
+        if (seen.has(mTo(m))) continue;
+        seen.add(mTo(m));
+        marks.push({ sq: mTo(m), kind: mFlags(m) & F_CAPTURE ? 'capture' : 'move' });
+      }
+    }
+  }
+  if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
+  if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
+  stage.setMarks(marks);
+  updateStatus();
+}
+
+function liveTimes() {
+  if (!S || !S.clock) return null;
+  const tm = [...S.times];
+  if (S.running && !S.paused && !S.game.result) tm[S.game.turn ? 1 : 0] -= performance.now() - S.lastTick;
+  return tm.map((x) => Math.max(0, x));
+}
+
+function updateStatus() {
+  if (!S) return;
+  const g = S.game;
+  let text, kind = '';
+  if (S.mode === 'replay') text = t('moveOf', { n: g.moves.length, total: S.full.moves.length });
+  else if (g.result) { text = resultTitle(); kind = 'over'; }
+  else if (S.thinking) { text = t('thinking'); kind = 'thinking'; }
+  else {
+    text = S.mode === 'ai' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
+    if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
+  }
+  ui.setStatus({ text, kind, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
+}
+
+function resultTitle() {
+  const r = S.game.result;
+  if (r.result === '1/2-1/2') return t('drawResult');
+  const winner = r.result === '1-0' ? WHITE : BLACK;
+  if (S.mode === 'ai') return winner === S.human ? t('youWin') : t('youLose');
+  return t(winner === WHITE ? 'whiteWins' : 'blackWins');
+}
+
+// ---------- clock ----------
+function chargeClock() {
+  if (!S.clock || !S.running) return;
+  const now = performance.now(), c = S.game.turn ? 1 : 0;
+  S.times[c] -= now - S.lastTick;
+  S.lastTick = now;
+}
+
+let lastTickSecond = -1, lastHudUpdate = 0;
+stage.onFrame((now) => {
+  if (!S || !S.clock || S.mode === 'replay') return;
+  const tm = liveTimes();
+  clock3d.update(tm, S.running && !S.game.result ? S.game.turn : -1);
+  if (now - lastHudUpdate > 100) { lastHudUpdate = now; updateStatus(); }
+  if (!S.running || S.paused || S.game.result) return;
+  const c = S.game.turn ? 1 : 0;
+  if (tm[c] <= 0) return flag(S.game.turn);
+  const sec = Math.ceil(tm[c] / 1000);
+  if (tm[c] < 10000 && sec !== lastTickSecond && (S.mode === 'pvp' || S.game.turn === S.human)) sound.tick();
+  lastTickSecond = sec;
+});
+
+function flag(color) {
+  chargeClock();
+  S.times[color ? 1 : 0] = 0;
+  const other = color ^ BLACK;
+  if (!S.game.hasMatingMaterial(other)) S.game.finish('1/2-1/2', 'timeoutDraw');
+  else S.game.finish(other === WHITE ? '1-0' : '0-1', 'timeout');
+  finishGame();
+}
+
+function pause() {
+  if (!S || S.paused || S.mode === 'replay') return;
+  chargeClock();
+  S.paused = true;
+}
+function resume() {
+  if (!S || !S.paused) return;
+  S.paused = false;
+  S.lastTick = performance.now();
+  if (S.resumeWaiters) { S.resumeWaiters.forEach((r) => r()); S.resumeWaiters = null; }
+  refresh();
+}
+const whenResumed = (s) => (s.paused ? new Promise((r) => (s.resumeWaiters ||= []).push(r)) : null);
+
+// ---------- sessions ----------
+function newEntry(mode, setup) {
+  const human = mode === 'ai' ? (setup.color === 'random' ? (Math.random() < 0.5 ? WHITE : BLACK) : setup.color === 'black' ? BLACK : WHITE) : null;
+  const tc = TIME_CONTROLS[setup.time];
+  const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
+  return {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode, level: setup.level, human,
+    startFen: START_FEN, moves: [], result: null, reason: null, clock,
+    timeLog: clock ? [[clock.base, clock.base]] : null, created: Date.now(), updated: Date.now(), setup,
+  };
+}
+
+function openSession(entry) {
+  ai.cancel();
+  const game = new Game(entry.startFen, entry.moves);
+  if (entry.result) game.finish(entry.result, entry.reason);
+  S = {
+    mode: entry.mode, entry, game, human: entry.human, level: entry.level, clock: entry.clock,
+    timeLog: entry.timeLog ? entry.timeLog.map((x) => [...x]) : null,
+    times: entry.timeLog ? [...entry.timeLog.at(-1)] : null,
+    running: false, lastTick: performance.now(), selected: -1, hover: -1, hint: null, busy: false, paused: false, thinking: false,
+  };
+  S.running = !!S.clock && game.moves.length > 0 && !game.result;
+  ui.closePanel();
+  stage.orbiting = false;
+  stage.setPosition(game.pos.board, capturedOf(game));
+  clock3d.visible = !!S.clock;
+  clock3d.state = '';
+  if (S.clock) clock3d.update(S.times, -1);
+  drawSheet();
+  applyCameraMode();
+  showGameHud();
+  refresh();
+  sound.start();
+  if (!loadArchive().some((e) => e.result || e.moves.length)) ui.toast(t('help'), 9000);
+  maybeComputerMove();
+}
+
+function showGameHud() {
+  ui.showHud({
+    onMenu: openPause,
+    onUndo: undo,
+    onHint: hint,
+    onView: () => lookFromSeat(),
+    onResign: resign,
+    onDraw: agreeDraw,
+    showUndo: settings.allowUndo,
+    showHint: settings.allowHints && S.mode === 'ai',
+    showDraw: S.mode === 'pvp',
+    showResign: true,
+  });
+}
+
+function save() {
+  if (!S || S.mode === 'replay') return;
+  const e = S.entry;
+  Object.assign(e, {
+    moves: S.game.ucis(), result: S.game.result?.result ?? null, reason: S.game.result?.reason ?? null,
+    timeLog: S.timeLog, finalFen: S.game.pos.fen(), updated: Date.now(),
+  });
+  if (e.moves.length || e.result) saveEntry(e);
+}
+
+// ---------- moves ----------
+async function commitMove(uci) {
+  const s = S;
+  s.busy = true;
+  s.selected = -1; s.hint = null; s.hover = -1;
+  chargeClock();
+  const mover = s.game.turn;
+  const rec = s.game.play(uci);
+  if (s.clock) {
+    if (s.running) s.times[mover ? 1 : 0] += s.clock.inc;
+    s.timeLog.push([...s.times]);
+    s.running = !s.game.result;
+    s.lastTick = performance.now();
+  }
+  stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+  updateStatus();
+  await stage.animateMove(rec);
+  if (S !== s) return;
+  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
+  if (s.game.inCheck() && !s.game.result) sound.check();
+  if (s.clock) sound.clockPress();
+  drawSheet();
+  save();
+  s.busy = false;
+  if (s.game.result) return finishGame();
+  if (s.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
+  refresh();
+  maybeComputerMove();
+}
+
+async function maybeComputerMove() {
+  const s = S;
+  if (!s || s.mode !== 'ai' || s.game.result || s.game.turn === s.human || s.thinking) return;
+  s.thinking = true;
+  refresh();
+  const t0 = performance.now();
+  const uci = await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), level: s.level });
+  if (S !== s || !uci || !s.thinking) return;
+  const wait = 500 - (performance.now() - t0);
+  if (wait > 0) await sleep(wait);
+  await whenResumed(s);
+  if (S !== s || !s.thinking || s.game.result) return;
+  s.thinking = false;
+  await commitMove(uci);
+}
+
+async function tryMove(from, to) {
+  const s = S;
+  const options = s.game.movesFrom(from).filter((m) => mTo(m) === to);
+  if (!options.length) return false;
+  let m = options[0];
+  if (options.length > 1) {
+    s.busy = true;
+    const promo = await ui.askPromotion(s.game.turn);
+    s.busy = false;
+    if (S !== s) return true;
+    m = options.find((x) => mPromo(x) === promo) || options[0];
+  }
+  const sq = (x) => 'abcdefgh'[x & 7] + (8 - (x >> 4));
+  await commitMove(sq(from) + sq(to) + (mPromo(m) ? ' pnbrqk'[mPromo(m)] : ''));
+  return true;
+}
+
+function finishGame() {
+  const s = S;
+  s.running = false;
+  s.thinking = false;
+  s.selected = -1;
+  ai.cancel();
+  save();
+  refresh();
+  const r = s.game.result;
+  const winner = r.result === '1-0' ? WHITE : r.result === '0-1' ? BLACK : null;
+  if (winner !== null && (r.reason === 'checkmate' || r.reason === 'resign')) stage.topple(s.game.kingSquare(winner ^ BLACK)).then(() => sound.clack(0, 0.9, 0.8));
+  const outcome = winner === null ? 'draw' : s.mode === 'ai' ? (winner === s.human ? 'win' : 'lose') : 'win';
+  if (outcome === 'win') sound.win(); else if (outcome === 'lose') sound.lose(); else sound.draw();
+  setTimeout(() => {
+    if (S !== s) return;
+    ui.showGameOver({
+      title: resultTitle(), subtitle: t('r_' + r.reason), outcome,
+      onRematch: () => openSession(newEntry(s.mode, { ...s.entry.setup })),
+      onReview: () => openReplay(s.entry),
+      onMainMenu: goMainMenu,
+      onClose: () => ui.closePanel(),
+    });
+  }, r.reason === 'checkmate' ? 1400 : 700);
+}
+
+// ---------- actions ----------
+function undo() {
+  if (!settings.allowUndo || !S || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
+  ai.cancel();
+  S.thinking = false; S.hint = null; S.selected = -1;
+  let n = 0;
+  if (S.mode === 'ai') {
+    do { if (!S.game.undo()) break; n++; } while (S.game.turn !== S.human && S.game.moves.length);
+  } else { S.game.undo(); n = 1; }
+  if (S.clock) {
+    S.timeLog.length = Math.max(1, S.timeLog.length - n);
+    S.times = [...S.timeLog.at(-1)];
+    S.lastTick = performance.now();
+    S.running = S.game.moves.length > 0;
+  }
+  stage.setPosition(S.game.pos.board, capturedOf(S.game));
+  sound.move();
+  drawSheet();
+  save();
+  if (S.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
+  refresh();
+  maybeComputerMove();
+}
+
+async function hint() {
+  if (!settings.allowHints || !humanTurn()) return;
+  const s = S, n = s.game.moves.length;
+  s.thinking = true; updateStatus();
+  const uci = await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), opts: { depth: 64, timeMs: 900 } });
+  if (S !== s) return;
+  s.thinking = false;
+  if (uci && s.game.moves.length === n) s.hint = { from: sqFromName(uci.slice(0, 2)), to: sqFromName(uci.slice(2, 4)) };
+  refresh();
+}
+
+async function resign() {
+  if (!S || S.mode === 'replay' || S.game.result || S.busy) return;
+  pause();
+  const ok = await ui.confirm(t('confirmResign'));
+  resume();
+  if (!ok || !S || S.game.result) return;
+  const loser = S.mode === 'ai' ? S.human : S.game.turn;
+  S.game.finish(loser === WHITE ? '0-1' : '1-0', 'resign');
+  finishGame();
+}
+
+async function agreeDraw() {
+  if (!S || S.mode !== 'pvp' || S.game.result || S.busy) return;
+  pause();
+  const ok = await ui.confirm(t('confirmDraw'));
+  resume();
+  if (!ok || !S || S.game.result) return;
+  S.game.finish('1/2-1/2', 'agreement');
+  finishGame();
+}
+
+// ---------- menus ----------
+function latestOngoing() { return loadArchive().find((e) => !e.result); }
+
+function goMainMenu() {
+  if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
+  ai.cancel();
+  stopAutoplay();
+  S = null;
+  ui.hideHud();
+  stage.setPosition(new Position().board);
+  stage.setMarks([]);
+  clock3d.visible = false;
+  drawSheet();
+  stage.setView(WHITE, true, 1200).then(() => { if (!S) stage.orbiting = true; });
+  showMainMenu();
+}
+
+function showMainMenu() {
+  const ongoing = latestOngoing();
+  ui.showMain({
+    canContinue: !!ongoing,
+    onContinue: () => openSession(latestOngoing()),
+    onComputer: () => showSetup('ai'),
+    onFriend: () => showSetup('pvp'),
+    onArchive: () => showArchive(showMainMenu),
+    onSettings: () => showSettings(showMainMenu),
+    onQuit: desktop ? () => desktop.quit() : null,
+  });
+}
+
+function showSetup(mode, back = showMainMenu) {
+  ui.showSetup(mode, settings.setup, {
+    onBack: back,
+    onStart: (setup) => {
+      settings.setup = { ...settings.setup, ...setup };
+      saveSettings(settings);
+      openSession(newEntry(mode, setup));
+    },
+  });
+}
+
+function showSettings(back) {
+  ui.showSettings(settings, (key, value) => {
+    if (key === 'fullscreen') return toggleFullscreen(value);
+    settings[key] = value;
+    saveSettings(settings);
+    if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); refresh(); } }
+    if (key === 'quality') applyQuality();
+    if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
+    if (key === 'camera') applyCameraMode();
+    if (key === 'showMoves') refresh();
+    if ((key === 'allowUndo' || key === 'allowHints') && S && S.mode !== 'replay') showGameHud();
+  }, back);
+}
+
+function showArchive(back) {
+  ui.showArchive(loadArchive(), {
+    onBack: back,
+    onOpen: (e) => (e.result ? openReplay(e) : openSession(e)),
+    onDelete: (e) => deleteEntry(e.id),
+    onCopy: async (e) => {
+      const g = new Game(e.startFen, e.moves);
+      if (e.result) g.finish(e.result, e.reason);
+      const head = sheetHeader(e);
+      const pgn = g.pgn({ Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: head.white, Black: head.black });
+      try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
+    },
+  });
+}
+
+function openPause() {
+  if (!S) return;
+  if (S.mode === 'replay') return closeReplay();
+  pause();
+  const back = () => openPause();
+  ui.showPause({
+    onResume: () => { ui.closePanel(); resume(); },
+    onNewGame: () => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back),
+    onArchive: () => showArchive(back),
+    onSettings: () => showSettings(back),
+    onMainMenu: goMainMenu,
+  });
+}
+
+function toggleFullscreen(on = !document.fullscreenElement) {
+  if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen?.();
+}
+
+// ---------- replay ----------
+let autoplay = null;
+function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
+
+function openReplay(entry) {
+  ai.cancel();
+  stopAutoplay();
+  const full = new Game(entry.startFen, entry.moves);
+  S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false };
+  ui.closePanel();
+  stage.orbiting = false;
+  stage.setPosition(S.game.pos.board);
+  clock3d.visible = false;
+  lookFromSeat();
+  drawSheet();
+  showReplayHud();
+  refresh();
+}
+
+function showReplayHud() {
+  ui.showHud({
+    onMenu: closeReplay, onView: () => lookFromSeat(), showResign: false,
+    replay: {
+      ply: S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
+      onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
+      onLast: () => replayJump(S.full.moves.length), onClose: closeReplay,
+      onToggle: () => {
+        if (autoplay) stopAutoplay();
+        else {
+          if (S.game.moves.length >= S.full.moves.length) replayJump(0);
+          autoplay = setInterval(() => { if (!S || S.mode !== 'replay' || S.game.moves.length >= S.full.moves.length) { stopAutoplay(); if (S?.mode === 'replay') showReplayHud(); } else replayStep(1); }, 1300);
+        }
+        showReplayHud();
+      },
+    },
+  });
+}
+
+async function replayStep(d) {
+  if (!S || S.mode !== 'replay' || S.busy) return;
+  const g = S.game;
+  if (d > 0 && g.moves.length < S.full.moves.length) {
+    S.busy = true;
+    const rec = g.play(S.full.moves[g.moves.length].uci);
+    stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+    await stage.animateMove(rec, { fast: true });
+    if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
+    S.busy = false;
+  } else if (d < 0 && g.moves.length) {
+    g.undo();
+    stage.setPosition(g.pos.board, capturedOf(g));
+  } else return;
+  drawSheet();
+  showReplayHud();
+  refresh();
+}
+
+function replayJump(n) {
+  if (!S || S.mode !== 'replay' || S.busy) return;
+  S.game = new Game(S.entry.startFen, S.entry.moves.slice(0, n));
+  stage.setPosition(S.game.pos.board, capturedOf(S.game));
+  drawSheet();
+  showReplayHud();
+  refresh();
+}
+
+function closeReplay() { stopAutoplay(); goMainMenu(); }
+
+// ---------- input ----------
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => {
+  sound.unlock();
+  if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
+  if (e.button !== 0 || !humanTurn() || ui.dialogOpen) return;
+  const piece = stage.pickPiece(e.clientX, e.clientY);
+  const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
+  const legalTo = (sq) => S.selected >= 0 && sq >= 0 && S.game.movesFrom(S.selected).some((m) => mTo(m) === sq);
+  const moveTo = (sq) => { stage.controls.enabled = false; tryMove(S.selected, sq).finally(applyControls); };
+  // priority: capture the clicked enemy piece > pick up an own piece > move to the clicked square > own piece on that square
+  if (piece && !ownsPiece(piece.userData.piece) && legalTo(piece.userData.sq)) return moveTo(piece.userData.sq);
+  let own = piece && ownsPiece(piece.userData.piece) ? piece : null;
+  if (!own && legalTo(boardSq)) return moveTo(boardSq);
+  if (!own && boardSq >= 0 && ownsPiece(S.game.pos.board[boardSq])) own = stage.pieces.get(boardSq);
+  if (own) {
+    const sq = own.userData.sq;
+    stage.controls.enabled = false;
+    const wasSelected = S.selected === sq;
+    S.selected = sq;
+    S.hint = null;
+    sound.select();
+    refresh();
+    drag = { g: own, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (S.selected >= 0) { S.selected = -1; refresh(); }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (drag) {
+    if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.style.cursor = 'grabbing'; }
+    if (drag.active) {
+      const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
+      if (p) {
+        stage.dragTo(drag.g, Math.max(-4.6, Math.min(4.6, p.x)), Math.max(-4.6, Math.min(4.6, p.z)));
+        const hov = S.game.movesFrom(drag.from).some((m) => mTo(m) === p.sq) ? p.sq : -1;
+        if (hov !== S.hover) { S.hover = hov; refresh(); }
+      }
+    }
+    return;
+  }
+  if (e.buttons) return;
+  const piece = humanTurn() ? stage.pickPiece(e.clientX, e.clientY) : null;
+  canvas.style.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : 'default';
+});
+
+canvas.addEventListener('pointerup', async (e) => {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  canvas.style.cursor = 'default';
+  S.hover = -1;
+  if (d.active) {
+    const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
+    if (p && p.sq >= 0 && p.sq !== d.from && S.game.movesFrom(d.from).some((m) => mTo(m) === p.sq)) {
+      await tryMove(d.from, p.sq);
+    } else {
+      await stage.dropBack(d.g);
+      if (p && p.sq !== d.from) sound.illegal();
+      refresh();
+    }
+  } else if (d.wasSelected) { S.selected = -1; refresh(); }
+  applyControls();
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function applyControls() { stage.controls.enabled = settings.camera !== 'fixed'; }
+
+window.addEventListener('keydown', (e) => {
+  sound.unlock();
+  if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
+  if (ui.dialogOpen) return;
+  if (e.key === 'Escape') {
+    if (S && S.mode === 'replay') return closeReplay();
+    if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
+    if (S && !ui.panelOpen) return openPause();
+  }
+  if (S && S.mode === 'replay') {
+    if (e.key === 'ArrowRight') replayStep(1);
+    if (e.key === 'ArrowLeft') replayStep(-1);
+    if (e.key === 'Home') replayJump(0);
+    if (e.key === 'End') replayJump(S.full.moves.length);
+  }
+  if (S && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen) openPause();
+});
+
+// ---------- start ----------
+clock3d.visible = false;
+stage.setPosition(new Position().board);
+drawSheet();
+stage.orbiting = true;
+showMainMenu();
+
+// test/debug hook (used by automated UI tests)
+window.__mc = { stage, ui, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu };
