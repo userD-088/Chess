@@ -111,7 +111,10 @@ function sheetNow() {
   if (!S) return { white: '', black: '', date: '', info: '', sans: [], current: -1, result: '', stamp: '' };
   return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
 }
-const drawSheet = (animate = true) => sheet.draw(sheetNow(), animate);
+const drawSheet = (animate = true) => {
+  sheet.draw(sheetNow(), animate);
+  if (reading) showSheetBar(); // the game goes on while reading: a new page may have started
+};
 sheet.onTurn = () => sound.page();
 
 // Reading the score sheet: the camera flies to the clipboard and the pages turn over its clip.
