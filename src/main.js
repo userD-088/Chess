@@ -1,13 +1,21 @@
 // Game controller: wires rules, AI, 3D stage, clock, score sheet, sounds, archive and UI together.
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/jost/300.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
+import '@fontsource/caveat/700.css';
 import './style.css';
-import { Stage } from './three/stage.js';
+import { Stage, sqToWorld } from './three/stage.js';
 import { ChessClock, ScoreSheet } from './three/props.js';
+import { loadFonts } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, mTo, mFlags, mPromo, sqFromName } from './engine/chess.js';
 import { AI } from './ai.js';
 import { Sound } from './sound.js';
-import { UI, TIME_CONTROLS, h } from './ui.js';
-import { t, setLang } from './i18n.js';
+import { UI, TIME_CONTROLS } from './ui.js';
+import { t, setLang, getLang } from './i18n.js';
 import { loadSettings, saveSettings, loadArchive, saveEntry, deleteEntry } from './storage.js';
 
 const settings = loadSettings();
@@ -19,11 +27,13 @@ try {
   stage = new Stage(canvas);
 } catch (e) {
   // no WebGL 2 (blocked or outdated graphics driver): say so instead of leaving a black window
-  ui.panel(() => [h('div', { class: 'brand' }, h('div', { class: 'logo' }, '♚'), h('h1', {}, 'Marble Chess'), h('p', { class: 'tagline' }, t('noWebgl')))], 'main-card');
+  ui.showMessage(t('noWebgl'));
   throw e;
 }
 const autoQuality = detectQuality();
-applyQuality();
+await Promise.all([stage.ready, loadFonts()]);
+await applyQuality();
+stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
@@ -44,7 +54,7 @@ function detectQuality() {
 }
 function applyQuality() {
   const q = settings.quality === 'auto' ? autoQuality : { low: 0, medium: 1, high: 2 }[settings.quality];
-  if (q !== stage.quality) stage.setQuality(q);
+  if (q !== stage.quality) return stage.setQuality(q);
 }
 // In "auto" mode, step down once if the menu's slow orbit can't hold ~25 fps.
 let slowFrames = 0;
@@ -79,17 +89,31 @@ function applyCameraMode() {
   if (S) lookFromSeat();
 }
 
-function sheetHeader(entry) {
-  const name = (color) => entry.mode === 'ai'
-    ? (entry.human === color ? t('you') : `${t('computer')} · ${t('level', { n: entry.level })}`)
-    : t(color === WHITE ? 'white' : 'black');
-  return { white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(document.documentElement.lang) };
+// What the score sheet shows for a game: names, date, mode, moves, result and its stamp.
+function sheetData(entry, game, current = -1) {
+  const name = (color) => entry.mode === 'ai' ? (entry.human === color ? t('you') : t('computer')) : t(color === WHITE ? 'white' : 'black');
+  const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
+  const info = [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock].filter(Boolean).join(' · ');
+  const r = game.result;
+  return {
+    white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(getLang()), info,
+    sans: sans(game), current, result: r ? r.result : '', stamp: r ? t('s_' + r.reason) : '',
+  };
 }
 
-function drawSheet() {
-  if (!S) return sheet.draw({ white: '', black: '', date: '' }, []);
-  if (S.mode === 'replay') return sheet.draw(sheetHeader(S.entry), sans(S.full), S.game.moves.length - 1);
-  sheet.draw(sheetHeader(S.entry), sans(S.game));
+const gameOf = (e) => { const g = new Game(e.startFen, e.moves); if (e.result) g.finish(e.result, e.reason); return g; };
+
+// The sheet as it reads right now (a replay highlights the move on the board).
+function sheetNow() {
+  if (!S) return { white: '', black: '', date: '', info: '', sans: [], current: -1, result: '', stamp: '' };
+  return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
+}
+const drawSheet = () => sheet.draw(sheetNow());
+
+function openReader() {
+  if (!S || S.promo || (ui.panelOpen && !S.game.result)) return;
+  const restore = ui.snapshot();
+  ui.showReader(sheetNow(), () => (restore ? restore() : ui.closePanel()));
 }
 
 // ---------- marks & status ----------
@@ -127,9 +151,10 @@ function updateStatus() {
   if (!S) return;
   const g = S.game;
   let text, kind = '';
-  if (S.mode === 'replay') text = t('moveOf', { n: g.moves.length, total: S.full.moves.length });
+  if (S.mode === 'replay') text = t('review');
   else if (g.result) { text = resultTitle(); kind = 'over'; }
   else if (S.thinking) { text = t('thinking'); kind = 'thinking'; }
+  else if (S.promo) text = t('promoteTo');
   else {
     text = S.mode === 'ai' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
@@ -217,6 +242,7 @@ function openSession(entry) {
   stage.orbiting = false;
   stage.setPosition(game.pos.board, capturedOf(game));
   clock3d.visible = !!S.clock;
+  sheet.visible = true;
   clock3d.state = '';
   if (S.clock) clock3d.update(S.times, -1);
   drawSheet();
@@ -231,15 +257,16 @@ function openSession(entry) {
 function showGameHud() {
   ui.showHud({
     onMenu: openPause,
+    onSheet: openReader,
     onUndo: undo,
     onHint: hint,
     onView: () => lookFromSeat(),
     onResign: resign,
     onDraw: agreeDraw,
-    showUndo: settings.allowUndo,
-    showHint: settings.allowHints && S.mode === 'ai',
-    showDraw: S.mode === 'pvp',
-    showResign: true,
+    showUndo: settings.allowUndo && !S.game.result,
+    showHint: settings.allowHints && S.mode === 'ai' && !S.game.result,
+    showDraw: S.mode === 'pvp' && !S.game.result,
+    showResign: !S.game.result,
   });
 }
 
@@ -306,14 +333,34 @@ async function tryMove(from, to) {
   let m = options[0];
   if (options.length > 1) {
     s.busy = true;
-    const promo = await ui.askPromotion(s.game.turn);
+    const promo = await choosePromotion(from, to);
     s.busy = false;
     if (S !== s) return true;
-    m = options.find((x) => mPromo(x) === promo) || options[0];
+    if (!promo) { refresh(); return true; }
+    m = options.find((x) => mPromo(x) === promo);
   }
   const sq = (x) => 'abcdefgh'[x & 7] + (8 - (x >> 4));
   await commitMove(sq(from) + sq(to) + (mPromo(m) ? ' pnbrqk'[mPromo(m)] : ''));
   return true;
+}
+
+// The pawn steps onto its promotion square and the four choices float above it.
+// Resolves with the chosen piece type, or null when the player clicks elsewhere / presses Esc.
+function choosePromotion(from, to) {
+  const g = stage.pieces.get(from), victim = stage.pieces.get(to);
+  if (victim) victim.visible = false;
+  stage.hop(g, sqToWorld(to), 180, 0.25);
+  stage.showPromotion(to, S.game.turn);
+  return new Promise((resolve) => {
+    S.promo = (type) => {
+      S.promo = null;
+      stage.hidePromotion();
+      if (victim) victim.visible = true;
+      if (!type) stage.hop(g, sqToWorld(from), 180, 0.25);
+      resolve(type);
+    };
+    updateStatus();
+  });
 }
 
 function finishGame() {
@@ -323,6 +370,7 @@ function finishGame() {
   s.selected = -1;
   ai.cancel();
   save();
+  showGameHud();
   refresh();
   const r = s.game.result;
   const winner = r.result === '1-0' ? WHITE : r.result === '0-1' ? BLACK : null;
@@ -332,7 +380,7 @@ function finishGame() {
   setTimeout(() => {
     if (S !== s) return;
     ui.showGameOver({
-      title: resultTitle(), subtitle: t('r_' + r.reason), outcome,
+      title: resultTitle(), subtitle: t('r_' + r.reason), outcome, stamp: t('s_' + r.reason),
       onRematch: () => openSession(newEntry(s.mode, { ...s.entry.setup })),
       onReview: () => openReplay(s.entry),
       onMainMenu: goMainMenu,
@@ -409,6 +457,7 @@ function goMainMenu() {
   stage.setPosition(new Position().board);
   stage.setMarks([]);
   clock3d.visible = false;
+  sheet.visible = false; // the menu shows only the board
   drawSheet();
   stage.setView(WHITE, true, 1200).then(() => { if (!S) stage.orbiting = true; });
   showMainMenu();
@@ -418,6 +467,7 @@ function showMainMenu() {
   const ongoing = latestOngoing();
   ui.showMain({
     canContinue: !!ongoing,
+    continueInfo: ongoing && `${ongoing.mode === 'ai' ? t('level', { n: ongoing.level }) : t('twoPlayers')} · ${t('movesN', { n: Math.ceil(ongoing.moves.length / 2) })}`,
     onContinue: () => openSession(latestOngoing()),
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
@@ -454,14 +504,20 @@ function showSettings(back) {
 
 function showArchive(back) {
   ui.showArchive(loadArchive(), {
+    paper: (e) => sheetData(e, gameOf(e)),
     onBack: back,
     onOpen: (e) => (e.result ? openReplay(e) : openSession(e)),
+    onMark: (e) => {
+      const u = { ...e, marked: !e.marked };
+      saveEntry(u);
+      if (S?.entry?.id === u.id) S.entry.marked = u.marked; // the running game would otherwise save over the mark
+      return u;
+    },
     onDelete: (e) => deleteEntry(e.id),
     onCopy: async (e) => {
-      const g = new Game(e.startFen, e.moves);
-      if (e.result) g.finish(e.result, e.reason);
-      const head = sheetHeader(e);
-      const pgn = g.pgn({ Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: head.white, Black: head.black });
+      const g = gameOf(e);
+      const d = sheetData(e, g);
+      const pgn = g.pgn({ Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black });
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
   });
@@ -499,6 +555,7 @@ function openReplay(entry) {
   stage.orbiting = false;
   stage.setPosition(S.game.pos.board);
   clock3d.visible = false;
+  sheet.visible = true;
   lookFromSeat();
   drawSheet();
   showReplayHud();
@@ -507,7 +564,7 @@ function openReplay(entry) {
 
 function showReplayHud() {
   ui.showHud({
-    onMenu: closeReplay, onView: () => lookFromSeat(), showResign: false,
+    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false,
     replay: {
       ply: S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
       onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
@@ -558,7 +615,9 @@ function closeReplay() { stopAutoplay(); goMainMenu(); }
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
+  if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
+  if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button !== 0 || !humanTurn() || ui.dialogOpen) return;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
@@ -597,9 +656,15 @@ canvas.addEventListener('pointermove', (e) => {
     }
     return;
   }
-  if (e.buttons) return;
+  if (S?.promo) {
+    const type = stage.promotionAt(e.clientX, e.clientY);
+    stage.hoverPromotion(type);
+    canvas.style.cursor = type ? 'pointer' : 'default';
+    return;
+  }
+  if (e.buttons || !S) return;
   const piece = humanTurn() ? stage.pickPiece(e.clientX, e.clientY) : null;
-  canvas.style.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : 'default';
+  canvas.style.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom-in' : 'default';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
@@ -627,8 +692,10 @@ function applyControls() { stage.controls.enabled = settings.camera !== 'fixed';
 window.addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
-  if (ui.dialogOpen) return;
+  if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
+  if (ui.keys?.(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') {
+    if (S?.promo) return S.promo(null);
     if (S && S.mode === 'replay') return closeReplay();
     if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
     if (S && !ui.panelOpen) return openPause();
@@ -648,10 +715,11 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------- start ----------
 clock3d.visible = false;
+sheet.visible = false;
 stage.setPosition(new Position().board);
 drawSheet();
 stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu };
+window.__mc = { stage, ui, sheet, clock3d, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu };

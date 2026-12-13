@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { buildPieceGeometries, PIECE_HEIGHT, PIECE_RADIUS } from './pieces.js';
-import { BLACK, KNIGHT, PAWN } from '../engine/chess.js';
+import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
+import { BLACK, KNIGHT, BISHOP, ROOK, QUEEN } from '../engine/chess.js';
 
 export const sqToWorld = (sq, v = new THREE.Vector3()) => v.set((sq & 7) - 3.5, 0, (sq >> 4) - 3.5);
 export const worldToSq = (x, z) => {
@@ -14,6 +14,7 @@ export const worldToSq = (x, z) => {
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const BG = 0x060607;
+export const TABLE_Y = -0.3; // the board is 0.3 thick and its playing surface is y = 0
 
 function canvasTexture(w, h, draw, srgb = true) {
   const c = document.createElement('canvas');
@@ -24,87 +25,6 @@ function canvasTexture(w, h, draw, srgb = true) {
   t.anisotropy = 4;
   return t;
 }
-
-// Value-noise marble: soft veins over a base colour. Returns ImageData-sized RGB array.
-function marble(size, seed, base, vein, strength) {
-  const G = 16, grid = new Float32Array((G + 1) * (G + 1));
-  let s = seed;
-  const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < grid.length; i++) grid[i] = rand();
-  const noise = (x, y) => {
-    x = ((x % G) + G) % G; y = ((y % G) + G) % G;
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const g = (a, b) => grid[(b % G) * (G + 1) + (a % G)];
-    return (g(xi, yi) * (1 - u) + g(xi + 1, yi) * u) * (1 - v) + (g(xi, yi + 1) * (1 - u) + g(xi + 1, yi + 1) * u) * v;
-  };
-  const img = new ImageData(size, size);
-  const angle = rand() * Math.PI;
-  const ca = Math.cos(angle), sa = Math.sin(angle);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const nx = (x / size) * 4, ny = (y / size) * 4;
-      let f = 0, amp = 0.5, fr = 1;
-      for (let o = 0; o < 5; o++) { f += noise(nx * fr, ny * fr) * amp; amp *= 0.5; fr *= 2; }
-      const t = Math.abs(Math.sin((nx * ca + ny * sa) * 2.2 + f * 7));
-      const veinAmt = Math.pow(1 - t, 10) * strength + (f - 0.5) * 0.12;
-      const i = (y * size + x) * 4;
-      for (let c = 0; c < 3; c++) img.data[i + c] = Math.max(0, Math.min(255, base[c] + (vein[c] - base[c]) * veinAmt));
-      img.data[i + 3] = 255;
-    }
-  }
-  return img;
-}
-
-const BOARD_SHADER = {
-  name: 'GlossBoard',
-  uniforms: {
-    color: { value: null },
-    tDiffuse: { value: null },
-    textureMatrix: { value: new THREE.Matrix4() },
-    tSquares: { value: null },
-    uReflect: { value: new THREE.Vector2(0.55, 0.22) },
-    uHasRefl: { value: 1 },
-    uGlare: { value: 0.22 },
-  },
-  vertexShader: /* glsl */`
-    uniform mat4 textureMatrix;
-    varying vec4 vUvRefl;
-    varying vec2 vUv;
-    varying vec3 vWorld;
-    void main() {
-      vUv = uv;
-      vUvRefl = textureMatrix * vec4(position, 1.0);
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vWorld = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }`,
-  fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse;
-    uniform sampler2D tSquares;
-    uniform vec2 uReflect;
-    uniform float uHasRefl;
-    uniform float uGlare;
-    varying vec4 vUvRefl;
-    varying vec2 vUv;
-    varying vec3 vWorld;
-    void main() {
-      vec2 cell = floor(vUv * 8.0);
-      float isDark = 1.0 - mod(cell.x + cell.y, 2.0);
-      vec3 base = texture2D(tSquares, vUv).rgb;
-      vec3 refl = uHasRefl > 0.5 ? texture2DProj(tDiffuse, vUvRefl).rgb : vec3(0.0);
-      vec3 V = normalize(cameraPosition - vWorld);
-      float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
-      float k = mix(uReflect.y, uReflect.x, isDark) + fres * 0.3;
-      vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
-      float glare = exp(-14.0 * (1.0 - max(dot(R, normalize(vec3(0.0, 0.38, -1.0))), 0.0)))
-                  + 0.6 * exp(-30.0 * (1.0 - max(dot(R, normalize(vec3(-0.9, 0.5, 0.2))), 0.0)));
-      vec3 col = base * (1.0 - k * 0.45) + refl * k + vec3(glare) * uGlare * (0.25 + fres) * mix(0.5, 1.0, isDark);
-      gl_FragColor = vec4(col, 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-};
 
 export class Stage {
   constructor(canvas) {
@@ -132,14 +52,18 @@ export class Stage {
     this.listeners = [];
     this.orbiting = false;
 
-    this.buildEnvironment();
-    this.buildBoard();
     this.buildTable();
     this.buildOverlays();
     this.viewColor = 0;
     this.resize();
     this.setView(0, false);
     window.addEventListener('resize', () => this.resize());
+    // the marble set, its textures and the studio light load asynchronously; main.js awaits this
+    this.ready = loadAssets().then(async (a) => {
+      this.assets = a;
+      this.buildEnvironment(a.hdr);
+      await this.buildBoard(a.board);
+    });
     this.renderer.setAnimationLoop((t) => this.frame(t));
   }
 
@@ -147,108 +71,56 @@ export class Stage {
   onFrame(fn) { this.listeners.push(fn); }
 
   // ---------- environment & lighting ----------
-  buildEnvironment() {
-    const env = new THREE.Scene();
-    env.background = new THREE.Color(0x020203);
-    const geo = new THREE.PlaneGeometry(1, 1);
-    const panel = (w, h, pos, intensity, tint = 0xffffff) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(intensity), side: THREE.DoubleSide }));
-      m.scale.set(w, h, 1);
-      m.position.set(...pos);
-      m.lookAt(0, 0, 0);
-      env.add(m);
-    };
-    panel(9, 4, [0, 12, 1], 5); // top softbox
-    panel(2.2, 12, [-11, 5, 4], 3.2); // tall strip left
-    panel(2.2, 12, [11, 5, -2], 2.6); // tall strip right
-    panel(14, 3, [0, 4, -13], 1.4, 0xdfe6ff); // cool back fill
-    panel(10, 2, [0, 2, 13], 0.5); // faint front bounce
+  buildEnvironment(hdr) {
     const pm = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pm.fromScene(env, 0.03).texture;
+    this.scene.environment = pm.fromEquirectangular(hdr).texture;
     pm.dispose();
-    const key = new THREE.DirectionalLight(0xfff6ea, 1.7);
-    key.position.set(-4, 10, 6);
-    this.scene.add(key);
+    hdr.dispose();
+    // key light for real shadows (medium/high); the studio HDRI does the rest
+    this.key = new THREE.DirectionalLight(0xffffff, 1.25);
+    this.key.position.set(-4, 10, 6);
+    Object.assign(this.key.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, near: 2, far: 30 });
+    this.key.shadow.bias = -0.0004;
+    this.key.shadow.normalBias = 0.02;
+    this.key.shadow.radius = 4;
+    this.scene.add(this.key);
+    this.aimLight(this.viewColor === BLACK ? Math.PI : 0);
+  }
+
+  // The studio light turns with the seat, so black's side of the table gets the same look as white's.
+  aimLight(a) {
+    this.lightAngle = a;
+    if (!this.key) return;
+    this.scene.environmentRotation.y = a;
+    this.key.position.set(-4 * Math.cos(a) + 6 * Math.sin(a), 10, 4 * Math.sin(a) + 6 * Math.cos(a));
+    this.invalidate();
   }
 
   // ---------- board ----------
-  buildBoard() {
-    // squares texture: glossy black and white marble
-    const light = marble(256, 7, [212, 209, 203], [140, 137, 132], 0.55);
-    const dark = marble(256, 11, [14, 14, 16], [70, 70, 76], 0.5);
-    this.squaresTex = canvasTexture(1024, 1024, (ctx) => {
-      const tmp = document.createElement('canvas'); tmp.width = tmp.height = 256;
-      const tctx = tmp.getContext('2d');
-      let seed = 3;
-      const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-          const isDark = (row + col) % 2 === 1; // canvas row 0 = rank 8; a8 is light
-          tctx.putImageData(isDark ? dark : light, 0, 0);
-          ctx.save();
-          ctx.translate(col * 128 + 64, row * 128 + 64);
-          ctx.rotate(Math.floor(r() * 4) * Math.PI / 2);
-          ctx.drawImage(tmp, r() * 128, r() * 128, 128, 128, -64, -64, 128, 128);
-          ctx.restore();
-        }
-      }
-    });
-    this.boardMaterialPlain = new THREE.ShaderMaterial({
-      ...BOARD_SHADER,
-      uniforms: THREE.UniformsUtils.clone(BOARD_SHADER.uniforms),
-    });
-    this.boardMaterialPlain.uniforms.tSquares.value = this.squaresTex;
-    this.boardMaterialPlain.uniforms.uHasRefl.value = 0;
-    this.boardPlain = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), this.boardMaterialPlain);
-    this.boardPlain.rotation.x = -Math.PI / 2;
-    this.scene.add(this.boardPlain);
-
-    // frame with coordinates
-    const W = 9.5, half = W / 2;
-    const shape = new THREE.Shape();
-    const rr = 0.18;
-    shape.moveTo(-half + rr, -half);
-    shape.lineTo(half - rr, -half); shape.quadraticCurveTo(half, -half, half, -half + rr);
-    shape.lineTo(half, half - rr); shape.quadraticCurveTo(half, half, half - rr, half);
-    shape.lineTo(-half + rr, half); shape.quadraticCurveTo(-half, half, -half, half - rr);
-    shape.lineTo(-half, -half + rr); shape.quadraticCurveTo(-half, -half, -half + rr, -half);
-    const hole = new THREE.Path();
-    hole.moveTo(-4, -4); hole.lineTo(-4, 4); hole.lineTo(4, 4); hole.lineTo(4, -4); hole.lineTo(-4, -4);
-    shape.holes.push(hole);
-    const depth = 0.3;
-    const frameGeo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 6 });
-    frameGeo.translate(0, 0, -depth - 0.03 + 0.012);
-    frameGeo.rotateX(-Math.PI / 2);
+  async buildBoard(geo) {
+    this.board = new THREE.Mesh(geo);
+    this.board.receiveShadow = true;
+    this.scene.add(this.board);
+    // coordinates printed on the dark frame (white's side upright, black's side turned)
+    await document.fonts.load('600 64px "Cormorant Garamond"').catch(() => {});
+    const W = 9.6;
     const labels = canvasTexture(2048, 2048, (ctx, w) => {
-      const px = w / W; // pixels per unit
-      ctx.fillStyle = '#0c0c0e';
-      ctx.fillRect(0, 0, w, w);
-      ctx.strokeStyle = '#9b8a64';
-      ctx.lineWidth = 0.035 * px;
-      const inset = (half - 4 - 0.11) * px;
-      ctx.strokeRect(inset, inset, w - 2 * inset, w - 2 * inset);
-      ctx.fillStyle = '#b9b2a6';
-      ctx.font = `600 ${0.3 * px}px Georgia, 'Times New Roman', serif`;
+      const px = w / W, line = (W / 2 - 4.43) * px;
+      ctx.fillStyle = 'rgba(232,226,214,0.78)';
+      ctx.font = `600 ${0.3 * px}px "Cormorant Garamond", Georgia, serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const mid = (half + 4) / 2 * px; // distance from edge to the label line
+      const text = (t, x, y, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillText(t, 0, 0); ctx.restore(); };
       for (let i = 0; i < 8; i++) {
-        const c = (half - 4 + i + 0.5) * px;
-        const file = 'abcdefgh'[i], rank = String(8 - i);
-        ctx.fillText(file, c, w - (half - 4) * px / 2);
-        ctx.fillText(rank, (half - 4) * px / 2, c);
-        ctx.save(); ctx.translate(c, (half - 4) * px / 2); ctx.rotate(Math.PI); ctx.fillText(file, 0, 0); ctx.restore();
-        ctx.save(); ctx.translate(w - (half - 4) * px / 2, c); ctx.rotate(Math.PI); ctx.fillText(rank, 0, 0); ctx.restore();
+        const c = (W / 2 - 4 + i + 0.5) * px, file = 'abcdefgh'[i], rank = String(8 - i);
+        text(file, c, w - line, 0); text(rank, line, c, 0);
+        text(file, c, line, Math.PI); text(rank, w - line, c, Math.PI);
       }
-      void mid;
     });
-    labels.wrapS = labels.wrapT = THREE.ClampToEdgeWrapping;
-    labels.repeat.set(1 / W, 1 / W);
-    labels.offset.set(0.5, 0.5);
-    const lacquer = { roughness: 0.14, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06 };
-    this.frameTop = new THREE.MeshPhysicalMaterial({ ...lacquer, color: 0xffffff, map: labels });
-    this.frameSide = new THREE.MeshPhysicalMaterial({ ...lacquer, color: 0x0c0c0e });
-    this.frameMesh = new THREE.Mesh(frameGeo, [this.frameTop, this.frameSide]);
-    this.scene.add(this.frameMesh);
+    const lm = new THREE.MeshBasicMaterial({ map: labels, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    this.labels = new THREE.Mesh(new THREE.PlaneGeometry(W, W).rotateX(-Math.PI / 2), lm);
+    this.labels.position.y = 0.001;
+    this.labels.renderOrder = 1;
+    this.scene.add(this.labels);
   }
 
   buildTable() {
@@ -264,11 +136,12 @@ export class Stage {
     });
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(10, 10);
-    const table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
-      new THREE.MeshStandardMaterial({ color: 0x9a9aa2, map: tex, roughness: 0.42, metalness: 0.0, envMapIntensity: 0.6 }));
-    table.rotation.x = -Math.PI / 2;
-    table.position.y = -0.33;
-    this.scene.add(table);
+    this.table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
+      new THREE.MeshStandardMaterial({ color: 0x6a6a70, map: tex, roughness: 0.45, metalness: 0.0, envMapIntensity: 0.35 }));
+    this.table.rotation.x = -Math.PI / 2;
+    this.table.position.y = TABLE_Y;
+    this.table.receiveShadow = true;
+    this.scene.add(this.table);
     this.shadowTex = canvasTexture(128, 128, (ctx, w) => {
       const g = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
       g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(0.45, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -278,7 +151,7 @@ export class Stage {
     this.shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   }
 
-  // A soft blob shadow mesh (cheap stand-in for real shadows).
+  // A soft blob shadow mesh: contact shadow under pieces and props.
   blobShadow(w, d = w) {
     const m = new THREE.Mesh(this.shadowGeo, this.shadowMat);
     m.scale.set(w, 1, d);
@@ -287,31 +160,82 @@ export class Stage {
   }
 
   // ---------- quality ----------
-  setQuality(q) {
+  // 0 low: no mirror, no shadows, 1k textures · 1 medium: half-res mirror, soft shadows · 2 high: full-res MSAA mirror, 2k shadows
+  async setQuality(q) {
     this.quality = q;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][q]));
-    const physical = q > 0;
-    const mk = (color, rough) => physical
-      ? new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04 })
-      : new THREE.MeshStandardMaterial({ color, roughness: rough * 0.7, metalness: 0 });
-    this.matWhite?.dispose(); this.matBlack?.dispose();
-    this.matWhite = mk(0xf3f0ea, 0.13);
-    this.matBlack = mk(0x0a0a0b, 0.16);
-    this.matWhite.envMapIntensity = 1.35;
-    const geos = buildPieceGeometries(q);
-    if (this.geos) Object.values(this.geos).forEach((g) => g.dispose());
-    this.geos = geos;
-    for (const g of [...this.pieces.values(), ...this.captured]) this.dressPiece(g);
-    // mirror reflections only from medium up
+    const r = this.renderer;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][q]));
+    r.shadowMap.enabled = q > 0;
+    this.key.castShadow = q > 0;
+    this.key.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024);
+    this.key.shadow.map?.dispose();
+    this.key.shadow.map = null;
     if (this.reflector) { this.scene.remove(this.reflector); this.reflector.dispose(); this.reflector = null; }
-    if (q > 0) {
-      this.reflector = new Reflector(new THREE.PlaneGeometry(8, 8), { shader: BOARD_SHADER, multisample: q > 1 ? 4 : 0, textureWidth: 512, textureHeight: 512 });
-      this.reflector.material.uniforms.tSquares.value = this.squaresTex;
-      this.reflector.rotation.x = -Math.PI / 2;
-      this.scene.add(this.reflector);
+    if (q > 0) this.reflector = this.makeReflector(q);
+    const size = q === 0 ? 1024 : 2048;
+    this.texCache ??= {};
+    for (const k of Object.keys(this.texCache)) {
+      if (+k !== size) { this.texCache[k].then((t) => Object.values(t).forEach((x) => x.dispose())); delete this.texCache[k]; }
     }
-    this.boardPlain.visible = q === 0;
+    const tex = await (this.texCache[size] ??= makeTextures(this.assets.images, size));
+    if (this.quality !== q) return; // a newer call took over
+    const old = this.mats;
+    this.mats = this.makeMaterials(tex, q);
+    this.board.material = this.mats.board;
+    for (const g of [...this.pieces.values(), ...this.captured]) this.dressPiece(g);
+    if (old) Object.values(old).forEach((m) => m.dispose());
+    this.shadowMat.opacity = q > 0 ? 0.5 : 0.85; // real shadows take over from medium up
+    // shadows on/off changes every lit material's shader
+    this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
     this.resize();
+  }
+
+  // An invisible mirror that renders the reflected scene; the board material blends it in.
+  makeReflector(q) {
+    const rf = new Reflector(new THREE.PlaneGeometry(9.6, 9.6), { multisample: q > 1 ? 4 : 0, textureWidth: 512, textureHeight: 512 });
+    rf.rotation.x = -Math.PI / 2;
+    rf.material.colorWrite = false;
+    rf.material.depthWrite = false;
+    rf.renderOrder = -1; // must render (and update its image) before the board samples it
+    this.reflMatrix ??= new THREE.Matrix4();
+    const inv = new THREE.Matrix4(), base = rf.onBeforeRender;
+    rf.onBeforeRender = (...args) => {
+      base.apply(rf, args);
+      this.reflMatrix.copy(rf.material.uniforms.textureMatrix.value).multiply(inv.copy(rf.matrixWorld).invert());
+    };
+    this.scene.add(rf);
+    return rf;
+  }
+
+  makeMaterials(tex, q) {
+    const mk = (name, extra = {}) => {
+      const p = {
+        map: tex[name + '_diff'], normalMap: tex[name + '_nor_gl'], normalScale: new THREE.Vector2(1, -1),
+        aoMap: tex[name + '_arm'], roughnessMap: tex[name + '_arm'], metalness: 0, ...extra,
+      };
+      return q > 0
+        ? new THREE.MeshPhysicalMaterial({ ...p, clearcoat: 1, clearcoatRoughness: 0.05 })
+        : new THREE.MeshStandardMaterial({ ...p, roughness: 0.55 });
+    };
+    // light squares a touch darker than the white pieces, so the pieces stand out
+    const board = mk('board', { color: new THREE.Color(0.8, 0.8, 0.8) });
+    if (this.reflector) {
+      const tReflect = this.reflector.getRenderTarget().texture, reflMatrix = this.reflMatrix;
+      board.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, { tReflect: { value: tReflect }, reflMatrix: { value: reflMatrix } });
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nuniform mat4 reflMatrix;\nvarying vec4 vReflUv;\nvarying float vUp;')
+          .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvReflUv = reflMatrix * modelMatrix * vec4(transformed, 1.0);\nvUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform sampler2D tReflect;\nvarying vec4 vReflUv;\nvarying float vUp;')
+          .replace('#include <opaque_fragment>', `
+            // planar mirror on the polished top: strong on dark marble, faint on light
+            float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            outgoingLight += texture2DProj(tReflect, vReflUv).rgb * 0.32 * mix(1.0, 0.3, lum) * smoothstep(0.9, 0.99, vUp);
+            #include <opaque_fragment>`);
+      };
+    }
+    return { white: mk('pieces_white'), black: mk('pieces_black'), board };
   }
 
   resize() {
@@ -337,11 +261,10 @@ export class Stage {
   makePiece(p) {
     const g = new THREE.Group();
     g.userData.piece = p;
-    const type = p & 7;
     const mesh = new THREE.Mesh();
+    mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
-    const r = PIECE_RADIUS[type];
-    const shadow = this.blobShadow(r * 3.1);
+    const shadow = this.blobShadow(1);
     shadow.position.y = 0.004;
     g.add(shadow);
     g.userData.mesh = mesh; g.userData.shadow = shadow;
@@ -353,17 +276,19 @@ export class Stage {
   dressPiece(g) {
     const p = g.userData.piece, type = p & 7, black = p & BLACK;
     const mesh = g.userData.mesh;
-    mesh.geometry = this.geos[type];
-    mesh.material = black ? this.matBlack : this.matWhite;
-    // knights look sideways so their profile is visible from the players' seats
-    // (the head model faces +x; white knights look to their left, slightly toward the opponent)
-    mesh.rotation.y = type === KNIGHT ? (black ? -0.35 : Math.PI - 0.35) : 0;
+    mesh.geometry = this.assets.geometries[type];
+    mesh.material = black ? this.mats.black : this.mats.white;
+    // the model faces each piece towards the opponent; knights are turned a little so their
+    // profile shows from the players' seats
+    mesh.rotation.y = (black ? 0 : Math.PI) + (type === KNIGHT ? (black ? -0.6 : 0.6) : 0);
+    g.userData.shadow.scale.setScalar(PIECE_RADIUS[type] * 2.7);
     this.invalidate();
   }
 
   // Place all pieces without animation. capturedList: piece codes in capture order.
   setPosition(board, capturedList = []) {
     this.cancelTweens();
+    this.hidePromotion();
     for (const g of [...this.pieces.values(), ...this.captured]) this.scene.remove(g);
     this.pieces.clear();
     this.captured = [];
@@ -392,7 +317,7 @@ export class Stage {
     // black pieces line up from white's end; white pieces from black's end. The outer column always
     // starts at the front, away from the clock and the score sheet at the back corners.
     const z = col === 1 ? 3.45 - row * 0.8 : (black ? 3.45 - row * 0.8 : -3.45 + row * 0.8);
-    return new THREE.Vector3(x, -0.33, z);
+    return new THREE.Vector3(x, TABLE_Y, z);
   }
 
   // ---------- animation ----------
@@ -419,8 +344,7 @@ export class Stage {
       const lift = Math.sin(Math.PI * e) * arc;
       g.position.y += lift;
       shadow.position.y = baseY - g.position.y + 0.004;
-      shadow.material.opacity = 0.85;
-      shadow.scale.setScalar(PIECE_RADIUS[g.userData.piece & 7] * 3.1 * (1 + lift * 0.35));
+      shadow.scale.setScalar(PIECE_RADIUS[g.userData.piece & 7] * 2.7 * (1 + lift * 0.35));
     });
   }
 
@@ -467,25 +391,82 @@ export class Stage {
     mesh.scale.set(1, 1, 1);
   }
 
-  // The defeated king tips over, preferably towards its own side or onto a free neighbour square.
+  // The defeated king tips over onto a free neighbouring square (straight or diagonal), never off the board.
+  // If it is boxed in, it only leans.
   topple(sq) {
     const g = this.pieces.get(sq);
     if (!g) return Promise.resolve();
     const mesh = g.userData.mesh, R = PIECE_RADIUS[g.userData.piece & 7];
-    const home = g.userData.piece & BLACK ? -16 : 16; // towards its own back rank (0x88 row step)
-    const steps = [home, -1, 1, -home];
-    const free = (d) => { const t = sq + d; return (t & 0x88) || !this.pieces.has(t); };
-    const step = steps.find(free) ?? home;
-    // rotate the whole piece so that its local -x axis points along the chosen direction
-    g.rotation.y = Math.atan2(step === 16 ? 1 : step === -16 ? -1 : 0, -(step === 1 ? 1 : step === -1 ? -1 : 0));
-    const dir = 1, max = 1.66;
+    const f = sq & 7, r = sq >> 4, home = g.userData.piece & BLACK ? -1 : 1;
+    const off = (ff, rr) => ff < 0 || ff > 7 || rr < 0 || rr > 7;
+    const busy = (ff, rr) => off(ff, rr) || this.pieces.has(rr * 16 + ff);
+    let best = null;
+    // first match wins on ties: towards its own side, sideways, then diagonals
+    for (const [df, dr] of [[0, home], [-1, 0], [1, 0], [-1, home], [1, home], [-1, -home], [1, -home], [0, -home]]) {
+      const score = (off(f + df, r + dr) ? -10 : 0) + (busy(f + df, r + dr) ? 0 : 4) + (busy(f + 2 * df, r + 2 * dr) ? 0 : 1);
+      if (!best || score > best.score) best = { df, dr, score };
+    }
+    const max = best.score >= 4 ? 1.66 : 0.3;
+    // the group's local -x axis points along the fall direction; the tilt is applied after the piece's own turn
+    g.rotation.y = Math.atan2(best.dr, -best.df);
+    mesh.rotation.order = 'ZYX';
     return this.tween(850, (t) => {
-      const th = dir * max * Math.min(1, t * t * 1.15) - dir * Math.sin(Math.max(0, t - 0.87) / 0.13 * Math.PI) * 0.06;
+      const th = max * Math.min(1, t * t * 1.15) - Math.sin(Math.max(0, t - 0.87) / 0.13 * Math.PI) * 0.06 * (max / 1.66);
       mesh.rotation.z = th;
       // rotate about the rim of the base, so it rolls over its edge instead of sinking into the board
-      const p = -dir * R;
-      mesh.position.set(p - p * Math.cos(th), -p * Math.sin(th), 0);
+      mesh.position.set(-R + R * Math.cos(th), R * Math.sin(th), 0);
     });
+  }
+
+  // ---------- promotion choice: the four pieces float above the pawn ----------
+  showPromotion(sq, color) {
+    this.hidePromotion();
+    const group = new THREE.Group();
+    const at = sqToWorld(sq);
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize();
+    // a little towards the viewer, so a row over the far rank doesn't crowd the top of the screen
+    const toViewer = new THREE.Vector3().subVectors(this.camera.position, at).setY(0).normalize();
+    [QUEEN, ROOK, BISHOP, KNIGHT].forEach((type, i) => {
+      const m = new THREE.Mesh(this.assets.geometries[type], color ? this.mats.black : this.mats.white);
+      m.userData.type = type;
+      m.userData.base = at.clone().addScaledVector(right, (i - 1.5) * 0.92).addScaledVector(toViewer, 0.8).setY(1.35);
+      m.position.copy(m.userData.base);
+      m.rotation.y = Math.atan2(this.camera.position.x - m.position.x, this.camera.position.z - m.position.z) + (type === KNIGHT ? -0.9 : 0);
+      group.add(m);
+    });
+    const glow = new THREE.Mesh(this.overlayGeo, this.overlayMat('glow', 0xf3e2b8, 0.5));
+    glow.scale.setScalar(4.2);
+    glow.position.copy(at).setY(0.008);
+    group.add(glow);
+    this.promo = { group, hover: null, t0: performance.now() };
+    this.scene.add(group);
+    this.invalidate();
+  }
+
+  promotionAt(clientX, clientY) {
+    if (!this.promo) return null;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
+    const hit = ray.intersectObjects(this.promo.group.children.filter((m) => m.userData.type), false)[0];
+    return hit ? hit.object.userData.type : null;
+  }
+
+  hoverPromotion(type) {
+    if (this.promo && this.promo.hover !== type) { this.promo.hover = type; this.invalidate(); }
+  }
+
+  hidePromotion() {
+    if (!this.promo) return;
+    this.scene.remove(this.promo.group);
+    this.promo = null;
+    this.invalidate();
+  }
+
+  // Generic picking for props (e.g. the score sheet).
+  hits(clientX, clientY, objects) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
+    return ray.intersectObjects(objects, false).length > 0;
   }
 
   // Dragging: piece follows the pointer, lifted.
@@ -561,7 +542,7 @@ export class Stage {
 
   // ---------- camera ----------
   // Default seat for a colour; distance adapts to the window's aspect ratio.
-  fitFactor() { return Math.max(1, 1.72 / this.camera.aspect); }
+  fitFactor() { return Math.max(1, 1.8 / this.camera.aspect); } // keeps clock and sheet in frame on 16:10 and 4:3 too
 
   seat(color) {
     // ~52° above the table: dramatic enough to show the gloss, steep enough that back-rank pieces don't hide the ones behind
@@ -575,10 +556,13 @@ export class Stage {
     const s = this.seat(color);
     const off = new THREE.Vector3().subVectors(this.camera.position, this.controls.target);
     const cur = new THREE.Spherical().setFromVector3(off);
+    const l0 = this.lightAngle || 0, dl = Math.atan2(Math.sin(s.theta - l0), Math.cos(s.theta - l0));
+    const target = this.target.clone().multiplyScalar(color === BLACK ? -1 : 1); // aim a bit towards the seat's own side
     if (!animate || cur.radius < 0.1) {
-      this.camera.position.setFromSpherical(new THREE.Spherical(s.dist, s.phi, s.theta)).add(this.target);
-      this.controls.target.copy(this.target);
-      this.camera.lookAt(this.target);
+      this.aimLight(s.theta);
+      this.camera.position.setFromSpherical(new THREE.Spherical(s.dist, s.phi, s.theta)).add(target);
+      this.controls.target.copy(target);
+      this.camera.lookAt(target);
       this.controls.update();
       this.invalidate();
       return Promise.resolve();
@@ -590,9 +574,10 @@ export class Stage {
     return this.tween(dur, (t) => {
       const e = ease(t);
       const sph = new THREE.Spherical(start.r + (s.dist - start.r) * e, start.phi + (s.phi - start.phi) * e, start.theta + dTheta * e);
-      this.controls.target.lerpVectors(tgt0, this.target, e);
+      this.controls.target.lerpVectors(tgt0, target, e);
       this.camera.position.setFromSpherical(sph).add(this.controls.target);
       this.camera.lookAt(this.controls.target);
+      this.aimLight(l0 + dl * e);
     });
   }
 
@@ -637,6 +622,16 @@ export class Stage {
       this.dirty = true;
     }
     for (const fn of this.listeners) fn(now, dt);
+    if (this.promo) {
+      const k = (now - this.promo.t0) / 1000;
+      this.promo.group.children.forEach((m, i) => {
+        if (!m.userData.type) return;
+        const on = this.promo.hover === m.userData.type;
+        m.position.copy(m.userData.base).y += Math.sin(k * 2.2 + i * 0.9) * 0.06 + (on ? 0.18 : 0) + Math.min(0, (k - 0.35) * 3);
+        m.scale.setScalar(on ? 1.06 : 0.86);
+      });
+      this.dirty = true;
+    }
     if (this.tweens.length) {
       const t = this.tweens;
       this.tweens = [];
@@ -648,7 +643,7 @@ export class Stage {
       this.dirty = true;
     }
     if (this.controls.enabled && this.controls.update()) this.dirty = true;
-    if (!this.dirty) return;
+    if (!this.dirty || this.covered?.()) return; // nothing new, or hidden behind a full-screen page
     this.dirty = false;
     const t0 = performance.now();
     this.renderer.render(this.scene, this.camera);
