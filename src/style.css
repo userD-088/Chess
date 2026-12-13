@@ -95,6 +95,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; }
 .opt.on { color: var(--ivory) !important; border-bottom-color: var(--ivory) !important; }
 .choice.levels { justify-content: space-between; gap: 4px 0; max-width: 420px; }
 .choice.levels .opt { font: 500 25px/1 var(--serif) !important; width: 30px; justify-content: center; }
+.choice.tc { column-gap: 14px; } /* "Off" is long in es/fr/pl/pt: keep the row on one line */
 .choice.tc .opt { font-variant-numeric: tabular-nums; }
 .disc { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--hair2); flex: none; }
 .disc.white { background: var(--ivory); }
