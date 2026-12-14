@@ -1176,6 +1176,7 @@ function applyControls() { stage.controls.enabled = settings.camera !== 'fixed';
 window.addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
+  if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return; // typing a FEN or number: Ctrl+Z, A, arrows stay in the field
   if (arranging) { if (e.key === 'Escape') endArrange(); return; }
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
   if (reading) {
