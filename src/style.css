@@ -236,9 +236,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .turn:hover { color: #fff !important; }
 .turn:disabled { opacity: 0.15; }
 
-/* ---------- archive: a filing drawer ---------- */
-.archive { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fade 0.3s; background: radial-gradient(ellipse 60% 55% at 36% 78%, rgba(92, 58, 30, 0.22), transparent 70%), #070708; }
-.archive-head { display: flex; align-items: flex-end; gap: 48px; padding: 7vh 6vw 22px; border-bottom: 1px solid var(--hair); }
+/* ---------- archive: a filing cabinet per year, the desk, a wastebasket ---------- */
+.archive { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fade 0.3s; background: radial-gradient(ellipse 60% 55% at 50% 70%, rgba(92, 58, 30, 0.16), transparent 70%), #070708; }
+.archive-head { display: flex; align-items: flex-end; gap: 48px; padding: 4.5vh 4vw 18px; border-bottom: 1px solid var(--hair); }
+.archive-head .title { font-size: clamp(36px, 3.6vw, 52px); }
 .tabs { display: flex; align-items: center; gap: 48px; margin-left: auto; padding-bottom: 10px; }
 .tablist { display: flex; gap: 28px; }
 .tab {
@@ -248,80 +249,131 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .tab:hover { color: var(--ivory) !important; }
 .tab.on { color: var(--ivory) !important; border-bottom-color: var(--ivory) !important; }
 .tab sup { font-size: 9px; margin-left: 5px; letter-spacing: 0; color: var(--dim); }
-
 .archive-body { flex: 1; min-height: 0; display: flex; }
 .empty { font: italic 500 24px/1.4 var(--serif); color: var(--muted); max-width: 360px; }
-/* the drawer: a 3D box seen from above the front; folders stand in it (world units are px at --k = 1) */
-.cabinet { position: relative; flex: 1; overflow: hidden; perspective: 1800px; perspective-origin: 50% 22%; pointer-events: auto; }
-.dw { --wood: url(/models/textures/table_diff.jpg) 0 0 / 360px; position: absolute; left: 50%; bottom: 10%; width: 0; height: 0; transform-style: preserve-3d; transform: scale3d(var(--k, 1), var(--k, 1), var(--k, 1)) rotateX(-30deg); }
-.dw > div { position: absolute; bottom: 0; }
-.dw-floor { left: -345px; width: 690px; height: 700px; transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(6, 4, 2, 0.62)), var(--wood); }
-.dw-wall { height: 130px; box-shadow: inset 0 2px 0 rgba(255, 225, 190, 0.1); }
-.dw-wall.back { left: -345px; width: 690px; transform: translateZ(-700px); background: linear-gradient(rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.86)), var(--wood); }
-.dw-wall.left { left: -345px; width: 700px; transform-origin: 0 100%; transform: rotateY(90deg); background: linear-gradient(to right, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.9)), var(--wood); }
-.dw-wall.right { left: -355px; width: 700px; transform-origin: 100% 100%; transform: rotateY(-90deg); background: linear-gradient(to left, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.92)), var(--wood); }
-.dw-front {
-  left: -369px; bottom: -16px !important; width: 738px; height: 166px; transform: translateZ(18px);
-  background: linear-gradient(rgba(24, 13, 7, 0.3), rgba(10, 5, 3, 0.55)), var(--wood); box-shadow: inset 0 2px 0 rgba(255, 228, 196, 0.25);
+
+/* the cabinets: walnut fronts, a card-catalogue drawer per month with a brass label holder and pull */
+.cab { --wood: url(/models/textures/table_diff.jpg) 0 0 / 300px; flex: none; width: 214px; display: flex; flex-direction: column; padding: 0 22px 0 4vw; box-sizing: content-box; }
+.cab-years { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 26px 4px 18px 0; }
+.cab-year {
+  position: relative; flex: none; padding: 38px 9px 10px; border-radius: 3px;
+  background: linear-gradient(rgba(26, 14, 7, 0.5), rgba(8, 4, 2, 0.72)), var(--wood);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 196, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 18px 26px -14px rgba(0, 0, 0, 0.9);
 }
-/* the front board's top edge, a plane of its own (nesting 3D inside the front drops parts of it in Chromium) */
-.dw-rim { left: -369px; bottom: 150px !important; width: 738px; height: 18px; transform-origin: 50% 100%; transform: translateZ(18px) rotateX(90deg); background: linear-gradient(rgba(255, 220, 180, 0.1), rgba(0, 0, 0, 0.15)), var(--wood); }
-.dw-label {
-  position: absolute; left: 50%; top: 30px; transform: translateX(-50%); padding: 7px 30px 6px; white-space: nowrap;
-  background: linear-gradient(#f1e9d8, #e2d7c0); color: #2b211a; font: 500 12px var(--sans); letter-spacing: 0.34em; text-transform: uppercase;
-  border: 3px solid #a7834a; border-radius: 2px; box-shadow: inset 0 0 0 1px #6e5228, 0 0 0 1px #d8bc84, 0 3px 6px rgba(0, 0, 0, 0.6);
+.cab-plate {
+  position: absolute; top: 9px; left: 50%; transform: translateX(-50%); padding: 2px 16px 1px; border-radius: 2px;
+  font: 600 14px/1.25 var(--serif); letter-spacing: 0.18em; color: #2f2210;
+  background: linear-gradient(180deg, #ecd398, #b48c4a 55%, #8f6a32); box-shadow: inset 0 1px 0 rgba(255, 246, 214, 0.7), 0 1px 2px rgba(0, 0, 0, 0.7);
 }
-.dw-pull {
-  position: absolute; left: 50%; top: 80px; width: 156px; height: 36px; transform: translateX(-50%); border-radius: 0 0 78px 78px / 0 0 36px 36px;
-  background: linear-gradient(180deg, #e2c487, #a17d41 46%, #5d4322); box-shadow: 0 8px 12px rgba(0, 0, 0, 0.65), inset 0 2px 1px rgba(255, 244, 214, 0.55), inset 0 -3px 4px rgba(0, 0, 0, 0.35);
+.cab-drawers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.drawer {
+  position: relative; height: 50px; display: flex !important; flex-direction: column; align-items: center; padding: 8px 0 0 !important; border-radius: 2px !important;
+  background: linear-gradient(rgba(44, 24, 12, 0.3), rgba(14, 7, 3, 0.5)), var(--wood) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 228, 196, 0.24), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 2px 3px rgba(0, 0, 0, 0.7);
+  transition: transform 0.25s var(--ease), filter 0.2s, box-shadow 0.25s;
 }
-.files { transform-style: preserve-3d; transform: translateZ(-300px); }
-/* a manila folder: back leaf with the tab, a slightly lower front leaf; --shade darkens it with depth */
-.file {
-  position: absolute; left: -320px; bottom: 0; width: 640px; height: 230px; transform-origin: 50% 100%; transform-style: preserve-3d;
-  --leaf: linear-gradient(rgba(14, 9, 5, var(--shade)), rgba(14, 9, 5, var(--shade)));
-  background: var(--leaf), linear-gradient(180deg, #d6bf95, #b99d70); border-radius: 4px 4px 0 0;
-  transition: transform 0.55s var(--ease), opacity 0.35s; cursor: url(./cursors/point.svg) 4 3, pointer;
+.drawer-label {
+  min-width: 46px; box-sizing: border-box; padding: 2px 4px 1px; text-align: center; white-space: nowrap;
+  font: 500 9.5px/1.35 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #2b211a;
+  background: #eee5d0; border: 1.5px solid #a7834a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
-.file-front {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 205px; transform-origin: 50% 100%; transform: translateZ(5px);
-  background: var(--leaf), linear-gradient(180deg, #ccb48a, #a98d61); border-radius: 2px 2px 0 0; box-shadow: inset 0 1px 0 rgba(255, 246, 225, 0.35);
-  transition: transform 0.55s var(--ease);
+.drawer-label b { margin-left: 4px; font-weight: 600; letter-spacing: 0; color: #8a2d22; }
+.drawer-pull {
+  width: 24px; height: 7px; margin-top: 7px; border-radius: 0 0 12px 12px;
+  background: linear-gradient(#e6c98c, #9a7639 60%, #5d4322); box-shadow: 0 3px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 244, 214, 0.6);
 }
-.file.chosen .file-front { transform: translateZ(5px) rotateX(-9deg); }
-.file-tab {
-  position: absolute; bottom: 100%; left: calc(2% + var(--tab) * 71%); width: 25%; height: 42px; box-sizing: border-box; padding: 5px 12px 0;
-  display: grid; grid-template-columns: 1fr auto; align-content: start; column-gap: 8px; color: #2c2118;
-  background: var(--leaf), linear-gradient(180deg, #ddc8a0, #d6bf95); border-radius: 7px 7px 0 0;
+.drawer:hover:not(:disabled) { filter: brightness(1.2); }
+.drawer.on { z-index: 1; filter: brightness(1.3); transform: scale(1.08); box-shadow: inset 0 1px 0 rgba(255, 228, 196, 0.3), 0 10px 16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(236, 230, 218, 0.55); }
+.drawer.on .drawer-label { background: #fff8e8; }
+.drawer.empty { filter: brightness(0.55) saturate(0.6); }
+.drawer.empty .drawer-label { color: #6a5c4c; }
+
+/* the wastebasket: crumpled sheets show over the rim while it holds games */
+.basket { display: flex !important; align-items: center; gap: 14px; margin: 6px 0 22px !important; padding: 6px 0 !important; color: var(--muted) !important; transition: color 0.2s; }
+.basket-art { width: 56px; height: 56px; flex: none; transition: transform 0.3s var(--ease); }
+.basket-art svg { display: block; width: 100%; height: 100%; }
+.basket .balls { opacity: 0; transition: opacity 0.3s; }
+.basket.full .balls { opacity: 1; }
+.basket-label { font: 500 11px/1.4 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; }
+.basket-label b { margin-left: 8px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.basket:hover, .basket.on { color: var(--ivory) !important; }
+.basket.on .basket-label { border-bottom: 1px solid var(--ivory); }
+.basket.over { color: var(--red) !important; }
+.basket.over .basket-art { transform: scale(1.18) rotate(-5deg); }
+.basket.gulp .basket-art { animation: gulp 0.45s var(--ease); }
+@keyframes gulp { 35% { transform: scale(1.14, 0.88); } 70% { transform: scale(0.96, 1.05); } }
+
+/* the desk: a leather pad; a manila folder per day with the games' sheets laid out in it */
+.desk {
+  flex: 1; min-width: 0; overflow-y: auto; margin: 18px 0; padding: 22px 2.6vw 40px; border-radius: 4px;
+  background: radial-gradient(ellipse 90% 70% at 40% 15%, #1f2f25, #101912 75%);
+  box-shadow: inset 0 0 0 1px rgba(214, 180, 120, 0.22), inset 0 0 0 5px #0d140f, inset 0 0 0 6px rgba(214, 180, 120, 0.12), inset 0 0 70px rgba(0, 0, 0, 0.6);
 }
-.file-date { font: 700 19px/1 var(--hand); }
-.file-tab b { font: 500 16px/1.1 var(--serif); }
-.file.live .file-tab b { color: #a3271e; letter-spacing: 0.1em; }
-.file-who { grid-column: 1 / -1; font: 500 9px/1.6 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.file.divider { height: 246px; background: var(--leaf), linear-gradient(180deg, #5b201b, #3b1310); cursor: inherit; }
-.file.divider .file-tab {
-  left: 2%; width: 25%; padding: 8px 14px 0; display: block; font: italic 500 20px/1 var(--serif); color: #ead7ae;
-  background: var(--leaf), linear-gradient(180deg, #66251f, #5b201b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.desk-head { display: flex; align-items: baseline; gap: 20px; }
+.desk-head h2 { margin: 0; font: italic 500 34px/1.1 var(--serif); }
+.desk-count { font: 500 10.5px var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
+.desk-head .link { margin-left: auto; }
+.desk > .empty { margin-top: 40px; }
+/* days sit side by side while they are short; a busy day takes a row and its sheets wrap */
+.days { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 26px; }
+.day {
+  position: relative; flex: 0 1 auto; min-width: 0; margin-top: 46px; padding: 18px; border-radius: 0 4px 4px 4px;
+  background: linear-gradient(180deg, #d4bc91, #bda477); box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 246, 225, 0.45);
 }
-.file .ribbon {
-  position: absolute; right: 34px; top: -22px; width: 16px; height: 64px; background: var(--ox); transform: translateZ(1px);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+.day-tab {
+  position: absolute; bottom: 100%; left: 0; padding: 7px 18px 2px; border-radius: 7px 7px 0 0; white-space: nowrap;
+  background: #d4bc91; font: 700 19px/1.1 var(--hand); color: #2c2118;
 }
-/* the chosen game's sheet, pulled up between the leaves, the final position clipped to its top edge */
-.pulled { position: absolute; left: calc(50% - 145px); bottom: 24px; width: 290px; transform: translateZ(2.5px); animation: pull 0.7s var(--ease) both; cursor: url(./cursors/zoom.svg) 12 12, zoom-in; }
-@keyframes pull { from { transform: translateZ(2.5px) translateY(80%); } }
-.pulled > canvas { display: block; width: 100%; height: auto; background: #f4f0e6; box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.45); }
-.pulled .photo { position: absolute; top: 9px; right: 20px; width: 37%; padding: 6px 6px 20px; background: #f8f5ee; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); transform: rotate(2.5deg); transform-origin: 30% 0; }
-.photo canvas { display: block; width: 100%; height: auto; }
+.day-tab b { margin-left: 12px; font: 500 14px var(--serif); color: #74603f; }
+.day-cards { display: flex; flex-wrap: wrap; gap: 16px; }
+.desk.trash .day { background: linear-gradient(180deg, #9d978b, #85806f); }
+.desk.trash .day-tab { background: #9d978b; }
+
+/* a game: its score sheet with the final position clipped on */
+.card {
+  position: relative; width: 268px; display: flex; gap: 14px; padding: 14px 12px 11px; box-sizing: border-box; color: #2b2520;
+  background: repeating-linear-gradient(transparent 0 17px, rgba(60, 90, 140, 0.14) 17px 18px) 0 7px, #f4f0e6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--tilt, 0deg)); transition: transform 0.2s var(--ease), box-shadow 0.2s, opacity 0.2s;
+  cursor: url(./cursors/point.svg) 4 3, pointer;
+}
+.card:nth-child(3n + 1) { --tilt: -0.5deg; }
+.card:nth-child(4n + 2) { --tilt: 0.4deg; }
+.card:hover { transform: translateY(-3px) rotate(var(--tilt, 0deg)); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 16px 24px -10px rgba(0, 0, 0, 0.7); }
+.card.sel { outline: 2px solid #1d1a17; outline-offset: 3px; }
+.card.sel::after {
+  content: ''; position: absolute; top: -12px; right: -12px; width: 22px; height: 22px; border-radius: 50%;
+  background: #1d1a17 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f0e6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.desk.dragging .card.sel { opacity: 0.5; }
+.desk.trash .card { filter: grayscale(0.6); }
+.card-photo { position: relative; flex: none; align-self: flex-start; width: 84px; padding: 5px 5px 13px; background: #fbf9f3; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); transform: rotate(-2.5deg); }
+.card-photo canvas { display: block; width: 100%; height: auto; }
+.card .clip { top: -9px; left: 22px; right: auto; width: 12px; height: 38px; }
+.card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.card-time { font: 700 16px/1 var(--hand); color: #8a7a63; }
+.card-who { font: 500 15.5px/1.15 var(--serif); color: #1d1a17; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-info { font: 500 9px/1.5 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: #6d6458; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-result { margin-top: auto; font: 700 20px/1 var(--hand); color: #1d1a17; }
+.card.live .card-result { color: var(--ox); }
+.card .ribbon { position: absolute; right: 16px; top: -5px; width: 11px; height: 38px; background: var(--ox); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 .clip { position: absolute; top: -14px; right: 76px; width: 20px; height: 60px; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35)); }
 .clip svg { display: block; width: 100%; height: 100%; }
-.file-side { width: 340px; flex: none; align-self: center; padding: 0 5vw 4vh 0; box-sizing: content-box; }
-.file-side .title { font-size: 34px; margin: 10px 0 22px; }
+
+/* the side: the chosen game, or what to do with several */
+.file-side { width: 300px; flex: none; overflow-y: auto; padding: 30px 4vw 30px 2.4vw; box-sizing: content-box; }
+.file-side .title { font-size: 30px; margin: 10px 0 20px; }
+.side-photo { width: min(210px, 24vh); padding: 8px 8px 26px; margin: 0 0 24px 4px; background: #f8f5ee; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); transform: rotate(-1.5deg); }
+.side-photo canvas { display: block; width: 100%; height: auto; }
+.side-hint { margin: 18px 0 0; font: 400 13px/1.75 var(--sans); color: var(--muted); white-space: pre-line; }
 .meta { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 0 0 26px; font: 400 13.5px/1.4 var(--sans); }
 .meta dt { font: 500 10.5px/1.9 var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
 .meta dd { margin: 0; color: var(--ivory); }
-.file-hint { margin: 30px 0 0; font: 400 12px/1.6 var(--sans); color: var(--dim); }
-.file-hint b { display: block; margin-bottom: 4px; font: 500 11px var(--sans); letter-spacing: 0.22em; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 1400px) {
+  .cab { padding-left: 2.4vw; padding-right: 16px; }
+  .file-side { width: 250px; padding-right: 2.4vw; }
+  .card { width: 250px; }
+}
 /* the sheet opened large */
 .file-reader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 6, 7, 0.94); animation: fade 0.25s; pointer-events: auto; }
 .file-reader .sheet-canvas { height: min(86vh, calc((100vw - 220px) * 1.414)); }

@@ -4,6 +4,7 @@ const ARCHIVE_KEY = 'marblechess.archive.v1';
 
 export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', showMoves: true, allowUndo: false, allowHints: false, volume: 0.7, fullscreen: false,
+  pieces: 'marble', board: 'marble',
   setup: { color: 'white', level: 4, time: 'none' },
 };
 
@@ -33,6 +34,13 @@ export function saveEntry(entry) {
   }
 }
 
-export function deleteEntry(id) {
-  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().filter((e) => e.id !== id)));
+// Set fields on several games without moving them (a field set to undefined is dropped by JSON).
+export function patchEntries(ids, patch) {
+  const set = new Set(ids);
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().map((e) => (set.has(e.id) ? { ...e, ...patch } : e))));
+}
+
+export function deleteEntries(ids) {
+  const set = new Set(ids);
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().filter((e) => !set.has(e.id))));
 }

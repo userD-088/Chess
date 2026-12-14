@@ -35,7 +35,7 @@ export class ChessClock {
     const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: true, bevelThickness: 0.05, bevelSize: bevel, bevelSegments: 4 });
     bodyGeo.rotateY(-Math.PI / 2); // profile x → z, extrusion → x
     bodyGeo.translate(L / 2, bevel, 0);
-    const body = new THREE.Mesh(bodyGeo, lacquer(0x0b0b0c));
+    const body = new THREE.Mesh(bodyGeo, stage.propMat); // takes the board design's finish
     body.castShadow = true;
     g.add(body);
     const tilt = Math.atan2(B - T, H), n = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
@@ -122,7 +122,7 @@ export class ScoreSheet {
   constructor(stage) {
     this.stage = stage;
     const g = this.group = new THREE.Group();
-    const board = this.clipboard = new THREE.Mesh(new RoundedBoxGeometry(PAPER_W + 0.14, 0.06, PAPER_H + 0.42, 2, 0.025), lacquer(0x120f0d));
+    const board = this.clipboard = new THREE.Mesh(new RoundedBoxGeometry(PAPER_W + 0.14, 0.06, PAPER_H + 0.42, 2, 0.025), stage.propMat);
     board.position.set(0, 0.03, -0.09);
     board.castShadow = board.receiveShadow = true;
     const metal = new THREE.MeshStandardMaterial({ color: 0xcfccc6, metalness: 1, roughness: 0.25 });
@@ -256,7 +256,8 @@ export class ScoreSheet {
     page = Math.max(0, Math.min(this.pages.length - 1, page));
     if (!animate) return this.settle(page);
     this.goal = page;
-    if (this.turning) return;
+    // nothing to turn: starting the loop anyway would finish synchronously and leave `turning` set for good
+    if (this.turning || this.shown === page) return;
     const gen = this.gen;
     this.turning = (async () => {
       while (this.shown !== this.goal && this.gen === gen) {

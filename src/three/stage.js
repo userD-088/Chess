@@ -8,6 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
+import { boardLook, tableLook, pieceMaterial, PROP_LOOK } from './designs.js';
 import { BLACK, KNIGHT, BISHOP, ROOK, QUEEN } from '../engine/chess.js';
 
 export const sqToWorld = (sq, v = new THREE.Vector3()) => v.set((sq & 7) - 3.5, 0, (sq >> 4) - 3.5);
@@ -19,6 +20,14 @@ export const worldToSq = (x, z) => {
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const BG = 0x060607;
 export const TABLE_Y = -0.3; // the board is 0.3 thick and its playing surface is y = 0
+
+// Board UVs straight from above (x, z → u, v), for the drawn board designs.
+function planar(geo) {
+  const g = geo.clone(), p = g.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[2 * i] = (p.getX(i) + 4.8) / 9.6; uv[2 * i + 1] = (p.getZ(i) + 4.8) / 9.6; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
 
 function canvasTexture(w, h, draw, srgb = true) {
   const c = document.createElement('canvas');
@@ -56,6 +65,9 @@ export class Stage {
     this.dirty = true;
     this.listeners = [];
     this.orbiting = false;
+    this.design = { pieces: 'marble', board: 'marble' };
+    // shared by the chess clock's and the clipboard's bodies, recoloured with the board design
+    this.propMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
 
     this.buildTable();
     this.buildOverlays();
@@ -103,15 +115,21 @@ export class Stage {
 
   // ---------- board ----------
   async buildBoard(geo) {
+    this.boardGeo = geo;
     this.board = new THREE.Mesh(geo);
     this.board.receiveShadow = true;
     this.scene.add(this.board);
-    // coordinates printed on the dark frame (white's side upright, black's side turned)
     await document.fonts.load('600 64px "Cormorant Garamond"').catch(() => {});
+    this.drawLabels('rgba(232,226,214,0.78)');
+  }
+
+  // Coordinates printed on the frame (white's side upright, black's side turned).
+  drawLabels(color) {
+    if (this.labels && this.labels.userData.color === color) return;
     const W = 9.6;
     const labels = canvasTexture(2048, 2048, (ctx, w) => {
       const px = w / W, line = (W / 2 - 4.43) * px;
-      ctx.fillStyle = 'rgba(232,226,214,0.78)';
+      ctx.fillStyle = color;
       ctx.font = `600 ${0.3 * px}px "Cormorant Garamond", Georgia, serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const text = (t, x, y, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillText(t, 0, 0); ctx.restore(); };
@@ -121,11 +139,16 @@ export class Stage {
         text(file, c, line, Math.PI); text(rank, w - line, c, Math.PI);
       }
     });
-    const lm = new THREE.MeshBasicMaterial({ map: labels, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    this.labels = new THREE.Mesh(new THREE.PlaneGeometry(W, W).rotateX(-Math.PI / 2), lm);
-    this.labels.position.y = 0.001;
-    this.labels.renderOrder = 1;
-    this.scene.add(this.labels);
+    if (this.labels) { this.labels.material.map.dispose(); this.labels.material.map = labels; this.labels.material.needsUpdate = true; }
+    else {
+      const lm = new THREE.MeshBasicMaterial({ map: labels, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+      this.labels = new THREE.Mesh(new THREE.PlaneGeometry(W, W).rotateX(-Math.PI / 2), lm);
+      this.labels.position.y = 0.001;
+      this.labels.renderOrder = 1;
+      this.scene.add(this.labels);
+    }
+    this.labels.userData.color = color;
+    this.invalidate();
   }
 
   buildTable() {
@@ -179,16 +202,35 @@ export class Stage {
     }
     const tex = await (this.texCache[size] ??= makeTextures(this.assets.images, size));
     if (this.quality !== q) return; // a newer call took over
-    const old = this.mats;
-    this.mats = this.makeMaterials(tex, q);
-    this.board.material = this.mats.board;
-    this.table.material = this.mats.table;
-    for (const g of [...this.pieces.values(), ...this.captured]) this.dressPiece(g);
-    if (old) Object.values(old).forEach((m) => m.dispose());
+    this.tex = tex;
+    this.applyDesign();
     this.shadowMat.opacity = q > 0 ? 0.5 : 0.85; // real shadows take over from medium up
     // shadows on/off changes every lit material's shader
     this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
     this.resize();
+  }
+
+  // d: { pieces, board } set names from designs.js
+  setDesign(d) {
+    this.design = { ...this.design, ...d };
+    this.applyDesign();
+  }
+
+  // Materials for the chosen designs at the current quality, put on the board, table, pieces and props.
+  applyDesign() {
+    if (!this.tex) return;
+    const old = this.mats;
+    this.mats = this.makeMaterials(this.tex, this.quality);
+    this.board.material = this.mats.board;
+    this.board.geometry = this.design.board === 'marble' ? this.boardGeo : (this.boardFlat ??= planar(this.boardGeo));
+    this.table.material = this.mats.table;
+    for (const g of [...this.pieces.values(), ...this.captured]) this.dressPiece(g);
+    if (old) Object.values(old).forEach((m) => m.dispose());
+    const p = PROP_LOOK[this.design.board] || PROP_LOOK.marble;
+    this.propMat.color.setHex(p.color);
+    Object.assign(this.propMat, { roughness: p.roughness, metalness: p.metalness, clearcoat: p.coat });
+    this.drawLabels(boardLook(this.design.board, this.assets.images.table_diff)?.labels || 'rgba(232,226,214,0.78)');
+    this.invalidate();
   }
 
   // An invisible mirror that renders the reflected scene; the board material blends it in.
@@ -201,7 +243,11 @@ export class Stage {
     this.reflMatrix ??= new THREE.Matrix4();
     const inv = new THREE.Matrix4(), base = rf.onBeforeRender;
     rf.onBeforeRender = (...args) => {
+      // the board is not in its own mirror; drawing it there would also sample the image being drawn
+      const shown = this.board.visible;
+      this.board.visible = false;
       base.apply(rf, args);
+      this.board.visible = shown;
       this.reflMatrix.copy(rf.material.uniforms.textureMatrix.value).multiply(inv.copy(rf.matrixWorld).invert());
     };
     this.scene.add(rf);
@@ -209,6 +255,7 @@ export class Stage {
   }
 
   makeMaterials(tex, q) {
+    const img = this.assets.images.table_diff, look = boardLook(this.design.board, img), tl = tableLook(this.design.board);
     const mk = (name, extra = {}) => {
       const p = {
         map: tex[name + '_diff'], normalMap: tex[name + '_nor_gl'], normalScale: new THREE.Vector2(1, -1),
@@ -218,30 +265,34 @@ export class Stage {
         ? new THREE.MeshPhysicalMaterial({ ...p, clearcoat: 1, clearcoatRoughness: 0.05 })
         : new THREE.MeshStandardMaterial({ ...p, roughness: 0.55 });
     };
-    // light squares a touch darker than the white pieces, so the pieces stand out
-    const board = mk('board', { color: new THREE.Color(0.76, 0.75, 0.73) });
+    // marble: light squares a touch darker than the white pieces, so the pieces stand out
+    const board = !look ? mk('board', { color: new THREE.Color(0.76, 0.75, 0.73) })
+      : q > 0 ? new THREE.MeshPhysicalMaterial({ map: look.map, roughness: look.roughness, clearcoat: look.coat, clearcoatRoughness: 0.08 })
+        : new THREE.MeshStandardMaterial({ map: look.map, roughness: look.roughness });
     if (this.reflector) {
-      const tReflect = this.reflector.getRenderTarget().texture, reflMatrix = this.reflMatrix;
+      const tReflect = this.reflector.getRenderTarget().texture, reflMatrix = this.reflMatrix, mirror = look ? look.mirror : 0.32;
       board.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { tReflect: { value: tReflect }, reflMatrix: { value: reflMatrix } });
+        Object.assign(sh.uniforms, { tReflect: { value: tReflect }, reflMatrix: { value: reflMatrix }, mirror: { value: mirror } });
         sh.vertexShader = sh.vertexShader
           .replace('#include <common>', '#include <common>\nuniform mat4 reflMatrix;\nvarying vec4 vReflUv;\nvarying float vUp;')
           .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvReflUv = reflMatrix * modelMatrix * vec4(transformed, 1.0);\nvUp = normalize(mat3(modelMatrix) * objectNormal).y;');
         sh.fragmentShader = sh.fragmentShader
-          .replace('#include <common>', '#include <common>\nuniform sampler2D tReflect;\nvarying vec4 vReflUv;\nvarying float vUp;')
+          .replace('#include <common>', '#include <common>\nuniform sampler2D tReflect;\nuniform float mirror;\nvarying vec4 vReflUv;\nvarying float vUp;')
           .replace('#include <opaque_fragment>', `
             // planar mirror on the polished top: strong on dark marble, faint on light
             float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            outgoingLight += texture2DProj(tReflect, vReflUv).rgb * 0.32 * mix(1.0, 0.3, lum) * smoothstep(0.9, 0.99, vUp);
+            outgoingLight += texture2DProj(tReflect, vReflUv).rgb * mirror * mix(1.0, 0.3, lum) * smoothstep(0.9, 0.99, vUp);
             #include <opaque_fragment>`);
       };
     }
     // dark varnished wood, tiled; the fog fades it into the background
     const tile = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); return t; };
-    const tp = { map: tile(tex.table_diff), normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm), color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
-    const table = q > 0 ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: 0.55, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
-    // white pieces in warm ivory instead of paper white
-    return { white: mk('pieces_white', { color: new THREE.Color('#e8d6b8') }), black: mk('pieces_black'), board, table };
+    const tp = tl ? { map: tl.map, color: new THREE.Color(tl.color), roughness: tl.roughness, envMapIntensity: 0.6 }
+      : { map: tile(tex.table_diff), normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm), color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
+    const coat = tl ? tl.coat : 0.55;
+    const table = q > 0 && coat ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: coat, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
+    const set = this.design.pieces;
+    return { white: pieceMaterial(set, true, tex, q, img), black: pieceMaterial(set, false, tex, q, img), board, table };
   }
 
   resize() {

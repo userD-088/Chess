@@ -8,6 +8,7 @@ import '@fontsource/jost/500.css';
 import '@fontsource/caveat/700.css';
 import './style.css';
 import { Stage, sqToWorld } from './three/stage.js';
+import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet } from './three/props.js';
 import { loadFonts } from './paper.js';
 import { Game } from './engine/game.js';
@@ -16,7 +17,7 @@ import { AI } from './ai.js';
 import { Sound } from './sound.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
-import { loadSettings, saveSettings, loadArchive, saveEntry, deleteEntry } from './storage.js';
+import { loadSettings, saveSettings, loadArchive, saveEntry, patchEntries, deleteEntries } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -33,6 +34,9 @@ try {
   throw e;
 }
 const autoQuality = detectQuality();
+if (!PIECE_SETS.includes(settings.pieces)) settings.pieces = 'marble';
+if (!BOARD_SETS.includes(settings.board)) settings.board = 'marble';
+stage.design = { pieces: settings.pieces, board: settings.board };
 await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
@@ -221,7 +225,7 @@ function chargeClock() {
   S.lastTick = now;
 }
 
-let lastTickSecond = -1, lastHudUpdate = 0;
+let lastHudUpdate = 0;
 stage.onFrame((now) => {
   if (!S || !S.clock || S.mode === 'replay') return;
   const tm = liveTimes();
@@ -230,9 +234,8 @@ stage.onFrame((now) => {
   if (!S.running || S.paused || S.game.result) return;
   const c = S.game.turn ? 1 : 0;
   if (tm[c] <= 0) return flag(S.game.turn);
-  const sec = Math.ceil(tm[c] / 1000);
-  if (tm[c] < 10000 && sec !== lastTickSecond && (S.mode === 'pvp' || S.game.turn === S.human)) sound.tick();
-  lastTickSecond = sec;
+  // one warning when a player's own time drops under ten seconds
+  if (tm[c] < 10000 && !S.warned[c] && (S.mode === 'pvp' || S.game.turn === S.human)) { S.warned[c] = true; sound.lowTime(); }
 });
 
 function flag(color) {
@@ -280,6 +283,7 @@ function openSession(entry) {
     timeLog: entry.timeLog ? entry.timeLog.map((x) => [...x]) : null,
     times: entry.timeLog ? [...entry.timeLog.at(-1)] : null,
     running: false, lastTick: performance.now(), selected: -1, hover: -1, hint: null, busy: false, paused: false, thinking: false,
+    warned: [false, false],
   };
   S.running = !!S.clock && game.moves.length > 0 && !game.result;
   ui.closePanel();
@@ -315,7 +319,7 @@ function showGameHud() {
 }
 
 function save() {
-  if (!S || S.mode === 'replay') return;
+  if (!S || S.mode === 'replay' || S.entry.gone) return; // gone: deleted from the archive while it was running
   const e = S.entry;
   Object.assign(e, {
     moves: S.game.ucis(), result: S.game.result?.result ?? null, reason: S.game.result?.reason ?? null,
@@ -342,7 +346,8 @@ async function commitMove(uci) {
   updateStatus();
   await stage.animateMove(rec);
   if (S !== s) return;
-  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
+  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move(s.mode === 'ai' && mover !== s.human);
+  if (rec.promo) sound.promote();
   if (s.game.inCheck() && !s.game.result) sound.check();
   if (s.clock) sound.clockPress();
   drawSheet();
@@ -419,9 +424,9 @@ function finishGame() {
   refresh();
   const r = s.game.result;
   const winner = r.result === '1-0' ? WHITE : r.result === '0-1' ? BLACK : null;
-  if (winner !== null && (r.reason === 'checkmate' || r.reason === 'resign')) stage.topple(s.game.kingSquare(winner ^ BLACK)).then(() => sound.clack(0, 0.9, 0.8));
+  if (winner !== null && (r.reason === 'checkmate' || r.reason === 'resign')) stage.topple(s.game.kingSquare(winner ^ BLACK)).then(() => sound.topple());
   const outcome = winner === null ? 'draw' : s.mode === 'ai' ? (winner === s.human ? 'win' : 'lose') : 'win';
-  if (outcome === 'win') sound.win(); else if (outcome === 'lose') sound.lose(); else sound.draw();
+  sound.end();
   setTimeout(() => {
     if (S !== s) return;
     ui.showGameOver({
@@ -491,7 +496,7 @@ async function agreeDraw() {
 }
 
 // ---------- menus ----------
-function latestOngoing() { return loadArchive().find((e) => !e.result); }
+function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed); }
 
 function goMainMenu() {
   if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
@@ -541,6 +546,7 @@ function showSettings(back) {
     saveSettings(settings);
     if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); refresh(); } }
     if (key === 'quality') applyQuality();
+    if (key === 'pieces' || key === 'board') stage.setDesign({ [key]: value });
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
     if (key === 'showMoves') refresh();
@@ -549,17 +555,22 @@ function showSettings(back) {
 }
 
 function showArchive(back) {
+  // the running game holds its own copy of its entry: keep it in step, or its next save would undo the change
+  const change = (ids, patch) => {
+    patchEntries(ids, patch);
+    if (S?.entry && ids.includes(S.entry.id)) Object.assign(S.entry, patch);
+  };
   ui.showArchive(loadArchive(), {
     paper: (e) => sheetData(e, gameOf(e)),
     onBack: back,
     onOpen: (e) => (e.result ? openReplay(e) : openSession(e)),
-    onMark: (e) => {
-      const u = { ...e, marked: !e.marked };
-      saveEntry(u);
-      if (S?.entry?.id === u.id) S.entry.marked = u.marked; // the running game would otherwise save over the mark
-      return u;
+    onMark: (ids, on) => change(ids, { marked: on }),
+    onTrash: (ids) => change(ids, { trashed: Date.now() }),
+    onRestore: (ids) => change(ids, { trashed: undefined }),
+    onDelete: (ids) => {
+      deleteEntries(ids);
+      if (S?.entry && ids.includes(S.entry.id)) S.entry.gone = true;
     },
-    onDelete: (e) => deleteEntry(e.id),
     onCopy: async (e) => {
       const g = gameOf(e);
       const d = sheetData(e, g);
@@ -693,7 +704,6 @@ canvas.addEventListener('pointerdown', (e) => {
     const wasSelected = S.selected === sq;
     S.selected = sq;
     S.hint = null;
-    sound.select();
     refresh();
     drag = { g: own, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
     canvas.setPointerCapture(e.pointerId);
@@ -797,4 +807,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, sheet, clock3d, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay };
+window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay };

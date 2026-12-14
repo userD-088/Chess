@@ -3,6 +3,13 @@ Studio lighting: "Monochrome Studio 02", https://polyhaven.com/a/monochrome_stud
 Table wood: "Wood Table 001" by Dimitrios Savva and Rico Cilliers, https://polyhaven.com/a/wood_table_001 (CC0)
 The black piece texture was desaturated; the textures were re-encoded.
 
+Sounds (CC0, from freesound.org; trimmed and normalised):
+- piece moves and the falling king: "chess pieces.wav" by simone_ds, https://freesound.org/s/366065/
+- capture: "Piece Capture.mp3" by el_boss, https://freesound.org/s/546120/
+- clock button: "CLOCK PRESS Far-T002" by JJTaynos, https://freesound.org/s/733931/
+- page turn: "turnPage.mp3" by partheeban, https://freesound.org/s/457767/
+The chimes are synthesised in the game.
+
 Fonts (bundled):
 - cormorant-garamond: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 - jost: Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)

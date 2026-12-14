@@ -4,6 +4,7 @@ import { t, LANGS, getLang } from './i18n.js';
 import { formatTime } from './three/props.js';
 import { Position, BLACK } from './engine/chess.js';
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
+import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -151,6 +152,8 @@ export class UI {
       h('h1', { class: 'title' }, t('settings')),
       row(t('language'), select(LANGS.map((l) => [l.code, l.name]), settings.lang, (v) => onChange('lang', v), t('language'))),
       row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')]], settings.quality, (v) => onChange('quality', v))),
+      row(t('pieceSet'), choice(PIECE_SETS.map((k) => [k, t('p_' + k)]), settings.pieces, (v) => onChange('pieces', v))),
+      row(t('boardSet'), choice(BOARD_SETS.map((k) => [k, t('b_' + k)]), settings.board, (v) => onChange('board', v))),
       row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, (v) => onChange('camera', v))),
       row(t('showMoves'), check(t('showMoves'), settings.showMoves, (v) => onChange('showMoves', v))),
       row(t('allowUndo'), check(t('allowUndo'), settings.allowUndo, (v) => onChange('allowUndo', v))),
@@ -192,165 +195,294 @@ export class UI {
     'band');
   }
 
-  // ---------- archive: a filing drawer ----------
-  // Every game is a folder in a wooden drawer, the newest in front. Flipping through (wheel, arrow keys, a click on
-  // a folder) tips the folders in front of the chosen one forward and pulls its score sheet up out of the folder,
-  // with a snapshot of the final position clipped on. The sheet opens large for reading.
-  // cb: { paper(entry) → sheet data, onOpen, onMark(entry) → updated entry, onCopy, onDelete, onBack }
+  // ---------- archive: a filing cabinet ----------
+  // A wooden cabinet per year with a drawer for every month. The open drawer's games lie on the desk in a folder per
+  // day, each a score sheet with its final position clipped on. Click selects (Ctrl / Shift for several), a double
+  // click opens; the wastebasket takes dragged or deleted games and gives them back until it is emptied.
+  // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onBack }
   showArchive(entries, cb) {
     entries = [...entries].sort((a, b) => b.created - a.created);
-    const FRONT = 5, BACK = 14; // folders kept in the DOM in front of / behind the chosen one
-    let filter = 'all', sel = 0, reading = false, view = null, lastStep = 0;
-    let list = [], items = [], els = new Map(), files = null, side = null;
+    const monthOf = (e) => { const d = new Date(e.created); return d.getFullYear() * 12 + d.getMonth(); };
+    const lang = getLang();
+    let filter = 'all', view = null, reading = null, readView = null; // view: a month (year * 12 + month) or 'trash'
+    let picked = new Set(), anchor = null;
+    let deskEl, sideEl, basketEl;
     const papers = new Map();
-    const paperOf = (e) => papers.get(e) || papers.set(e, cb.paper(e)).get(e);
-    const monthOf = (e) => new Date(e.created).toLocaleDateString(getLang(), { month: 'short', year: 'numeric' });
+    const paperOf = (e) => papers.get(e.id) || papers.set(e.id, cb.paper(e)).get(e.id);
+    const live = () => entries.filter((e) => !e.trashed && matches(e, filter));
+    const trashed = () => entries.filter((e) => e.trashed);
+    const shown = () => (view === 'trash' ? trashed() : live().filter((e) => monthOf(e) === view));
+    const months = () => [...new Set(live().map(monthOf))]; // newest first
+    const byId = (id) => entries.find((e) => e.id === id);
+    const pickedList = () => shown().filter((e) => picked.has(e.id));
+    if (view === null) view = months()[0] ?? monthOf({ created: Date.now() });
 
-    const step = (d) => {
-      const n = Math.max(0, Math.min(list.length - 1, sel + d));
-      if (n !== sel) { sel = n; update(); }
+    // ----- actions -----
+    const setView = (v) => { view = v; picked = new Set(); anchor = null; reading = null; this.render(); deskEl.scrollTop = 0; };
+    const select = (ids) => { picked = new Set(ids); updatePicks(); };
+    const redraw = () => { const top = deskEl.scrollTop; this.render(); deskEl.scrollTop = top; };
+    const pick = (e, ev) => {
+      if (ev.shiftKey && anchor) {
+        const list = shown().map((x) => x.id), a = list.indexOf(anchor), b = list.indexOf(e.id);
+        if (a >= 0 && b >= 0) { select(list.slice(Math.min(a, b), Math.max(a, b) + 1)); return; }
+      }
+      if (ev.ctrlKey || ev.metaKey) { picked.has(e.id) ? picked.delete(e.id) : picked.add(e.id); anchor = e.id; updatePicks(); return; }
+      anchor = e.id;
+      select([e.id]);
     };
-    const choose = (i) => { if (i === sel) openSheet(); else { sel = i; update(); } };
-    const openSheet = () => { if (list.length) { reading = true; this.render(); } };
-    const closeSheet = () => { reading = false; this.render(); };
-    const wheel = (ev) => {
-      if (reading || Math.abs(ev.deltaY) < 2 || ev.timeStamp - lastStep < 80) return;
-      lastStep = ev.timeStamp;
-      step(Math.sign(ev.deltaY));
+    const open = (e) => (e.trashed ? null : cb.onOpen(e));
+    const mark = (list) => {
+      const on = !list.every((e) => e.marked);
+      cb.onMark(list.map((e) => e.id), on);
+      list.forEach((e) => { e.marked = on; });
+      redraw();
     };
-    const mark = () => {
-      const u = cb.onMark(list[sel]);
-      entries = entries.map((x) => (x.id === u.id ? u : x));
-      this.render();
-    };
-    const remove = async () => {
-      const e = list[sel];
-      if (!(await this.confirm(t('confirmDelete')))) return;
-      cb.onDelete(e);
-      entries = entries.filter((x) => x.id !== e.id);
-      this.render();
-    };
-
-    const folder = (e, i) => h('div', { class: 'file' + (e.result ? '' : ' live') + (e.marked ? ' marked' : ''), style: `--tab:${i % 2}`, onclick: () => choose(i) },
-      h('div', { class: 'file-tab' },
-        h('span', { class: 'file-date' }, new Date(e.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' })),
-        h('b', {}, e.result ? resultText(e.result) : '···'),
-        h('span', { class: 'file-who' }, e.mode === 'ai' ? `${t('computer')} · ${t('level', { n: e.level })}` : t('twoPlayers'))),
-      e.marked && h('span', { class: 'ribbon' }),
-      h('div', { class: 'file-front' }));
-    const divider = (month) => h('div', { class: 'file divider' }, h('div', { class: 'file-tab' }, month));
-
-    // The chosen game's first page with the final position clipped to its top edge: the clip's back loop shows
-    // above the paper, its front loop lies over the photo.
-    const pulled = (e) => {
-      const paper = h('canvas', { width: 640, height: Math.round(640 * PAPER_RATIO) });
-      const photo = h('canvas', { width: 240, height: 240 });
-      drawPaper(paper.getContext('2d'), paper.width, paper.height, { ...paperOf(e), page: 0, current: -1 });
-      drawDiagram(photo.getContext('2d'), 0, 0, 240, new Position(e.finalFen || e.startFen).board);
-      return h('div', { class: 'pulled', title: t('readSheet'), onclick: (ev) => { ev.stopPropagation(); openSheet(); } },
-        h('span', { class: 'clip back', html: CLIP_BACK }), paper,
-        h('div', { class: 'photo' }, photo), h('span', { class: 'clip', html: CLIP_FRONT }));
-    };
-
-    // d < 0: in front of the chosen folder, tipped forward · 0: the chosen one, lifted · d > 0: standing behind it
-    const place = (el, d) => {
-      const k = Math.abs(d);
-      const [y, z, rx, shade] = d < 0 ? [0, 30 + 15 * k, -(28 + 3 * k), 0.15 + 0.07 * k] : d === 0 ? [-30, 0, 0, 0] : [0, -26 * k, 0, Math.min(0.8, 0.12 + 0.05 * k)];
-      el.style.transform = `translate3d(0, ${y}px, ${z}px) rotateX(${rx}deg)`;
-      el.style.setProperty('--shade', shade);
-      el.style.opacity = d <= -FRONT || d >= BACK - 1 ? 0 : 1; // fade out towards the ends of the window
-      el.style.zIndex = 100 - d; // clicks go by stacking order, not 3D depth: nearer folders on top
-      el.classList.toggle('chosen', d === 0);
-    };
-
-    const update = () => {
-      const at = items.findIndex((it) => it.i === sel);
-      const keep = new Set();
-      items.forEach((it, slot) => {
-        const d = slot - at;
-        if (d < -FRONT || d > BACK) return;
-        const key = it.e ? it.e.id : it.month;
-        keep.add(key);
-        let el = els.get(key);
-        if (!el) { el = it.e ? folder(it.e, it.i) : divider(it.month); els.set(key, el); files.append(el); }
-        place(el, d);
+    // the games' sheets crumple and fly into the basket, then the desk closes up
+    const toBasket = async (list) => {
+      if (!list.length) return;
+      const to = basketEl.getBoundingClientRect();
+      const flights = list.map((e) => deskEl.querySelector(`[data-id="${e.id}"]`)).filter(Boolean).map((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height * 0.3 - (r.top + r.height / 2);
+        // out of the desk's scroll box, which would clip the flight; the cards left behind close up
+        Object.assign(el.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, zIndex: 50 });
+        this.layer.append(el);
+        return el.animate([
+          { transform: 'none', borderRadius: '2px' },
+          { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 30}px) scale(0.55) rotate(-12deg)`, borderRadius: '18%', offset: 0.35 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(40deg)`, borderRadius: '50%', opacity: 0.5 },
+        ], { duration: 620, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished;
       });
-      for (const [k, el] of els) if (!keep.has(k)) { el.remove(); els.delete(k); }
-      const e = list[sel], chosen = e && els.get(e.id);
-      for (const old of files.querySelectorAll('.pulled')) if (old.parentNode !== chosen) old.remove();
-      if (chosen && !chosen.querySelector('.pulled')) chosen.insertBefore(pulled(e), chosen.lastChild);
-      side.replaceChildren(...info(e));
-      side.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      await Promise.all(flights);
+      cb.onTrash(list.map((e) => e.id));
+      const now = Date.now();
+      list.forEach((e) => { e.trashed = now; });
+      picked = new Set();
+      redraw();
+      basketEl.classList.add('gulp');
+    };
+    const restore = (list) => {
+      cb.onRestore(list.map((e) => e.id));
+      list.forEach((e) => { delete e.trashed; });
+      picked = new Set();
+      redraw();
+    };
+    const destroy = async (list, text) => {
+      if (!list.length || !(await this.confirm(text))) return;
+      cb.onDelete(list.map((e) => e.id));
+      const gone = new Set(list.map((e) => e.id));
+      entries = entries.filter((e) => !gone.has(e.id));
+      picked = new Set();
+      redraw();
+    };
+    const openSheet = (e) => { reading = e; this.render(); };
+    const closeSheet = () => { reading = null; this.render(); };
+
+    // ----- the cabinet: a year's twelve drawers, then the wastebasket -----
+    const cabinet = () => {
+      const counts = new Map();
+      for (const e of live()) counts.set(monthOf(e), (counts.get(monthOf(e)) || 0) + 1);
+      const years = [...new Set([...counts.keys(), typeof view === 'number' ? view : monthOf({ created: Date.now() })].map((m) => Math.floor(m / 12)))].sort((a, b) => b - a);
+      const drawer = (y, m) => {
+        const k = y * 12 + m, n = counts.get(k) || 0;
+        const name = new Date(y, m, 1).toLocaleDateString(lang, { month: 'short' }).replace('.', '');
+        return h('button', {
+          class: 'drawer' + (k === view ? ' on' : '') + (n ? '' : ' empty'), disabled: !n && k !== view,
+          title: new Date(y, m, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' }), onclick: () => setView(k),
+        }, h('span', { class: 'drawer-label' }, name, n ? h('b', {}, n) : null), h('span', { class: 'drawer-pull' }));
+      };
+      const n = trashed().length;
+      basketEl = h('button', {
+        class: 'basket' + (n ? ' full' : '') + (view === 'trash' ? ' on' : ''), onclick: () => setView('trash'),
+        ondragover: (ev) => { ev.preventDefault(); basketEl.classList.add('over'); },
+        ondragleave: () => basketEl.classList.remove('over'),
+        ondrop: (ev) => { ev.preventDefault(); basketEl.classList.remove('over'); toBasket(pickedList()); },
+      }, h('span', { class: 'basket-art', html: BASKET }), h('span', { class: 'basket-label' }, t('trash'), h('b', {}, n || '')));
+      return h('nav', { class: 'cab' },
+        h('div', { class: 'cab-years' }, years.map((y) => h('div', { class: 'cab-year' },
+          h('div', { class: 'cab-plate' }, String(y)),
+          h('div', { class: 'cab-drawers' }, Array.from({ length: 12 }, (_, m) => drawer(y, m)))))),
+        basketEl);
     };
 
-    const info = (e) => {
-      if (!e) return [h('p', { class: 'empty' }, t('archiveEmpty'))];
+    // ----- the desk: one folder per day, the games laid out in it -----
+    const card = (e) => {
       const d = paperOf(e);
+      const photo = h('canvas', { width: 168, height: 168 });
+      drawDiagram(photo.getContext('2d'), 0, 0, 168, new Position(e.finalFen || e.startFen).board);
+      const el = h('div', {
+        class: 'card' + (e.result ? '' : ' live') + (e.marked ? ' marked' : '') + (picked.has(e.id) ? ' sel' : ''),
+        draggable: 'true', 'data-id': e.id, role: 'option', 'aria-selected': String(picked.has(e.id)),
+        onclick: (ev) => pick(e, ev), ondblclick: () => open(e),
+        ondragstart: (ev) => {
+          if (!picked.has(e.id)) select([e.id]);
+          ev.dataTransfer.setData('text/plain', e.id);
+          ev.dataTransfer.effectAllowed = 'move';
+          deskEl.classList.add('dragging');
+        },
+        ondragend: () => deskEl.classList.remove('dragging'),
+      },
+      h('span', { class: 'clip back', html: CLIP_BACK }),
+      h('div', { class: 'card-photo' }, photo),
+      h('span', { class: 'clip', html: CLIP_FRONT }),
+      h('div', { class: 'card-text' },
+        h('span', { class: 'card-time' }, new Date(e.created).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })),
+        h('b', { class: 'card-who' }, d.white, h('br'), d.black),
+        h('span', { class: 'card-info' }, d.info),
+        h('span', { class: 'card-result' }, e.result ? resultText(e.result) : t('ongoing'))),
+      e.marked && h('span', { class: 'ribbon' }));
+      return el;
+    };
+    const desk = () => {
+      const list = shown();
+      const isTrash = view === 'trash';
+      const title = isTrash ? t('trash') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      const days = [];
+      for (const e of list) {
+        const key = new Date(e.created).toDateString();
+        if (days.at(-1)?.key !== key) days.push({ key, list: [] });
+        days.at(-1).list.push(e);
+      }
+      deskEl = h('div', { class: 'desk' + (isTrash ? ' trash' : ''), role: 'listbox', 'aria-multiselectable': 'true', onclick: (ev) => { if (ev.target === deskEl) select([]); } },
+        h('header', { class: 'desk-head' },
+          h('h2', {}, title), h('span', { class: 'desk-count' }, t('gamesN', { n: list.length })),
+          isTrash
+            ? list.length > 0 && h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmEmpty')) }, t('emptyTrash'))
+            : list.length > 1 && h('button', { class: 'link', onclick: () => select(list.map((e) => e.id)) }, t('selectAll'))),
+        list.length ? h('div', { class: 'days' }, days.map((d) => h('section', { class: 'day' },
+          h('div', { class: 'day-tab' }, new Date(d.list[0].created).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.list.length)),
+          h('div', { class: 'day-cards' }, d.list.map(card)))))
+          : h('p', { class: 'empty' }, t(isTrash ? 'trashEmpty' : entries.some((e) => !e.trashed) ? 'nothingHere' : 'archiveEmpty')));
+      return deskEl;
+    };
+
+    // ----- the side: the chosen game, or what to do with several -----
+    const side = () => {
+      const list = pickedList(), isTrash = view === 'trash';
+      if (!list.length) {
+        return [h('div', { class: 'overline' }, t('archive')), h('p', { class: 'side-hint' }, t(isTrash ? 'trashHint' : 'archiveHint'))];
+      }
+      if (list.length > 1) {
+        return [
+          h('div', { class: 'overline' }, t('selection')),
+          h('h1', { class: 'title' }, t('gamesN', { n: list.length })),
+          h('div', { class: 'actions stacked' },
+            isTrash ? [
+              h('button', { class: 'primary', onclick: () => restore(list) }, t('restore')),
+              h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmDeleteN', { n: list.length })) }, t('deleteForever')),
+            ] : [
+              h('button', { class: 'link', onclick: () => mark(list) }, list.every((e) => e.marked) ? t('unmark') : t('mark')),
+              h('button', { class: 'link danger', onclick: () => toBasket(list) }, t('toTrash')),
+            ],
+            h('button', { class: 'link', onclick: () => select([]) }, t('clearSelection'))),
+        ];
+      }
+      const e = list[0], d = paperOf(e);
+      const photo = h('canvas', { width: 480, height: 480 });
+      drawDiagram(photo.getContext('2d'), 0, 0, 480, new Position(e.finalFen || e.startFen).board);
+      const acc = e.analysis?.acc;
       const meta = [
         [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
         [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
-      ];
+        acc && [t('accuracy'), `${t('white')} ${acc[0]} % · ${t('black')} ${acc[1]} %`],
+      ].filter(Boolean);
       return [
-        h('div', { class: 'overline' }, new Date(e.created).toLocaleString(getLang(), { dateStyle: 'long', timeStyle: 'short' })),
+        h('div', { class: 'overline' }, new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
         h('h1', { class: 'title' }, `${d.white} – ${d.black}`),
+        h('div', { class: 'side-photo' }, photo),
         h('dl', { class: 'meta' }, meta.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
         h('div', { class: 'actions stacked' },
-          h('button', { class: 'primary', onclick: () => cb.onOpen(e) }, e.result ? t('replay') : t('continueGame')),
-          h('button', { class: 'link', onclick: openSheet }, t('readSheet')),
-          h('button', { class: 'link', onclick: mark }, e.marked ? t('unmark') : t('mark')),
-          h('button', { class: 'link', onclick: () => cb.onCopy(e) }, t('copyPgn')),
-          h('button', { class: 'link danger', onclick: remove }, t('delete'))),
-        h('p', { class: 'file-hint' }, h('b', {}, `${sel + 1} / ${list.length}`), t('archiveHint')),
+          isTrash ? [
+            h('button', { class: 'primary', onclick: () => restore([e]) }, t('restore')),
+            h('button', { class: 'link', onclick: () => openSheet(e) }, t('readSheet')),
+            h('button', { class: 'link danger', onclick: () => destroy([e], t('confirmDelete')) }, t('deleteForever')),
+          ] : [
+            h('button', { class: 'primary', onclick: () => open(e) }, e.result ? t('analyse') : t('continueGame')),
+            h('button', { class: 'link', onclick: () => openSheet(e) }, t('readSheet')),
+            h('button', { class: 'link', onclick: () => mark([e]) }, e.marked ? t('unmark') : t('mark')),
+            h('button', { class: 'link', onclick: () => cb.onCopy(e) }, t('copyPgn')),
+            h('button', { class: 'link danger', onclick: () => toBasket([e]) }, t('toTrash')),
+          ]),
       ];
     };
 
-    const reader = () => {
-      view = sheetViewer(paperOf(list[sel]), 0); // archived sheets are read from the top
-      return h('div', { class: 'file-reader', onclick: (ev) => { if (ev.target === ev.currentTarget) closeSheet(); } },
-        view.el, h('button', { class: 'link file-reader-close', onclick: closeSheet }, t('close')));
+    // selection changes only touch the cards' state and the side
+    const updatePicks = () => {
+      for (const el of deskEl.querySelectorAll('.card')) {
+        const on = picked.has(el.dataset.id);
+        el.classList.toggle('sel', on);
+        el.setAttribute('aria-selected', String(on));
+      }
+      sideEl.replaceChildren(...side().flat());
+      sideEl.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200 });
+      const last = deskEl.querySelector(`[data-id="${anchor}"]`);
+      if (last && picked.has(anchor)) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    // arrow keys move through the cards as they lie on the desk (up and down by position, across day folders)
+    const move = (key) => {
+      const cards = [...deskEl.querySelectorAll('.card')];
+      if (!cards.length) return;
+      const cur = cards.find((el) => el.dataset.id === anchor && picked.has(anchor));
+      let next;
+      if (!cur) next = cards[0];
+      else if (key === 'ArrowLeft' || key === 'ArrowRight') next = cards[cards.indexOf(cur) + (key === 'ArrowLeft' ? -1 : 1)];
+      else {
+        const r = cur.getBoundingClientRect(), down = key === 'ArrowDown';
+        let best = Infinity;
+        for (const el of cards) {
+          const q = el.getBoundingClientRect();
+          if (down ? q.top < r.bottom - 4 : q.bottom > r.top + 4) continue;
+          const score = Math.abs(down ? q.top - r.bottom : r.top - q.bottom) * 4 + Math.abs(q.left - r.left);
+          if (score < best) { best = score; next = el; }
+        }
+      }
+      if (next) { anchor = next.dataset.id; select([anchor]); }
+    };
+    const stepMonth = (d) => {
+      const list = months();
+      if (view === 'trash') return list.length && setView(list[0]);
+      const i = list.indexOf(view), j = i < 0 ? 0 : i + d; // the list runs newest first: PageDown goes back in time
+      if (j >= 0 && j < list.length) setView(list[j]);
     };
 
     const build = () => {
-      list = entries.filter((x) => matches(x, filter));
-      sel = Math.max(0, Math.min(sel, list.length - 1));
-      items = [];
-      let month = '';
-      list.forEach((e, i) => {
-        if (monthOf(e) !== month) items.push({ month: (month = monthOf(e)) });
-        items.push({ e, i });
-      });
-      els = new Map();
-      files = h('div', { class: 'files' });
-      side = h('aside', { class: 'file-side' });
-      const world = h('div', { class: 'dw' },
-        h('div', { class: 'dw-floor' }), h('div', { class: 'dw-wall back' }), h('div', { class: 'dw-wall left' }), h('div', { class: 'dw-wall right' }),
-        files,
-        h('div', { class: 'dw-front' }, h('div', { class: 'dw-label' }, t('archive')), h('div', { class: 'dw-pull' })), h('div', { class: 'dw-rim' }));
-      const cabinet = h('div', { class: 'cabinet', onwheel: wheel }, world);
-      // scale the drawer to the space it gets
-      this.observer = new ResizeObserver(() => world.style.setProperty('--k', Math.min(1.25, cabinet.clientWidth / 820, cabinet.clientHeight / 760)));
-      this.observer.observe(cabinet);
-      update();
+      if (view !== 'trash' && !months().includes(view) && months().length) view = months()[0];
       const tabs = [['all', t('all')], ['ongoing', t('ongoing')], ['finished', t('finished')], ['marked', t('marked')]];
+      sideEl = h('aside', { class: 'file-side' });
+      const body = h('div', { class: 'archive-body' }, cabinet(), desk(), sideEl);
+      sideEl.replaceChildren(...side().flat());
       return h('div', { class: 'archive' },
         h('header', { class: 'archive-head' },
-          h('div', {}, h('div', { class: 'overline' }, t('gamesN', { n: entries.length })), h('h1', { class: 'title' }, t('archive'))),
+          h('div', {}, h('div', { class: 'overline' }, t('gamesN', { n: entries.filter((e) => !e.trashed).length })), h('h1', { class: 'title' }, t('archive'))),
           h('nav', { class: 'tabs' },
             h('div', { role: 'tablist', class: 'tablist' }, tabs.map(([v, label]) => h('button', {
               class: 'tab' + (v === filter ? ' on' : ''), role: 'tab', 'aria-selected': String(v === filter),
-              onclick: () => { filter = v; sel = 0; this.render(); },
-            }, label, h('sup', {}, entries.filter((x) => matches(x, v)).length)))),
+              onclick: () => { filter = v; if (view === 'trash' || !months().includes(view)) view = months()[0] ?? view; picked = new Set(); this.render(); },
+            }, label, h('sup', {}, entries.filter((x) => !x.trashed && matches(x, v)).length)))),
             h('button', { class: 'link', onclick: cb.onBack }, t('back')))),
-        h('div', { class: 'archive-body' }, cabinet, side),
-        reading && reader());
+        body,
+        reading && (() => {
+          readView = sheetViewer(paperOf(reading), 0); // archived sheets are read from the top
+          return h('div', { class: 'file-reader', onclick: (ev) => { if (ev.target === ev.currentTarget) closeSheet(); } },
+            readView.el, h('button', { class: 'link file-reader-close', onclick: closeSheet }, t('close')));
+        })());
     };
 
     this.panel(build, 'desk', (ev) => {
-      if (reading) return ev.key === 'Escape' ? (closeSheet(), true) : view.key(ev);
-      if (ev.key === 'Escape') { cb.onBack(); return true; }
-      const d = { ArrowUp: -1, ArrowLeft: -1, PageUp: -5, Home: -1e6, ArrowDown: 1, ArrowRight: 1, PageDown: 5, End: 1e6 }[ev.key];
-      if (d) { step(d); return true; }
-      if (ev.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { openSheet(); return true; }
+      if (reading) return ev.key === 'Escape' ? (closeSheet(), true) : readView.key(ev);
+      if (ev.key === 'Escape') { if (picked.size) select([]); else cb.onBack(); return true; }
+      if (ev.key.startsWith('Arrow')) { move(ev.key); return true; }
+      if (ev.key === 'PageDown' || ev.key === 'PageUp') { stepMonth(ev.key === 'PageDown' ? 1 : -1); return true; }
+      if (ev.key === 'Home' || ev.key === 'End') { const ids = shown().map((e) => e.id); if (ids.length) { anchor = ev.key === 'Home' ? ids[0] : ids.at(-1); select([anchor]); } return true; }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { select(shown().map((e) => e.id)); return true; }
+      const list = pickedList();
+      if (ev.key === 'Delete' || ev.key === 'Backspace') {
+        if (view === 'trash') destroy(list, list.length > 1 ? t('confirmDeleteN', { n: list.length }) : t('confirmDelete'));
+        else toBasket(list);
+        return true;
+      }
+      if (ev.key === 'Enter' && list.length === 1 && document.activeElement?.tagName !== 'BUTTON') { open(list[0]); return true; }
       return false;
     });
   }
@@ -432,9 +564,9 @@ export class UI {
     if (!o) return;
     const b = (icon, fn, label, off) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: off });
     this.barEl = h('div', { class: 'sheet-bar' },
-      o.pages > 1 && b(ICON.left, o.onPrev, t('prevPage'), o.page <= 0),
-      o.pages > 1 && h('span', { class: 'replay-pos' }, t('pageOf', { n: o.page + 1, m: o.pages })),
-      o.pages > 1 && b(ICON.right, o.onNext, t('nextPage'), o.page >= o.pages - 1),
+      b(ICON.left, o.onPrev, t('prevPage'), o.page <= 0),
+      h('span', { class: 'replay-pos' }, t('pageOf', { n: o.page + 1, m: o.pages })),
+      b(ICON.right, o.onNext, t('nextPage'), o.page >= o.pages - 1),
       h('button', { class: 'link replay-close', onclick: o.onClose }, t('close')));
     this.root.append(this.barEl);
   }
@@ -542,6 +674,14 @@ function volume(value, onChange, label) {
 const wire = (d) => `<svg viewBox="0 0 20 60"><path d="${d}" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="3.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e2dfd8" stroke-width="2" stroke-linecap="round"/></svg>`;
 const CLIP_BACK = wire('M17 12 V50 a7 7 0 0 1 -14 0 V9 a5 5 0 0 1 10 0 V15');
 const CLIP_FRONT = wire('M13 14 V45 a2.5 2.5 0 0 1 -5 0 V18');
+
+// The wastebasket in line art: wire mesh, and crumpled sheets over the rim while it holds games.
+const BASKET = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<g class="balls" stroke-width="1.1"><path d="M17 19c-2-4 1-8 5-8 3-2 7 0 8 3 2 3 0 6-3 7-3 1-8 1-10-2z"/><path d="M20 14l3 3 3-2M22 19l2-2"/>
+<path d="M33 18c0-4 4-7 8-6 4 0 6 4 5 7-1 2-4 3-7 3-3 0-6-1-6-4z"/><path d="M37 14l2 3 4-1M39 20l1-3"/></g>
+<path d="M10 20h44l-5 38H15z" stroke-width="1.4"/><path d="M10 20c0 2 10 3 22 3s22-1 22-3" stroke-width="1"/>
+<path d="M19 23l2 35M26 23.5l1 34.5M32 24v34M38 23.5l-1 34.5M45 23l-2 35" stroke-width=".7" opacity=".6"/>
+<path d="M12 30q20 3 40 0M13.5 40q18.5 3 37 0M14.5 50q17.5 2.5 35 0" stroke-width=".7" opacity=".6"/></svg>`;
 
 // One score sheet at reading size. Its pages turn over the top edge like on a clipboard: forward lifts the
 // page towards you and over, back lays the earlier page down again. Buttons, arrow keys and the mouse wheel.
