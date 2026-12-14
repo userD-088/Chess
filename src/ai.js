@@ -33,6 +33,7 @@ export class AI {
 
 // Reviews a whole game on several workers at once (positions 0..n, in chunks so each worker's hash table helps
 // with the next position). onEval(ply, score, best) fires as positions finish; `done` resolves true when all have.
+// shortcut: our own engine at 0.7 s a position judges less surely than Stockfish; bundle a Stockfish WASM build if verdicts feel off.
 export function analyseGame({ startFen, ucis }, onEval, { timeMs = 700 } = {}) {
   const n = ucis.length + 1, CHUNK = 6;
   const count = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1, Math.ceil(n / CHUNK)));
