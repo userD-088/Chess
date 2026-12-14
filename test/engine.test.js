@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { Position, toUci } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
-import { Searcher, levelOptions } from '../src/engine/search.js';
+import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
+import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
 
 function perft(pos, depth) {
   if (depth === 0) return 1;
@@ -106,5 +107,41 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.ok(pos.legalMoves().includes(r.move), 'legal move level ' + lv);
     console.log(`level ${lv}: ${toUci(r.move)} score ${r.score} depth ${r.depth} nodes ${r.nodes} ${Date.now() - t} ms`);
   }
+}
+// Game review maths (lichess formulas)
+{
+  assert.equal(winChance(0), 0);
+  assert.ok(Math.abs(winChance(300) + winChance(-300)) < 1e-12 && winChance(300) > 0.5 && winChance(300) < 0.55, 'win chance curve');
+  assert.equal(winChance(MATE - 3), winChance(1000), 'a mate counts as ten pawns');
+  assert.equal(formatEval(140), '+1.4');
+  assert.equal(formatEval(-30), '−0.3');
+  assert.equal(formatEval(4), '0.0');
+  assert.equal(formatEval(MATE - 5), '#3');
+  assert.equal(formatEval(-(MATE - 2)), '#−1');
+  assert.equal(formatEval(MATE), '1–0', 'mate on the board');
+  assert.equal(judge(0, -20, true), null);
+  assert.equal(judge(0, -60, true), 'inaccuracy');
+  assert.equal(judge(0, 60, false), 'inaccuracy', 'black loses when white gains');
+  assert.equal(judge(0, -150, true), 'mistake');
+  assert.equal(judge(300, -400, true), 'blunder');
+  assert.equal(judge(300, MATE - 4, true), null, 'finding a mate is no error');
+  assert.equal(moveAccuracy(50, 50), 100);
+  assert.ok(moveAccuracy(60, 40) < 50 && moveAccuracy(60, 40) > 40, 'a 20 % drop costs about half');
+  const calm = Array.from({ length: 41 }, (_, i) => (i % 2 ? 20 : 30));
+  const [w, b] = accuracy(calm);
+  assert.ok(w > 96 && b > 96, `steady game is accurate (${w} / ${b})`);
+  const blunder = [...calm.slice(0, 21), ...Array(20).fill(-900)]; // white's 11th move drops nine pawns
+  const [w2, b2] = accuracy(blunder);
+  assert.ok(w2 < w - 5 && b2 >= b, `one blunder costs white, not black (${w2} / ${b2})`);
+  const r = review([20, 30, -400, -380], ['e2e4', 'e7e5', 'g1f3'], ['e2e4', 'e7e5', 'f2f3']);
+  assert.deepEqual(r.judgements, [null, null, null]);
+  assert.deepEqual(r.best, [true, true, false]);
+  const r2 = review([20, 30, 20, -500], ['e2e4', 'e7e5', 'g1f3'], ['e2e4', 'e7e5', 'g2g4']);
+  assert.equal(r2.judgements[2], 'blunder');
+  assert.equal(r2.counts[0].blunder, 1);
+  const r3 = review([20, 30, 20, -500], ['e2e4', 'e7e5', 'g2g4'], ['e2e4', 'e7e5', 'g2g4']);
+  assert.equal(r3.judgements[2], null, "the engine's own move is no error, whatever the next search says");
+  assert.equal(r3.acc[0], accuracy([20, 30, 20, 20])[0], 'nor does it cost accuracy');
+  console.log('review ok', JSON.stringify({ calm: [w, b], blunder: [w2, b2] }));
 }
 console.log('ALL TESTS PASSED');

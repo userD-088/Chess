@@ -10,10 +10,11 @@ import './style.css';
 import { Stage, sqToWorld } from './three/stage.js';
 import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet } from './three/props.js';
-import { loadFonts } from './paper.js';
+import { loadFonts, localSan } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, mTo, mFlags, mPromo, sqFromName } from './engine/chess.js';
-import { AI } from './ai.js';
+import { AI, analyseGame } from './ai.js';
+import { review } from './engine/analysis.js';
 import { Sound } from './sound.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
@@ -73,7 +74,7 @@ stage.onFrame((now, dt) => {
 // ---------- helpers ----------
 const capturedOf = (game) => game.moves.filter((m) => m.captured).map((m) => m.captured);
 const sans = (game) => game.moves.map((m) => m.san);
-const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy &&
+const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past &&
   (S.mode === 'pvp' || S.game.turn === S.human);
 const ownsPiece = (p) => p && (p & BLACK) === S.game.turn;
 
@@ -166,7 +167,7 @@ const showSheetBar = () => ui.sheetBar({
 // ---------- marks & status ----------
 function refresh() {
   if (!S) { stage.setMarks([]); return; }
-  const g = S.game, marks = [];
+  const g = S.past || S.game, marks = [];
   const last = g.moves.at(-1);
   if (last) marks.push({ sq: last.from, kind: 'last' }, { sq: last.to, kind: 'last' });
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
@@ -184,6 +185,8 @@ function refresh() {
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
   if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
   stage.setMarks(marks);
+  const best = S.mode === 'replay' && !g.result && S.ana?.best[g.moves.length];
+  stage.setArrow(best ? { from: sqFromName(best.slice(0, 2)), to: sqFromName(best.slice(2, 4)) } : null);
   updateStatus();
 }
 
@@ -198,7 +201,9 @@ function updateStatus() {
   if (!S) return;
   const g = S.game;
   let text, kind = '';
-  if (S.mode === 'replay') text = t('review');
+  let note = null;
+  if (S.mode === 'replay') text = t('analysis');
+  else if (S.past) { text = t('lookingBack'); note = t('backHint', { n: S.past.moves.length, total: g.moves.length }); }
   else if (g.result) { text = resultTitle(); kind = 'over'; }
   else if (S.thinking) { text = t('thinking'); kind = 'thinking'; }
   else if (S.promo) text = t('promoteTo');
@@ -206,7 +211,7 @@ function updateStatus() {
     text = S.mode === 'ai' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
-  ui.setStatus({ text, kind, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
+  ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
 }
 
 function resultTitle() {
@@ -276,6 +281,7 @@ function newEntry(mode, setup) {
 function openSession(entry) {
   closeReader(false);
   ai.cancel();
+  stopAnalysis();
   const game = new Game(entry.startFen, entry.moves);
   if (entry.result) game.finish(entry.result, entry.reason);
   S = {
@@ -331,6 +337,7 @@ function save() {
 // ---------- moves ----------
 async function commitMove(uci) {
   const s = S;
+  backToGame();
   s.busy = true;
   s.selected = -1; s.hint = null; s.hover = -1;
   chargeClock();
@@ -414,6 +421,7 @@ function choosePromotion(from, to) {
 
 function finishGame() {
   closeReader();
+  backToGame();
   const s = S;
   s.running = false;
   s.thinking = false;
@@ -442,6 +450,7 @@ function finishGame() {
 // ---------- actions ----------
 function undo() {
   if (!settings.allowUndo || !S || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
+  backToGame();
   ai.cancel();
   S.thinking = false; S.hint = null; S.selected = -1;
   let n = 0;
@@ -503,6 +512,7 @@ function goMainMenu() {
   closeReader(false);
   ai.cancel();
   stopAutoplay();
+  stopAnalysis();
   S = null;
   ui.hideHud();
   stage.setPosition(new Position().board);
@@ -605,6 +615,26 @@ const setFullscreenFlag = (on) => { settings.fullscreen = on; saveSettings(setti
 desktop?.onFullscreen?.(setFullscreenFlag);
 document.addEventListener('fullscreenchange', () => setFullscreenFlag(!!document.fullscreenElement));
 
+// ---------- looking back during a game ----------
+// ← / → show earlier positions while the game goes on (moves wait meanwhile); → past the last move, End, Esc,
+// a click on the board or any new move bring the game back.
+function browse(d) {
+  if (!S || S.mode === 'replay' || S.busy || S.promo) return;
+  const n = S.game.moves.length, at = Math.max(0, Math.min(n, (S.past ? S.past.moves.length : n) + d));
+  if (at === n) return backToGame();
+  S.past = new Game(S.game.startFen, S.game.ucis().slice(0, at));
+  S.selected = -1; S.hint = null;
+  stage.setPosition(S.past.pos.board, capturedOf(S.past));
+  refresh();
+}
+
+function backToGame() {
+  if (!S?.past) return;
+  S.past = null;
+  stage.setPosition(S.game.pos.board, capturedOf(S.game));
+  refresh();
+}
+
 // ---------- replay ----------
 let autoplay = null;
 function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
@@ -613,22 +643,78 @@ function openReplay(entry) {
   closeReader(false);
   ai.cancel();
   stopAutoplay();
+  stopAnalysis();
   const full = new Game(entry.startFen, entry.moves);
   S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false };
+  startAnalysis();
   ui.closePanel();
   stage.orbiting = false;
   stage.setPosition(S.game.pos.board);
   clock3d.visible = false;
   sheet.visible = true;
-  lookFromSeat();
   drawSheet(false);
   showReplayHud();
+  lookFromSeat(); // after the panel is up: the seat frames the board in the space left of it
   refresh();
 }
 
+// ---------- analysis ----------
+// The engine scores every position of the game (cached in the archive entry); the review panel, the eval graph and
+// the arrow of the engine's move follow the replay.
+let anaJob = null, anaFrame = 0;
+const ANA_VERSION = 1;
+
+function startAnalysis() {
+  const e = S.entry, n = e.moves.length + 1;
+  const cached = e.analysis?.v === ANA_VERSION && e.analysis.evals.length === n;
+  const a = S.ana = { evals: cached ? e.analysis.evals : Array(n).fill(null), best: cached ? e.analysis.best : Array(n).fill(null), count: cached ? n : 0, review: null };
+  if (cached) { a.review = review(a.evals, a.best, e.moves); return; }
+  const session = S;
+  anaJob = analyseGame({ startFen: e.startFen, ucis: e.moves }, (ply, score, best) => {
+    a.evals[ply] = score;
+    a.best[ply] = best;
+    a.count++;
+    if (!anaFrame) anaFrame = requestAnimationFrame(() => { anaFrame = 0; if (S === session) { showReplayHud(); refresh(); } });
+  });
+  anaJob.done.then((ok) => {
+    if (!ok) return;
+    anaJob = null;
+    // a game drawn by rule is level at the end, whatever the engine sees there
+    if (e.result === '1/2-1/2' && e.reason !== 'agreement') a.evals[n - 1] = 0;
+    a.review = review(a.evals, a.best, e.moves);
+    e.analysis = { v: ANA_VERSION, evals: a.evals, best: a.best, acc: a.review.acc };
+    try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
+    if (S === session) { showReplayHud(); refresh(); }
+  });
+}
+
+function stopAnalysis() {
+  anaJob?.cancel();
+  anaJob = null;
+  stage.setArrow(null);
+  stage.setInset(0);
+}
+
+// the review panel's data for the position on the board
+function analysisView() {
+  const a = S.ana, p = S.game.moves.length, moves = S.full.moves, d = sheetData(S.entry, S.full);
+  const sanOf = (ply, uci) => localSan(new Game(S.entry.startFen, S.entry.moves.slice(0, ply)).play(uci).san);
+  const j = p > 0 ? a.review?.judgements[p - 1] : null;
+  return {
+    ply: p, sans: moves.map((m) => localSan(m.san)), evals: a.evals, review: a.review, progress: a.count / a.evals.length,
+    names: [d.white, d.black], judgement: j, wasBest: p > 0 && !!a.review?.best[p - 1],
+    better: j && a.best[p - 1] ? sanOf(p - 1, a.best[p - 1]) : null,
+    suggestion: a.best[p] && !S.game.result ? sanOf(p, a.best[p]) : null,
+    onJump: (n) => replayJump(n),
+  };
+}
+
+const panelInset = () => { const el = document.querySelector('.analysis'); return el ? Math.round(innerWidth - el.getBoundingClientRect().left) : 0; };
+window.addEventListener('resize', () => { if (S?.mode === 'replay') stage.setInset(panelInset()); });
+
 function showReplayHud() {
   ui.showHud({
-    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false,
+    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: analysisView(),
     replay: {
       ply: S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
       onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
@@ -643,6 +729,7 @@ function showReplayHud() {
       },
     },
   });
+  stage.setInset(panelInset());
 }
 
 async function replayStep(d) {
@@ -686,6 +773,7 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
+  if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button !== 0 || !humanTurn() || ui.dialogOpen) return;
@@ -781,6 +869,7 @@ window.addEventListener('keydown', (e) => {
   if (ui.keys?.(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
+    if (S?.past && !ui.panelOpen) return backToGame();
     if (S && S.mode === 'replay') return closeReplay();
     if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
     if (S && !ui.panelOpen) return openPause();
@@ -790,6 +879,11 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') replayStep(-1);
     if (e.key === 'Home') replayJump(0);
     if (e.key === 'End') replayJump(S.full.moves.length);
+  } else if (S && !ui.panelOpen) {
+    if (e.key === 'ArrowLeft') browse(-1);
+    if (e.key === 'ArrowRight') browse(1);
+    if (e.key === 'Home') browse(-Infinity);
+    if (e.key === 'End') backToGame();
   }
   if (S && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
 });

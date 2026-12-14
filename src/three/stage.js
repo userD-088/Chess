@@ -298,7 +298,11 @@ export class Stage {
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    // a side panel takes the right `inset` px: frame and centre the scene in the rest of the window
+    const inset = Math.min(this.inset || 0, w * 0.45);
+    this.camera.aspect = (w - inset) / h;
+    if (inset) this.camera.setViewOffset(w - inset, h, 0, 0, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     // keep the board framed when the window shape changes
     const fit = this.fitFactor();
@@ -608,6 +612,30 @@ export class Stage {
       o.scale.setScalar(size * 0.98);
       o.renderOrder = 2;
       this.overlays.add(o);
+    }
+    this.invalidate();
+  }
+
+  setInset(px) {
+    if (px === (this.inset || 0)) return;
+    this.inset = px;
+    this.resize();
+  }
+
+  // A move as a flat arrow on the board (the engine's suggestion in a review); null removes it.
+  setArrow(a) {
+    if (this.arrow) { this.scene.remove(this.arrow); this.arrow.geometry.dispose(); this.arrow = null; }
+    if (a) {
+      const p = sqToWorld(a.from), q = sqToWorld(a.to), dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz);
+      const s = new THREE.Shape(), w = 0.08, hw = 0.24, hl = 0.42, l0 = 0.22;
+      s.moveTo(l0, -w); s.lineTo(len - hl, -w); s.lineTo(len - hl, -hw); s.lineTo(len - 0.1, 0);
+      s.lineTo(len - hl, hw); s.lineTo(len - hl, w); s.lineTo(l0, w); s.closePath();
+      this.arrowMat ??= new THREE.MeshBasicMaterial({ color: 0x3d9bff, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+      this.arrow = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), this.arrowMat);
+      this.arrow.position.set(p.x, 0.02, p.z);
+      this.arrow.rotation.y = -Math.atan2(dz, dx);
+      this.arrow.renderOrder = 3;
+      this.scene.add(this.arrow);
     }
     this.invalidate();
   }

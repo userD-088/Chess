@@ -185,6 +185,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .status { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
 .status-line { display: flex; align-items: center; justify-content: center; gap: 12px; font: italic 500 26px/1.2 var(--serif); }
 .status.check .status-text { color: var(--red); }
+.status-note { margin-top: 5px; font: 500 10.5px/1.4 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .turn-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(236, 230, 218, 0.55); display: inline-block; flex: none; box-sizing: border-box; }
 .turn-dot.w { background: var(--ivory); }
 .turn-dot.b { background: #050505; }
@@ -235,6 +236,57 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .turn svg { width: 32px; height: 32px; }
 .turn:hover { color: #fff !important; }
 .turn:disabled { opacity: 0.15; }
+
+/* ---------- analysis: the review panel beside the board ---------- */
+.hud { --ana-w: 344px; } /* the panel and its margin: the title and the replay bar centre in the space left of it */
+.hud.ana .status, .hud.ana .replay { left: calc((100% - var(--ana-w)) / 2); }
+.analysis {
+  position: absolute; top: 76px; right: 24px; bottom: 24px; width: 320px; box-sizing: border-box; padding: 18px 20px 12px;
+  display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
+  background: rgba(9, 9, 10, 0.9); border: 1px solid var(--hair);
+  --blunder: #e5604e; --mistake: #e9a23b; --inaccuracy: #74b4e6;
+}
+.ana-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ana-eval { font: 500 22px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.eval-bar { flex: none; height: 7px; background: #1d1d20; box-shadow: inset 0 0 0 1px var(--hair); }
+.eval-bar span { display: block; height: 100%; background: var(--ivory); transition: width 0.4s var(--ease); }
+.eval-bar.busy span { opacity: 0.6; }
+.ana-table { width: 100%; border-collapse: collapse; font: 400 12.5px/1.25 var(--sans); }
+.ana-table th { padding: 0 0 6px; text-align: right; white-space: nowrap; font: 500 10px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.ana-table th .turn-dot { display: inline-block; margin-right: 6px; vertical-align: -1px; }
+.ana-table td { padding: 2px 0; text-align: right; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.ana-table td:first-child { text-align: left; color: var(--muted); }
+.ana-table tr.acc td { padding-bottom: 6px; font: 500 24px/1.1 var(--serif); color: var(--ivory); }
+.ana-table tr.acc td:first-child { font: 400 12.5px var(--sans); color: var(--muted); }
+.ana-table sup, .ana-mv sup { margin-left: 3px; font-weight: 600; line-height: 0; }
+.j-blunder sup, .ana-note.j-blunder b { color: var(--blunder); }
+.j-mistake sup, .ana-note.j-mistake b { color: var(--mistake); }
+.j-inaccuracy sup, .ana-note.j-inaccuracy b { color: var(--inaccuracy); }
+.ana-graph { flex: none; height: 76px; background: #151517; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.ana-graph svg { display: block; width: 100%; height: 100%; }
+.ana-graph line { vector-effect: non-scaling-stroke; }
+.g-area { fill: rgba(236, 230, 218, 0.82); }
+.g-mid { stroke: rgba(140, 140, 140, 0.55); stroke-dasharray: 3 3; }
+.g-now { stroke: #f2c14e; stroke-width: 1.5; }
+.g-blunder, .g-mistake, .g-inaccuracy { stroke-width: 3; }
+.g-blunder { stroke: var(--blunder); }
+.g-mistake { stroke: var(--mistake); }
+.g-inaccuracy { stroke: var(--inaccuracy); }
+.ana-note { flex: none; margin: 0; min-height: 40px; font: 400 13px/1.5 var(--sans); color: var(--soft); }
+.ana-note b { margin-right: 2px; font-weight: 500; color: var(--ivory); }
+.ana-sugg { display: block; font-size: 12px; color: #8cc2ff; }
+.ana-moves {
+  position: relative; flex: 1; min-height: 60px; overflow-y: auto; display: grid; grid-template-columns: 30px 1fr 1fr; align-content: start;
+  padding-top: 8px; border-top: 1px solid var(--hair); font: 400 14px/1.2 var(--sans);
+}
+.ana-no { padding: 5px 0; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.ana-mv { padding: 4px 8px !important; color: var(--soft) !important; }
+.ana-mv:hover { background: rgba(236, 230, 218, 0.08) !important; color: #fff !important; }
+.ana-mv.on { background: var(--ivory) !important; color: #0b0b0c !important; }
+@media (max-width: 1300px) {
+  .hud { --ana-w: 300px; }
+  .analysis { width: 280px; right: 20px; padding: 16px 16px 10px; }
+}
 
 /* ---------- archive: a filing cabinet per year, the desk, a wastebasket ---------- */
 .archive { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fade 0.3s; background: radial-gradient(ellipse 60% 55% at 50% 70%, rgba(92, 58, 30, 0.16), transparent 70%), #070708; }

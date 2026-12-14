@@ -5,6 +5,7 @@ import { formatTime } from './three/props.js';
 import { Position, BLACK } from './engine/chess.js';
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
 import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
+import { winPercent, formatEval } from './engine/analysis.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -189,7 +190,7 @@ export class UI {
       stamp && h('div', { class: 'stamp' }, stamp),
       h('div', { class: 'actions' },
         h('button', { class: 'primary', onclick: onRematch }, t('rematch')),
-        h('button', { class: 'link', onclick: onReview }, t('review')),
+        h('button', { class: 'link', onclick: onReview }, t('analyse')),
         h('button', { class: 'link', onclick: onMainMenu }, t('mainMenu'))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: onClose, html: ICON.close })),
     'band');
@@ -384,7 +385,7 @@ export class UI {
       const meta = [
         [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
         [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
-        acc && [t('accuracy'), `${t('white')} ${acc[0]} % · ${t('black')} ${acc[1]} %`],
+        acc && [t('accuracy'), acc.map((v, i) => `${d[i ? 'black' : 'white']} ${v?.toLocaleString(lang, { minimumFractionDigits: 1 }) ?? '–'}`).join(' · ')],
       ].filter(Boolean);
       return [
         h('div', { class: 'overline' }, new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
@@ -518,6 +519,8 @@ export class UI {
       const o = this.hudOpts;
       const btn = (icon, label, fn, show) => show && h('button', { class: 'hud-btn', 'aria-label': label, 'data-label': label, onclick: fn, html: icon });
       this.statusEl = h('div', { class: 'status', 'aria-live': 'polite' });
+      const keep = this.hudEl.querySelector('.ana-moves')?.scrollTop;
+      this.hudEl.classList.toggle('ana', !!o.analysis);
       this.hudEl.replaceChildren(...[
         h('button', { class: 'hud-menu', onclick: o.onMenu }, h('span', { class: 'ico', html: ICON.menu }), t('menu')),
         this.statusEl,
@@ -529,8 +532,13 @@ export class UI {
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
           btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.replay && this.replayBar(o.replay),
+        o.analysis && this.analysisPanel(o.analysis),
       ].filter(Boolean));
       this.setStatus(this.lastStatus || {});
+      // the move list keeps its scroll across redraws and brings the current move into view
+      const list = this.hudEl.querySelector('.ana-moves'), on = list?.querySelector('.on');
+      if (list) list.scrollTop = keep ?? 0;
+      if (on && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = on.offsetTop - list.clientHeight / 2;
     };
     this.hudRender();
     this.hudEl.classList.remove('hidden');
@@ -546,14 +554,14 @@ export class UI {
     if (!this.statusEl) return;
     const kids = [h('div', { class: 'status-line' },
       st.turn != null && h('span', { class: 'turn-dot ' + (st.turn === BLACK ? 'b' : 'w') }),
-      h('span', { class: 'status-text' }, st.text || ''))];
+      h('span', { class: 'status-text' }, st.text || '')), st.note && h('div', { class: 'status-note' }, st.note)];
     if (st.times) {
       const time = (i, color) => h('span', { class: 'time' + (st.active === color ? ' on' : '') + (st.times[i] < 20000 ? ' low' : '') },
         h('i', { class: 'turn-dot ' + (color ? 'b' : 'w') }), formatTime(st.times[i]));
       kids.push(h('div', { class: 'times' }, time(0, 0), time(1, BLACK)));
     }
     this.statusEl.className = 'status ' + (st.kind || '');
-    this.statusEl.replaceChildren(...kids);
+    this.statusEl.replaceChildren(...kids.filter(Boolean));
   }
 
   // Reading the score sheet up close: page turning and the way back. o: { page, pages, onPrev, onNext, onClose } or null.
@@ -569,6 +577,46 @@ export class UI {
       b(ICON.right, o.onNext, t('nextPage'), o.page >= o.pages - 1),
       h('button', { class: 'link replay-close', onclick: o.onClose }, t('close')));
     this.root.append(this.barEl);
+  }
+
+  // The review beside the board: eval bar, accuracy and errors per side, the eval graph (click to jump), a word on the
+  // move just played and the move list marked with ?!, ?, ??.
+  // a: { ply, sans, evals[], review, progress, names, judgement, wasBest, better, suggestion, onJump(ply) }
+  analysisPanel(a) {
+    const n = a.sans.length, rv = a.review, e = a.evals[a.ply];
+    const kinds = ['blunder', 'mistake', 'inaccuracy'];
+    const sym = { blunder: '??', mistake: '?', inaccuracy: '?!' };
+    // the graph: white's share of the winning chances under the curve, errors as ticks, the position as a line
+    const W = 280, H = 76, x = (i) => (n ? (i / n) * W : 0), y = (v) => H - (winPercent(v) / 100) * H;
+    const pts = a.evals.map((v, i) => v != null && [x(i), y(v)]).filter(Boolean);
+    const area = pts.length ? `<path class="g-area" d="M0,${H} ${pts.map(([px, py]) => `L${px.toFixed(1)},${py.toFixed(1)}`).join(' ')} L${pts.at(-1)[0].toFixed(1)},${H}Z"/>` : '';
+    const ticks = rv ? rv.judgements.map((j, i) => j && `<line class="g-${j}" x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(a.evals[i + 1]) - 5}" y2="${y(a.evals[i + 1]) + 5}"/>`).filter(Boolean).join('') : '';
+    const graph = h('div', {
+      class: 'ana-graph', title: t('jumpHint'),
+      html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${area}<line class="g-mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>${ticks}<line class="g-now" x1="${x(a.ply)}" x2="${x(a.ply)}" y1="0" y2="${H}"/></svg>`,
+      onclick: (ev) => { const r = ev.currentTarget.getBoundingClientRect(); a.onJump(Math.round(((ev.clientX - r.left) / r.width) * n)); },
+    });
+    const table = h('table', { class: 'ana-table' },
+      h('tr', {}, h('th'), a.names.map((name, i) => h('th', {}, h('i', { class: 'turn-dot ' + (i ? 'b' : 'w') }), name))),
+      h('tr', { class: 'acc' }, h('td', {}, t('accuracy')), [0, 1].map((i) => h('td', {}, rv ? (rv.acc[i]?.toLocaleString(getLang(), { minimumFractionDigits: 1 }) ?? '–') : '…'))),
+      kinds.map((k) => h('tr', { class: 'j-' + k }, h('td', {}, t(k), h('sup', {}, sym[k])), [0, 1].map((i) => h('td', {}, rv ? rv.counts[i][k] : '…')))));
+    const mv = (i) => h('button', {
+      class: 'ana-mv' + (rv?.judgements[i] ? ' j-' + rv.judgements[i] : '') + (i === a.ply - 1 ? ' on' : ''), onclick: () => a.onJump(i + 1),
+    }, a.sans[i], rv?.judgements[i] && h('sup', {}, sym[rv.judgements[i]]));
+    const rows = [];
+    for (let i = 0; i < n; i += 2) rows.push(h('span', { class: 'ana-no' }, i / 2 + 1), mv(i), i + 1 < n ? mv(i + 1) : h('span'));
+    const last = a.ply > 0 && `${Math.ceil(a.ply / 2)}${a.ply % 2 ? '.' : '…'} ${a.sans[a.ply - 1]}`;
+    return h('aside', { class: 'analysis' },
+      h('div', { class: 'ana-head' },
+        h('div', { class: 'overline' }, rv ? t('analysis') : t('analysing', { n: Math.round(a.progress * 100) })),
+        h('b', { class: 'ana-eval' }, e == null ? '' : formatEval(e))),
+      h('div', { class: 'eval-bar' + (rv ? '' : ' busy') }, h('span', { style: `width:${e == null ? 50 : winPercent(e)}%` })),
+      table, graph,
+      h('p', { class: 'ana-note' + (a.judgement ? ' j-' + a.judgement : '') },
+        a.ply === 0 ? t('startPos') : [h('b', {}, last, a.judgement && sym[a.judgement]), ' ',
+          a.judgement ? [t(a.judgement), a.better && ` · ${t('betterWas', { move: a.better })}`] : a.wasBest ? t('bestMove') : ''],
+        a.suggestion && h('span', { class: 'ana-sugg' }, t('suggestion', { move: a.suggestion }))),
+      h('div', { class: 'ana-moves' }, rows));
   }
 
   // replay: { ply, total, playing, onFirst, onPrev, onNext, onLast, onToggle, onClose }
