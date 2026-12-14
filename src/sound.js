@@ -72,4 +72,7 @@ export class Sound {
   end() { this.note(1047, 0, 0.09); this.note(784, 0.15, 0.09, 0.9); }
   topple() { this.play('heavy', { rate: 0.92 }); }
   page() { this.play('page', { rate: 0.95 + Math.random() * 0.1 }); }
+  // shortcut: placeholders until the recordings for pens and the ticking clock are in
+  write() {}
+  tick() {}
 }

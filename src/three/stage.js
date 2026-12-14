@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
 import { boardLook, tableLook, pieceMaterial, PROP_LOOK } from './designs.js';
+import { modernPieces } from './modern.js';
 import { BLACK, KNIGHT, BISHOP, ROOK, QUEEN } from '../engine/chess.js';
 
 export const sqToWorld = (sq, v = new THREE.Vector3()) => v.set((sq & 7) - 3.5, 0, (sq >> 4) - 3.5);
@@ -61,7 +62,7 @@ export class Stage {
     this.dirty = true;
     this.listeners = [];
     this.orbiting = false;
-    this.design = { pieces: 'marble', board: 'marble' };
+    this.design = { style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut' };
     // shared by the chess clock's and the clipboard's bodies, recoloured with the board design
     this.propMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
 
@@ -173,13 +174,15 @@ export class Stage {
 
   // ---------- quality ----------
   // 0 low: no mirror, no shadows, 1k textures · 1 medium: half-res mirror, soft shadows · 2 high: full-res MSAA mirror, 2k shadows
+  // · 3 ultra: as high, but drawn at 1.5 × the screen's pixels and scaled down (supersampling), 4k shadows, sharper textures
   async setQuality(q) {
     this.quality = q;
-    const r = this.renderer;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][q]));
+    const r = this.renderer, dpr = window.devicePixelRatio || 1;
+    r.setPixelRatio(q > 2 ? Math.min(3, dpr * 1.5) : Math.min(dpr, [1, 1.5, 2][q]));
+    r.transmissionResolutionScale = q > 1 ? 1 : 0.5; // what glass pieces see through them
     r.shadowMap.enabled = q > 0;
     this.key.castShadow = q > 0;
-    this.key.shadow.mapSize.setScalar(q > 1 ? 2048 : 1024);
+    this.key.shadow.mapSize.setScalar([1024, 1024, 2048, 4096][q]);
     this.key.shadow.map?.dispose();
     this.key.shadow.map = null;
     if (this.reflector) { this.scene.remove(this.reflector); this.reflector.dispose(); this.reflector = null; }
@@ -191,6 +194,8 @@ export class Stage {
     }
     const tex = await (this.texCache[size] ??= makeTextures(this.assets.images, size));
     if (this.quality !== q) return; // a newer call took over
+    const aniso = q > 2 ? 16 : 8;
+    for (const x of Object.values(tex)) if (x.anisotropy !== aniso) { x.anisotropy = aniso; x.needsUpdate = true; }
     this.tex = tex;
     this.applyDesign();
     this.shadowMat.opacity = q > 0 ? 0.5 : 0.85; // real shadows take over from medium up
@@ -199,7 +204,7 @@ export class Stage {
     this.resize();
   }
 
-  // d: { pieces, board } set names from designs.js
+  // d: { style, pieces, board, table } names from designs.js
   setDesign(d) {
     this.design = { ...this.design, ...d };
     this.applyDesign();
@@ -244,7 +249,7 @@ export class Stage {
   }
 
   makeMaterials(tex, q) {
-    const img = this.assets.images.table_diff, look = boardLook(this.design.board, img), tl = tableLook(this.design.board);
+    const img = this.assets.images.table_diff, look = boardLook(this.design.board, img), tl = tableLook(this.design.table, img);
     const mk = (name, extra = {}) => {
       const p = {
         map: tex[name + '_diff'], normalMap: tex[name + '_nor_gl'], normalScale: new THREE.Vector2(1, -1),
@@ -274,14 +279,15 @@ export class Stage {
             #include <opaque_fragment>`);
       };
     }
-    // dark varnished wood, tiled; the fog fades it into the background
+    // the table, tiled; the fog fades it into the background. Wood keeps the photo's relief and varnish wear.
     const tile = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); return t; };
-    const tp = tl ? { map: tl.map, color: new THREE.Color(tl.color), roughness: tl.roughness, envMapIntensity: 0.6 }
-      : { map: tile(tex.table_diff), normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm), color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
+    const relief = { normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm) };
+    const tp = tl ? { map: tl.map, color: new THREE.Color(tl.color), roughness: tl.roughness, envMapIntensity: 0.6, ...(tl.wood ? relief : {}) }
+      : { map: tile(tex.table_diff), ...relief, color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
     const coat = tl ? tl.coat : 0.55;
     const table = q > 0 && coat ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: coat, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
-    const set = this.design.pieces;
-    return { white: pieceMaterial(set, true, tex, q, img), black: pieceMaterial(set, false, tex, q, img), board, table };
+    const { pieces: set, style } = this.design;
+    return { white: pieceMaterial(set, true, tex, q, img, style), black: pieceMaterial(set, false, tex, q, img, style), board, table };
   }
 
   resize() {
@@ -308,6 +314,12 @@ export class Stage {
   }
 
   // ---------- pieces ----------
+  // The chosen style's shapes and foot radii by piece type.
+  shape() {
+    if (this.design.style !== 'modern') return { geometries: this.assets.geometries, radius: PIECE_RADIUS };
+    return (this.modern ??= modernPieces());
+  }
+
   makePiece(p) {
     const g = new THREE.Group();
     g.userData.piece = p;
@@ -325,13 +337,13 @@ export class Stage {
 
   dressPiece(g) {
     const p = g.userData.piece, type = p & 7, black = p & BLACK;
-    const mesh = g.userData.mesh;
-    mesh.geometry = this.assets.geometries[type];
+    const mesh = g.userData.mesh, shape = this.shape();
+    mesh.geometry = shape.geometries[type];
     mesh.material = black ? this.mats.black : this.mats.white;
     // the model faces each piece towards the opponent; knights are turned a little so their
     // profile shows from the players' seats
     mesh.rotation.y = (black ? 0 : Math.PI) + (type === KNIGHT ? (black ? -0.6 : 0.6) : 0);
-    g.userData.shadow.scale.setScalar(PIECE_RADIUS[type] * 2.7);
+    g.userData.shadow.scale.setScalar(shape.radius[type] * 2.7);
     this.invalidate();
   }
 
@@ -394,7 +406,7 @@ export class Stage {
       const lift = Math.sin(Math.PI * e) * arc;
       g.position.y += lift;
       shadow.position.y = baseY - g.position.y + 0.004;
-      shadow.scale.setScalar(PIECE_RADIUS[g.userData.piece & 7] * 2.7 * (1 + lift * 0.35));
+      shadow.scale.setScalar(this.shape().radius[g.userData.piece & 7] * 2.7 * (1 + lift * 0.35));
     });
   }
 
@@ -446,7 +458,7 @@ export class Stage {
   topple(sq) {
     const g = this.pieces.get(sq);
     if (!g) return Promise.resolve();
-    const mesh = g.userData.mesh, R = PIECE_RADIUS[g.userData.piece & 7];
+    const mesh = g.userData.mesh, R = this.shape().radius[g.userData.piece & 7];
     const f = sq & 7, r = sq >> 4, home = g.userData.piece & BLACK ? -1 : 1;
     const off = (ff, rr) => ff < 0 || ff > 7 || rr < 0 || rr > 7;
     const busy = (ff, rr) => off(ff, rr) || this.pieces.has(rr * 16 + ff);
@@ -477,7 +489,7 @@ export class Stage {
     // a little towards the viewer, so a row over the far rank doesn't crowd the top of the screen
     const toViewer = new THREE.Vector3().subVectors(this.camera.position, at).setY(0).normalize();
     [QUEEN, ROOK, BISHOP, KNIGHT].forEach((type, i) => {
-      const m = new THREE.Mesh(this.assets.geometries[type], color ? this.mats.black : this.mats.white);
+      const m = new THREE.Mesh(this.shape().geometries[type], color ? this.mats.black : this.mats.white);
       m.userData.type = type;
       m.userData.base = at.clone().addScaledVector(right, (i - 1.5) * 0.92).addScaledVector(toViewer, 0.8).setY(1.35);
       m.position.copy(m.userData.base);

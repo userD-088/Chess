@@ -1,10 +1,10 @@
 // HTML overlay: menus, in-game HUD, dialogs, score-sheet reader, paper archive, replay controls. Pure DOM, no framework.
 // Look: editorial — serif display type, small-caps sans labels, hairlines, sharp corners, no glass or glow.
 import { t, LANGS, getLang } from './i18n.js';
-import { formatTime } from './three/props.js';
 import { Position, BLACK, WHITE, KING, ROOK, START_FEN, fen960, fenProblem } from './engine/chess.js';
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
-import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
+import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
+import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { winPercent, formatEval, evalWords } from './engine/analysis.js';
 
 export function h(tag, props = {}, ...kids) {
@@ -233,23 +233,57 @@ export class UI {
   }
 
   // ---------- settings ----------
+  // Three tabs: general (language, sound, screen) · assists (what the game helps with) · table (pieces, board, table,
+  // clock, pen). Changes apply at once; the scene to the right shows them.
   showSettings(settings, onChange, onBack, onArrange) {
+    const set = (k) => (v) => onChange(k, v);
+    const opts = (list, prefix) => list.map((k) => [k, t(prefix + k)]);
+    const hinted = (label, hint, control) => h('div', { class: 'row hinted' }, h('span', { class: 'row-label' }, label, h('span', { class: 'row-hint' }, hint)), control);
+    const tabs = {
+      general: () => [
+        row(t('language'), select(LANGS.map((l) => [l.code, l.name]), settings.lang, set('lang'), t('language'))),
+        row(t('volume'), volume(settings.volume, set('volume'), t('volume'))),
+        row(t('penSound'), check(t('penSound'), settings.penSound, set('penSound'))),
+        row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
+        row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, set('fullscreen'))),
+        row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
+        row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
+      ],
+      assist: () => [
+        hinted(t('showMoves'), t('showMovesHint'), check(t('showMoves'), settings.showMoves, set('showMoves'))),
+        hinted(t('showLast'), t('showLastHint'), check(t('showLast'), settings.showLast, set('showLast'))),
+        hinted(t('allowUndo'), t('allowUndoHint'), check(t('allowUndo'), settings.allowUndo, set('allowUndo'))),
+        hinted(t('allowHints'), t('allowHintsHint'), check(t('allowHints'), settings.allowHints, set('allowHints'))),
+      ],
+      table: () => [
+        row(t('pieceStyle'), choice(opts(PIECE_STYLES, 'st_'), settings.style, set('style'))),
+        row(t('pieceSet'), choice(opts(PIECE_SETS, 'p_'), settings.pieces, set('pieces'), { deco: (v) => h('i', { class: 'sw p-' + v }) })),
+        row(t('boardSet'), choice(opts(BOARD_SETS, 'b_'), settings.board, set('board'), { deco: (v) => h('i', { class: 'sw b-' + v }) })),
+        row(t('tableSet'), choice(opts(TABLE_SETS, 't_'), settings.table, set('table'), { deco: (v) => h('i', { class: 'sw t-' + v }) })),
+        row(t('clockType'), choice(opts(CLOCK_TYPES, 'clk_'), settings.clock, set('clock'))),
+        row(t('penType'), choice(opts(PENS, 'pen_'), settings.pen, set('pen'))),
+        row(t('tableLayout'), h('button', { class: 'link', onclick: onArrange }, t('arrange'))),
+      ],
+    };
+    const show = (k) => { this.settingsTab = k; this.render(); };
+    this.settingsTab ??= 'general';
     this.panel(() => h('div', { class: 'page settings' },
       h('div', { class: 'overline' }, 'Marble Chess'),
       h('h1', { class: 'title' }, t('settings')),
-      row(t('language'), select(LANGS.map((l) => [l.code, l.name]), settings.lang, (v) => onChange('lang', v), t('language'))),
-      row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')]], settings.quality, (v) => onChange('quality', v))),
-      row(t('pieceSet'), choice(PIECE_SETS.map((k) => [k, t('p_' + k)]), settings.pieces, (v) => onChange('pieces', v))),
-      row(t('boardSet'), choice(BOARD_SETS.map((k) => [k, t('b_' + k)]), settings.board, (v) => onChange('board', v))),
-      row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, (v) => onChange('camera', v))),
-      row(t('tableLayout'), h('button', { class: 'link', onclick: onArrange }, t('arrange'))),
-      row(t('showMoves'), check(t('showMoves'), settings.showMoves, (v) => onChange('showMoves', v))),
-      row(t('allowUndo'), check(t('allowUndo'), settings.allowUndo, (v) => onChange('allowUndo', v))),
-      row(t('allowHints'), check(t('allowHints'), settings.allowHints, (v) => onChange('allowHints', v))),
-      row(t('volume'), volume(settings.volume, (v) => onChange('volume', v), t('volume'))),
-      row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, (v) => onChange('fullscreen', v))),
+      h('div', { class: 'tablist set-tabs', role: 'tablist' }, Object.keys(tabs).map((k) => h('button', {
+        class: 'tab' + (k === this.settingsTab ? ' on' : ''), role: 'tab', 'aria-selected': String(k === this.settingsTab), onclick: () => show(k),
+      }, t('tab_' + k)))),
+      h('div', { class: 'fields set-rows', role: 'tabpanel' }, tabs[this.settingsTab]()),
       h('div', { class: 'actions' }, h('button', { class: 'link', onclick: onBack }, t('back')))),
-    'veil', escTo(onBack));
+    'veil', (e) => {
+      if (e.key === 'Escape') { onBack(); return true; }
+      // Ctrl + Tab / Ctrl + PageDown step through the tabs, as in a browser
+      const d = (e.ctrlKey && (e.key === 'Tab' || e.key === 'PageDown' || e.key === 'PageUp')) ? (e.key === 'PageUp' || e.shiftKey ? -1 : 1) : 0;
+      if (!d) return false;
+      const keys = Object.keys(tabs);
+      show(keys[(keys.indexOf(this.settingsTab) + d + keys.length) % keys.length]);
+      return true;
+    });
   }
 
   // ---------- pause ----------

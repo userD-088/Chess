@@ -7,7 +7,12 @@ export const PAPER_RATIO = Math.SQRT2; // height / width, like A4
 export const pageCount = (plies) => Math.max(1, Math.ceil(plies / (ROWS * 2)));
 export const pageOfPly = (ply) => Math.max(0, Math.floor(ply / (ROWS * 2)));
 
-const INK = '#121c38', PRINT = '#2c2925', FAINT = '#8a8378', RULE = 'rgba(60,52,40,0.28)';
+const PRINT = '#2c2925', FAINT = '#8a8378', RULE = 'rgba(60,52,40,0.28)';
+// what the moves are written with (the pen chosen in the settings): graphite, ballpoint, royal-blue fountain-pen ink,
+// iron-gall ink from the quill; without a pen the moves appear in the ballpoint's blue-black
+const INKS = { pencil: 'rgba(52,52,58,0.82)', ballpoint: '#121c38', fountain: '#1d3a91', quill: '#2a1b10', none: '#121c38' };
+let ink = INKS.ballpoint;
+export const setInk = (pen) => { ink = INKS[pen] || INKS.ballpoint; };
 const HAND = 'Caveat, "Segoe Print", cursive';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 const SANS = 'Jost, "Segoe UI", sans-serif';
@@ -57,7 +62,7 @@ function hand(ctx, text, x, y, size, seed, maxW) {
   ctx.translate(x + (rnd(seed) - 0.5) * size * 0.08, y + (rnd(seed + 1) - 0.5) * size * 0.08);
   ctx.rotate((rnd(seed + 2) - 0.5) * 0.05);
   ctx.font = `700 ${size}px ${HAND}`;
-  ctx.fillStyle = INK;
+  ctx.fillStyle = ink;
   ctx.textAlign = 'left';
   ctx.fillText(text, 0, 0, maxW);
   ctx.restore();

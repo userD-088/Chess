@@ -5,10 +5,13 @@ const SETTINGS_KEY = 'marblechess.settings.v1';
 const ARCHIVE_KEY = 'marblechess.archive.v1';
 
 export const DEFAULT_SETTINGS = {
-  lang: 'en', quality: 'auto', camera: 'free', showMoves: true, allowUndo: false, allowHints: false, volume: 0.7, fullscreen: false,
-  pieces: 'marble', board: 'marble',
+  lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false,
+  showMoves: true, showLast: true, allowUndo: false, allowHints: false,
+  style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN },
 };
+// before 1.5 the table's surface came with the board design
+const TABLE_OF_BOARD = { wood: 'felt', tournament: 'cloth', glass: 'slate' };
 
 const read = (key, fallback) => {
   try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
@@ -16,7 +19,7 @@ const read = (key, fallback) => {
 
 export function loadSettings() {
   const s = read(SETTINGS_KEY, {});
-  return { ...DEFAULT_SETTINGS, ...s, setup: { ...DEFAULT_SETTINGS.setup, ...(s.setup || {}) } };
+  return { ...DEFAULT_SETTINGS, table: TABLE_OF_BOARD[s.board] ?? 'walnut', ...s, setup: { ...DEFAULT_SETTINGS.setup, ...(s.setup || {}) } };
 }
 export const saveSettings = (s) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 

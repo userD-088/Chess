@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TABLE_Y } from './stage.js';
-import { drawPaper, inkSpan, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
+import { drawPaper, inkSpan, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
+import { walnut } from './designs.js';
 
 const lacquer = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -24,87 +25,268 @@ export function formatTime(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
 }
 
+export const CLOCK_TYPES = ['digital', 'analog'];
+export const PENS = ['pencil', 'ballpoint', 'fountain', 'quill', 'none'];
+
+// The chess clock beside the board, digital or analog (setType). Both are double-faced and lie parallel to the board's
+// front edge: white reads the face towards +z, black the one towards -z. White's time and button are at -x (white's
+// left), black's at +x (black's left).
 export class ChessClock {
   constructor(stage) {
     this.stage = stage;
     const g = this.group = new THREE.Group();
-    // double-faced A-frame lying parallel to the board's front edge: white reads the face towards +z,
-    // black the one towards -z. White's half and button are at -x (white's left), black's at +x (black's left).
-    const L = 2.3, B = 0.55, T = 0.17, H = 0.62, bevel = 0.04;
-    const shape = new THREE.Shape([new THREE.Vector2(-B, 0), new THREE.Vector2(B, 0), new THREE.Vector2(T, H), new THREE.Vector2(-T, H)]);
-    const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: true, bevelThickness: 0.05, bevelSize: bevel, bevelSegments: 4 });
-    bodyGeo.rotateY(-Math.PI / 2); // profile x → z, extrusion → x
-    bodyGeo.translate(L / 2, bevel, 0);
-    const body = new THREE.Mesh(bodyGeo, stage.propMat); // takes the board design's finish
-    body.castShadow = true;
-    g.add(body);
-    const tilt = Math.atan2(B - T, H), n = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
-    const centre = new THREE.Vector3(0, H / 2 + bevel, (B + T) / 2).addScaledVector(n, bevel + 0.004);
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, transparent: true, opacity: 0.2, clearcoat: 1 });
-    this.faces = [0, 1].map((i) => {
-      const d = texCanvas(1024, 256);
-      const disp = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.49), new THREE.MeshBasicMaterial({ map: d.tex, toneMapped: false }));
-      disp.position.copy(centre);
-      disp.rotation.x = -tilt;
-      const glass = new THREE.Mesh(disp.geometry, glassMat);
-      glass.position.copy(centre).addScaledVector(n, 0.006);
-      glass.rotation.x = -tilt;
-      const face = new THREE.Group();
-      face.add(disp, glass);
-      face.rotation.y = i * Math.PI;
-      g.add(face);
-      return d;
-    });
-    const capGeo = new RoundedBoxGeometry(0.62, 0.1, 0.3, 3, 0.04);
-    this.buttons = [lacquer(0xece8e0), lacquer(0x161618)].map((mat, i) => {
-      const b = new THREE.Mesh(capGeo, mat);
-      b.castShadow = true;
-      b.position.set(i === 0 ? -0.62 : 0.62, H + 2 * bevel + 0.04, 0);
-      g.add(b);
-      return b;
-    });
-    this.top = H + 2 * bevel;
     const shadow = stage.blobShadow(2.9, 1.5);
     shadow.position.y = 0.003;
     g.add(shadow);
     g.position.set(7.7, TABLE_Y, 0);
     stage.scene.add(g);
     this.state = '';
+    this.type = null;
+    this.setType('digital');
   }
 
   set visible(v) { this.group.visible = v; this.stage.invalidate(); }
 
-  // times: [whiteMs, blackMs]; active: 0 white, 8 black, -1 stopped
-  update(times, active) {
-    const key = formatTime(times[0]) + '|' + formatTime(times[1]) + '|' + active;
-    if (key === this.state) return;
-    const pressed = active === 0 ? 1 : active === 8 ? 0 : -1; // whoever just moved has their button down
-    this.buttons.forEach((b, i) => { b.position.y = this.top + (i === pressed ? -0.01 : 0.04); });
-    this.state = key;
-    // each face shows its reader's own time on the left half
-    this.faces.forEach(({ ctx, c, tex }, f) => {
-      const w = c.width, h = c.height;
-      ctx.fillStyle = '#040405';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#17171a';
-      ctx.fillRect(w / 2 - 1, 34, 2, h - 68);
-      (f === 0 ? [[0, 0], [8, 1]] : [[8, 1], [0, 0]]).forEach(([color, ti], i) => {
-        const cx = w / 4 + (i * w) / 2, ms = times[ti], on = active === color, low = ms < 20000;
-        ctx.beginPath(); ctx.arc(cx - 168, h / 2, 13, 0, Math.PI * 2);
-        ctx.fillStyle = color === 0 ? '#ece8e0' : '#040405'; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = '#6d6a64'; ctx.stroke();
-        ctx.font = '300 118px Jost, "Segoe UI", sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.shadowColor = on ? (low ? '#ff3b2e' : 'rgba(255,240,215,0.8)') : 'transparent';
-        ctx.shadowBlur = on ? 24 : 0;
-        ctx.fillStyle = on ? (low ? '#ff6a5a' : '#f6f1e8') : (ms <= 0 ? '#a33' : '#55534f');
-        ctx.fillText(formatTime(ms), cx + 22, h / 2 + 6);
-        ctx.shadowBlur = 0;
-      });
-      tex.needsUpdate = true;
-    });
+  setType(type) {
+    if (type === this.type) return;
+    this.type = type;
+    this.kind?.group.removeFromParent();
+    this.kind = (this.kinds ??= {})[type] ??= type === 'analog' ? analogClock(this.stage) : digitalClock(this.stage);
+    this.group.add(this.kind.group);
+    this.state = '';
+    if (this.last) this.update(...this.last);
     this.stage.invalidate();
   }
+
+  // times: [whiteMs, blackMs]; active: 0 white, 8 black, -1 stopped
+  update(times, active) {
+    this.last = [times, active];
+    const key = this.kind.key(times, active);
+    if (key === this.state) return;
+    // the analog clock ticks once a second on the running side
+    if (this.type === 'analog' && active >= 0 && this.prev && this.prev.active === active) {
+      const i = active ? 1 : 0;
+      if (Math.floor(times[i] / 1000) < Math.floor(this.prev.times[i] / 1000)) this.onTick?.();
+    }
+    this.prev = { times: [...times], active };
+    this.state = key;
+    this.kind.draw(times, active);
+    this.stage.invalidate();
+  }
+}
+
+// A plunger or button on top: whoever just moved has theirs down.
+const pressButtons = (buttons, top, active, up) => {
+  const pressed = active === 0 ? 1 : active === 8 ? 0 : -1;
+  buttons.forEach((b, i) => { b.position.y = top + (i === pressed ? up * 0.25 : up); });
+};
+
+// Digital: an A-frame in the board design's finish, a display with both times on each face.
+function digitalClock(stage) {
+  const g = new THREE.Group();
+  const L = 2.3, B = 0.55, T = 0.17, H = 0.62, bevel = 0.04;
+  const shape = new THREE.Shape([new THREE.Vector2(-B, 0), new THREE.Vector2(B, 0), new THREE.Vector2(T, H), new THREE.Vector2(-T, H)]);
+  const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: true, bevelThickness: 0.05, bevelSize: bevel, bevelSegments: 4 });
+  bodyGeo.rotateY(-Math.PI / 2); // profile x → z, extrusion → x
+  bodyGeo.translate(L / 2, bevel, 0);
+  const body = new THREE.Mesh(bodyGeo, stage.propMat); // takes the board design's finish
+  body.castShadow = true;
+  g.add(body);
+  const tilt = Math.atan2(B - T, H), n = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
+  const centre = new THREE.Vector3(0, H / 2 + bevel, (B + T) / 2).addScaledVector(n, bevel + 0.004);
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, transparent: true, opacity: 0.2, clearcoat: 1 });
+  const faces = [0, 1].map((i) => {
+    const d = texCanvas(1024, 256);
+    const disp = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 0.49), new THREE.MeshBasicMaterial({ map: d.tex, toneMapped: false }));
+    disp.position.copy(centre);
+    disp.rotation.x = -tilt;
+    const glass = new THREE.Mesh(disp.geometry, glassMat);
+    glass.position.copy(centre).addScaledVector(n, 0.006);
+    glass.rotation.x = -tilt;
+    const face = new THREE.Group();
+    face.add(disp, glass);
+    face.rotation.y = i * Math.PI;
+    g.add(face);
+    return d;
+  });
+  const capGeo = new RoundedBoxGeometry(0.62, 0.1, 0.3, 3, 0.04);
+  const top = H + 2 * bevel;
+  const buttons = [lacquer(0xece8e0), lacquer(0x161618)].map((mat, i) => {
+    const b = new THREE.Mesh(capGeo, mat);
+    b.castShadow = true;
+    b.position.set(i === 0 ? -0.62 : 0.62, top + 0.04, 0);
+    g.add(b);
+    return b;
+  });
+  return {
+    group: g,
+    key: (times, active) => formatTime(times[0]) + '|' + formatTime(times[1]) + '|' + active,
+    draw(times, active) {
+      pressButtons(buttons, top, active, 0.04);
+      // each face shows its reader's own time on the left half
+      faces.forEach(({ ctx, c, tex }, f) => {
+        const w = c.width, h = c.height;
+        ctx.fillStyle = '#040405';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#17171a';
+        ctx.fillRect(w / 2 - 1, 34, 2, h - 68);
+        (f === 0 ? [[0, 0], [8, 1]] : [[8, 1], [0, 0]]).forEach(([color, ti], i) => {
+          const cx = w / 4 + (i * w) / 2, ms = times[ti], on = active === color, low = ms < 20000;
+          ctx.beginPath(); ctx.arc(cx - 168, h / 2, 13, 0, Math.PI * 2);
+          ctx.fillStyle = color === 0 ? '#ece8e0' : '#040405'; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = '#6d6a64'; ctx.stroke();
+          ctx.font = '300 118px Jost, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.shadowColor = on ? (low ? '#ff3b2e' : 'rgba(255,240,215,0.8)') : 'transparent';
+          ctx.shadowBlur = on ? 24 : 0;
+          ctx.fillStyle = on ? (low ? '#ff6a5a' : '#f6f1e8') : (ms <= 0 ? '#a33' : '#55534f');
+          ctx.fillText(formatTime(ms), cx + 22, h / 2 + 6);
+          ctx.shadowBlur = 0;
+        });
+        tex.needsUpdate = true;
+      });
+    },
+  };
+}
+
+// Analog: a walnut case with two round dials on each face and two plungers on top. As on a real analog chess clock
+// a player's time runs out when the minute hand reaches twelve with the hour hand on six: the clock shows 6:00 minus
+// the time left, and the red flag is lifted in the last minutes before the hour and drops on it.
+function analogClock(stage) {
+  const g = new THREE.Group();
+  const L = 2.3, B = 0.6, T = 0.34, H = 1.06, bevel = 0.05;
+  const shape = new THREE.Shape();
+  shape.moveTo(-B, 0); shape.lineTo(B, 0); shape.lineTo(T, H - 0.06);
+  shape.quadraticCurveTo(T - 0.02, H, T - 0.12, H); shape.lineTo(-T + 0.12, H); shape.quadraticCurveTo(-T + 0.02, H, -T, H - 0.06);
+  const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: true, bevelThickness: 0.06, bevelSize: bevel, bevelSegments: 4, curveSegments: 8 });
+  bodyGeo.rotateY(-Math.PI / 2);
+  bodyGeo.translate(L / 2, bevel, 0);
+  boxUV(bodyGeo, 0.35);
+  const wood = new THREE.MeshPhysicalMaterial({ map: walnut(stage.assets.images.table_diff), roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.12 });
+  const body = new THREE.Mesh(bodyGeo, wood);
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a25a, metalness: 1, roughness: 0.28 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.4 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xb3241c, roughness: 0.45 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, depthWrite: false });
+  const dialMat = new THREE.MeshStandardMaterial({ map: dialTexture(), roughness: 0.55 });
+  const R = 0.36, tilt = Math.atan2(B - T, H), n = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
+  const centre = new THREE.Vector3(0, H / 2 + bevel, (B + T) / 2).addScaledVector(n, bevel + 0.002);
+  // flat hands pointing up the dial (+y) from its centre
+  const hand = (len, w, tail, mat, z) => {
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, -tail); s.lineTo(w / 2, -tail); s.lineTo(w * 0.35, len * 0.85); s.lineTo(0, len); s.lineTo(-w * 0.35, len * 0.85);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat);
+    m.position.z = z;
+    return m;
+  };
+  const flagShape = new THREE.Shape();
+  flagShape.moveTo(-0.006, 0); flagShape.lineTo(0.006, 0); flagShape.lineTo(0.006, 0.075); flagShape.lineTo(0.05, 0.075); flagShape.lineTo(0.05, 0.115); flagShape.lineTo(-0.006, 0.115);
+  const dials = []; // [face][0 own, 1 other] → { hour, minute, second, flag, color }
+  for (let f = 0; f < 2; f++) {
+    const face = new THREE.Group();
+    face.rotation.y = f * Math.PI;
+    g.add(face);
+    const row = [];
+    for (let k = 0; k < 2; k++) {
+      const d = new THREE.Group();
+      d.position.copy(centre).setX(k ? 0.56 : -0.56);
+      d.rotation.x = -tilt;
+      d.add(new THREE.Mesh(new THREE.CircleGeometry(R, 48), dialMat));
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(R + 0.012, 0.024, 10, 56), brass);
+      bezel.castShadow = true;
+      const cover = new THREE.Mesh(new THREE.CircleGeometry(R, 48), glass);
+      cover.position.z = 0.04;
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 16).rotateX(Math.PI / 2), brass);
+      pin.position.z = 0.02;
+      const it = {
+        hour: hand(0.2, 0.034, 0.04, black, 0.006), minute: hand(0.3, 0.024, 0.05, black, 0.011),
+        second: hand(0.31, 0.008, 0.07, red, 0.016), flag: new THREE.Mesh(new THREE.ShapeGeometry(flagShape), red),
+        color: (f === 0) === (k === 0) ? 0 : 8, // own time on the reader's left
+      };
+      it.flagPivot = new THREE.Group();
+      it.flagPivot.position.set(0.05, 0.255, 0.004);
+      it.flagPivot.add(it.flag);
+      d.add(bezel, cover, pin, it.hour, it.minute, it.second, it.flagPivot);
+      face.add(d);
+      row.push(it);
+    }
+    dials.push(row);
+  }
+  // plungers: a brass stem with a turned cap, white's light and black's dark
+  const top = H + 2 * bevel;
+  const buttons = [0xece8e0, 0x161618].map((c, i) => {
+    const b = new THREE.Group(), stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.16, 16), brass);
+    stem.position.y = 0.02;
+    const cap = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.14, 0.02], [0.13, 0.06], [0.08, 0.085], [0, 0.09]].map(([x, y]) => new THREE.Vector2(x, y)), 32), lacquer(c));
+    cap.position.y = 0.1;
+    cap.castShadow = true;
+    b.add(stem, cap);
+    b.position.x = i === 0 ? -0.62 : 0.62;
+    g.add(b);
+    return b;
+  });
+  const shown = (ms) => 21600 - Math.max(0, ms) / 1000; // seconds past noon on the dial
+  return {
+    group: g,
+    key: (times, active) => `${Math.floor(shown(times[0]))}|${Math.floor(shown(times[1]))}|${active}`,
+    draw(times, active) {
+      pressButtons(buttons, top, active, 0.06);
+      for (const row of dials) {
+        for (const d of row) {
+          const ms = times[d.color ? 1 : 0], s = shown(ms), m = (s % 3600) / 3600;
+          d.hour.rotation.z = -((s % 43200) / 43200) * Math.PI * 2;
+          d.minute.rotation.z = -m * Math.PI * 2;
+          d.second.rotation.z = -(Math.floor(s % 60) / 60) * Math.PI * 2;
+          // the flag: hanging down, lifted by the minute hand in the last three minutes before the hour
+          const lift = ms > 0 ? Math.max(0, (m - 0.95) / 0.05) : 0;
+          d.flagPivot.rotation.z = Math.PI * 0.85 - lift * Math.PI * 0.75;
+        }
+      }
+    },
+  };
+}
+
+// UVs projected along each vertex's main normal axis, so the wood grain runs straight across every face of a case.
+function boxUV(geo, scale) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    const [u, v] = ax >= ay && ax >= az ? [p.getZ(i), p.getY(i)] : ay >= az ? [p.getX(i), p.getZ(i)] : [p.getX(i), p.getY(i)];
+    uv.setXY(i, u * scale, v * scale);
+  }
+  uv.needsUpdate = true;
+}
+
+// The dial: ivory, minute marks, serif numerals.
+function dialTexture() {
+  const { ctx, tex } = texCanvas(512, 512), r = 256;
+  const bg = ctx.createRadialGradient(r, r * 0.8, 10, r, r, r);
+  bg.addColorStop(0, '#fbf7ec'); bg.addColorStop(1, '#e7dfcc');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
+  ctx.translate(r, r);
+  ctx.strokeStyle = '#1b1814';
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2, five = i % 5 === 0;
+    ctx.lineWidth = five ? 7 : 2.4;
+    ctx.beginPath();
+    ctx.moveTo(Math.sin(a) * (r - 14), -Math.cos(a) * (r - 14));
+    ctx.lineTo(Math.sin(a) * (r - (five ? 44 : 30)), -Math.cos(a) * (r - (five ? 44 : 30)));
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#1b1814';
+  ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.fillText(String(i), Math.sin(a) * (r - 84), -Math.cos(a) * (r - 84) + 4);
+  }
+  // the red mark at twelve: the flag's hour
+  ctx.fillStyle = '#b3241c';
+  ctx.beginPath(); ctx.moveTo(0, -(r - 10)); ctx.lineTo(9, -(r - 46)); ctx.lineTo(-9, -(r - 46)); ctx.fill();
+  tex.needsUpdate = true;
+  return tex;
 }
 
 const PAPER_W = 2.4, PAPER_H = PAPER_W * PAPER_RATIO, TEX_W = 1200;
@@ -117,6 +299,107 @@ const pageKey = (d, i) => {
 };
 // the pen held for writing: tip on the paper, the top leaning back towards the writer's right hand
 const PEN_HELD = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.38, 0.82, 0.45).normalize());
+// at rest a pen lies under the clip; the quill stands in its inkwell beyond the clip, leaning away from the writer
+const PEN_REST = { pos: new THREE.Vector3(1.125, 0.12, -PAPER_H / 2 - 0.02), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2) };
+const INKWELL = new THREE.Vector3(0.85, 0, -PAPER_H / 2 - 0.62);
+const QUILL_REST = { pos: INKWELL.clone().setY(0.09), quat: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.24, 0.88, -0.42).normalize()) };
+
+const mesh = (geo, mat, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; return m; };
+const turned = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+
+// One of the pens, tip at the origin, pointing down; about 1.9 long (the quill 2.3).
+function makePen(type, metal) {
+  const g = new THREE.Group();
+  const gold = () => new THREE.MeshStandardMaterial({ color: 0xd9b25e, metalness: 1, roughness: 0.22 });
+  if (type === 'pencil') {
+    const paint = new THREE.MeshPhysicalMaterial({ color: 0xe0ac2a, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.42, 6), paint, 0.98),
+      mesh(new THREE.CylinderGeometry(0.05, 0.012, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xd8b086, roughness: 0.85 }), 0.16),
+      mesh(new THREE.ConeGeometry(0.012, 0.05, 12).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0x2a2a2d, metalness: 0.4, roughness: 0.45 }), 0.025),
+      mesh(turned([[0, 0], [0.053, 0], [0.055, 0.02], [0.052, 0.035], [0.055, 0.05], [0.052, 0.065], [0.055, 0.08], [0.053, 0.1], [0, 0.1]], 20), metal, 1.69),
+      mesh(turned([[0, 0], [0.047, 0], [0.047, 0.06], [0.035, 0.085], [0, 0.09]], 20), new THREE.MeshStandardMaterial({ color: 0xd98a84, roughness: 0.9 }), 1.79));
+  } else if (type === 'fountain') {
+    const lacq = lacquer(0x4c0f1c), dark = lacquer(0x0b0b0c), au = gold();
+    const nib = mesh(new THREE.ConeGeometry(0.036, 0.15, 24).rotateX(Math.PI), au, 0.075);
+    nib.scale.set(1.25, 1, 0.42);
+    g.add(nib,
+      mesh(turned([[0, 0], [0.03, 0], [0.034, 0.1], [0.044, 0.28], [0.046, 0.3], [0, 0.3]]), dark, 0.12),
+      mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 28), au, 0.435),
+      mesh(turned([[0, 0], [0.051, 0], [0.053, 0.4], [0.05, 0.8], [0, 0.8]]), lacq, 0.45),
+      mesh(turned([[0, 0], [0.058, 0], [0.06, 0.5], [0.05, 0.58], [0.025, 0.62], [0, 0.625]]), lacq, 1.2),
+      mesh(new THREE.CylinderGeometry(0.061, 0.061, 0.04, 28), au, 1.25));
+    const clip = mesh(new RoundedBoxGeometry(0.022, 0.4, 0.024, 2, 0.008), au, 1.56);
+    clip.position.z = 0.068;
+    g.add(clip);
+  } else if (type === 'quill') {
+    const horn = new THREE.MeshPhysicalMaterial({ color: 0xece2c8, roughness: 0.3, clearcoat: 0.5 });
+    g.add(mesh(new THREE.ConeGeometry(0.014, 0.09, 12).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0x2b1d12, roughness: 0.3 }), 0.045),
+      mesh(new THREE.CylinderGeometry(0.004, 0.015, 2.2, 10), horn, 1.19));
+    // the vane: a long feather on both sides of the shaft, curling back a little towards its tip
+    const vane = new THREE.PlaneGeometry(0.36, 1.65, 4, 28), p = vane.attributes.position;
+    for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + 0.825) / 1.65; p.setZ(i, -0.18 * k * k + Math.abs(p.getX(i)) * 0.25); }
+    vane.translate(0, 1.47, 0);
+    vane.computeVertexNormals();
+    const feather = new THREE.Mesh(vane, new THREE.MeshStandardMaterial({ map: featherTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }));
+    feather.castShadow = true;
+    g.add(feather);
+  } else { // ballpoint
+    g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.75, 20), lacquer(0x0b0b0c), 1.025),
+      mesh(new THREE.ConeGeometry(0.045, 0.15, 20).rotateX(Math.PI), metal, 0.075),
+      mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.06, 20), metal, 1.42),
+      mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.08, 16), metal, 1.93));
+    const clip = mesh(new THREE.BoxGeometry(0.018, 0.42, 0.03), metal, 1.62);
+    clip.position.z = 0.055;
+    g.add(clip);
+  }
+  return g;
+}
+
+// White goose feather: barbs slanting up from the shaft, a few splits; transparent around its outline.
+function featherTexture() {
+  const { ctx, tex } = texCanvas(256, 1024), W = 256, H = 1024, mid = W / 2;
+  const half = (y) => { const k = 1 - y / H; return Math.pow(Math.sin(Math.PI * Math.pow(k, 0.75)), 0.6) * (k < 0.08 ? k / 0.08 : 1) * (mid - 6); };
+  ctx.clearRect(0, 0, W, H);
+  ctx.beginPath();
+  for (let y = 0; y <= H; y += 8) ctx.lineTo(mid - half(y), y);
+  for (let y = H; y >= 0; y -= 8) ctx.lineTo(mid + half(y), y);
+  ctx.fillStyle = '#f1ece1';
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  for (let y = 4; y < H; y += 4) {
+    const w = half(y);
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = `rgba(110,98,82,${0.1 + ((y * 7) % 11) / 60})`;
+      ctx.beginPath(); ctx.moveTo(mid, y); ctx.lineTo(mid + side * w, y - w * 0.55); ctx.stroke();
+    }
+  }
+  // splits in the vane
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.lineWidth = 3;
+  for (const [y, side] of [[300, 1], [520, -1], [610, 1], [760, -1]]) {
+    const w = half(y);
+    ctx.beginPath(); ctx.moveTo(mid + side * w * 0.45, y - w * 0.25); ctx.lineTo(mid + side * (w + 4), y - w * 0.55 - 2); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#faf6ee';
+  ctx.fillRect(mid - 2.5, 0, 5, H); // the shaft
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// A squat cut-glass inkwell with a brass collar and dark ink in it.
+function makeInkwell() {
+  const g = new THREE.Group();
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x14241d, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.1 });
+  const body = mesh(turned([[0, 0], [0.25, 0], [0.27, 0.03], [0.27, 0.2], [0.22, 0.26], [0.12, 0.29], [0.1, 0.3], [0, 0.3]], 8), glass);
+  body.receiveShadow = true;
+  const collar = mesh(turned([[0.095, 0], [0.12, 0], [0.12, 0.06], [0.1, 0.07], [0.085, 0.07], [0.085, 0.01]], 32), new THREE.MeshStandardMaterial({ color: 0xc9a25a, metalness: 1, roughness: 0.3 }), 0.29);
+  const ink = mesh(new THREE.CircleGeometry(0.086, 24).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x05070c, roughness: 0.05, clearcoat: 1 }), 0.33);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.36, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+  shadow.position.y = 0.002;
+  g.add(body, collar, ink, shadow);
+  return g;
+}
 
 // A clipboard with a stack of score-sheet pages. A full page is turned over the clip like on a real
 // clipboard; reading mode (camera above it) turns pages back and forth.
@@ -131,22 +414,9 @@ export class ScoreSheet {
     const clip = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.07, 0.3, 2, 0.03), metal);
     clip.position.set(0, 0.09, -PAPER_H / 2 - 0.12);
     clip.castShadow = true;
-    // the pen: its origin is the tip, the barrel runs up from there; at rest it lies under the clip
+    this.metal = metal;
+    // the pen (see setPen): its origin is the tip, the barrel runs up from there
     const pen = this.pen = new THREE.Group();
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.75, 20), lacquer(0x0b0b0c));
-    barrel.position.y = 1.025;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 20), metal);
-    tip.rotation.x = Math.PI; // point down
-    tip.position.y = 0.075;
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.06, 20), metal);
-    ring.position.y = 1.42;
-    const clipBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.42, 0.03), metal);
-    clipBar.position.set(0, 1.62, 0.055);
-    pen.add(barrel, tip, ring, clipBar);
-    this.penRest = { pos: new THREE.Vector3(1.125, 0.12, -PAPER_H / 2 - 0.02), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2) };
-    pen.position.copy(this.penRest.pos);
-    pen.quaternion.copy(this.penRest.quat);
-    barrel.castShadow = true;
     this.wgen = 0; // bumped to stop a move being written
     this.pgen = 0; // bumped to take the pen over from a movement in progress
     // pages turn about their top edge, just under the clip
@@ -173,6 +443,33 @@ export class ScoreSheet {
     this.gen = 0; // bumped to stop a page turn in progress
     this.reading = false;
     this.data = null;
+    this.setPen('ballpoint');
+  }
+
+  // pencil · ballpoint · fountain (pen) · quill (with its inkwell) · none: the moves just appear
+  setPen(type) {
+    if (type === this.penType) return;
+    this.penType = type;
+    this.wgen++; this.pgen++;
+    clearTimeout(this.penTimer);
+    for (const m of this.pen.children) m.traverse((o) => { o.geometry?.dispose(); if (o.material && o.material !== this.metal) { o.material.map?.dispose(); o.material.dispose(); } });
+    this.pen.clear();
+    if (type !== 'none') this.pen.add(makePen(type, this.metal));
+    this.pen.visible = type !== 'none';
+    const quill = type === 'quill';
+    if (quill && !this.inkwell) { this.inkwell = makeInkwell(); this.inkwell.position.copy(INKWELL); this.group.add(this.inkwell); }
+    if (this.inkwell) this.inkwell.visible = quill;
+    this.penRest = quill ? QUILL_REST : PEN_REST;
+    this.pen.position.copy(this.penRest.pos);
+    this.pen.quaternion.copy(this.penRest.quat);
+    setInk(type);
+    this.redraw();
+  }
+
+  // Draw the printed pages again (a new ink).
+  redraw() {
+    for (const t of this.pool) t.drawn = '';
+    this.assign();
   }
 
   set visible(v) { this.group.visible = v; this.stage.invalidate(); }
@@ -261,8 +558,8 @@ export class ScoreSheet {
     if (write) this.write(data, ply);
   }
 
-  // The pen comes over from the clip, the move's letters appear under its tip from left to right, then it lifts and,
-  // when no move follows for a while, goes back under the clip.
+  // The pen comes over from the clip (the quill from its inkwell), the move's letters appear under its tip from left
+  // to right, then it lifts and, when no move follows for a while, goes back. Without a pen the move fades in.
   async write(data, ply) {
     const gen = this.wgen, page = pageOfPly(ply);
     clearTimeout(this.penTimer);
@@ -275,7 +572,7 @@ export class ScoreSheet {
       if (t?.page === page) t.drawn = pageKey({ ...data, result: '', stamp: '' }, page);
       this.data = data;
       this.assign();
-      this.penTimer = setTimeout(() => this.penTo(this.penRest, 600, 0.35), 1600);
+      if (this.penType !== 'none') this.penTimer = setTimeout(() => this.penTo(this.penRest, 600, 0.35), 1600);
     };
     if (!t || this.shown !== page) return finish();
     const { c, ctx, tex } = t, W = c.width, H = c.height;
@@ -288,11 +585,26 @@ export class ScoreSheet {
     t.drawn = ''; // half written: any redraw meanwhile starts over from the moves before
     const X = (px) => -PAPER_W / 2 + (px / W) * PAPER_W, Z = (py) => 0.02 - PAPER_H / 2 + (py / H) * PAPER_H;
     const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004, zMid = sp.y - sp.size * 0.28;
+    const sx = sp.x0 - sp.size * 0.25, sy = sp.y - sp.size * 0.95, sh = sp.size * 1.45, sw = sp.x1 + sp.size * 0.4 - sx;
+    if (this.penType === 'none') {
+      // no pen: the move fades in where it belongs
+      const before = ctx.getImageData(sx, sy, sw, sh);
+      await this.stage.tween(260, (k) => {
+        if (gen !== this.wgen || t.page !== page) return;
+        ctx.putImageData(before, sx, sy);
+        ctx.globalAlpha = k;
+        ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh);
+        ctx.globalAlpha = 1;
+        tex.needsUpdate = true;
+      });
+      return finish();
+    }
     await this.penTo({ pos: new THREE.Vector3(X(sp.x0), y, Z(zMid)), quat: PEN_HELD }, 320, 0.3);
     if (gen !== this.wgen) return;
-    const sx = sp.x0 - sp.size * 0.25, sy = sp.y - sp.size * 0.95, sh = sp.size * 1.45, pen = this.pen, pg = this.pgen;
+    const pen = this.pen, pg = this.pgen, ms = Math.min(720, 160 + 75 * sp.letters);
+    this.onWrite?.(ms);
     // (pages turned while reading can take the texture over: then it just stops)
-    await this.stage.tween(Math.min(720, 160 + 75 * sp.letters), (k) => {
+    await this.stage.tween(ms, (k) => {
       if (gen !== this.wgen || t.page !== page) return;
       const x = sp.x0 + (sp.x1 - sp.x0) * k;
       if (x > sx) { ctx.drawImage(ink, sx, sy, x + sp.size * 0.1 - sx, sh, sx, sy, x + sp.size * 0.1 - sx, sh); tex.needsUpdate = true; }
@@ -300,7 +612,7 @@ export class ScoreSheet {
       if (pg === this.pgen) pen.position.set(X(x), y, Z(zMid + Math.sin(k * sp.letters * Math.PI * 2) * sp.size * 0.22));
     });
     if (gen !== this.wgen) return;
-    if (t.page === page) { ctx.drawImage(ink, sx, sy, sp.x1 + sp.size * 0.4 - sx, sh, sx, sy, sp.x1 + sp.size * 0.4 - sx, sh); tex.needsUpdate = true; } // the last stroke
+    if (t.page === page) { ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh); tex.needsUpdate = true; } // the last stroke
     this.penTo({ pos: new THREE.Vector3(X(sp.x1) + 0.05, y + 0.2, Z(zMid) + 0.05), quat: PEN_HELD }, 220);
     finish();
   }

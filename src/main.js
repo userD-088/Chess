@@ -9,8 +9,8 @@ import '@fontsource/caveat/700.css';
 import './style.css';
 import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
-import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet, makeCup, makeBooks } from './three/props.js';
+import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
+import { ChessClock, ScoreSheet, makeCup, makeBooks, CLOCK_TYPES, PENS } from './three/props.js';
 import { loadFonts, localSan } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
@@ -19,7 +19,7 @@ import { review, judge } from './engine/analysis.js';
 import { Sound } from './sound.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
-import { loadSettings, saveSettings, loadArchive, saveEntry, patchEntries, deleteEntries } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, patchEntries, deleteEntries } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -36,15 +36,20 @@ try {
   throw e;
 }
 const autoQuality = detectQuality();
-if (!PIECE_SETS.includes(settings.pieces)) settings.pieces = 'marble';
-if (!BOARD_SETS.includes(settings.board)) settings.board = 'marble';
-stage.design = { pieces: settings.pieces, board: settings.board };
+for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS]]) {
+  if (!list.includes(settings[k])) settings[k] = DEFAULT_SETTINGS[k];
+}
+stage.design = { style: settings.style, pieces: settings.pieces, board: settings.board, table: settings.table };
 await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
+clock3d.setType(settings.clock);
+sheet.setPen(settings.pen);
+clock3d.onTick = () => { if (settings.clockTick) sound.tick(); };
+sheet.onWrite = (ms) => { if (settings.penSound) sound.write(settings.pen, ms); };
 const ai = new AI();
 const desktop = window.desktop; // set by the Electron preload script
 
@@ -61,7 +66,7 @@ function detectQuality() {
   return 2;
 }
 function applyQuality() {
-  const q = settings.quality === 'auto' ? autoQuality : { low: 0, medium: 1, high: 2 }[settings.quality];
+  const q = settings.quality === 'auto' ? autoQuality : { low: 0, medium: 1, high: 2, ultra: 3 }[settings.quality] ?? autoQuality;
   if (q !== stage.quality) return stage.setQuality(q);
 }
 // In "auto" mode, step down once if the menu's slow orbit can't hold ~25 fps.
@@ -85,6 +90,8 @@ function markSq(m, moves) {
   return kt !== mFrom(m) && !moves.some((o) => !(mFlags(o) & F_CASTLE) && mTo(o) === kt) ? kt : mTo(m);
 }
 const movesTo = (moves, sq) => moves.filter((m) => markSq(m, moves) === sq);
+// the last move's squares, unless the player wants only the movement to show it, as at a real board
+const lastMarks = (m) => (m && settings.showLast ? [{ sq: m.from, kind: 'last' }, { sq: m.to, kind: 'last' }] : []);
 // a review takes moves too: they start a variation
 const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.promo && !S.game.result && !autoplay);
 
@@ -183,9 +190,7 @@ const showSheetBar = () => ui.sheetBar({
 // ---------- marks & status ----------
 function refresh() {
   if (!S) { stage.setMarks([]); return; }
-  const g = S.past || S.game, marks = [];
-  const last = g.moves.at(-1);
-  if (last) marks.push({ sq: last.from, kind: 'last' }, { sq: last.to, kind: 'last' });
+  const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
   if (S.selected >= 0) {
     marks.push({ sq: S.selected, kind: 'select' });
@@ -372,7 +377,7 @@ async function commitMove(uci) {
     s.running = !s.game.result;
     s.lastTick = performance.now();
   }
-  stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+  stage.setMarks(lastMarks(rec));
   updateStatus();
   await stage.animateMove(rec);
   if (S !== s) return;
@@ -586,10 +591,12 @@ function showSettings(back) {
     saveSettings(settings);
     if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
-    if (key === 'pieces' || key === 'board') stage.setDesign({ [key]: value });
+    if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
+    if (key === 'clock') clock3d.setType(value);
+    if (key === 'pen') { sheet.setPen(value); fitSheet(); }
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
-    if (key === 'showMoves') refresh();
+    if (key === 'showMoves' || key === 'showLast') refresh();
     if ((key === 'allowUndo' || key === 'allowHints') && S && S.mode !== 'replay') showGameHud();
   }, back, () => arrangeTable(() => showSettings(back)));
 }
@@ -876,7 +883,7 @@ async function replayStep(d) {
     s.retry = null;
     stage.setArrow(null);
     const rec = g.play(s.full.moves[g.moves.length].uci);
-    stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+    stage.setMarks(lastMarks(rec));
     await stage.animateMove(rec, { fast: true });
     if (S !== s) return;
     if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
@@ -911,7 +918,7 @@ async function explore(uci) {
   s.vari ??= { base: s.game.moves.length, evals: [], best: [] };
   s.busy = true;
   const rec = s.game.play(uci);
-  stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+  stage.setMarks(lastMarks(rec));
   stage.setArrow(null);
   await stage.animateMove(rec, { fast: true });
   if (S !== s) return;
@@ -955,6 +962,12 @@ const decor = { cup: makeCup(stage), books: makeBooks(stage) };
 const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
 const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false] };
 const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.7, 1.2] }; // footprint half sizes (one: round)
+// the quill's inkwell stands beyond the clipboard's top edge: the sheet takes more room, and must still fit where it is
+function fitSheet() {
+  HALF.sheet[1] = settings.pen === 'quill' ? 2.62 : 1.95;
+  const [x, z, r] = layoutOf('sheet'), [cx, cz] = clampProp('sheet', x, z, r);
+  if (cx !== x || cz !== z) { setLayout('sheet', { 0: cx, 1: cz }); applyLayout(); }
+}
 const layoutOf = (k) => settings.layout?.[k] ?? LAYOUT[k];
 let arranging = null; // { back, pos, target, orbit, clock, sheet, drag }
 for (const g of Object.values(decor)) { g.visible = false; stage.scene.add(g); }
@@ -1214,6 +1227,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---------- start ----------
+fitSheet();
 applyLayout();
 clock3d.visible = false;
 sheet.visible = false;
