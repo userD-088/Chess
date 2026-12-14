@@ -6,6 +6,7 @@ import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './pap
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { winPercent, formatEval, evalWords } from './engine/analysis.js';
+import { trailing } from './stats.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -99,7 +100,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onArchive, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -110,6 +111,7 @@ export class UI {
           item(n(), t('playComputer'), onComputer),
           item(n(), t('twoPlayers'), onFriend),
           item(n(), t('archive'), onArchive),
+          item(n(), t('statistics'), onStats),
           item(n(), t('settings'), onSettings)),
         onQuit && h('button', { class: 'link quit', onclick: onQuit }, t('quit')));
     });
@@ -646,6 +648,123 @@ export class UI {
       if (ev.key === 'Enter' && list.length === 1 && document.activeElement?.tagName !== 'BUTTON') { open(list[0]); return true; }
       return false;
     });
+  }
+
+  // ---------- statistics ----------
+  // How the player does against the computer: headline figures, accuracy over time, results by level, colour and
+  // opening. st: gameStats(); cb: { progress: [done, total] while games are being analysed, onAnalyse, onStop,
+  // onOpen(entry), onBack }. Drawn again as analyses come in, at the same scroll position.
+  showStats(st, cb) {
+    const lang = getLang(), T = st.total;
+    const num = (v) => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const pct = (a, b) => (a / b).toLocaleString(lang, { style: 'percent' });
+    const wdl = (x) => `+${x.w} =${x.d} −${x.l}`;
+    const top = this.layer.querySelector('.stats-body')?.scrollTop ?? 0;
+    const tile = (label, value, sub) => h('div', { class: 'tile' }, h('div', { class: 'tile-label' }, label), h('div', { class: 'tile-value' }, value), sub && h('div', { class: 'tile-sub' }, sub));
+    const key = (k) => h('span', {}, h('i', { class: 'seg ' + k }), t('st_' + k));
+    // a row: its name, wins / draws / losses as figures and as a thin bar, and the share of wins
+    const row = (name, x) => h('div', { class: 'st-row' },
+      h('span', { class: 'st-name' }, name), h('span', { class: 'st-wdl' }, wdl(x)), h('span', { class: 'st-pct' }, pct(x.w, x.n)),
+      h('span', { class: 'split', role: 'img', 'aria-label': `${name}: ${x.w} ${t('st_w')}, ${x.d} ${t('st_d')}, ${x.l} ${t('st_l')}` },
+        ['w', 'd', 'l'].map((k) => x[k] ? h('i', { class: 'seg ' + k, style: `flex-grow:${x[k]}` }) : null)));
+    const section = (title, sub, ...body) => h('section', { class: 'st-sec' }, h('h2', {}, title), sub && h('p', { class: 'st-sub' }, sub), body);
+    const last = st.acc.slice(-10), mean = last.reduce((a, x) => a + x.value, 0) / last.length;
+    const coverage = () => {
+      if (cb.progress) return h('p', { class: 'st-sub st-cover' }, t('st_analysing', { n: cb.progress[0], m: cb.progress[1] }), h('button', { class: 'link', onclick: cb.onStop }, t('st_stop')));
+      if (!st.unanalysed) return null;
+      return h('p', { class: 'st-sub st-cover' }, t('st_analysed', { n: T.n - st.unanalysed, m: T.n }), h('button', { class: 'link', onclick: cb.onAnalyse }, t('st_analyseRest')));
+    };
+    const body = () => (!T.n ? [h('p', { class: 'empty' }, t('st_empty'))] : [
+      h('div', { class: 'tiles' },
+        tile(t('st_games'), T.n.toLocaleString(lang), st.pvp ? t('st_pvp', { n: st.pvp }) : null),
+        tile(t('st_won'), pct(T.w, T.n), wdl(T)),
+        tile(t('accuracy'), last.length ? num(mean) : '–', last.length ? t('st_lastN', { n: last.length }) : t('st_noAcc')),
+        tile(t('st_best'), st.best ?? '–', st.best ? null : t('st_noWin'))),
+      section(t('st_accTitle'), t('st_accSub'),
+        st.acc.length > 0 && [
+          h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'dot' }), t('st_oneGame')), h('span', {}, h('i', { class: 'line' }), t('st_avg5'))),
+          this.accChart(st.acc, cb.onOpen),
+          h('details', { class: 'st-table' }, h('summary', {}, t('st_table')),
+            h('table', {}, h('tr', {}, [t('date'), t('st_level'), t('st_color'), t('result'), t('accuracy')].map((c) => h('th', {}, c))),
+              [...st.acc].reverse().map((x) => h('tr', {},
+                h('td', {}, new Date(x.entry.created).toLocaleDateString(lang)), h('td', {}, x.entry.level),
+                h('td', {}, t(x.entry.human ? 'black' : 'white')), h('td', {}, t('st_' + x.outcome)), h('td', {}, num(x.value))))))],
+        coverage()),
+      h('div', { class: 'st-cols' },
+        section(t('st_byLevel'), null, h('div', { class: 'legend' }, key('w'), key('d'), key('l')), st.levels.map((x) => row(t('level', { n: x.level }), x))),
+        h('div', {},
+          section(t('st_byColor'), null, st.colors.map((x) => row(t(x.color ? 'black' : 'white'), x))),
+          st.openings.length > 0 && section(t('st_openings'), t('st_openingsSub'), st.openings.map((x) => row(x.name, x))))),
+    ]);
+    this.panel(() => h('div', { class: 'stats' },
+      h('header', { class: 'archive-head' },
+        h('div', {}, h('div', { class: 'overline' }, 'Marble Chess'), h('h1', { class: 'title' }, t('statistics'))),
+        h('nav', { class: 'tabs' }, h('button', { class: 'link', onclick: cb.onBack }, t('back')))),
+      h('div', { class: 'stats-body' }, body())),
+    'desk', (ev) => (ev.key === 'Escape' ? (cb.onBack(), true) : false));
+    this.layer.querySelector('.stats-body').scrollTop = top;
+  }
+
+  // Accuracy over time: a dot per analysed game, a line through the mean of the last five. The pointer or the arrow
+  // keys pick a game (a crosshair and a note say which), a click or Enter opens it. Drawn to the width it gets.
+  accChart(pts, onOpen) {
+    const lang = getLang(), values = pts.map((p) => p.value), avg = trailing(values, 5), n = pts.length;
+    const box = h('div', { class: 'acc-chart', tabindex: '0', role: 'img', 'aria-label': `${t('st_accTitle')}: ${values.map((v) => v.toLocaleString(lang)).join(', ')}` });
+    const tip = h('div', { class: 'acc-tip hidden' });
+    const fmt = (v) => v.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const date = (e, o) => new Date(e.created).toLocaleDateString(lang, o);
+    let W = 0, at = -1, x, svg;
+    const H = 260, L = 34, R = 64, TOP = 12, B = 30, y = (v) => TOP + (1 - v / 100) * (H - TOP - B);
+    const draw = () => {
+      W = box.clientWidth;
+      if (!W) return;
+      x = (i) => (n === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (n - 1));
+      const grid = [0, 25, 50, 75, 100].map((v) => `<line class="acc-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="acc-ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+      const ticks = (n > 2 ? [0, Math.round((n - 1) / 2), n - 1] : n > 1 ? [0, n - 1] : [0])
+        .map((i, k, a) => `<text class="acc-ax" x="${x(i)}" y="${H - 8}" text-anchor="${a.length > 1 && k === 0 ? 'start' : k === a.length - 1 && a.length > 1 ? 'end' : 'middle'}">${date(pts[i].entry, { month: 'short', year: 'numeric' })}</text>`).join('');
+      const dots = values.map((v, i) => `<circle class="acc-dot" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="4"/>`).join('');
+      const line = `<polyline class="acc-line" points="${avg.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+      const end = `<circle class="acc-end" cx="${x(n - 1)}" cy="${y(avg[n - 1])}" r="4.5"/><text class="acc-val" x="${x(n - 1) + 12}" y="${y(avg[n - 1]) + 5}">${fmt(avg[n - 1])}</text>`;
+      box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true">${grid}${ticks}<line class="acc-cross hidden" y1="${TOP}" y2="${H - B}"/>${dots}${line}${end}</svg>`;
+      svg = box.firstChild;
+      box.append(tip);
+      if (at >= 0) show(at);
+    };
+    const show = (i) => {
+      if (!svg) return;
+      at = i;
+      const p = pts[i], cross = svg.querySelector('.acc-cross');
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.classList.remove('hidden');
+      svg.querySelectorAll('.acc-dot.on').forEach((d) => d.classList.remove('on'));
+      svg.querySelector(`.acc-dot[data-i="${i}"]`).classList.add('on');
+      tip.replaceChildren(h('b', {}, fmt(p.value)),
+        h('span', {}, `${date(p.entry, { day: 'numeric', month: 'long', year: 'numeric' })} · ${t('level', { n: p.entry.level })} · ${t('st_' + p.outcome)}`),
+        h('span', {}, `${t('st_avg5')}: ${fmt(avg[i])}`), h('em', {}, t('st_open')));
+      tip.style.left = `${Math.min(Math.max(x(i), 110), W - 110)}px`;
+      tip.style.top = `${y(p.value)}px`;
+      tip.classList.remove('hidden');
+    };
+    const hide = () => { at = -1; tip.classList.add('hidden'); svg?.querySelector('.acc-cross')?.classList.add('hidden'); svg?.querySelectorAll('.acc-dot.on').forEach((d) => d.classList.remove('on')); };
+    const nearest = (ev) => {
+      const px = ev.clientX - box.getBoundingClientRect().left;
+      return n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1))));
+    };
+    box.addEventListener('pointermove', (ev) => show(nearest(ev)));
+    box.addEventListener('pointerleave', hide);
+    box.addEventListener('click', (ev) => onOpen(pts[nearest(ev)].entry));
+    box.addEventListener('focus', () => show(at >= 0 ? at : n - 1));
+    box.addEventListener('blur', hide);
+    box.addEventListener('keydown', (ev) => {
+      const d = { ArrowLeft: -1, ArrowRight: 1, Home: -n, End: n }[ev.key];
+      if (d) show(Math.max(0, Math.min(n - 1, (at < 0 ? n - 1 : at) + d)));
+      else if (ev.key === 'Enter' && at >= 0) onOpen(pts[at].entry);
+      else return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    this.observer = new ResizeObserver(draw);
+    this.observer.observe(box);
+    return box;
   }
 
   // ---------- dialogs ----------

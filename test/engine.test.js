@@ -6,6 +6,7 @@ import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
+import { gameStats, trailing } from '../src/stats.js';
 import { readFileSync } from 'node:fs';
 
 function perft(pos, depth) {
@@ -277,6 +278,28 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const many = (n) => parsePgn('1. e4 e5 1-0\n'.repeat(n));
   assert.deepEqual([many(300).games.length, many(300).more, many(301).games.length, many(301).more], [300, false, 300, true]);
   console.log('pgn ok');
+}
+
+// Statistics: own finished games against the computer only, tallied from the player's side
+{
+  const g = (id, level, human, result, acc, extra = {}) => ({ id, mode: 'ai', level, human, result, created: +id, moves: ['e2e4'], startFen: START_FEN, ...(acc && { analysis: { acc } }), ...extra });
+  const entries = [
+    g('1', 2, 0, '1-0', [80, 40]), g('2', 2, 8, '1-0', [90, 55]), g('3', 4, 8, '0-1', [60, 70.5]), g('4', 4, 0, '1/2-1/2', null),
+    g('5', 6, 0, '0-1', [null, 50]), g('6', 6, 0, null, null), g('7', 3, 0, '1-0', null, { trashed: 1 }),
+    { id: '8', mode: 'pvp', result: '1-0', created: 8 }, { id: '9', mode: 'import', result: '1-0', created: 9 },
+  ];
+  const st = gameStats(entries, (e) => (e.id === '1' || e.id === '3' ? { eco: 'B90', name: 'Sicilian Defense: Najdorf Variation' } : null));
+  assert.deepEqual(st.total, { n: 5, w: 2, d: 1, l: 2 });
+  assert.equal(st.pvp, 1);
+  assert.equal(st.best, 4);
+  assert.deepEqual(st.levels.map((x) => [x.level, x.w, x.d, x.l]), [[2, 1, 0, 1], [4, 1, 1, 0], [6, 0, 0, 1]]);
+  assert.deepEqual(st.colors.map((x) => [x.color, x.n, x.w]), [[0, 3, 1], [8, 2, 1]]);
+  assert.deepEqual(st.openings, [{ name: 'Sicilian Defense', n: 2, w: 2, d: 0, l: 0 }]);
+  assert.deepEqual(st.acc.map((x) => [x.entry.id, x.value, x.outcome]), [['1', 80, 'w'], ['2', 55, 'l'], ['3', 70.5, 'w']]); // game 5: no value for the player's side
+  assert.equal(st.unanalysed, 1);
+  assert.deepEqual(trailing([10, 20, 30, 40], 2), [10, 15, 25, 35]);
+  assert.equal(gameStats([]).best, null);
+  console.log('stats ok');
 }
 
 console.log('ALL TESTS PASSED');

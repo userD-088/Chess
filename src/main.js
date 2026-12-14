@@ -19,6 +19,7 @@ import { review, judge } from './engine/analysis.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
+import { gameStats } from './stats.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries } from './storage.js';
@@ -339,7 +340,7 @@ function openSession(entry) {
   showGameHud();
   refresh();
   sound.start();
-  if (!loadArchive().some((e) => e.result || e.moves.length)) ui.toast(t('help'), 9000);
+  if (!loadArchive().some((e) => e.mode !== 'import' && (e.result || e.moves.length))) ui.toast(t('help'), 9000);
   maybeComputerMove();
 }
 
@@ -548,7 +549,7 @@ async function agreeDraw() {
 }
 
 // ---------- menus ----------
-function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed); }
+function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed && e.mode !== 'import'); }
 
 function goMainMenu() {
   if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
@@ -577,6 +578,7 @@ function showMainMenu() {
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
+    onStats: () => showStats(showMainMenu),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
   });
@@ -644,6 +646,23 @@ function showArchive(back) {
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
   });
+}
+
+// ---------- statistics ----------
+let statsRun = null; // the games being analysed from the statistics page (it stops when the page closes)
+function showStats(back) {
+  const stop = () => { statsRun?.cancel(); statsRun = null; };
+  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves)), {
+    progress: statsRun && [statsRun.done, statsRun.total],
+    onAnalyse: () => {
+      statsRun = analyseMissing((finished) => { if (finished) statsRun = null; showStats(back); });
+      if (!statsRun.total) statsRun = null;
+      showStats(back);
+    },
+    onStop: () => { stop(); showStats(back); },
+    onOpen: (e) => { stop(); openReplay(e); },
+    onBack: () => { stop(); back(); },
+  }));
 }
 
 // ---------- PGN import ----------
@@ -787,13 +806,37 @@ function startAnalysis() {
   job.done.then((ok) => {
     if (!ok || S !== s || anaJob !== job) return;
     anaJob = null;
-    // a game drawn by rule is level at the end, whatever the engine sees there
-    if (!live && e.result === '1/2-1/2' && e.reason && e.reason !== 'agreement') a.evals[n - 1] = 0;
-    reviewAnalysis(a, ucis, e.startFen);
-    e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
-    try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
+    keepAnalysis(e, a, ucis);
     showAnaHud();
   });
+}
+
+// Keeps a finished analysis with its game. A game drawn by rule is level at the end, whatever the engine sees there.
+function keepAnalysis(e, a, ucis) {
+  if (e.result === '1/2-1/2' && e.reason && e.reason !== 'agreement') a.evals[ucis.length] = 0;
+  reviewAnalysis(a, ucis, e.startFen);
+  e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
+  try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
+}
+
+// Analyses the finished games against the computer that have no review yet, newest first, one after another.
+// onStep(finished) after each; the scores of an interrupted game are lost, the finished ones are kept.
+function analyseMissing(onStep) {
+  const todo = loadArchive().filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.analysis?.acc && e.moves.length);
+  const run = { done: 0, total: todo.length, job: null, stopped: false, cancel() { this.stopped = true; this.job?.cancel(); } };
+  (async () => {
+    for (const e of todo) {
+      const ucis = e.moves, n = ucis.length + 1, old = e.analysis?.v === ANA_VERSION ? e.analysis : null;
+      const a = { evals: Array.from({ length: n }, (_, i) => old?.evals[i] ?? null), best: Array.from({ length: n }, (_, i) => old?.best[i] ?? null), review: null };
+      const plies = a.evals.flatMap((v, i) => (v == null ? [i] : []));
+      run.job = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best) => { a.evals[ply] = score; a.best[ply] = best; });
+      if (run.stopped || !(await run.job.done) || run.stopped) return;
+      keepAnalysis(e, a, ucis);
+      run.done++;
+      onStep(run.done === run.total);
+    }
+  })();
+  return run;
 }
 
 // The review of the scored part: every move up to the first position without a score.
