@@ -102,9 +102,11 @@ function stamp(ctx, text, cx, cy, size) {
   ctx.restore();
 }
 
+const TABLE_TOP = 28; // the move table's top edge, in hundredths of the page width (below the opening line)
+
 // Where a move is written on its page (canvas px): text origin on the baseline, letter size and room.
 export function cellOf(ply, w, h) {
-  const u = w / 100, L = 6 * u, R = w - 6 * u, t0 = 25.6 * u, rh = (h - 14 * u - t0) / ROWS;
+  const u = w / 100, L = 6 * u, R = w - 6 * u, t0 = TABLE_TOP * u + 3 * u, rh = (h - 14 * u - t0) / ROWS;
   const colN = L + 7 * u, colW = colN + (R - colN) / 2, r = Math.floor(ply / 2) % ROWS;
   return { x: (ply % 2 ? colW : colN) + 2.4 * u, y: t0 + r * rh + rh * 0.76, size: rh * 0.9, maxW: R - colW - 4 * u };
 }
@@ -118,7 +120,7 @@ export function inkSpan(ctx, ply, san, w, h) {
 
 /**
  * Draw one page of a score sheet.
- * s: { white, black, date, info, sans, page, current, result, stamp, pages? }
+ * s: { white, black, date, info, opening, sans, page, current, result, stamp, pages? }
  *   current: ply to highlight (replay) or -1 · result: '1-0' | '0-1' | '1/2-1/2' | '' · stamp: short word or ''
  *   pages: page count for the footer when it differs from the moves' (a move about to be written)
  */
@@ -148,9 +150,14 @@ export function drawPaper(ctx, w, h, s) {
   ctx.fillStyle = RULE;
   ctx.fillRect(L, 19.4 * u, mid - L - 3 * u, 0.15 * u);
   ctx.fillRect(mid, 19.4 * u, R - mid, 0.15 * u);
+  // the opening, on its own line
+  label(ctx, t('opening'), L, 24.6 * u, 1.8 * u);
+  hand(ctx, s.opening || '', L + 15 * u, 25 * u, 3.6 * u, 5, R - L - 15 * u);
+  ctx.fillStyle = RULE;
+  ctx.fillRect(L + 14 * u, 25.6 * u, R - L - 14 * u, 0.15 * u);
 
   // move table
-  const top = 22.6 * u, bottom = h - 14 * u, t0 = top + 3 * u, rh = (bottom - t0) / ROWS;
+  const top = TABLE_TOP * u, bottom = h - 14 * u, t0 = top + 3 * u, rh = (bottom - t0) / ROWS;
   const colN = L + 7 * u, colW = colN + (R - colN) / 2;
   label(ctx, '#', L + 3.5 * u, top + 2.2 * u, 1.8 * u, 'center');
   label(ctx, t('white'), colN + 2 * u, top + 2.2 * u, 1.8 * u);

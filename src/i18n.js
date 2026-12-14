@@ -186,6 +186,7 @@ const S = {
     pen_fountain: 'Fountain pen',
     pen_quill: 'Quill and ink',
     pen_none: 'No pen',
+    opening: 'Opening',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -373,6 +374,7 @@ const S = {
     pen_fountain: 'Füller',
     pen_quill: 'Feder & Tinte',
     pen_none: 'Ohne Stift',
+    opening: 'Eröffnung',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
@@ -531,6 +533,7 @@ const S = {
     pc_4: 'tour',
     pc_5: 'dame',
     pc_6: 'roi',
+    opening: 'Ouverture',
   },
   es: {
     name: 'Español', tagline: 'Ajedrez 3D de alto brillo', playComputer: 'Contra el ordenador', twoPlayers: 'Dos jugadores', continueGame: 'Continuar',
@@ -689,6 +692,7 @@ const S = {
     pc_4: 'torre',
     pc_5: 'dama',
     pc_6: 'rey',
+    opening: 'Apertura',
   },
   it: {
     name: 'Italiano', tagline: 'Scacchi 3D ad alta lucentezza', playComputer: 'Contro il computer', twoPlayers: 'Due giocatori', continueGame: 'Continua',
@@ -847,6 +851,7 @@ const S = {
     pc_4: 'torre',
     pc_5: 'donna',
     pc_6: 're',
+    opening: 'Apertura',
   },
   pt: {
     name: 'Português', tagline: 'Xadrez 3D de alto brilho', playComputer: 'Contra o computador', twoPlayers: 'Dois jogadores', continueGame: 'Continuar',
@@ -1005,6 +1010,7 @@ const S = {
     pc_4: 'torre',
     pc_5: 'dama',
     pc_6: 'rei',
+    opening: 'Abertura',
   },
   pl: {
     name: 'Polski', tagline: 'Szachy 3D w wysokim połysku', playComputer: 'Gra z komputerem', twoPlayers: 'Dwóch graczy', continueGame: 'Kontynuuj',
@@ -1163,6 +1169,7 @@ const S = {
     pc_4: 'wieża',
     pc_5: 'hetman',
     pc_6: 'król',
+    opening: 'Debiut',
   },
   tr: {
     name: 'Türkçe', tagline: 'Parlak cilalı 3D satranç', playComputer: 'Bilgisayara karşı', twoPlayers: 'İki oyuncu', continueGame: 'Devam et',
@@ -1321,6 +1328,7 @@ const S = {
     pc_4: 'kale',
     pc_5: 'vezir',
     pc_6: 'şah',
+    opening: 'Açılış',
   },
   ru: {
     name: 'Русский', tagline: 'Глянцевые 3D-шахматы', playComputer: 'Игра с компьютером', twoPlayers: 'Два игрока', continueGame: 'Продолжить',
@@ -1479,6 +1487,7 @@ const S = {
     pc_4: 'ладья',
     pc_5: 'ферзь',
     pc_6: 'король',
+    opening: 'Дебют',
   },
   nl: {
     name: 'Nederlands', tagline: 'Hoogglans 3D-schaak', playComputer: 'Tegen de computer', twoPlayers: 'Twee spelers', continueGame: 'Doorgaan',
@@ -1637,6 +1646,7 @@ const S = {
     pc_4: 'toren',
     pc_5: 'dame',
     pc_6: 'koning',
+    opening: 'Opening',
   },
 };
 

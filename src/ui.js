@@ -524,6 +524,7 @@ export class UI {
       const acc = e.analysis?.acc;
       const meta = [
         [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
+        d.opening && [t('opening'), d.opening],
         [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
         acc && [t('accuracy'), acc.map((v, i) => `${d[i ? 'black' : 'white']} ${v?.toLocaleString(lang, { minimumFractionDigits: 1 }) ?? '–'}`).join(' · ')],
         e.trashed && [t('thrownAway'), new Date(e.trashed).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })],
@@ -659,12 +660,16 @@ export class UI {
     this.hudRender = () => {
       const o = this.hudOpts;
       const btn = (icon, label, fn, show, on) => show && h('button', { class: 'hud-btn' + (on ? ' on' : ''), 'aria-label': label, 'data-label': label, onclick: fn, html: icon });
-      this.statusEl = h('div', { class: 'status', 'aria-live': 'polite' });
-      const keep = this.hudEl.querySelector('.ana-moves')?.scrollTop;
+      // the status line and the analysis panel stay in place across redraws, so they can slide and the eval bar can grow
+      const prev = this.hudEl.querySelector('.analysis:not(.leave)');
+      const keep = prev?.querySelector('.ana-moves')?.scrollTop, barW = prev?.querySelector('.eval-bar span')?.style.width;
+      const score = prev?.querySelector('.ana-eval')?.textContent;
+      this.statusEl ??= h('div', { class: 'status', 'aria-live': 'polite' });
+      for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && !c.classList.contains('leave')) c.remove();
+      if (!this.statusEl.isConnected) this.hudEl.prepend(this.statusEl);
       this.hudEl.classList.toggle('ana', !!o.analysis);
-      this.hudEl.replaceChildren(...[
-        h('button', { class: 'hud-menu', onclick: o.onMenu }, h('span', { class: 'ico', html: ICON.menu }), t('menu')),
-        this.statusEl,
+      this.statusEl.before(h('button', { class: 'hud-menu', onclick: o.onMenu }, h('span', { class: 'ico', html: ICON.menu }), t('menu')));
+      this.statusEl.after(...[
         h('div', { class: 'hud-actions' },
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, t('undo'), o.onUndo, o.showUndo),
@@ -674,11 +679,33 @@ export class UI {
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
           btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.replay && this.replayBar(o.replay),
-        o.analysis && this.analysisPanel(o.analysis),
       ].filter(Boolean));
+      if (o.analysis) {
+        const panel = this.analysisPanel(o.analysis);
+        if (prev) {
+          prev.className = panel.className + (prev.classList.contains('enter') ? ' enter' : '');
+          prev.replaceChildren(...panel.childNodes);
+        } else {
+          panel.classList.add('enter');
+          this.hudEl.append(panel);
+        }
+      } else if (prev) {
+        prev.classList.add('leave');
+        setTimeout(() => prev.remove(), 320);
+      }
       this.setStatus(this.lastStatus || {});
+      // the eval bar grows from where it was; while the new position is being scored, bar and number stay as they were
+      const bar = this.hudEl.querySelector('.analysis:not(.leave) .eval-bar span');
+      if (bar && barW && barW !== bar.style.width) {
+        const w = bar.style.width || barW;
+        bar.style.width = barW;
+        void bar.offsetWidth; // commit the old width, so the change to the new one is a transition
+        bar.style.width = w;
+      }
+      const num = this.hudEl.querySelector('.analysis:not(.leave) .ana-eval');
+      if (num?.textContent === '…' && score && score !== '…') { num.textContent = score; num.classList.add('stale'); }
       // the move list keeps its scroll across redraws and brings the current move into view
-      const list = this.hudEl.querySelector('.ana-moves'), on = list?.querySelector('.on');
+      const list = this.hudEl.querySelector('.analysis:not(.leave) .ana-moves'), on = list?.querySelector('.on');
       if (list) list.scrollTop = keep ?? 0;
       if (on && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = on.offsetTop - list.clientHeight / 2;
     };
@@ -688,7 +715,11 @@ export class UI {
 
   updateHud(patch) { Object.assign(this.hudOpts, patch); this.hudRender(); }
 
-  hideHud() { this.hudEl.classList.add('hidden'); this.hudRender = null; }
+  hideHud() {
+    this.hudEl.classList.add('hidden');
+    this.hudRender = null;
+    this.hudEl.querySelectorAll('.analysis').forEach((el) => el.remove()); // a later game starts without it
+  }
 
   // { text, kind: ''|'check'|'thinking'|'over', turn: 0|8|null, times: [w, b] | null, active }
   setStatus(st) {
@@ -785,10 +816,11 @@ export class UI {
       h('div', { class: 'ana-head' },
         h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
         a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') })),
+      a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.eco), a.opening.name),
       h('div', { class: 'ana-score' },
         h('b', { class: 'ana-eval' }, e == null ? '…' : formatEval(e)),
         words && h('span', {}, t(words.key, { side: words.side && side(words.side === 'white'), n: words.n }))),
-      h('div', { class: 'eval-bar' + (busy ? ' busy' : '') }, h('span', { style: `width:${e == null ? 50 : winPercent(e)}%` })),
+      h('div', { class: 'eval-bar' + (busy ? ' busy' : '') }, h('span', { style: e == null ? '' : `width:${winPercent(e)}%` })),
       coach,
       a.next && !c.better && h('p', { class: 'ana-line next' }, h('i', { class: 'swatch' }), bold(t('suggestion', { move: a.next.move }), a.next.move)),
       (a.onPrevError || a.onNextError) && h('div', { class: 'ana-nav' },

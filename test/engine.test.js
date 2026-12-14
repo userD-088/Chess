@@ -4,6 +4,8 @@ import { Position, toUci, fen960, fenProblem, START_FEN } from '../src/engine/ch
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
+import { openingOf } from '../src/openings.js';
+import { readFileSync } from 'node:fs';
 
 function perft(pos, depth) {
   if (depth === 0) return 1;
@@ -205,5 +207,26 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(r3.judgements[2], null, "the engine's own move is no error, whatever the next search says");
   assert.equal(r3.acc[0], accuracy([20, 30, 20, 20])[0], 'nor does it cost accuracy');
   console.log('review ok', JSON.stringify({ calm: [w, b], blunder: [w2, b2] }));
+}
+// opening names: the deepest named position wins, transpositions count, other starts get none
+{
+  const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
+  const name = (ucis, fen = START_FEN) => openingOf(fen, ucis, table)?.name ?? null;
+  assert.equal(name([]), null);
+  assert.equal(name(['e2e4']), "King's Pawn Game");
+  assert.equal(name(['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4']), 'Italian Game');
+  assert.equal(name(['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3', 'a7a6']), 'Sicilian Defense: Najdorf Variation');
+  // a deeper name wins; a move out of the book keeps the last one
+  const adams = ['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3', 'a7a6', 'h2h3'];
+  assert.equal(name(adams), 'Sicilian Defense: Najdorf Variation, Adams Attack');
+  assert.equal(name([...adams, 'h7h5']), 'Sicilian Defense: Najdorf Variation, Adams Attack');
+  // the Nimzo-Indian reached by another move order
+  const nimzo = name(['d2d4', 'g8f6', 'c2c4', 'e7e6', 'b1c3', 'f8b4']);
+  assert.ok(nimzo.startsWith('Nimzo-Indian Defense'), nimzo);
+  assert.equal(name(['c2c4', 'e7e6', 'b1c3', 'g8f6', 'd2d4', 'f8b4']), nimzo);
+  assert.equal(name(['e2e4', 'e7e5'], '4k3/8/8/8/8/8/8/4K3 w - - 0 1'), null);
+  assert.equal(name(['e2e5']), null, 'an illegal move ends the search');
+  assert.equal(openingOf(START_FEN, ['e2e4'], null), null, 'no names before the table has loaded');
+  console.log('openings ok', Object.keys(table).length);
 }
 console.log('ALL TESTS PASSED');

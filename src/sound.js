@@ -1,9 +1,19 @@
-// Sound effects: recordings of real wooden chess pieces, a chess clock and a page (CC0, see CREDITS.txt),
-// plus small mallet chimes for check, game start/end and low time, synthesised here.
-const FILES = ['move1', 'move2', 'move3', 'heavy', 'capture', 'clock', 'page'];
+// Sound effects: recordings of real chess pieces of each material, a chess clock, pens on paper and a page (CC0, see
+// CREDITS.txt), plus small mallet chimes for check, game start/end and low time, synthesised here.
+// The knock of a piece put down, by the set's material: three takes each.
+const HITS = {
+  wood: ['move1', 'move2', 'move3'], marble: ['stone1', 'stone2', 'stone3'], glass: ['glass1', 'glass2', 'glass3'],
+  metal: ['metal1', 'metal2', 'metal3'], plastic: ['plastic1', 'plastic2', 'plastic3'],
+};
+// pens are recorded at the same loudness; a pencil is softer than a quill on paper
+const PEN_GAIN = { pencil: 0.55, ballpoint: 0.7, fountain: 0.75, quill: 0.8 };
+const FILES = [...new Set([...Object.values(HITS).flat(), 'heavy', 'capture', 'clock', 'page', 'tick', ...Object.keys(PEN_GAIN)])];
 
 export class Sound {
-  constructor(volume = 0.7) { this.volume = volume; this.ctx = null; this.buf = {}; }
+  constructor(volume = 0.7) { this.volume = volume; this.ctx = null; this.buf = {}; this.hits = HITS.wood; }
+
+  // the pieces' material: marble, wood, metal, glass or plastic
+  setMaterial(set) { this.hits = HITS[set] || HITS.wood; }
 
   setVolume(v) { this.volume = v; if (this.master) this.master.gain.value = v; }
 
@@ -58,11 +68,17 @@ export class Sound {
 
   // own moves vary a little; the opponent's (the computer's) have their own, slightly lower knock
   move(opponent = false) {
-    if (opponent) this.play('move3', { rate: 0.95 });
-    else this.play(Math.random() < 0.5 ? 'move1' : 'move2', { rate: 0.98 + Math.random() * 0.04 });
+    const [a, b, c] = this.hits;
+    if (opponent) this.play(c, { rate: 0.95 });
+    else this.play(Math.random() < 0.5 ? a : b, { rate: 0.98 + Math.random() * 0.04 });
   }
-  capture() { this.play('capture', { gain: 0.55 }); this.play('move2', { gain: 0.5, rate: 0.9 }); }
-  castle() { this.play('move1'); this.play('move2', { at: 0.12, gain: 0.85, rate: 1.04 }); }
+  capture() {
+    const [a, b] = this.hits;
+    if (this.hits === HITS.wood) { this.play('capture', { gain: 0.55 }); this.play(b, { gain: 0.5, rate: 0.9 }); return; }
+    this.play(b, { gain: 0.55, rate: 0.92 }); // the taken piece knocked aside, then the taker put down
+    this.play(a, { at: 0.04, gain: 0.85 });
+  }
+  castle() { const [a, b] = this.hits; this.play(a); this.play(b, { at: 0.12, gain: 0.85, rate: 1.04 }); }
   check() { this.note(1568, 0.04, 0.05, 0.4); this.note(2349, 0.04, 0.025, 0.3); }
   promote() { this.note(1047, 0.05, 0.07, 0.35); this.note(1568, 0.15, 0.07, 0.5); }
   clockPress() { this.play('clock', { gain: 0.8 }); }
@@ -70,9 +86,22 @@ export class Sound {
   illegal() { this.play('heavy', { gain: 0.3, rate: 0.7, lowpass: 650 }); }
   start() { this.note(784, 0, 0.09); this.note(1047, 0.13, 0.09, 0.7); }
   end() { this.note(1047, 0, 0.09); this.note(784, 0.15, 0.09, 0.9); }
-  topple() { this.play('heavy', { rate: 0.92 }); }
+  topple() { this.play(this.hits === HITS.wood ? 'heavy' : this.hits[2], { rate: this.hits === HITS.wood ? 0.92 : 0.8 }); }
   page() { this.play('page', { rate: 0.95 + Math.random() * 0.1 }); }
-  // shortcut: placeholders until the recordings for pens and the ticking clock are in
-  write() {}
-  tick() {}
+  // The pen on paper for ms: a stretch from somewhere in its take, faded in and out.
+  write(pen, ms) {
+    const b = this.buf[pen];
+    if (!this.ready() || !b) return;
+    const c = this.ctx, t = c.currentTime, d = Math.min(ms / 1000, b.duration - 0.1), src = c.createBufferSource(), g = c.createGain();
+    src.buffer = b;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(PEN_GAIN[pen], t + 0.03);
+    g.gain.setValueAtTime(PEN_GAIN[pen], t + Math.max(0.03, d - 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.connect(g).connect(this.master);
+    src.start(t, Math.random() * (b.duration - d));
+    src.stop(t + d + 0.02);
+  }
+  // a second of the mechanical clock's ticking (four beats); the running clock asks for it every second
+  tick() { this.play('tick', { gain: 0.5 }); }
 }

@@ -17,6 +17,7 @@ import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFl
 import { AI, analyseGame } from './ai.js';
 import { review, judge } from './engine/analysis.js';
 import { Sound } from './sound.js';
+import { loadOpenings, openingOf } from './openings.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, patchEntries, deleteEntries } from './storage.js';
@@ -46,6 +47,8 @@ stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reade
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
+sound.setMaterial(settings.pieces);
+loadOpenings().then(() => { if (S) drawSheet(false); }); // names appear once the table is in
 clock3d.setType(settings.clock);
 sheet.setPen(settings.pen);
 clock3d.onTick = () => { if (settings.clockTick) sound.tick(); };
@@ -125,8 +128,10 @@ function sheetData(entry, game, current = -1) {
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
+  const op = openingOf(game.startFen, game.ucis());
   return {
     white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(getLang()), info,
+    opening: op ? `${op.eco} ${op.name}` : '',
     sans: [...(off ? ['…'] : []), ...sans(game)], current: current >= 0 ? current + off : -1,
     result: r ? r.result : '', stamp: r ? t('s_' + r.reason) : '',
   };
@@ -136,7 +141,7 @@ const gameOf = (e) => { const g = new Game(e.startFen, e.moves); if (e.result) g
 
 // The sheet as it reads right now (a replay highlights the move on the board).
 function sheetNow() {
-  if (!S) return { white: '', black: '', date: '', info: '', sans: [], current: -1, result: '', stamp: '' };
+  if (!S) return { white: '', black: '', date: '', info: '', opening: '', sans: [], current: -1, result: '', stamp: '' };
   return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
 }
 const drawSheet = (animate = true) => {
@@ -592,8 +597,9 @@ function showSettings(back) {
     if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
-    if (key === 'clock') clock3d.setType(value);
-    if (key === 'pen') { sheet.setPen(value); fitSheet(); }
+    if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
+    if (key === 'clock') { clock3d.setType(value); sound.unlock(); if (value === 'analog' && settings.clockTick) sound.tick(); }
+    if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
     if (key === 'showMoves' || key === 'showLast') refresh();
@@ -621,9 +627,11 @@ function showArchive(back) {
     onCopy: async (e) => {
       const g = gameOf(e);
       const d = sheetData(e, g);
+      const op = openingOf(g.startFen, g.ucis());
       const pgn = g.pgn({
         Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black,
         ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
+        ...(op && { ECO: op.eco, Opening: op.name }),
       });
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
@@ -836,6 +844,7 @@ function analysisView() {
   const jump = live ? browseTo : replayJump;
   return {
     live, ply: p, sans: main.moves.map((m) => localSan(m.san)), firstNo: +fen.split(' ')[5] || 1, wf,
+    opening: openingOf(fen, v ? s.game.ucis() : ucis.slice(0, p)), // of the position on the board
     evals: a.evals, review: a.review, progress: a.evals.filter((x) => x != null).length / a.evals.length,
     names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrow,
     tip: !live && !v && s.retry == null ? t('tryHint') : null,
@@ -850,7 +859,8 @@ function analysisView() {
   };
 }
 
-const panelInset = () => { const el = document.querySelector('.analysis'); return el ? Math.round(innerWidth - el.getBoundingClientRect().left) : 0; };
+// by layout, not on screen: the panel may still be sliding in
+const panelInset = () => { const el = document.querySelector('.analysis:not(.leave)'); return el ? Math.round(innerWidth - el.offsetLeft) : 0; };
 window.addEventListener('resize', () => { if (S?.mode === 'replay' || S?.anaOpen) stage.setInset(panelInset()); });
 
 function showReplayHud() {

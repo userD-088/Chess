@@ -293,8 +293,17 @@ export class Stage {
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
-    // a side panel takes the right `inset` px: frame and centre the scene in the rest of the window
-    const inset = Math.min(this.inset || 0, w * 0.45);
+    if (this.reflector) {
+      const pr = this.renderer.getPixelRatio() * (this.quality > 1 ? 1 : 0.5);
+      this.reflector.getRenderTarget().setSize(Math.round(w * pr), Math.round(h * pr));
+    }
+    this.fitView();
+  }
+
+  // A side panel takes the right `inset` px (insetNow while it slides): frame and centre the scene in the rest.
+  fitView() {
+    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+    const inset = Math.min(this.insetNow || 0, w * 0.45);
     this.camera.aspect = (w - inset) / h;
     if (inset) this.camera.setViewOffset(w - inset, h, 0, 0, w, h);
     else this.camera.clearViewOffset();
@@ -306,10 +315,6 @@ export class Stage {
       this.camera.position.copy(this.controls.target).add(off);
     }
     this.fit = fit;
-    if (this.reflector) {
-      const pr = this.renderer.getPixelRatio() * (this.quality > 1 ? 1 : 0.5);
-      this.reflector.getRenderTarget().setSize(Math.round(w * pr), Math.round(h * pr));
-    }
     this.invalidate();
   }
 
@@ -616,10 +621,17 @@ export class Stage {
     this.invalidate();
   }
 
+  // The view slides along with the panel; the framing distance (fitFactor) already follows the final width, so a
+  // camera move started at the same time ends right.
   setInset(px) {
     if (px === (this.inset || 0)) return;
     this.inset = px;
-    this.resize();
+    const from = this.insetNow || 0, id = (this.insetId = (this.insetId || 0) + 1);
+    this.tween(420, (k) => {
+      if (id !== this.insetId) return; // a newer slide took over
+      this.insetNow = from + (px - from) * k * k * (3 - 2 * k);
+      this.fitView();
+    });
   }
 
   // A move as a flat arrow on the board, { from, to, color } (the analysis's better or next move); null removes it.
@@ -643,7 +655,11 @@ export class Stage {
 
   // ---------- camera ----------
   // Default seat for a colour; distance adapts to the window's aspect ratio.
-  fitFactor() { return Math.max(1, 1.8 / this.camera.aspect); } // keeps clock and sheet in frame on 16:10 and 4:3 too
+  // keeps clock and sheet in frame on 16:10 and 4:3 too, and beside the panel
+  fitFactor() {
+    const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+    return Math.max(1, (1.8 * h) / (w - Math.min(this.inset || 0, w * 0.45)));
+  }
 
   seat(color) {
     // ~52° above the table: dramatic enough to show the gloss, steep enough that back-rank pieces don't hide the ones behind

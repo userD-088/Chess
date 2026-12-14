@@ -295,7 +295,7 @@ const SHEET = 0.0016; // paper thickness in the stack
 // everything one page of the sheet shows: it is redrawn only when this changes
 const pageKey = (d, i) => {
   const a = i * ROWS * 2, b = a + ROWS * 2;
-  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp]);
+  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.opening, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp]);
 };
 // the pen held for writing: tip on the paper, the top leaning back towards the writer's right hand
 const PEN_HELD = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.38, 0.82, 0.45).normalize());
