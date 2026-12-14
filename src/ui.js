@@ -321,19 +321,22 @@ export class UI {
   // A wooden cabinet per year with a drawer for every month. The open drawer's games lie on the desk in a folder per
   // day, each a score sheet with its final position clipped on. Click selects (Ctrl / Shift for several), a double
   // click opens; the wastebasket takes dragged or deleted games and gives them back until it is emptied.
-  // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onBack }
+  // Imported games (PGN) lie in a box file of their own beside the cabinet, apart from the player's games.
+  // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onImport(text), onBack }
   showArchive(entries, cb) {
     entries = [...entries].sort((a, b) => b.created - a.created);
     const monthOf = (e) => { const d = new Date(e.created); return d.getFullYear() * 12 + d.getMonth(); };
     const lang = getLang();
-    let filter = 'all', view = null, reading = null, readView = null; // view: a month (year * 12 + month) or 'trash'
+    let filter = 'all', view = null, reading = null, readView = null; // view: a month (year * 12 + month), 'import' or 'trash'
     let picked = new Set(), anchor = null;
     let deskEl, sideEl, basketEl;
     const papers = new Map();
     const paperOf = (e) => papers.get(e.id) || papers.set(e.id, cb.paper(e)).get(e.id);
-    const live = () => entries.filter((e) => !e.trashed && matches(e, filter));
+    const own = (e) => !e.trashed && e.mode !== 'import';
+    const live = () => entries.filter((e) => own(e) && matches(e, filter));
+    const imports = () => entries.filter((e) => !e.trashed && e.mode === 'import');
     const trashed = () => entries.filter((e) => e.trashed).sort((a, b) => b.trashed - a.trashed || b.created - a.created);
-    const shown = () => (view === 'trash' ? trashed() : live().filter((e) => monthOf(e) === view));
+    const shown = () => (view === 'trash' ? trashed() : view === 'import' ? imports() : live().filter((e) => monthOf(e) === view));
     const months = () => [...new Set(live().map(monthOf))]; // newest first
     const byId = (id) => entries.find((e) => e.id === id);
     const pickedList = () => shown().filter((e) => picked.has(e.id));
@@ -353,6 +356,14 @@ export class UI {
       select([e.id]);
     };
     const open = (e) => (e.trashed ? null : cb.onOpen(e));
+    const importPgn = async () => {
+      const r = await this.importDialog(cb.onImport);
+      if (!r) return;
+      entries.unshift(...r.list);
+      setView('import');
+      const bad = r.failed && `${t('importBad', { n: r.failed })} (${t(r.bad[0].key, { n: r.bad[1], move: r.bad[0].move })})`;
+      this.toast([t('importDone', { n: r.list.length }), r.dup && t('importDup', { n: r.dup }), bad, r.more && t('importMore', { n: r.more })].filter(Boolean).join(' · '), 7000);
+    };
     const mark = (list) => {
       const on = !list.every((e) => e.marked);
       cb.onMark(list.map((e) => e.id), on);
@@ -425,6 +436,10 @@ export class UI {
           title: new Date(y, m, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' }), onclick: () => setView(k),
         }, h('span', { class: 'drawer-label' }, name, n ? h('b', {}, n) : null), h('span', { class: 'drawer-pull' }));
       };
+      const k = imports().length;
+      const box = h('button', { class: 'boxfile' + (view === 'import' ? ' on' : ''), onclick: () => setView('import') },
+        h('span', { class: 'boxfile-art' }, h('span', { class: 'bf-papers' }), h('span', { class: 'bf-front' }, h('span', { class: 'bf-label' }, 'PGN'))),
+        h('span', { class: 'basket-label' }, h('span', { class: 'basket-name' }, t('imported')), h('b', {}, k || '')));
       const n = trashed().length;
       basketEl = h('button', {
         class: 'basket' + (n ? ' full' : '') + (view === 'trash' ? ' on' : ''), onclick: () => setView('trash'),
@@ -437,7 +452,7 @@ export class UI {
         h('div', { class: 'cab-years' }, years.map((y) => h('div', { class: 'cab-year' },
           h('div', { class: 'cab-plate' }, String(y)),
           h('div', { class: 'cab-drawers' }, Array.from({ length: 12 }, (_, m) => drawer(y, m)))))),
-        basketEl);
+        box, basketEl);
     };
 
     // ----- the desk: one folder per day, the games laid out in it -----
@@ -446,7 +461,7 @@ export class UI {
       const photo = h('canvas', { width: 168, height: 168 });
       drawDiagram(photo.getContext('2d'), 0, 0, 168, new Position(e.finalFen || e.startFen).board);
       const el = h('div', {
-        class: 'card' + (e.result ? '' : ' live') + (e.marked ? ' marked' : '') + (picked.has(e.id) ? ' sel' : ''),
+        class: 'card' + (e.result || e.mode === 'import' ? '' : ' live') + (e.marked ? ' marked' : '') + (picked.has(e.id) ? ' sel' : ''),
         draggable: 'true', 'data-id': e.id, role: 'option', 'aria-selected': String(picked.has(e.id)),
         onclick: (ev) => pick(e, ev), ondblclick: () => open(e),
         ondragstart: (ev) => {
@@ -462,10 +477,10 @@ export class UI {
       h('div', { class: 'card-photo' }, photo),
       h('span', { class: 'clip', html: CLIP_FRONT }),
       h('div', { class: 'card-text' },
-        h('span', { class: 'card-time' }, new Date(e.created).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })),
+        h('span', { class: 'card-time' }, e.mode === 'import' ? d.date : new Date(e.created).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })),
         h('b', { class: 'card-who' }, d.white, h('br'), d.black),
         h('span', { class: 'card-info' }, d.info),
-        h('span', { class: 'card-result' }, e.result ? resultText(e.result) : t('ongoing'))),
+        h('span', { class: 'card-result' }, e.result ? resultText(e.result) : e.mode === 'import' ? '' : t('ongoing'))),
       e.marked && h('span', { class: 'ribbon' }),
       e.trashed && h('span', { class: 'crease', style: creases(e.id).bg }));
       if (e.trashed) el.style.cssText = creases(e.id).tilt;
@@ -473,8 +488,8 @@ export class UI {
     };
     const desk = () => {
       const list = shown();
-      const isTrash = view === 'trash';
-      const title = isTrash ? t('trash') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      const isTrash = view === 'trash', isImport = view === 'import';
+      const title = isTrash ? t('trash') : isImport ? t('imported') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
       const days = [];
       const when = (e) => new Date(isTrash ? e.trashed : e.created);
       for (const e of list) {
@@ -489,11 +504,12 @@ export class UI {
             ? list.length > 0 && [
               h('button', { class: 'link', onclick: () => restore(list) }, t('restoreAll')),
               h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmEmpty')) }, t('emptyTrash'))]
-            : list.length > 1 && h('button', { class: 'link', onclick: () => select(list.map((e) => e.id)) }, t('selectAll'))),
+            : [list.length > 1 && h('button', { class: 'link', onclick: () => select(list.map((e) => e.id)) }, t('selectAll')),
+              isImport && h('button', { class: 'link', onclick: importPgn }, t('importPgn'))]),
         list.length ? h('div', { class: 'days' }, days.map((d) => h('section', { class: 'day' },
           h('div', { class: 'day-tab' }, when(d.list[0]).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.list.length)),
           h('div', { class: 'day-cards' }, d.list.map(card)))))
-          : h('p', { class: 'empty' }, t(isTrash ? 'trashEmpty' : entries.some((e) => !e.trashed) ? 'nothingHere' : 'archiveEmpty')));
+          : h('p', { class: 'empty' }, t(isTrash ? 'trashEmpty' : isImport ? 'importEmpty' : entries.some(own) ? 'nothingHere' : 'archiveEmpty')));
       return deskEl;
     };
 
@@ -518,19 +534,20 @@ export class UI {
             h('button', { class: 'link', onclick: () => select([]) }, t('clearSelection'))),
         ];
       }
-      const e = list[0], d = paperOf(e);
+      const e = list[0], d = paperOf(e), imported = e.mode === 'import';
       const photo = h('canvas', { width: 480, height: 480 });
       drawDiagram(photo.getContext('2d'), 0, 0, 480, new Position(e.finalFen || e.startFen).board);
       const acc = e.analysis?.acc;
       const meta = [
-        [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
+        [t('gameInfo'), [d.info, t('movesN', { n: Math.ceil(e.moves.length / 2) })].filter(Boolean).join(' · ')],
         d.opening && [t('opening'), d.opening],
-        [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
+        imported && d.date && [t('date'), d.date],
+        [t('result'), e.result ? [resultText(e.result), e.reason && t('r_' + e.reason)].filter(Boolean).join(' · ') : imported ? '–' : t('ongoing')],
         acc && [t('accuracy'), acc.map((v, i) => `${d[i ? 'black' : 'white']} ${v?.toLocaleString(lang, { minimumFractionDigits: 1 }) ?? '–'}`).join(' · ')],
         e.trashed && [t('thrownAway'), new Date(e.trashed).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })],
       ].filter(Boolean);
       return [
-        h('div', { class: 'overline' }, new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
+        h('div', { class: 'overline' }, imported ? `${t('imported')} · ${new Date(e.created).toLocaleDateString(lang, { dateStyle: 'long' })}` : new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
         h('h1', { class: 'title' }, `${d.white} – ${d.black}`),
         h('div', { class: 'side-photo' }, photo),
         h('dl', { class: 'meta' }, meta.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
@@ -540,7 +557,7 @@ export class UI {
             h('button', { class: 'link', onclick: () => openSheet(e) }, t('readSheet')),
             h('button', { class: 'link danger', onclick: () => destroy([e], t('confirmDelete')) }, t('deleteForever')),
           ] : [
-            h('button', { class: 'primary', onclick: () => open(e) }, e.result ? t('analyse') : t('continueGame')),
+            h('button', { class: 'primary', onclick: () => open(e) }, e.result || imported ? t('analyse') : t('continueGame')),
             h('button', { class: 'link', onclick: () => openSheet(e) }, t('readSheet')),
             h('button', { class: 'link', onclick: () => mark([e]) }, e.marked ? t('unmark') : t('mark')),
             h('button', { class: 'link', onclick: () => cb.onCopy(e) }, t('copyPgn')),
@@ -584,25 +601,26 @@ export class UI {
     };
     const stepMonth = (d) => {
       const list = months();
-      if (view === 'trash') return list.length && setView(list[0]);
+      if (typeof view !== 'number') return list.length && setView(list[0]);
       const i = list.indexOf(view), j = i < 0 ? 0 : i + d; // the list runs newest first: PageDown goes back in time
       if (j >= 0 && j < list.length) setView(list[j]);
     };
 
     const build = () => {
-      if (view !== 'trash' && !months().includes(view) && months().length) view = months()[0];
+      if (typeof view === 'number' && !months().includes(view) && months().length) view = months()[0];
       const tabs = [['all', t('all')], ['ongoing', t('ongoing')], ['finished', t('finished')], ['marked', t('marked')]];
       sideEl = h('aside', { class: 'file-side' });
       const body = h('div', { class: 'archive-body' }, cabinet(), desk(), sideEl);
       sideEl.replaceChildren(...side().flat());
       return h('div', { class: 'archive' },
         h('header', { class: 'archive-head' },
-          h('div', {}, h('div', { class: 'overline' }, t('gamesN', { n: entries.filter((e) => !e.trashed).length })), h('h1', { class: 'title' }, t('archive'))),
+          h('div', {}, h('div', { class: 'overline' }, t('gamesN', { n: entries.filter(own).length })), h('h1', { class: 'title' }, t('archive'))),
           h('nav', { class: 'tabs' },
             h('div', { role: 'tablist', class: 'tablist' }, tabs.map(([v, label]) => h('button', {
               class: 'tab' + (v === filter ? ' on' : ''), role: 'tab', 'aria-selected': String(v === filter),
-              onclick: () => { filter = v; if (view === 'trash' || !months().includes(view)) view = months()[0] ?? view; picked = new Set(); this.render(); },
-            }, label, h('sup', {}, entries.filter((x) => !x.trashed && matches(x, v)).length)))),
+              onclick: () => { filter = v; if (!months().includes(view)) view = months()[0] ?? view; picked = new Set(); this.render(); },
+            }, label, h('sup', {}, entries.filter((x) => own(x) && matches(x, v)).length)))),
+            h('button', { class: 'link', onclick: importPgn }, t('importPgn')),
             h('button', { class: 'link', onclick: cb.onBack }, t('back')))),
         body,
         reading && (() => {
@@ -641,6 +659,41 @@ export class UI {
       this.dialogEl.classList.remove('hidden');
       this.cancelDialog = () => done(false);
       yes.focus();
+    });
+  }
+
+  // PGN import: paste the text or open a file. onImport(text) reads and stores the games and says what came of it
+  // ({ list, dup, failed, bad, more, full }); the dialog closes once games went in, or says why none did.
+  importDialog(onImport) {
+    return new Promise((resolve) => {
+      const done = (v) => { this.dialogEl.classList.add('hidden'); this.dialogEl.replaceChildren(); this.cancelDialog = null; resolve(v); };
+      const area = h('textarea', { class: 'pgn-input', spellcheck: 'false', 'aria-label': 'PGN', placeholder: '[White "…"]\n[Black "…"]\n\n1. e4 e5 2. Nf3 Nc6 …' });
+      const problem = h('p', { class: 'ed-problem', role: 'alert' });
+      const go = (text) => {
+        if (!text.trim()) return area.focus();
+        const r = onImport(text);
+        if (r.list.length) return done(r);
+        problem.textContent = r.full ? t('importFull') : r.dup ? t('importDupAll') : r.bad ? t(r.bad[0].key, { n: r.bad[1], move: r.bad[0].move }) : t('pgnNone');
+      };
+      const file = h('input', {
+        type: 'file', accept: '.pgn,.txt', class: 'hidden',
+        onchange: async () => {
+          const f = file.files[0];
+          file.value = '';
+          if (f && f.size > 20e6) problem.textContent = t('fileTooBig');
+          else if (f) go(await f.text());
+        },
+      });
+      this.dialogEl.replaceChildren(h('div', { class: 'dialog import', role: 'dialog', 'aria-label': t('importPgn') },
+        h('div', { class: 'import-head' }, h('p', { class: 'dialog-text' }, t('importPgn')), h('p', { class: 'import-hint' }, t('importHint'))),
+        area, problem,
+        h('div', { class: 'actions' },
+          h('button', { class: 'primary', onclick: () => go(area.value) }, t('doImport')),
+          h('button', { class: 'link', onclick: () => file.click() }, t('openFile')),
+          h('button', { class: 'link', onclick: () => done(null) }, t('cancel')), file)));
+      this.dialogEl.classList.remove('hidden');
+      this.cancelDialog = () => done(null);
+      area.focus();
     });
   }
 

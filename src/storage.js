@@ -33,10 +33,20 @@ export function saveEntry(entry) {
   try {
     localStorage.setItem(ARCHIVE_KEY, JSON.stringify(all));
   } catch {
-    // storage full: drop the oldest finished games rather than losing the current one
-    const keep = all.slice(0, Math.max(10, Math.floor(all.length * 0.8)));
+    // storage full: drop imported games first, then the oldest own ones, rather than losing the current one
+    const own = all.filter((e) => e.mode !== 'import');
+    const keep = [...own, ...all.filter((e) => e.mode === 'import')].slice(0, Math.max(10, Math.floor(all.length * 0.8)));
     localStorage.setItem(ARCHIVE_KEY, JSON.stringify(keep));
   }
+}
+
+// Imported games go in only while the archive stays well under the storage limit (about 5 million characters), so
+// there is always room left for the player's own games. False when they do not fit.
+const IMPORT_BUDGET = 3_000_000;
+export function addEntries(list) {
+  const text = JSON.stringify([...list, ...loadArchive()]);
+  if (text.length > IMPORT_BUDGET) return false;
+  try { localStorage.setItem(ARCHIVE_KEY, text); return true; } catch { return false; }
 }
 
 // Set fields on several games without moving them (a field set to undefined is dropped by JSON).

@@ -18,9 +18,10 @@ import { AI, analyseGame } from './ai.js';
 import { review, judge } from './engine/analysis.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
+import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, patchEntries, deleteEntries } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -121,21 +122,27 @@ function applyCameraMode() {
 const variantOf = (entry) => ({ 960: 'chess960', custom: 'customPos' })[entry.setup?.start];
 
 function sheetData(entry, game, current = -1) {
-  const name = (color) => entry.mode === 'ai' ? (entry.human === color ? t('you') : t('computer')) : t(color === WHITE ? 'white' : 'black');
+  const tag = (k) => (entry.tags?.[k] && entry.tags[k] !== '?' ? entry.tags[k] : ''); // an imported game's PGN tags
+  const imported = entry.mode === 'import';
+  const name = (color) => (imported && tag(color === WHITE ? 'White' : 'Black')) ||
+    (entry.mode === 'ai' ? (entry.human === color ? t('you') : t('computer')) : t(color === WHITE ? 'white' : 'black'));
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
-  const info = [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
+  const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
+    : [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
   const op = openingOf(game.startFen, game.ucis());
   return {
-    white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(getLang()), info,
+    white: name(WHITE), black: name(BLACK), date: imported ? pgnDate(tag('Date')) : new Date(entry.created).toLocaleDateString(getLang()), info,
     opening: op ? `${op.eco} ${op.name}` : '',
     sans: [...(off ? ['…'] : []), ...sans(game)], current: current >= 0 ? current + off : -1,
-    result: r ? r.result : '', stamp: r ? t('s_' + r.reason) : '',
+    result: r ? r.result : '', stamp: r?.reason ? t('s_' + r.reason) : '', // an imported record may not say how it ended
   };
 }
+// a PGN date ("1858.??.??") as far as it is known
+const pgnDate = (s) => { const [y, m, d] = s.split('.').map(Number); return !y ? '' : m && d ? new Date(y, m - 1, d).toLocaleDateString(getLang()) : String(y); };
 
 const gameOf = (e) => { const g = new Game(e.startFen, e.moves); if (e.result) g.finish(e.result, e.reason); return g; };
 
@@ -616,7 +623,8 @@ function showArchive(back) {
   ui.showArchive(loadArchive(), {
     paper: (e) => sheetData(e, gameOf(e)),
     onBack: back,
-    onOpen: (e) => (e.result ? openReplay(e) : openSession(e)),
+    onOpen: (e) => (e.result || e.mode === 'import' ? openReplay(e) : openSession(e)),
+    onImport: importGames,
     onMark: (ids, on) => change(ids, { marked: on }),
     onTrash: (ids) => change(ids, { trashed: Date.now() }),
     onRestore: (ids) => change(ids, { trashed: undefined }),
@@ -629,13 +637,45 @@ function showArchive(back) {
       const d = sheetData(e, g);
       const op = openingOf(g.startFen, g.ucis());
       const pgn = g.pgn({
-        Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black,
+        ...(e.mode === 'import' ? e.tags : { Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black }),
         ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
         ...(op && { ECO: op.eco, Opening: op.name }),
       });
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
   });
+}
+
+// ---------- PGN import ----------
+// Other people's games: a section of the archive of their own, kept with their tags, replayed and analysed only.
+const KEEP_TAGS = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'WhiteElo', 'BlackElo', 'TimeControl', 'Termination'];
+// how a game ended that the board does not show as over, from the Termination tag chess.com and lichess write
+const ENDS = [[/time|forfeit/i, 'timeout'], [/resign/i, 'resign'], [/agree/i, 'agreement'], [/repetition/i, 'repetition'], [/50|fifty/i, 'fifty']];
+const gameKey = (e) => [e.startFen, e.moves.join(' '), e.tags?.White, e.tags?.Black, e.tags?.Date].join('|');
+
+// What came of it: { list: the games stored, dup, failed, bad: [first error, its game's number], more, full }
+function importGames(text) {
+  const { games, more } = parsePgn(text), now = Date.now(), seen = new Set(loadArchive().filter((e) => e.mode === 'import').map(gameKey));
+  const list = [];
+  let dup = 0;
+  games.forEach((g, i) => {
+    if (g.error) return;
+    const game = new Game(g.fen, g.ucis), result = game.result?.result ?? g.result;
+    const end = result && ENDS.find(([re]) => re.test(g.tags.Termination || ''))?.[1];
+    const e = {
+      id: now.toString(36) + i.toString(36).padStart(3, '0') + Math.random().toString(36).slice(2, 5), mode: 'import', level: null, human: null,
+      startFen: g.fen, moves: g.ucis, result, reason: game.result?.reason ?? (end === 'timeout' && result === '1/2-1/2' ? 'timeoutDraw' : end || null),
+      clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(),
+      tags: Object.fromEntries(KEEP_TAGS.filter((k) => g.tags[k]).map((k) => [k, g.tags[k].replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80)])),
+      setup: { start: /960|fischer/i.test(g.tags.Variant || '') ? '960' : g.fen === START_FEN ? 'standard' : 'custom' },
+    };
+    if (seen.has(gameKey(e))) { dup++; return; }
+    seen.add(gameKey(e));
+    list.push(e);
+  });
+  const i = games.findIndex((g) => g.error), failed = games.filter((g) => g.error).length;
+  const full = list.length > 0 && !addEntries(list);
+  return { list: full ? [] : list, dup, failed, bad: i >= 0 ? [games[i].error, i + 1] : null, more: more && PGN_MAX_GAMES, full };
 }
 
 function openPause() {
@@ -697,7 +737,7 @@ function openReplay(entry) {
   ai.cancel();
   stopAutoplay();
   stopAnalysis();
-  const full = new Game(entry.startFen, entry.moves);
+  const full = gameOf(entry);
   S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: null };
   startAnalysis();
   ui.closePanel();
@@ -748,7 +788,7 @@ function startAnalysis() {
     if (!ok || S !== s || anaJob !== job) return;
     anaJob = null;
     // a game drawn by rule is level at the end, whatever the engine sees there
-    if (!live && e.result === '1/2-1/2' && e.reason !== 'agreement') a.evals[n - 1] = 0;
+    if (!live && e.result === '1/2-1/2' && e.reason && e.reason !== 'agreement') a.evals[n - 1] = 0;
     reviewAnalysis(a, ucis, e.startFen);
     e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
     try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }

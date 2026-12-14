@@ -5,6 +5,7 @@ import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
+import { parsePgn } from '../src/pgn.js';
 import { readFileSync } from 'node:fs';
 
 function perft(pos, depth) {
@@ -229,4 +230,53 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(openingOf(START_FEN, ['e2e4'], null), null, 'no names before the table has loaded');
   console.log('openings ok', Object.keys(table).length);
 }
+// PGN import: tags with escapes, comments, variations, NAGs, 0-0-0, promotion without "=", e.p., errors, the game cap
+{
+  const opera = `[Event "Paris \\"Opera\\""]
+[White "Morphy, Paul"]
+[Black "Duke Karl / Count Isouard"]
+[Date "1858.??.??"]
+[Result "1-0"]
+
+{The Opera Game} 1. e4 e5 2. Nf3 d6 3. d4 Bg4 $2 (3... exd4 4. Qxd4 (4. Nxd4) Nc6) 4. dxe5 Bxf3 5. Qxf3 dxe5
+6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5?! 10. Nxb5! cxb5 11. Bxb5+ Nbd7 12. 0-0-0 Rd8 13. Rxd7 Rxd7 ; a comment
+14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+!! Nxb8 17. Rd8# 1-0
+
+[FEN "4k3/1P6/8/8/3pP3/8/8/4K3 b - e3 0 40"]
+40... dxe3 e.p. 41. b8Q+ Kd7 42. Qb7+ *
+[Variant "Crazyhouse"] 1. e4 e5 *
+[FEN "8/8/8/8/8/8/8/8 w - - 0 1"] 1. e4 *
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Qxx 1-0
+[FEN "3k4/8/8/8/8/8/4K3/R6R w - - 0 1"] 1. Rd1 *
+[FEN "3k4/8/8/8/8/8/4K3/R6R w - - 0 1"] 1. Rhd1 Ke7 2. R1d2 *
+1. e4 e5 1-0 1. d4 d5 0-1
+[Result "0-1"] 1. f3 e5 2. g4 Qh4#`;
+  const { games, more } = parsePgn(opera);
+  assert.equal(games.length, 10);
+  assert.equal(more, false);
+  const [g1, g2, g3, g4, g5, g6, g7, g9, g10, g8] = games;
+  assert.equal(g1.tags.Event, 'Paris "Opera"');
+  assert.equal(g1.ucis.length, 33);
+  assert.equal(g1.result, '1-0');
+  assert.equal(g1.error, null);
+  const morphy = new Game(g1.fen, g1.ucis);
+  assert.equal(morphy.moves[22].san, 'O-O-O');
+  assert.deepEqual(morphy.result, { result: '1-0', reason: 'checkmate' });
+  assert.deepEqual(g2.ucis, ['d4e3', 'b7b8q', 'e8d7', 'b8b7']);
+  assert.equal(g2.result, null);
+  assert.equal(g2.fen, '4k3/1P6/8/8/3pP3/8/8/4K3 b - e3 0 40');
+  assert.deepEqual(g3.error, { key: 'pgnVariant', move: 'Crazyhouse' });
+  assert.equal(g4.error.key, 'pgnFen');
+  assert.deepEqual(g5.error, { key: 'pgnMove', move: '3… Qxx' });
+  assert.equal(g5.ucis.length, 0);
+  assert.deepEqual(g6.error, { key: 'pgnMove', move: '1. Rd1' }); // two rooks can go there
+  assert.deepEqual([g7.ucis, g7.error], [['h1d1', 'd8e7', 'd1d2'], null]); // more file or rank than needed is fine
+  assert.equal(g8.result, '0-1'); // from the tag
+  assert.deepEqual([g9.ucis, g9.result, g10.ucis, g10.result], [['e2e4', 'e7e5'], '1-0', ['d2d4', 'd7d5'], '0-1']);
+  assert.equal(parsePgn('').games.length, 0);
+  const many = (n) => parsePgn('1. e4 e5 1-0\n'.repeat(n));
+  assert.deepEqual([many(300).games.length, many(300).more, many(301).games.length, many(301).more], [300, false, 300, true]);
+  console.log('pgn ok');
+}
+
 console.log('ALL TESTS PASSED');

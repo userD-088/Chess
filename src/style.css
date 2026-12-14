@@ -240,6 +240,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 }
 .dialog-text { font: italic 500 clamp(24px, 2.4vw, 34px)/1.2 var(--serif); margin: 0; }
 .dialog .actions { margin: 0; flex-direction: row-reverse; }
+/* PGN import: the band grows into a sheet with a text field */
+.dialog.import { flex-direction: column; align-items: stretch; gap: 14px; padding: 34px 7vw 30px; }
+.import-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 34px; }
+.import-hint { margin: 0; max-width: 720px; font: 400 13px/1.7 var(--sans); color: var(--muted); }
+.pgn-input {
+  height: 32vh; min-height: 150px; resize: vertical; box-sizing: border-box; padding: 12px 14px; border-radius: 0;
+  font: 400 13px/1.55 Consolas, ui-monospace, monospace; color: var(--soft); background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hair2); user-select: text; -webkit-user-select: text;
+}
+.pgn-input:focus { outline: none; border-color: var(--ivory); color: var(--ivory); }
+.pgn-input::placeholder { color: var(--muted); opacity: 0.6; }
+.dialog.import .ed-problem { margin: 0; }
+.dialog.import .actions { align-self: flex-end; }
 
 /* ---------- HUD ---------- */
 .hud { position: absolute; inset: 0; }
@@ -476,6 +489,33 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .basket.ready .basket-art { transform: rotate(-4deg) scale(1.06); }
 .basket.over .basket-art { transform: scale(1.16) rotate(-6deg); filter: drop-shadow(0 0 16px rgba(216, 89, 75, 0.5)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); }
 .basket.gulp .basket-art { animation: gulp 0.5s var(--ease); }
+
+/* imported games: a walnut box file with sheets standing in it, between the cabinets and the basket */
+.boxfile { display: flex !important; align-items: flex-end; gap: 10px; margin: 6px 0 0 !important; padding: 4px 0 !important; color: var(--muted) !important; transition: color 0.2s; }
+.boxfile-art { position: relative; width: 86px; height: 66px; flex: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); transition: transform 0.3s var(--ease); }
+.bf-papers, .bf-papers::before, .bf-papers::after {
+  position: absolute; left: 13px; right: 13px; top: 2px; height: 42px; border-radius: 1px;
+  background: linear-gradient(#fbf7ee, #d6cebb); box-shadow: 0 0 0 0.6px rgba(70, 60, 45, 0.55);
+}
+.bf-papers::before, .bf-papers::after { content: ''; left: 0; right: 0; top: 0; }
+.bf-papers::before { transform: translate(-4px, 5px) rotate(-6deg); background: linear-gradient(#efe9dc, #c9c0ac); }
+.bf-papers::after {
+  transform: translate(3px, 3px) rotate(3deg);
+  background: repeating-linear-gradient(transparent 0 6px, rgba(60, 50, 40, 0.28) 6px 7px) 8px 8px / calc(100% - 16px) 22px no-repeat, linear-gradient(#fdfaf3, #ddd5c3);
+}
+.bf-front {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 2px;
+  background: linear-gradient(rgba(44, 24, 12, 0.25), rgba(14, 7, 3, 0.55)), var(--wood);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 196, 0.3), inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+}
+.bf-label {
+  padding: 1px 7px 0; font: 600 8.5px/1.4 var(--sans); letter-spacing: 0.2em; color: #2b211a;
+  background: #eee5d0; border: 1.5px solid #a7834a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.boxfile:hover, .boxfile.on { color: var(--ivory) !important; }
+.boxfile:hover .boxfile-art { transform: translateY(-2px); }
+.boxfile.on .basket-name { border-bottom-color: var(--ivory); }
+.boxfile.on .bf-front { filter: brightness(1.25); }
 @keyframes gulp { 35% { transform: scale(1.14, 0.88); } 70% { transform: scale(0.96, 1.05); } }
 
 /* the desk: a leather pad; a manila folder per day with the games' sheets laid out in it */
