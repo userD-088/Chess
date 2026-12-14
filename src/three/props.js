@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TABLE_Y } from './stage.js';
-import { drawPaper, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
+import { drawPaper, inkSpan, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
 
 const lacquer = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -113,8 +113,10 @@ const SHEET = 0.0016; // paper thickness in the stack
 // everything one page of the sheet shows: it is redrawn only when this changes
 const pageKey = (d, i) => {
   const a = i * ROWS * 2, b = a + ROWS * 2;
-  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, pageCount(d.sans.length), d.result, d.stamp]);
+  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp]);
 };
+// the pen held for writing: tip on the paper, the top leaning back towards the writer's right hand
+const PEN_HELD = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.38, 0.82, 0.45).normalize());
 
 // A clipboard with a stack of score-sheet pages. A full page is turned over the clip like on a real
 // clipboard; reading mode (camera above it) turns pages back and forth.
@@ -129,15 +131,24 @@ export class ScoreSheet {
     const clip = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.07, 0.3, 2, 0.03), metal);
     clip.position.set(0, 0.09, -PAPER_H / 2 - 0.12);
     clip.castShadow = true;
-    // pen held under the clip
-    const pen = new THREE.Group();
+    // the pen: its origin is the tip, the barrel runs up from there; at rest it lies under the clip
+    const pen = this.pen = new THREE.Group();
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.75, 20), lacquer(0x0b0b0c));
+    barrel.position.y = 1.025;
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.15, 20), metal);
-    tip.position.y = -0.95;
-    pen.add(barrel, tip);
-    pen.rotation.z = Math.PI / 2;
-    pen.position.set(0.1, 0.12, -PAPER_H / 2 - 0.02);
+    tip.rotation.x = Math.PI; // point down
+    tip.position.y = 0.075;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.06, 20), metal);
+    ring.position.y = 1.42;
+    const clipBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.42, 0.03), metal);
+    clipBar.position.set(0, 1.62, 0.055);
+    pen.add(barrel, tip, ring, clipBar);
+    this.penRest = { pos: new THREE.Vector3(1.125, 0.12, -PAPER_H / 2 - 0.02), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2) };
+    pen.position.copy(this.penRest.pos);
+    pen.quaternion.copy(this.penRest.quat);
     barrel.castShadow = true;
+    this.wgen = 0; // bumped to stop a move being written
+    this.pgen = 0; // bumped to take the pen over from a movement in progress
     // pages turn about their top edge, just under the clip
     this.hinge = new THREE.Group();
     this.hinge.position.set(0, 0.062, 0.02 - PAPER_H / 2);
@@ -169,11 +180,12 @@ export class ScoreSheet {
   get hitTargets() { return [this.clipboard, ...this.pages.flatMap((p) => [p.front, p.back])]; }
 
   // Turn the sheet so its writing faces the player whose seat the camera is at.
+  // baseRot: the sheet's own turn on the table (the player's arrangement).
   face(color, animate = true) {
-    const target = color === 8 ? Math.PI : 0;
-    const from = this.group.rotation.y;
-    if (!animate) { this.group.rotation.y = target; this.stage.invalidate(); return; }
-    this.stage.tween(900, (t) => { this.group.rotation.y = from + (target - from) * easeInOut(t); });
+    const from = this.group.rotation.y, to = (this.baseRot || 0) + (color === 8 ? Math.PI : 0);
+    const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); // the short way round
+    if (!animate) { this.group.rotation.y = to; this.stage.invalidate(); return; }
+    this.stage.tween(900, (t) => { this.group.rotation.y = from + d * easeInOut(t); });
   }
 
   addPage() {
@@ -228,9 +240,15 @@ export class ScoreSheet {
   }
 
   // data: { white, black, date, info, sans, current, result, stamp }. Away from reading mode the open page
-  // follows the newest (or replayed) move, turning pages over as the game goes on.
+  // follows the newest (or replayed) move, turning pages over as the game goes on. A move added to a game in
+  // progress is written by the pen; until then the page shows the moves before it.
   draw(data, animate = true) {
-    this.data = data;
+    const prev = this.latest, ply = data.sans.length - 1;
+    const write = animate && this.group.visible && !!prev && data.current < 0 && prev.current < 0 &&
+      ply === prev.sans.length && data.sans.slice(0, -1).join() === prev.sans.join();
+    this.latest = data;
+    this.wgen++;
+    this.data = write ? { ...data, sans: data.sans.slice(0, -1), result: '', stamp: '', pages: pageCount(data.sans.length) } : data;
     const n = pageCount(data.sans.length);
     if (n !== this.pages.length) {
       while (this.pages.length < n) this.addPage();
@@ -240,6 +258,63 @@ export class ScoreSheet {
     const focus = data.current >= 0 ? data.current : data.sans.length - 1;
     this.assign();
     if (!this.reading) this.go(pageOfPly(Math.max(0, focus)), animate && this.group.visible);
+    if (write) this.write(data, ply);
+  }
+
+  // The pen comes over from the clip, the move's letters appear under its tip from left to right, then it lifts and,
+  // when no move follows for a while, goes back under the clip.
+  async write(data, ply) {
+    const gen = this.wgen, page = pageOfPly(ply);
+    clearTimeout(this.penTimer);
+    await this.turning; // a new page is turned over first
+    if (gen !== this.wgen) return;
+    const t = this.pool.find((x) => x.page === page);
+    const finish = () => {
+      if (gen !== this.wgen) return;
+      // the texture now shows the page with the move: only a result (and its stamp) is left to draw
+      if (t?.page === page) t.drawn = pageKey({ ...data, result: '', stamp: '' }, page);
+      this.data = data;
+      this.assign();
+      this.penTimer = setTimeout(() => this.penTo(this.penRest, 600, 0.35), 1600);
+    };
+    if (!t || this.shown !== page) return finish();
+    const { c, ctx, tex } = t, W = c.width, H = c.height;
+    // the finished page off screen; the texture takes its new move from it a slice at a time
+    const ink = this.ink ??= document.createElement('canvas');
+    ink.width = W; ink.height = H;
+    const ictx = ink.getContext('2d');
+    drawPaper(ictx, W, H, { ...data, result: '', stamp: '', page });
+    const sp = inkSpan(ictx, ply, data.sans[ply], W, H);
+    t.drawn = ''; // half written: any redraw meanwhile starts over from the moves before
+    const X = (px) => -PAPER_W / 2 + (px / W) * PAPER_W, Z = (py) => 0.02 - PAPER_H / 2 + (py / H) * PAPER_H;
+    const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004, zMid = sp.y - sp.size * 0.28;
+    await this.penTo({ pos: new THREE.Vector3(X(sp.x0), y, Z(zMid)), quat: PEN_HELD }, 320, 0.3);
+    if (gen !== this.wgen) return;
+    const sx = sp.x0 - sp.size * 0.25, sy = sp.y - sp.size * 0.95, sh = sp.size * 1.45, pen = this.pen, pg = this.pgen;
+    // (pages turned while reading can take the texture over: then it just stops)
+    await this.stage.tween(Math.min(720, 160 + 75 * sp.letters), (k) => {
+      if (gen !== this.wgen || t.page !== page) return;
+      const x = sp.x0 + (sp.x1 - sp.x0) * k;
+      if (x > sx) { ctx.drawImage(ink, sx, sy, x + sp.size * 0.1 - sx, sh, sx, sy, x + sp.size * 0.1 - sx, sh); tex.needsUpdate = true; }
+      // the tip follows the strokes: along the line and up and down through the letters
+      if (pg === this.pgen) pen.position.set(X(x), y, Z(zMid + Math.sin(k * sp.letters * Math.PI * 2) * sp.size * 0.22));
+    });
+    if (gen !== this.wgen) return;
+    if (t.page === page) { ctx.drawImage(ink, sx, sy, sp.x1 + sp.size * 0.4 - sx, sh, sx, sy, sp.x1 + sp.size * 0.4 - sx, sh); tex.needsUpdate = true; } // the last stroke
+    this.penTo({ pos: new THREE.Vector3(X(sp.x1) + 0.05, y + 0.2, Z(zMid) + 0.05), quat: PEN_HELD }, 220);
+    finish();
+  }
+
+  // Move the pen to { pos, quat } in the sheet's frame, lifted by `arc` on the way.
+  penTo(to, ms, arc = 0) {
+    const p = this.pen, pg = ++this.pgen, pos = p.position.clone(), quat = p.quaternion.clone();
+    return this.stage.tween(ms, (k) => {
+      if (pg !== this.pgen) return;
+      const e = easeInOut(k);
+      p.position.lerpVectors(pos, to.pos, e);
+      p.position.y += Math.sin(Math.PI * e) * arc;
+      p.quaternion.slerpQuaternions(quat, to.quat, e);
+    });
   }
 
   // Stop any turn and lay the pages down with `page` open.
@@ -297,4 +372,52 @@ export class ScoreSheet {
     const i = this.pages.findIndex((p) => p.front === hit || p.back === hit);
     return i < 0 ? 'clipboard' : i < this.goal ? 'turned' : 'open';
   }
+}
+
+// ---------- things that may stand on the table besides the clock and the sheet ----------
+// A cup of coffee on its saucer.
+export function makeCup(stage) {
+  const g = new THREE.Group();
+  const china = new THREE.MeshPhysicalMaterial({ color: 0xf3efe6, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
+  const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 48);
+  const saucer = new THREE.Mesh(lathe([[0, 0], [0.62, 0], [0.7, 0.03], [1.1, 0.1], [1.15, 0.14], [1.12, 0.15], [0.68, 0.08], [0, 0.08]]), china);
+  const cup = new THREE.Mesh(lathe([[0, 0.08], [0.34, 0.08], [0.38, 0.12], [0.5, 0.45], [0.62, 1.1], [0.64, 1.14], [0.6, 1.14], [0.55, 0.9], [0.44, 0.35], [0, 0.18]]), china);
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.565, 40).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x24150b, roughness: 0.12, clearcoat: 1 }));
+  coffee.position.y = 0.98;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 12, 24, Math.PI * 1.25), china);
+  handle.rotation.z = -Math.PI * 0.62;
+  handle.position.set(0.64, 0.68, 0);
+  saucer.castShadow = cup.castShadow = handle.castShadow = true;
+  saucer.receiveShadow = true;
+  const shadow = stage.blobShadow(2.5);
+  shadow.position.y = 0.003;
+  g.add(saucer, cup, coffee, handle, shadow);
+  return g;
+}
+
+// Three books, the biggest at the bottom, not quite square on each other.
+export function makeBooks(stage) {
+  const g = new THREE.Group();
+  const pages = new THREE.MeshStandardMaterial({ color: 0xe8dfc9, roughness: 0.95 });
+  let y = 0;
+  [[3.2, 2.2, 0.42, 0x5b1e1c, 0.04], [3.0, 2.05, 0.34, 0x1f3a2e, -0.09], [2.8, 1.9, 0.3, 0x1c2742, 0.12]].forEach(([w, d, h, color, rot]) => {
+    const book = new THREE.Group(), cover = new THREE.MeshStandardMaterial({ color, roughness: 0.6 }), c = 0.035;
+    const plate = new RoundedBoxGeometry(w, c, d, 2, 0.012);
+    const bottom = new THREE.Mesh(plate, cover), top = new THREE.Mesh(plate, cover);
+    bottom.position.y = c / 2; top.position.y = h - c / 2;
+    const spine = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.05, 2, 0.02), cover);
+    spine.position.set(0, h / 2, -d / 2 + 0.025);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, h - 2 * c, d - 0.1), pages);
+    block.position.set(0, h / 2, 0.02);
+    book.add(bottom, top, spine, block);
+    book.traverse((m) => { m.castShadow = m.receiveShadow = true; });
+    book.position.y = y;
+    book.rotation.y = rot;
+    y += h;
+    g.add(book);
+  });
+  const shadow = stage.blobShadow(3.9, 2.9);
+  shadow.position.y = 0.003;
+  g.add(shadow);
+  return g;
 }

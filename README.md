@@ -1,15 +1,26 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (10 Stufen) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (10 Stufen) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Schach960 und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.3.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.4.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.4
+
+- Schach960: In der Spielauswahl unter **Ausgangsstellung** wählen. Jede Partie bekommt eine neu gemischte Grundreihe, eine bestimmte Stellung (0 bis 959) lässt sich eintippen. Zum Rochieren den König auf sein Zielfeld ziehen. Ist das Feld nicht eindeutig, liegt die Markierung auf dem eigenen Turm.
+- Eigene Stellung: Im Stellungseditor Figuren aus der Palette setzen, über Felder streichen, mit Rechtsklick leeren oder eine FEN einfügen. Der Editor sagt, warum eine Stellung nicht spielbar ist. Das 3D-Brett im Hintergrund zeigt die gewählte Ausgangsstellung.
+- Klarere Analyse: Die Bewertung steht auch in Worten da („Weiß steht etwas besser“). Eine Karte erklärt jeden Zug, zeigt die Gewinnchancen vorher und nachher und nennt den besseren Zug (grüner Pfeil). Mit **Nochmal versuchen** suchst du den besseren Zug selbst. Eigene Züge auf dem Brett werden zur Variante und gleich bewertet. **Voriger Fehler** und **Nächster Fehler** springen direkt dorthin.
+- Analyse während der Partie: Taste **A** oder das Kurvensymbol oben rechts. Den besten Zug zeigt sie nur, wenn **Tipps erlauben** eingeschaltet ist.
+- Ein Stift schreibt jeden Zug auf das Partieformular und legt sich danach wieder an die Klammer.
+- Tisch einrichten (Einstellungen → Tisch → **Einrichten …**): Uhr und Formular verschieben und mit dem Mausrad drehen, dazu Kaffeetasse und Bücher.
+- Schönerer Papierkorb: Weggeworfene Partien fliegen zerknüllt hinein, der Korb füllt sich sichtbar.
+- Behoben: Aus manchen Blickwinkeln erschien ein greller Lichtfleck.
 
 ## Neu in 1.3
 

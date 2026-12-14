@@ -1,11 +1,13 @@
 // Settings and the game archive, kept in localStorage (persisted by Electron in the user's profile folder).
+import { START_FEN } from './engine/chess.js';
+
 const SETTINGS_KEY = 'marblechess.settings.v1';
 const ARCHIVE_KEY = 'marblechess.archive.v1';
 
 export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', showMoves: true, allowUndo: false, allowHints: false, volume: 0.7, fullscreen: false,
   pieces: 'marble', board: 'marble',
-  setup: { color: 'white', level: 4, time: 'none' },
+  setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN },
 };
 
 const read = (key, fallback) => {

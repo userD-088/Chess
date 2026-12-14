@@ -3,10 +3,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
 import { boardLook, tableLook, pieceMaterial, PROP_LOOK } from './designs.js';
 import { BLACK, KNIGHT, BISHOP, ROOK, QUEEN } from '../engine/chess.js';
@@ -188,13 +184,6 @@ export class Stage {
     this.key.shadow.map = null;
     if (this.reflector) { this.scene.remove(this.reflector); this.reflector.dispose(); this.reflector = null; }
     if (q > 0) this.reflector = this.makeReflector(q);
-    // high: a soft glow on the brightest highlights (rendered through a multisampled HDR target)
-    if (q > 1 && !this.composer) {
-      this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-      this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.55, 0.88));
-      this.composer.addPass(new OutputPass());
-    }
     const size = q === 0 ? 1024 : 2048;
     this.texCache ??= {};
     for (const k of Object.keys(this.texCache)) {
@@ -311,7 +300,6 @@ export class Stage {
       this.camera.position.copy(this.controls.target).add(off);
     }
     this.fit = fit;
-    if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h); }
     if (this.reflector) {
       const pr = this.renderer.getPixelRatio() * (this.quality > 1 ? 1 : 0.5);
       this.reflector.getRenderTarget().setSize(Math.round(w * pr), Math.round(h * pr));
@@ -412,9 +400,11 @@ export class Stage {
 
   // Animate a move record from Game.play(). Resolves when the moving piece lands.
   async animateMove(rec, { fast = false } = {}) {
-    const g = this.pieces.get(rec.from);
+    const g = this.pieces.get(rec.from), rg = rec.rook && this.pieces.get(rec.rook[0]);
     if (!g) return;
+    // take both castling pieces off their squares before setting them down: in Chess960 they may swap
     this.pieces.delete(rec.from);
+    if (rg) this.pieces.delete(rec.rook[0]);
     let victim = null;
     if (rec.captured) { victim = this.pieces.get(rec.capSq); this.pieces.delete(rec.capSq); }
     this.pieces.set(rec.to, g);
@@ -424,9 +414,7 @@ export class Stage {
     const knight = (g.userData.piece & 7) === KNIGHT;
     const dur = (fast ? 0.55 : 1) * Math.min(520, 260 + dist * 45);
     const jobs = [this.hop(g, to, dur, knight ? 0.75 : 0.12 + dist * 0.03)];
-    if (rec.rook) {
-      const rg = this.pieces.get(rec.rook[0]);
-      this.pieces.delete(rec.rook[0]);
+    if (rg) {
       this.pieces.set(rec.rook[1], rg);
       rg.userData.sq = rec.rook[1];
       jobs.push(this.hop(rg, sqToWorld(rec.rook[1]), dur, 0.7));
@@ -622,7 +610,7 @@ export class Stage {
     this.resize();
   }
 
-  // A move as a flat arrow on the board (the engine's suggestion in a review); null removes it.
+  // A move as a flat arrow on the board, { from, to, color } (the analysis's better or next move); null removes it.
   setArrow(a) {
     if (this.arrow) { this.scene.remove(this.arrow); this.arrow.geometry.dispose(); this.arrow = null; }
     if (a) {
@@ -630,7 +618,8 @@ export class Stage {
       const s = new THREE.Shape(), w = 0.08, hw = 0.24, hl = 0.42, l0 = 0.22;
       s.moveTo(l0, -w); s.lineTo(len - hl, -w); s.lineTo(len - hl, -hw); s.lineTo(len - 0.1, 0);
       s.lineTo(len - hl, hw); s.lineTo(len - hl, w); s.lineTo(l0, w); s.closePath();
-      this.arrowMat ??= new THREE.MeshBasicMaterial({ color: 0x3d9bff, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+      this.arrowMat ??= new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+      this.arrowMat.color.setHex(a.color ?? 0x3d9bff);
       this.arrow = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), this.arrowMat);
       this.arrow.position.set(p.x, 0.02, p.z);
       this.arrow.rotation.y = -Math.atan2(dz, dx);
@@ -746,7 +735,8 @@ export class Stage {
     if (!this.dirty || this.covered?.()) return; // nothing new, or hidden behind a full-screen page
     this.dirty = false;
     const t0 = performance.now();
-    if (this.quality > 1 && this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
+    // no bloom pass: at low angles the varnish mirrors the studio light and a bloom spread it over the whole view
+    this.renderer.render(this.scene, this.camera);
     this.stats = { ms: performance.now() - t0, calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles };
     this.frames = (this.frames || 0) + 1;
   }

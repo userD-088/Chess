@@ -7,14 +7,15 @@ import '@fontsource/jost/400.css';
 import '@fontsource/jost/500.css';
 import '@fontsource/caveat/700.css';
 import './style.css';
-import { Stage, sqToWorld } from './three/stage.js';
+import { Vector3 } from 'three';
+import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet } from './three/props.js';
+import { ChessClock, ScoreSheet, makeCup, makeBooks } from './three/props.js';
 import { loadFonts, localSan } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, mTo, mFlags, mPromo, sqFromName } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
-import { review } from './engine/analysis.js';
+import { review, judge } from './engine/analysis.js';
 import { Sound } from './sound.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
@@ -77,6 +78,15 @@ const sans = (game) => game.moves.map((m) => m.san);
 const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past &&
   (S.mode === 'pvp' || S.game.turn === S.human);
 const ownsPiece = (p) => p && (p & BLACK) === S.game.turn;
+// Where a move is shown and dropped: castling on the king's landing square when that is unambiguous, else on its rook (Chess960).
+function markSq(m, moves) {
+  if (!(mFlags(m) & F_CASTLE)) return mTo(m);
+  const { kt } = castleSquares(m);
+  return kt !== mFrom(m) && !moves.some((o) => !(mFlags(o) & F_CASTLE) && mTo(o) === kt) ? kt : mTo(m);
+}
+const movesTo = (moves, sq) => moves.filter((m) => markSq(m, moves) === sq);
+// a review takes moves too: they start a variation
+const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.promo && !S.game.result && !autoplay);
 
 function seatColor() {
   if (!S) return WHITE;
@@ -86,7 +96,7 @@ function seatColor() {
 }
 
 function lookFromSeat(animate = true) {
-  if (reading) return; // the camera is at the score sheet
+  if (reading || arranging) return; // the camera is at the score sheet / above the table
   const c = seatColor();
   stage.setView(c, animate);
   sheet.face(c, animate);
@@ -98,14 +108,20 @@ function applyCameraMode() {
 }
 
 // What the score sheet shows for a game: names, date, mode, moves, result and its stamp.
+const variantOf = (entry) => ({ 960: 'chess960', custom: 'customPos' })[entry.setup?.start];
+
 function sheetData(entry, game, current = -1) {
   const name = (color) => entry.mode === 'ai' ? (entry.human === color ? t('you') : t('computer')) : t(color === WHITE ? 'white' : 'black');
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
-  const info = [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock].filter(Boolean).join(' · ');
+  const v = variantOf(entry);
+  const info = [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
+  // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
+  const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
   return {
     white: name(WHITE), black: name(BLACK), date: new Date(entry.created).toLocaleDateString(getLang()), info,
-    sans: sans(game), current, result: r ? r.result : '', stamp: r ? t('s_' + r.reason) : '',
+    sans: [...(off ? ['…'] : []), ...sans(game)], current: current >= 0 ? current + off : -1,
+    result: r ? r.result : '', stamp: r ? t('s_' + r.reason) : '',
   };
 }
 
@@ -174,19 +190,19 @@ function refresh() {
   if (S.selected >= 0) {
     marks.push({ sq: S.selected, kind: 'select' });
     if (settings.showMoves) {
-      const seen = new Set();
-      for (const m of g.movesFrom(S.selected)) {
-        if (seen.has(mTo(m))) continue;
-        seen.add(mTo(m));
-        marks.push({ sq: mTo(m), kind: mFlags(m) & F_CAPTURE ? 'capture' : 'move' });
+      const seen = new Set(), moves = g.movesFrom(S.selected);
+      for (const m of moves) {
+        const sq = markSq(m, moves);
+        if (seen.has(sq)) continue;
+        seen.add(sq);
+        marks.push({ sq, kind: mFlags(m) & F_CAPTURE || g.pos.board[sq] ? 'capture' : 'move' });
       }
     }
   }
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
   if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
   stage.setMarks(marks);
-  const best = S.mode === 'replay' && !g.result && S.ana?.best[g.moves.length];
-  stage.setArrow(best ? { from: sqFromName(best.slice(0, 2)), to: sqFromName(best.slice(2, 4)) } : null);
+  stage.setArrow(anaShown() ? S.anaView?.arrow ?? null : null);
   updateStatus();
 }
 
@@ -273,7 +289,8 @@ function newEntry(mode, setup) {
   const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode, level: setup.level, human,
-    startFen: START_FEN, moves: [], result: null, reason: null, clock,
+    startFen: setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN,
+    moves: [], result: null, reason: null, clock,
     timeLog: clock ? [[clock.base, clock.base]] : null, created: Date.now(), updated: Date.now(), setup,
   };
 }
@@ -297,6 +314,7 @@ function openSession(entry) {
   stage.setPosition(game.pos.board, capturedOf(game));
   clock3d.visible = !!S.clock;
   sheet.visible = true;
+  showDecor();
   clock3d.state = '';
   if (S.clock) clock3d.update(S.times, -1);
   drawSheet(false);
@@ -309,8 +327,11 @@ function openSession(entry) {
 }
 
 function showGameHud() {
+  const analysis = S.anaOpen ? (S.anaView = analysisView()) : null;
   ui.showHud({
     onMenu: openPause,
+    onAnalysis: toggleLiveAnalysis,
+    analysis,
     onSheet: openReader,
     onUndo: undo,
     onHint: hint,
@@ -322,6 +343,7 @@ function showGameHud() {
     showDraw: S.mode === 'pvp' && !S.game.result,
     showResign: !S.game.result,
   });
+  stage.setInset(analysis ? panelInset() : 0);
 }
 
 function save() {
@@ -340,6 +362,7 @@ async function commitMove(uci) {
   backToGame();
   s.busy = true;
   s.selected = -1; s.hint = null; s.hover = -1;
+  stage.setArrow(null);
   chargeClock();
   const mover = s.game.turn;
   const rec = s.game.play(uci);
@@ -360,6 +383,7 @@ async function commitMove(uci) {
   drawSheet();
   save();
   s.busy = false;
+  if (s.anaOpen) { startAnalysis(); showGameHud(); }
   if (s.game.result) return finishGame();
   if (s.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
   refresh();
@@ -372,7 +396,7 @@ async function maybeComputerMove() {
   s.thinking = true;
   refresh();
   const t0 = performance.now();
-  const uci = await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), level: s.level });
+  const uci = (await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), level: s.level }))?.uci;
   if (S !== s || !uci || !s.thinking) return;
   const wait = 500 - (performance.now() - t0);
   if (wait > 0) await sleep(wait);
@@ -384,7 +408,7 @@ async function maybeComputerMove() {
 
 async function tryMove(from, to) {
   const s = S;
-  const options = s.game.movesFrom(from).filter((m) => mTo(m) === to);
+  const options = movesTo(s.game.movesFrom(from), to);
   if (!options.length) return false;
   let m = options[0];
   if (options.length > 1) {
@@ -395,8 +419,7 @@ async function tryMove(from, to) {
     if (!promo) { refresh(); return true; }
     m = options.find((x) => mPromo(x) === promo);
   }
-  const sq = (x) => 'abcdefgh'[x & 7] + (8 - (x >> 4));
-  await commitMove(sq(from) + sq(to) + (mPromo(m) ? ' pnbrqk'[mPromo(m)] : ''));
+  await (s.mode === 'replay' ? explore : commitMove)(toUci(m));
   return true;
 }
 
@@ -463,6 +486,8 @@ function undo() {
     S.lastTick = performance.now();
     S.running = S.game.moves.length > 0;
   }
+  forgetAnalysisAfter(S.game.moves.length);
+  if (S.anaOpen) { startAnalysis(); showGameHud(); }
   stage.setPosition(S.game.pos.board, capturedOf(S.game));
   sound.move();
   drawSheet();
@@ -476,10 +501,11 @@ async function hint() {
   if (!settings.allowHints || !humanTurn()) return;
   const s = S, n = s.game.moves.length;
   s.thinking = true; updateStatus();
-  const uci = await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), opts: { depth: 64, timeMs: 900 } });
+  const uci = (await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), opts: { depth: 64, timeMs: 900 } }))?.uci;
   if (S !== s) return;
   s.thinking = false;
-  if (uci && s.game.moves.length === n) s.hint = { from: sqFromName(uci.slice(0, 2)), to: sqFromName(uci.slice(2, 4)) };
+  const m = uci && s.game.moves.length === n && s.game.pos.moveFromUci(uci);
+  if (m) s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) };
   refresh();
 }
 
@@ -519,6 +545,7 @@ function goMainMenu() {
   stage.setMarks([]);
   clock3d.visible = false;
   sheet.visible = false; // the menu shows only the board
+  showDecor();
   drawSheet(false);
   stage.setView(WHITE, true, 1200).then(() => { if (!S) stage.orbiting = true; });
   showMainMenu();
@@ -539,8 +566,11 @@ function showMainMenu() {
 }
 
 function showSetup(mode, back = showMainMenu) {
+  // from the menu the 3D board shows the chosen start position (a running game keeps its own)
+  const preview = (fen) => { if (!S) stage.setPosition(new Position(fen).board); };
   ui.showSetup(mode, settings.setup, {
-    onBack: back,
+    onPreview: preview,
+    onBack: () => { preview(START_FEN); back(); },
     onStart: (setup) => {
       settings.setup = { ...settings.setup, ...setup };
       saveSettings(settings);
@@ -554,14 +584,14 @@ function showSettings(back) {
     if (key === 'fullscreen') return toggleFullscreen(value);
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); refresh(); } }
+    if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'pieces' || key === 'board') stage.setDesign({ [key]: value });
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
     if (key === 'showMoves') refresh();
     if ((key === 'allowUndo' || key === 'allowHints') && S && S.mode !== 'replay') showGameHud();
-  }, back);
+  }, back, () => arrangeTable(() => showSettings(back)));
 }
 
 function showArchive(back) {
@@ -584,7 +614,10 @@ function showArchive(back) {
     onCopy: async (e) => {
       const g = gameOf(e);
       const d = sheetData(e, g);
-      const pgn = g.pgn({ Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black });
+      const pgn = g.pgn({
+        Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black,
+        ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
+      });
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
   });
@@ -618,13 +651,17 @@ document.addEventListener('fullscreenchange', () => setFullscreenFlag(!!document
 // ---------- looking back during a game ----------
 // ← / → show earlier positions while the game goes on (moves wait meanwhile); → past the last move, End, Esc,
 // a click on the board or any new move bring the game back.
-function browse(d) {
+const browse = (d) => S && browseTo((S.past || S.game).moves.length + d);
+
+function browseTo(at) {
   if (!S || S.mode === 'replay' || S.busy || S.promo) return;
-  const n = S.game.moves.length, at = Math.max(0, Math.min(n, (S.past ? S.past.moves.length : n) + d));
+  const n = S.game.moves.length;
+  at = Math.max(0, Math.min(n, at));
   if (at === n) return backToGame();
   S.past = new Game(S.game.startFen, S.game.ucis().slice(0, at));
   S.selected = -1; S.hint = null;
   stage.setPosition(S.past.pos.board, capturedOf(S.past));
+  if (S.anaOpen) showGameHud();
   refresh();
 }
 
@@ -632,6 +669,7 @@ function backToGame() {
   if (!S?.past) return;
   S.past = null;
   stage.setPosition(S.game.pos.board, capturedOf(S.game));
+  if (S.anaOpen) showGameHud();
   refresh();
 }
 
@@ -645,13 +683,14 @@ function openReplay(entry) {
   stopAutoplay();
   stopAnalysis();
   const full = new Game(entry.startFen, entry.moves);
-  S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false };
+  S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: null };
   startAnalysis();
   ui.closePanel();
   stage.orbiting = false;
   stage.setPosition(S.game.pos.board);
   clock3d.visible = false;
   sheet.visible = true;
+  showDecor();
   drawSheet(false);
   showReplayHud();
   lookFromSeat(); // after the panel is up: the seat frames the board in the space left of it
@@ -659,69 +698,166 @@ function openReplay(entry) {
 }
 
 // ---------- analysis ----------
-// The engine scores every position of the game (cached in the archive entry); the review panel, the eval graph and
-// the arrow of the engine's move follow the replay.
-let anaJob = null, anaFrame = 0;
-const ANA_VERSION = 1;
+// The engine scores every position of the game (cached with the game in the archive). The panel beside the board says
+// what each move was worth and draws the better move (green) or the engine's next move (blue) on the board. In a
+// review the player can try moves of their own (a variation, scored and judged as it goes) or retry a mistake; during
+// a game the same panel follows the game and the moves looked back at.
+let anaJob = null, anaFrame = 0, anaAi = null;
+const ANA_VERSION = 2; // 2: castles are king-takes-rook UCIs (Chess960), so older best moves no longer compare equal
+const ERRORS = ['inaccuracy', 'mistake', 'blunder'];
+const whiteFirst = (fen) => fen.split(' ')[1] !== 'b';
+const mainLine = () => (S.mode === 'replay' ? S.full : S.game);
+const anaShown = () => !!S?.ana && (S.mode === 'replay' || !!S.anaOpen);
 
+// Scores the positions of the game that have none yet; the review covers the moves scored so far. A game in progress
+// gets two workers and less time per position, so the computer's own search keeps most of the CPU.
 function startAnalysis() {
-  const e = S.entry, n = e.moves.length + 1;
-  const cached = e.analysis?.v === ANA_VERSION && e.analysis.evals.length === n;
-  const a = S.ana = { evals: cached ? e.analysis.evals : Array(n).fill(null), best: cached ? e.analysis.best : Array(n).fill(null), count: cached ? n : 0, review: null };
-  if (cached) { a.review = review(a.evals, a.best, e.moves); return; }
-  const session = S;
-  anaJob = analyseGame({ startFen: e.startFen, ucis: e.moves }, (ply, score, best) => {
+  const s = S, e = s.entry, live = s.mode !== 'replay', ucis = mainLine().ucis(), n = ucis.length + 1;
+  const old = e.analysis?.v === ANA_VERSION ? e.analysis : null;
+  const a = s.ana ??= { evals: [], best: [], review: null };
+  for (let i = 0; i < n; i++) if (a.evals[i] == null) { a.evals[i] = old?.evals[i] ?? null; a.best[i] = old?.best[i] ?? null; }
+  a.evals.length = a.best.length = n;
+  anaJob?.cancel();
+  anaJob = null;
+  const plies = [];
+  a.evals.forEach((v, i) => { if (v == null) plies.push(i); });
+  reviewAnalysis(a, ucis, e.startFen);
+  if (!plies.length) return;
+  const job = anaJob = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best) => {
     a.evals[ply] = score;
     a.best[ply] = best;
-    a.count++;
-    if (!anaFrame) anaFrame = requestAnimationFrame(() => { anaFrame = 0; if (S === session) { showReplayHud(); refresh(); } });
-  });
-  anaJob.done.then((ok) => {
-    if (!ok) return;
+    reviewAnalysis(a, ucis, e.startFen);
+    if (!anaFrame) anaFrame = requestAnimationFrame(() => { anaFrame = 0; if (S === s) showAnaHud(); });
+  }, live ? { timeMs: 450, workers: 2 } : {});
+  job.done.then((ok) => {
+    if (!ok || S !== s || anaJob !== job) return;
     anaJob = null;
     // a game drawn by rule is level at the end, whatever the engine sees there
-    if (e.result === '1/2-1/2' && e.reason !== 'agreement') a.evals[n - 1] = 0;
-    a.review = review(a.evals, a.best, e.moves);
-    e.analysis = { v: ANA_VERSION, evals: a.evals, best: a.best, acc: a.review.acc };
+    if (!live && e.result === '1/2-1/2' && e.reason !== 'agreement') a.evals[n - 1] = 0;
+    reviewAnalysis(a, ucis, e.startFen);
+    e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
     try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
-    if (S === session) { showReplayHud(); refresh(); }
+    showAnaHud();
   });
+}
+
+// The review of the scored part: every move up to the first position without a score.
+function reviewAnalysis(a, ucis, fen) {
+  let k = a.evals.findIndex((v) => v == null);
+  if (k < 0) k = a.evals.length;
+  a.review = k > 1 ? { ...review(a.evals.slice(0, k), a.best.slice(0, k), ucis.slice(0, k - 1), whiteFirst(fen)), complete: k === a.evals.length } : null;
 }
 
 function stopAnalysis() {
   anaJob?.cancel();
   anaJob = null;
+  anaAi?.cancel();
   stage.setArrow(null);
   stage.setInset(0);
 }
 
-// the review panel's data for the position on the board
+// A take-back makes the scores after it worthless.
+function forgetAnalysisAfter(n) {
+  for (const a of [S.ana, S.entry.analysis]) if (a) { a.evals.length = Math.min(a.evals.length, n + 1); a.best.length = a.evals.length; delete a.acc; }
+}
+
+function showAnaHud() {
+  if (S.mode === 'replay') showReplayHud(); else if (S.anaOpen) showGameHud();
+  refresh();
+}
+
+function toggleLiveAnalysis() {
+  if (!S || S.mode === 'replay') return;
+  S.anaOpen = !S.anaOpen;
+  if (S.anaOpen) startAnalysis(); else { anaJob?.cancel(); anaJob = null; }
+  showGameHud();
+  lookFromSeat(); // the seat's distance follows the space the panel leaves
+  refresh();
+}
+
+// "12." before white's move, "12…" before black's, counted from the game's first move number
+function moveLabel(ply) {
+  const fen = S.entry.startFen, k = ply + (whiteFirst(fen) ? 0 : 1);
+  return `${(+fen.split(' ')[5] || 1) + Math.floor(k / 2)}${k % 2 ? '…' : '.'}`;
+}
+const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).play(uci); } catch { return null; } };
+const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
+const arrowAt = (ucis, uci, color) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, color } : null; };
+const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
+
+// What the panel shows for the position on the board, and the arrow it puts there.
 function analysisView() {
-  const a = S.ana, p = S.game.moves.length, moves = S.full.moves, d = sheetData(S.entry, S.full);
-  const sanOf = (ply, uci) => localSan(new Game(S.entry.startFen, S.entry.moves.slice(0, ply)).play(uci).san);
-  const j = p > 0 ? a.review?.judgements[p - 1] : null;
+  const s = S, a = s.ana, live = s.mode !== 'replay', main = mainLine(), v = s.vari, fen = s.entry.startFen;
+  const p = v ? v.base : (s.past || s.game).moves.length; // where the board is on the game's own line
+  const ucis = main.ucis(), wf = whiteFirst(fen), d = sheetData(s.entry, main);
+  const whiteMove = (ply) => (ply % 2 === 0) === wf;
+  let coach, evalNow, next = null, arrow = null;
+  if (v) {
+    // the player's own line: its newest move judged against the engine's view of the position before it
+    const i = s.game.moves.length - v.base, ply = v.base + i - 1, vu = s.game.ucis(), last = s.game.moves.at(-1);
+    const before = i === 1 ? a.evals[v.base] : v.evals[i - 1], after = v.evals[i], best = i === 1 ? a.best[v.base] : v.best[i - 1];
+    const kind = before == null || after == null ? 'pending' : last.uci === best ? 'best' : judge(before, after, whiteMove(ply)) || 'good';
+    coach = {
+      kind, white: whiteMove(ply), retry: s.retry === v.base && i === 1, move: `${moveLabel(ply)} ${localSan(last.san)}`,
+      better: ERRORS.includes(kind) && best ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
+      change: kind === 'pending' ? null : [before, after],
+      line: s.game.moves.slice(v.base).map((m, k) => (k === 0 || whiteMove(v.base + k) ? moveLabel(v.base + k) + ' ' : '') + localSan(m.san)).join(' '),
+    };
+    evalNow = after;
+    if (v.best[i] && !s.game.result) next = `${moveLabel(ply + 1)} ${sanAt(vu, v.best[i])}`;
+    arrow = coach.better ? arrowAt(vu.slice(0, -1), best, GREEN) : next && arrowAt(vu, v.best[i], BLUE);
+  } else if (s.retry === p && !live) {
+    coach = { kind: 'retry', white: whiteMove(p) };
+    evalNow = a.evals[p];
+  } else {
+    const rv = a.review, known = p > 0 && !!rv && p - 1 < rv.judgements.length, j = known ? rv.judgements[p - 1] : null;
+    coach = p === 0 ? { kind: 'start' } : {
+      kind: !known ? 'pending' : j || (rv.best[p - 1] ? 'best' : 'good'), white: whiteMove(p - 1),
+      move: `${moveLabel(p - 1)} ${localSan(main.moves[p - 1].san)}`,
+      better: j && a.best[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
+      change: known ? [a.evals[p - 1], a.evals[p]] : null,
+    };
+    evalNow = a.evals[p];
+    const over = p === ucis.length && !!main.result;
+    // during a game the engine's move stays hidden until asked for
+    if (a.best[p] && !over && (!live || s.showBest === p)) next = `${moveLabel(p)} ${sanAt(ucis.slice(0, p), a.best[p])}`;
+    arrow = coach.better ? arrowAt(ucis.slice(0, p - 1), a.best[p - 1], GREEN) : next && arrowAt(ucis.slice(0, p), a.best[p], BLUE);
+  }
+  // the player's own mistakes in a game against the computer, everybody's otherwise
+  const errs = (a.review?.judgements || []).map((j, i) => (j && (s.entry.mode !== 'ai' || whiteMove(i) === (s.entry.human === WHITE)) ? i + 1 : 0)).filter(Boolean);
+  const at = v ? v.base + 0.5 : p, prevErr = errs.findLast((x) => x < at), nextErr = errs.find((x) => x > at);
+  const jump = live ? browseTo : replayJump;
   return {
-    ply: p, sans: moves.map((m) => localSan(m.san)), evals: a.evals, review: a.review, progress: a.count / a.evals.length,
-    names: [d.white, d.black], judgement: j, wasBest: p > 0 && !!a.review?.best[p - 1],
-    better: j && a.best[p - 1] ? sanOf(p - 1, a.best[p - 1]) : null,
-    suggestion: a.best[p] && !S.game.result ? sanOf(p, a.best[p]) : null,
-    onJump: (n) => replayJump(n),
+    live, ply: p, sans: main.moves.map((m) => localSan(m.san)), firstNo: +fen.split(' ')[5] || 1, wf,
+    evals: a.evals, review: a.review, progress: a.evals.filter((x) => x != null).length / a.evals.length,
+    names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrow,
+    tip: !live && !v && s.retry == null ? t('tryHint') : null,
+    onJump: jump,
+    onPrevError: prevErr != null ? () => jump(prevErr) : null,
+    onNextError: nextErr != null ? () => jump(nextErr) : null,
+    onRetry: !live && ERRORS.includes(coach.kind) ? retry : null,
+    onSolution: coach.kind === 'retry' ? () => replayJump(p + 1) : null,
+    onBackToGame: v ? () => replayJump(v.base) : null,
+    onShowBest: live && settings.allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
+    onClose: live ? toggleLiveAnalysis : null,
   };
 }
 
 const panelInset = () => { const el = document.querySelector('.analysis'); return el ? Math.round(innerWidth - el.getBoundingClientRect().left) : 0; };
-window.addEventListener('resize', () => { if (S?.mode === 'replay') stage.setInset(panelInset()); });
+window.addEventListener('resize', () => { if (S?.mode === 'replay' || S?.anaOpen) stage.setInset(panelInset()); });
 
 function showReplayHud() {
+  const view = S.anaView = analysisView();
   ui.showHud({
-    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: analysisView(),
+    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: view,
     replay: {
-      ply: S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
+      ply: S.vari ? S.vari.base : S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
       onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
       onLast: () => replayJump(S.full.moves.length), onClose: closeReplay,
       onToggle: () => {
         if (autoplay) stopAutoplay();
         else {
+          if (S.vari) replayJump(S.vari.base);
           if (S.game.moves.length >= S.full.moves.length) replayJump(0);
           autoplay = setInterval(() => { if (!S || S.mode !== 'replay' || S.game.moves.length >= S.full.moves.length) { stopAutoplay(); if (S?.mode === 'replay') showReplayHud(); } else replayStep(1); }, 1300);
         }
@@ -734,16 +870,21 @@ function showReplayHud() {
 
 async function replayStep(d) {
   if (!S || S.mode !== 'replay' || S.busy) return;
-  const g = S.game;
-  if (d > 0 && g.moves.length < S.full.moves.length) {
-    S.busy = true;
-    const rec = g.play(S.full.moves[g.moves.length].uci);
+  const s = S, g = s.game;
+  if (d > 0 && !s.vari && g.moves.length < s.full.moves.length) {
+    s.busy = true;
+    s.retry = null;
+    stage.setArrow(null);
+    const rec = g.play(s.full.moves[g.moves.length].uci);
     stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
     await stage.animateMove(rec, { fast: true });
+    if (S !== s) return;
     if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
-    S.busy = false;
+    s.busy = false;
   } else if (d < 0 && g.moves.length) {
     g.undo();
+    if (s.vari && g.moves.length <= s.vari.base) s.vari = null;
+    if (!s.vari && s.retry !== g.moves.length) s.retry = null;
     stage.setPosition(g.pos.board, capturedOf(g));
   } else return;
   drawSheet();
@@ -753,6 +894,8 @@ async function replayStep(d) {
 
 function replayJump(n) {
   if (!S || S.mode !== 'replay' || S.busy) return;
+  S.vari = null;
+  S.retry = null;
   S.game = new Game(S.entry.startFen, S.entry.moves.slice(0, n));
   stage.setPosition(S.game.pos.board, capturedOf(S.game));
   drawSheet();
@@ -760,12 +903,182 @@ function replayJump(n) {
   refresh();
 }
 
+// A move the player makes in a review: the game's own next move just steps on; any other starts (or extends) a
+// variation, which the engine scores so the move can be judged.
+async function explore(uci) {
+  const s = S;
+  if (!s.vari && s.retry == null && s.full.moves[s.game.moves.length]?.uci === uci) return replayStep(1);
+  s.vari ??= { base: s.game.moves.length, evals: [], best: [] };
+  s.busy = true;
+  const rec = s.game.play(uci);
+  stage.setMarks([{ sq: rec.from, kind: 'last' }, { sq: rec.to, kind: 'last' }]);
+  stage.setArrow(null);
+  await stage.animateMove(rec, { fast: true });
+  if (S !== s) return;
+  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
+  s.busy = false;
+  showReplayHud();
+  refresh();
+  const i = s.game.moves.length - s.vari.base, ucis = s.game.ucis();
+  anaAi ??= new AI();
+  const r = await anaAi.think({ startFen: s.entry.startFen, ucis, opts: { depth: 64, timeMs: 800 } });
+  if (!r || S !== s || !s.vari || s.game.ucis().join() !== ucis.join()) return; // moved on meanwhile
+  s.vari.evals[i] = s.game.turn === WHITE ? r.score : -r.score;
+  s.vari.best[i] = r.uci;
+  showReplayHud();
+  refresh();
+}
+
+// After a mistake: back to the position before it, to look for a better move there (no arrows meanwhile). After a
+// poor try in a variation: take that try back.
+function retry() {
+  const s = S;
+  if (s.busy) return;
+  if (s.vari) {
+    const first = s.game.moves.length - s.vari.base === 1;
+    replayStep(-1);
+    if (first) s.retry = s.game.moves.length;
+  } else {
+    const p = s.game.moves.length - 1;
+    replayJump(p);
+    s.retry = p;
+  }
+  showReplayHud();
+  refresh();
+}
+
 function closeReplay() { stopAutoplay(); goMainMenu(); }
+
+// ---------- the table: where the clock, the sheet and the extras stand ----------
+// layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
+const decor = { cup: makeCup(stage), books: makeBooks(stage) };
+const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
+const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false] };
+const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.7, 1.2] }; // footprint half sizes (one: round)
+const layoutOf = (k) => settings.layout?.[k] ?? LAYOUT[k];
+let arranging = null; // { back, pos, target, orbit, clock, sheet, drag }
+for (const g of Object.values(decor)) { g.visible = false; stage.scene.add(g); }
+
+function applyLayout() {
+  for (const [k, g] of Object.entries(PROPS)) {
+    const [x, z, r] = layoutOf(k);
+    g.position.set(x, TABLE_Y, z);
+    if (k === 'sheet') sheet.baseRot = r; else g.rotation.y = r;
+  }
+  sheet.face(arranging ? WHITE : seatColor(), false);
+  showDecor();
+}
+// the extras stand on the table in games and reviews (the menu shows only the board)
+function showDecor() {
+  for (const k in decor) decor[k].visible = (!!S || !!arranging) && layoutOf(k)[3];
+  stage.invalidate();
+}
+function setLayout(k, patch) {
+  settings.layout = { ...settings.layout, [k]: Object.assign([...layoutOf(k)], patch) };
+  saveSettings(settings);
+}
+
+// Keeps a prop on the table and clear of the board and the captured pieces beside it: [x, z].
+function clampProp(k, x, z, r) {
+  const [hx, hz = hx] = HALF[k], c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  const ex = HALF[k].length > 1 ? c * hx + sn * hz : hx, ez = HALF[k].length > 1 ? sn * hx + c * hz : hx;
+  x = Math.max(-11.5 + ex, Math.min(11.5 - ex, x));
+  z = Math.max(-7.5 + ez, Math.min(7.5 - ez, z));
+  const kx = 6.35 + ex, kz = 4.95 + ez;
+  if (Math.abs(x) < kx && Math.abs(z) < kz) {
+    if (kx - Math.abs(x) < kz - Math.abs(z)) x = Math.sign(x || 1) * kx; else z = Math.sign(z || 1) * kz;
+  }
+  return [x, z];
+}
+
+// Arranging: the camera looks down on the table; props are dragged around and turned with the wheel.
+function arrangeTable(back) {
+  closeReader(false);
+  ui.closePanel();
+  ui.hideHud();
+  arranging = { back, pos: stage.camera.position.clone(), target: stage.controls.target.clone(), orbit: stage.orbiting, clock: clock3d.group.visible, sheet: sheet.group.visible };
+  stage.orbiting = false;
+  stage.controls.enabled = false;
+  stage.setInset(0);
+  stage.setArrow(null);
+  clock3d.visible = true;
+  sheet.visible = true;
+  applyLayout();
+  stage.flyTo(new Vector3(0, 21, 11.5), new Vector3(0, TABLE_Y, 0.6));
+  showArrangeBar();
+}
+
+function showArrangeBar() {
+  ui.arrangeBar({
+    items: Object.keys(decor).map((k) => ({ key: k, label: t('decor_' + k), on: layoutOf(k)[3] })),
+    onToggle: (k) => { setLayout(k, { 3: !layoutOf(k)[3] }); showDecor(); showArrangeBar(); },
+    onReset: () => { delete settings.layout; saveSettings(settings); applyLayout(); showArrangeBar(); },
+    onDone: endArrange,
+  });
+}
+
+function endArrange() {
+  const a = arranging;
+  if (!a) return;
+  arranging = null;
+  ui.arrangeBar(null);
+  canvas.dataset.cursor = '';
+  clock3d.visible = a.clock;
+  sheet.visible = a.sheet;
+  applyLayout();
+  stage.flyTo(a.pos, a.target).then(() => { if (!arranging && !reading) { applyControls(); stage.orbiting = a.orbit && !S; } });
+  if (S) { if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); }
+  a.back();
+}
+
+const propAt = (x, y) => {
+  const meshes = [];
+  for (const [k, g] of Object.entries(PROPS)) if (g.visible) g.traverse((m) => { if (m.isMesh) { m.userData.prop = k; meshes.push(m); } });
+  return stage.hit(x, y, meshes)?.userData.prop ?? null;
+};
+
+function arrangeDown(e) {
+  const k = e.button === 0 ? propAt(e.clientX, e.clientY) : null, p = k && stage.pickBoard(e.clientX, e.clientY, TABLE_Y);
+  if (!p) return;
+  const [x, z] = layoutOf(k);
+  arranging.drag = { k, dx: x - p.x, dz: z - p.z };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.dataset.cursor = 'grabbing';
+}
+
+function arrangeMove(e) {
+  const d = arranging.drag;
+  if (!d) { canvas.dataset.cursor = propAt(e.clientX, e.clientY) ? 'grab' : ''; return; }
+  const p = stage.pickBoard(e.clientX, e.clientY, TABLE_Y);
+  if (!p) return;
+  [d.x, d.z] = clampProp(d.k, p.x + d.dx, p.z + d.dz, layoutOf(d.k)[2]);
+  PROPS[d.k].position.set(d.x, TABLE_Y, d.z);
+  stage.invalidate();
+}
+
+function arrangeUp() {
+  const d = arranging.drag;
+  arranging.drag = null;
+  canvas.dataset.cursor = 'grab';
+  if (d.x == null) return;
+  setLayout(d.k, { 0: d.x, 1: d.z });
+  sound.move();
+}
+
+function arrangeTurn(e) {
+  const k = !arranging.drag && propAt(e.clientX, e.clientY);
+  if (!k || e.timeStamp - (arranging.wheel || 0) < 120 || Math.abs(e.deltaY) < 2) return;
+  arranging.wheel = e.timeStamp;
+  const [x, z, r] = layoutOf(k), nr = r + Math.sign(e.deltaY) * Math.PI / 12;
+  setLayout(k, { 0: clampProp(k, x, z, nr)[0], 1: clampProp(k, x, z, nr)[1], 2: nr });
+  applyLayout();
+}
 
 // ---------- input ----------
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
+  if (arranging) return arrangeDown(e);
   if (reading) {
     // click the open page to turn it, the turned pile to turn back; anywhere off the clipboard (or right-click) goes back
     const part = e.button === 0 ? sheet.partAt(e.clientX, e.clientY) : null;
@@ -776,13 +1089,13 @@ canvas.addEventListener('pointerdown', (e) => {
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
-  if (e.button !== 0 || !humanTurn() || ui.dialogOpen) return;
+  if (e.button !== 0 || !canMove() || ui.dialogOpen) return;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
-  const legalTo = (sq) => S.selected >= 0 && sq >= 0 && S.game.movesFrom(S.selected).some((m) => mTo(m) === sq);
+  const legalTo = (sq) => S.selected >= 0 && sq >= 0 && movesTo(S.game.movesFrom(S.selected), sq).length > 0;
   const moveTo = (sq) => { stage.controls.enabled = false; tryMove(S.selected, sq).finally(applyControls); };
-  // priority: capture the clicked enemy piece > pick up an own piece > move to the clicked square > own piece on that square
-  if (piece && !ownsPiece(piece.userData.piece) && legalTo(piece.userData.sq)) return moveTo(piece.userData.sq);
+  // priority: move onto the clicked piece (capture, or castle onto the own rook) > pick up an own piece > move to the clicked square > own piece on that square
+  if (piece && legalTo(piece.userData.sq)) return moveTo(piece.userData.sq);
   let own = piece && ownsPiece(piece.userData.piece) ? piece : null;
   if (!own && legalTo(boardSq)) return moveTo(boardSq);
   if (!own && boardSq >= 0 && ownsPiece(S.game.pos.board[boardSq])) own = stage.pieces.get(boardSq);
@@ -801,13 +1114,14 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (arranging) return arrangeMove(e);
   if (drag) {
     if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.dataset.cursor = 'grabbing'; }
     if (drag.active) {
       const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
       if (p) {
         stage.dragTo(drag.g, Math.max(-4.6, Math.min(4.6, p.x)), Math.max(-4.6, Math.min(4.6, p.z)));
-        const hov = S.game.movesFrom(drag.from).some((m) => mTo(m) === p.sq) ? p.sq : -1;
+        const hov = movesTo(S.game.movesFrom(drag.from), p.sq).length ? p.sq : -1;
         if (hov !== S.hover) { S.hover = hov; refresh(); }
       }
     }
@@ -825,11 +1139,12 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   if (e.buttons || !S) return;
-  const piece = humanTurn() ? stage.pickPiece(e.clientX, e.clientY) : null;
+  const piece = canMove() ? stage.pickPiece(e.clientX, e.clientY) : null;
   canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
+  if (arranging?.drag) return arrangeUp();
   if (!drag) return;
   const d = drag;
   drag = null;
@@ -837,7 +1152,7 @@ canvas.addEventListener('pointerup', async (e) => {
   S.hover = -1;
   if (d.active) {
     const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
-    if (p && p.sq >= 0 && p.sq !== d.from && S.game.movesFrom(d.from).some((m) => mTo(m) === p.sq)) {
+    if (p && p.sq >= 0 && p.sq !== d.from && movesTo(S.game.movesFrom(d.from), p.sq).length) {
       await tryMove(d.from, p.sq);
     } else {
       await stage.dropBack(d.g);
@@ -850,6 +1165,7 @@ canvas.addEventListener('pointerup', async (e) => {
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
+  if (arranging) { e.preventDefault(); return arrangeTurn(e); }
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }
@@ -860,6 +1176,7 @@ function applyControls() { stage.controls.enabled = settings.camera !== 'fixed';
 window.addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
+  if (arranging) { if (e.key === 'Escape') endArrange(); return; }
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
   if (reading) {
     const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];
@@ -870,6 +1187,8 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
     if (S?.past && !ui.panelOpen) return backToGame();
+    if (S?.vari) return replayJump(S.vari.base);
+    if (S?.retry != null) { S.retry = null; showReplayHud(); refresh(); return; }
     if (S && S.mode === 'replay') return closeReplay();
     if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
     if (S && !ui.panelOpen) return openPause();
@@ -884,15 +1203,17 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') browse(1);
     if (e.key === 'Home') browse(-Infinity);
     if (e.key === 'End') backToGame();
+    if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleLiveAnalysis();
   }
   if (S && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen) openPause();
+  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging) openPause();
 });
 
 // ---------- start ----------
+applyLayout();
 clock3d.visible = false;
 sheet.visible = false;
 stage.setPosition(new Position().board);
@@ -901,4 +1222,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay };
+window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

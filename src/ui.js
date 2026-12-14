@@ -2,10 +2,10 @@
 // Look: editorial — serif display type, small-caps sans labels, hairlines, sharp corners, no glass or glow.
 import { t, LANGS, getLang } from './i18n.js';
 import { formatTime } from './three/props.js';
-import { Position, BLACK } from './engine/chess.js';
+import { Position, BLACK, WHITE, KING, ROOK, START_FEN, fen960, fenProblem } from './engine/chess.js';
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
 import { PIECE_SETS, BOARD_SETS } from './three/designs.js';
-import { winPercent, formatEval } from './engine/analysis.js';
+import { winPercent, formatEval, evalWords } from './engine/analysis.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -37,6 +37,7 @@ const ICON = {
   left: svg('<path d="M15 3.5 6.5 12l8.5 8.5"/>'),
   right: svg('<path d="M9 3.5l8.5 8.5L9 20.5"/>'),
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
 };
 
 // A time control is 'none' or 'minutes+increment' (seconds per move), e.g. '3+2'.
@@ -123,8 +124,15 @@ export class UI {
   }
 
   // ---------- new game setup ----------
-  showSetup(mode, setup, { onStart, onBack }) {
-    const s = { ...setup };
+  // cb.onPreview(fen) shows the chosen start position on the 3D board
+  showSetup(mode, setup, cb) {
+    const { onStart, onBack, onPreview } = cb, s = { ...setup };
+    if (fenProblem(s.fen || '')) s.fen = START_FEN; // settings come from storage
+    if (s.start === '960') s.n960 = roll960(); // a fresh shuffle for every new game; the number field picks a given one
+    const edit = () => this.showEditor(s.fen, {
+      onDone: (fen) => { s.fen = fen; this.showSetup(mode, s, cb); },
+      onBack: () => this.showSetup(mode, s, cb),
+    });
     this.panel(() => {
       const fields = [];
       if (mode === 'ai') {
@@ -136,18 +144,96 @@ export class UI {
       }
       const tcName = h('em');
       fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
+      const startName = h('em');
+      fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
       return h('div', { class: 'page' },
         h('div', { class: 'overline' }, t('newGame')),
         h('h1', { class: 'title' }, mode === 'ai' ? t('playComputer') : t('twoPlayers')),
-        fields,
+        h('div', { class: 'fields' }, fields),
         h('div', { class: 'actions' },
           h('button', { class: 'primary', onclick: () => onStart({ ...s }) }, t('start')),
           h('button', { class: 'link', onclick: onBack }, t('back'))));
     }, 'veil', escTo(onBack));
   }
 
+  // ---------- position editor: the archive's diagram, a piece palette and the FEN ----------
+  // Pick a piece (or the eraser) and click or brush over squares; a right click clears. A king moves rather than doubles.
+  showEditor(fen, { onDone, onBack }) {
+    const pos = new Position(fenProblem(fen) === 'fenBad' ? START_FEN : fen);
+    let brush = PAWN_W;
+    this.panel(() => {
+      const size = 400, dpr = Math.min(2, devicePixelRatio || 1);
+      const cv = h('canvas', { class: 'ed-board', width: size * dpr, height: size * dpr });
+      const ctx = cv.getContext('2d');
+      const fenEl = h('input', { class: 'fen-input', spellcheck: 'false', 'aria-label': 'FEN' });
+      const problem = h('div', { class: 'ed-problem', role: 'status' });
+      const done = h('button', { class: 'primary', onclick: () => onDone(editorFen(pos)) }, t('usePos'));
+      const sync = () => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawDiagram(ctx, 0, 0, size, pos.board);
+        const f = editorFen(pos), p = fenProblem(f);
+        fenEl.value = f;
+        problem.textContent = p ? t(p) : '';
+        done.disabled = !!p;
+      };
+      let paint = null, last = -1;
+      const sqAt = (e) => {
+        const r = cv.getBoundingClientRect(), f = Math.floor(((e.clientX - r.left) / r.width) * 8), k = Math.floor(((e.clientY - r.top) / r.height) * 8);
+        return f >= 0 && f < 8 && k >= 0 && k < 8 ? k * 16 + f : -1;
+      };
+      const put = (sq) => {
+        if (sq < 0 || sq === last) return;
+        last = sq;
+        if ((paint & 7) === KING) pos.board.forEach((x, i) => { if (x === paint) pos.board[i] = 0; });
+        pos.board[sq] = paint;
+        sync();
+      };
+      cv.addEventListener('pointerdown', (e) => {
+        const sq = sqAt(e);
+        if (sq < 0) return;
+        cv.setPointerCapture(e.pointerId);
+        paint = e.button === 2 || pos.board[sq] === brush ? 0 : brush; // clicking the same piece again takes it off
+        last = -1;
+        put(sq);
+      });
+      cv.addEventListener('pointermove', (e) => { if (paint !== null && e.buttons) put(sqAt(e)); });
+      cv.addEventListener('pointerup', () => { paint = null; });
+      cv.addEventListener('contextmenu', (e) => e.preventDefault());
+      fenEl.addEventListener('change', () => {
+        const text = fenEl.value.trim();
+        if (fenProblem(text) === 'fenBad') { problem.textContent = t('fenBad'); return; }
+        pos.setFen(text);
+        this.render(); // the side to move may have changed
+      });
+      const pal = (p) => h('button', {
+        class: 'pal' + (p === brush ? ' on' : ''), 'aria-label': p ? t(p & BLACK ? 'black' : 'white') + ' ' + t('pc_' + (p & 7)) : t('eraser'),
+        'aria-pressed': String(p === brush),
+        onclick: (e) => {
+          brush = p;
+          for (const b of e.currentTarget.closest('.palette').children) { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }
+        },
+      }, p ? h('span', { class: 'pc ' + (p & BLACK ? 'b' : 'w') }, GLYPH[p & 7] + '\uFE0E') : h('span', { class: 'pc', html: ICON.close }));
+      const setTo = (f) => { pos.setFen(f); this.render(); };
+      const el = h('div', { class: 'editor' },
+        h('div', { class: 'ed-photo' }, cv),
+        h('div', { class: 'ed-side' },
+          h('div', { class: 'overline' }, t('newGame')),
+          h('h1', { class: 'title' }, t('setUpPos')),
+          h('p', { class: 'ed-hint' }, t('editHint')),
+          h('div', { class: 'palette' }, [1, 2, 3, 4, 5, 6].reverse().flatMap((k) => [pal(k), pal(k | BLACK)]), pal(0)),
+          h('div', { class: 'ed-row' },
+            h('button', { class: 'link', onclick: () => setTo(START_FEN) }, t('basePos')),
+            h('button', { class: 'link', onclick: () => setTo('4k3/8/8/8/8/8/8/4K3 w - - 0 1') }, t('clearBoard'))),
+          field(t('toMove'), choice([[WHITE, t('white')], [BLACK, t('black')]], pos.side, (v) => { pos.side = v; sync(); })),
+          fenEl, problem,
+          h('div', { class: 'actions' }, done, h('button', { class: 'link', onclick: onBack }, t('back')))));
+      sync();
+      return el;
+    }, 'desk', escTo(onBack));
+  }
+
   // ---------- settings ----------
-  showSettings(settings, onChange, onBack) {
+  showSettings(settings, onChange, onBack, onArrange) {
     this.panel(() => h('div', { class: 'page settings' },
       h('div', { class: 'overline' }, 'Marble Chess'),
       h('h1', { class: 'title' }, t('settings')),
@@ -156,6 +242,7 @@ export class UI {
       row(t('pieceSet'), choice(PIECE_SETS.map((k) => [k, t('p_' + k)]), settings.pieces, (v) => onChange('pieces', v))),
       row(t('boardSet'), choice(BOARD_SETS.map((k) => [k, t('b_' + k)]), settings.board, (v) => onChange('board', v))),
       row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, (v) => onChange('camera', v))),
+      row(t('tableLayout'), h('button', { class: 'link', onclick: onArrange }, t('arrange'))),
       row(t('showMoves'), check(t('showMoves'), settings.showMoves, (v) => onChange('showMoves', v))),
       row(t('allowUndo'), check(t('allowUndo'), settings.allowUndo, (v) => onChange('allowUndo', v))),
       row(t('allowHints'), check(t('allowHints'), settings.allowHints, (v) => onChange('allowHints', v))),
@@ -211,7 +298,7 @@ export class UI {
     const papers = new Map();
     const paperOf = (e) => papers.get(e.id) || papers.set(e.id, cb.paper(e)).get(e.id);
     const live = () => entries.filter((e) => !e.trashed && matches(e, filter));
-    const trashed = () => entries.filter((e) => e.trashed);
+    const trashed = () => entries.filter((e) => e.trashed).sort((a, b) => b.trashed - a.trashed || b.created - a.created);
     const shown = () => (view === 'trash' ? trashed() : live().filter((e) => monthOf(e) === view));
     const months = () => [...new Set(live().map(monthOf))]; // newest first
     const byId = (id) => entries.find((e) => e.id === id);
@@ -238,23 +325,28 @@ export class UI {
       list.forEach((e) => { e.marked = on; });
       redraw();
     };
+    // Lift the games' sheets out of the desk and fly them to target(e) (an element): crumpled into the basket, or
+    // smoothed out back into their month's drawer.
+    const fly = (list, target, crumpled) => Promise.all(list.map((e) => [e, deskEl.querySelector(`[data-id="${e.id}"]`)]).filter(([, el]) => el).map(([e, el], i) => {
+      const r = el.getBoundingClientRect(), to = target(e).getBoundingClientRect();
+      const dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height * (crumpled ? 0.3 : 0.5) - (r.top + r.height / 2);
+      // out of the desk's scroll box, which would clip the flight; the cards left behind close up
+      Object.assign(el.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, zIndex: 50 });
+      this.layer.append(el);
+      return el.animate(crumpled ? [
+        { transform: 'none', borderRadius: '2px' },
+        { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 30}px) scale(0.55) rotate(-12deg)`, borderRadius: '18%', offset: 0.35 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(40deg)`, borderRadius: '50%', opacity: 0.5 },
+      ] : [
+        { transform: 'none' },
+        { transform: `translate(${dx * 0.2}px, ${dy * 0.2 - 24}px) scale(0.8) rotate(4deg)`, offset: 0.3 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.15)`, opacity: 0 },
+      ], { duration: crumpled ? 620 : 560, delay: Math.min(i, 12) * 40, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished;
+    }));
     // the games' sheets crumple and fly into the basket, then the desk closes up
     const toBasket = async (list) => {
       if (!list.length) return;
-      const to = basketEl.getBoundingClientRect();
-      const flights = list.map((e) => deskEl.querySelector(`[data-id="${e.id}"]`)).filter(Boolean).map((el) => {
-        const r = el.getBoundingClientRect();
-        const dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height * 0.3 - (r.top + r.height / 2);
-        // out of the desk's scroll box, which would clip the flight; the cards left behind close up
-        Object.assign(el.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, zIndex: 50 });
-        this.layer.append(el);
-        return el.animate([
-          { transform: 'none', borderRadius: '2px' },
-          { transform: `translate(${dx * 0.15}px, ${dy * 0.15 - 30}px) scale(0.55) rotate(-12deg)`, borderRadius: '18%', offset: 0.35 },
-          { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(40deg)`, borderRadius: '50%', opacity: 0.5 },
-        ], { duration: 620, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished;
-      });
-      await Promise.all(flights);
+      await fly(list, () => basketEl, true);
       cb.onTrash(list.map((e) => e.id));
       const now = Date.now();
       list.forEach((e) => { e.trashed = now; });
@@ -262,7 +354,10 @@ export class UI {
       redraw();
       basketEl.classList.add('gulp');
     };
-    const restore = (list) => {
+    // back into the drawer of the month they were played in (the cabinets' top when that year has no cabinet)
+    const restore = async (list) => {
+      if (!list.length) return;
+      await fly(list, (e) => this.layer.querySelector(`.drawer[data-month="${monthOf(e)}"]`) || this.layer.querySelector('.cab-years'), false);
       cb.onRestore(list.map((e) => e.id));
       list.forEach((e) => { delete e.trashed; });
       picked = new Set();
@@ -270,6 +365,10 @@ export class UI {
     };
     const destroy = async (list, text) => {
       if (!list.length || !(await this.confirm(text))) return;
+      // gone for good: the sheets drop away
+      await Promise.all(list.map((e, i) => deskEl.querySelector(`[data-id="${e.id}"]`)?.animate(
+        [{ transform: 'none' }, { transform: `translateY(60px) rotate(${i % 2 ? 9 : -7}deg) scale(0.85)`, opacity: 0 }],
+        { duration: 380, delay: Math.min(i, 12) * 30, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished));
       cb.onDelete(list.map((e) => e.id));
       const gone = new Set(list.map((e) => e.id));
       entries = entries.filter((e) => !gone.has(e.id));
@@ -288,7 +387,7 @@ export class UI {
         const k = y * 12 + m, n = counts.get(k) || 0;
         const name = new Date(y, m, 1).toLocaleDateString(lang, { month: 'short' }).replace('.', '');
         return h('button', {
-          class: 'drawer' + (k === view ? ' on' : '') + (n ? '' : ' empty'), disabled: !n && k !== view,
+          class: 'drawer' + (k === view ? ' on' : '') + (n ? '' : ' empty'), disabled: !n && k !== view, 'data-month': k,
           title: new Date(y, m, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' }), onclick: () => setView(k),
         }, h('span', { class: 'drawer-label' }, name, n ? h('b', {}, n) : null), h('span', { class: 'drawer-pull' }));
       };
@@ -298,7 +397,8 @@ export class UI {
         ondragover: (ev) => { ev.preventDefault(); basketEl.classList.add('over'); },
         ondragleave: () => basketEl.classList.remove('over'),
         ondrop: (ev) => { ev.preventDefault(); basketEl.classList.remove('over'); toBasket(pickedList()); },
-      }, h('span', { class: 'basket-art', html: BASKET }), h('span', { class: 'basket-label' }, t('trash'), h('b', {}, n || '')));
+      }, h('span', { class: 'basket-art', html: basketArt(n) }),
+      h('span', { class: 'basket-label' }, h('span', { class: 'basket-name' }, t('trash')), h('b', {}, n || ''), h('span', { class: 'basket-hint' }, t('dropHere'))));
       return h('nav', { class: 'cab' },
         h('div', { class: 'cab-years' }, years.map((y) => h('div', { class: 'cab-year' },
           h('div', { class: 'cab-plate' }, String(y)),
@@ -320,8 +420,9 @@ export class UI {
           ev.dataTransfer.setData('text/plain', e.id);
           ev.dataTransfer.effectAllowed = 'move';
           deskEl.classList.add('dragging');
+          basketEl.classList.add('ready');
         },
-        ondragend: () => deskEl.classList.remove('dragging'),
+        ondragend: () => { deskEl.classList.remove('dragging'); basketEl.classList.remove('ready'); },
       },
       h('span', { class: 'clip back', html: CLIP_BACK }),
       h('div', { class: 'card-photo' }, photo),
@@ -331,7 +432,9 @@ export class UI {
         h('b', { class: 'card-who' }, d.white, h('br'), d.black),
         h('span', { class: 'card-info' }, d.info),
         h('span', { class: 'card-result' }, e.result ? resultText(e.result) : t('ongoing'))),
-      e.marked && h('span', { class: 'ribbon' }));
+      e.marked && h('span', { class: 'ribbon' }),
+      e.trashed && h('span', { class: 'crease', style: creases(e.id).bg }));
+      if (e.trashed) el.style.cssText = creases(e.id).tilt;
       return el;
     };
     const desk = () => {
@@ -339,8 +442,9 @@ export class UI {
       const isTrash = view === 'trash';
       const title = isTrash ? t('trash') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
       const days = [];
+      const when = (e) => new Date(isTrash ? e.trashed : e.created);
       for (const e of list) {
-        const key = new Date(e.created).toDateString();
+        const key = when(e).toDateString();
         if (days.at(-1)?.key !== key) days.push({ key, list: [] });
         days.at(-1).list.push(e);
       }
@@ -348,10 +452,12 @@ export class UI {
         h('header', { class: 'desk-head' },
           h('h2', {}, title), h('span', { class: 'desk-count' }, t('gamesN', { n: list.length })),
           isTrash
-            ? list.length > 0 && h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmEmpty')) }, t('emptyTrash'))
+            ? list.length > 0 && [
+              h('button', { class: 'link', onclick: () => restore(list) }, t('restoreAll')),
+              h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmEmpty')) }, t('emptyTrash'))]
             : list.length > 1 && h('button', { class: 'link', onclick: () => select(list.map((e) => e.id)) }, t('selectAll'))),
         list.length ? h('div', { class: 'days' }, days.map((d) => h('section', { class: 'day' },
-          h('div', { class: 'day-tab' }, new Date(d.list[0].created).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.list.length)),
+          h('div', { class: 'day-tab' }, when(d.list[0]).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.list.length)),
           h('div', { class: 'day-cards' }, d.list.map(card)))))
           : h('p', { class: 'empty' }, t(isTrash ? 'trashEmpty' : entries.some((e) => !e.trashed) ? 'nothingHere' : 'archiveEmpty')));
       return deskEl;
@@ -386,6 +492,7 @@ export class UI {
         [t('gameInfo'), `${d.info} · ${t('movesN', { n: Math.ceil(e.moves.length / 2) })}`],
         [t('result'), e.result ? `${resultText(e.result)} · ${t('r_' + e.reason)}` : t('ongoing')],
         acc && [t('accuracy'), acc.map((v, i) => `${d[i ? 'black' : 'white']} ${v?.toLocaleString(lang, { minimumFractionDigits: 1 }) ?? '–'}`).join(' · ')],
+        e.trashed && [t('thrownAway'), new Date(e.trashed).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })],
       ].filter(Boolean);
       return [
         h('div', { class: 'overline' }, new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
@@ -512,12 +619,12 @@ export class UI {
   }
 
   // ---------- HUD ----------
-  // opts: { onMenu, onSheet, onUndo, onHint, onView, onResign, onDraw, showUndo, showHint, showDraw, showResign, replay }
+  // opts: { onMenu, onSheet, onUndo, onHint, onAnalysis, onView, onResign, onDraw, showUndo, showHint, showDraw, showResign, replay, analysis }
   showHud(opts) {
     this.hudOpts = opts;
     this.hudRender = () => {
       const o = this.hudOpts;
-      const btn = (icon, label, fn, show) => show && h('button', { class: 'hud-btn', 'aria-label': label, 'data-label': label, onclick: fn, html: icon });
+      const btn = (icon, label, fn, show, on) => show && h('button', { class: 'hud-btn' + (on ? ' on' : ''), 'aria-label': label, 'data-label': label, onclick: fn, html: icon });
       this.statusEl = h('div', { class: 'status', 'aria-live': 'polite' });
       const keep = this.hudEl.querySelector('.ana-moves')?.scrollTop;
       this.hudEl.classList.toggle('ana', !!o.analysis);
@@ -528,6 +635,7 @@ export class UI {
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
+          btn(ICON.chart, t('analysis') + ' (A)', o.onAnalysis, !!o.onAnalysis, !!o.analysis),
           btn(ICON.view, t('resetView'), o.onView, true),
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
           btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
@@ -579,13 +687,28 @@ export class UI {
     this.root.append(this.barEl);
   }
 
-  // The review beside the board: eval bar, accuracy and errors per side, the eval graph (click to jump), a word on the
-  // move just played and the move list marked with ?!, ?, ??.
-  // a: { ply, sans, evals[], review, progress, names, judgement, wasBest, better, suggestion, onJump(ply) }
+  // Arranging the table. o: { items: [{ key, label, on }], onToggle(key), onReset, onDone } or null
+  arrangeBar(o) {
+    this.barEl?.remove();
+    this.barEl = null;
+    if (!o) return;
+    this.barEl = h('div', { class: 'sheet-bar arrange-bar' },
+      h('span', { class: 'arrange-hint' }, t('arrangeHint')),
+      o.items.map((it) => h('button', { class: 'opt' + (it.on ? ' on' : ''), role: 'switch', 'aria-checked': String(it.on), onclick: () => o.onToggle(it.key) }, it.label)),
+      h('button', { class: 'link', onclick: o.onReset }, t('resetLayout')),
+      h('button', { class: 'link replay-close', onclick: o.onDone }, t('done')));
+    this.root.append(this.barEl);
+  }
+
+  // The analysis beside the board: the score in numbers and words; the coach, which says what the move on the board was
+  // worth and what was better (the board shows it as a green arrow, the engine's next move as a blue one); accuracy and
+  // errors per side; the eval graph (click to jump); the move list marked with ?!, ?, ??. a: see analysisView() in main.js
   analysisPanel(a) {
-    const n = a.sans.length, rv = a.review, e = a.evals[a.ply];
+    const n = a.sans.length, rv = a.review, e = a.eval, c = a.coach, busy = a.progress < 1;
     const kinds = ['blunder', 'mistake', 'inaccuracy'];
     const sym = { blunder: '??', mistake: '?', inaccuracy: '?!' };
+    const side = (white) => t(white ? 'white' : 'black');
+    const bold = (text, part) => { const i = text.indexOf(part); return i < 0 ? text : [text.slice(0, i), h('b', {}, part), text.slice(i + part.length)]; };
     // the graph: white's share of the winning chances under the curve, errors as ticks, the position as a line
     const W = 280, H = 76, x = (i) => (n ? (i / n) * W : 0), y = (v) => H - (winPercent(v) / 100) * H;
     const pts = a.evals.map((v, i) => v != null && [x(i), y(v)]).filter(Boolean);
@@ -603,19 +726,42 @@ export class UI {
     const mv = (i) => h('button', {
       class: 'ana-mv' + (rv?.judgements[i] ? ' j-' + rv.judgements[i] : '') + (i === a.ply - 1 ? ' on' : ''), onclick: () => a.onJump(i + 1),
     }, a.sans[i], rv?.judgements[i] && h('sup', {}, sym[rv.judgements[i]]));
-    const rows = [];
-    for (let i = 0; i < n; i += 2) rows.push(h('span', { class: 'ana-no' }, i / 2 + 1), mv(i), i + 1 < n ? mv(i + 1) : h('span'));
-    const last = a.ply > 0 && `${Math.ceil(a.ply / 2)}${a.ply % 2 ? '.' : '…'} ${a.sans[a.ply - 1]}`;
-    return h('aside', { class: 'analysis' },
+    // numbered from the game's first move; a game that starts with black's move leaves white's first cell empty
+    const off = a.wf ? 0 : 1, rows = [];
+    for (let k = 0; k < n + off; k += 2) rows.push(h('span', { class: 'ana-no' }, a.firstNo + k / 2), k >= off ? mv(k - off) : h('span'), k + 1 - off < n ? mv(k + 1 - off) : h('span'));
+    // the coach
+    const words = e == null ? null : evalWords(e);
+    const err = kinds.includes(c.kind);
+    const title = c.kind === 'start' ? t('startPos') : c.kind === 'retry' ? t('findBetter', { side: side(c.white) }) : [
+      c.retry && c.kind !== 'pending' && h('span', { class: 'coach-verdict' }, t(c.kind === 'best' ? 'right' : err ? 'notYet' : 'alsoGood') + ' '),
+      h('b', {}, c.move, err && sym[c.kind]), ' · ', t(c.kind === 'best' ? 'bestMove' : c.kind === 'good' ? 'coachGood' : c.kind === 'pending' ? 'coachPending' : c.kind)];
+    const pct = (v) => Math.round(c.white ? winPercent(v) : 100 - winPercent(v)) + ' %';
+    const act = (label, fn) => fn && h('button', { class: 'link', onclick: fn }, label);
+    const coach = h('div', { class: 'coach k-' + c.kind },
+      h('span', { class: 'badge', 'aria-hidden': 'true' }, { start: '◇', pending: '…', retry: '↺', best: '★', good: '✓', ...sym }[c.kind]),
+      h('div', { class: 'coach-body' },
+        h('div', { class: 'coach-title' }, title),
+        (c.kind === 'retry' || c.kind in { best: 1, good: 1, ...sym }) && h('p', {}, t(c.kind === 'retry' ? 'retryHint' : 'why_' + c.kind)),
+        c.change && h('p', { class: 'coach-change' }, t('chances', { side: side(c.white), a: pct(c.change[0]), b: pct(c.change[1]) }),
+          h('span', { class: 'num' }, ` (${formatEval(c.change[0])} → ${formatEval(c.change[1])})`)),
+        c.better && h('p', { class: 'ana-line better' }, h('i', { class: 'swatch' }), bold(t('betterWas', { move: c.better }), c.better)),
+        c.line && h('p', { class: 'coach-line' }, t('variation') + ': ', h('span', {}, c.line)),
+        h('div', { class: 'coach-actions' }, act(t('retry'), a.onRetry), act(t('solution'), a.onSolution), act(t('backToGameLine'), a.onBackToGame), act(t('showBest'), a.onShowBest))));
+    return h('aside', { class: 'analysis' + (a.live ? ' live' : '') },
       h('div', { class: 'ana-head' },
-        h('div', { class: 'overline' }, rv ? t('analysis') : t('analysing', { n: Math.round(a.progress * 100) })),
-        h('b', { class: 'ana-eval' }, e == null ? '' : formatEval(e))),
-      h('div', { class: 'eval-bar' + (rv ? '' : ' busy') }, h('span', { style: `width:${e == null ? 50 : winPercent(e)}%` })),
+        h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
+        a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') })),
+      h('div', { class: 'ana-score' },
+        h('b', { class: 'ana-eval' }, e == null ? '…' : formatEval(e)),
+        words && h('span', {}, t(words.key, { side: words.side && side(words.side === 'white'), n: words.n }))),
+      h('div', { class: 'eval-bar' + (busy ? ' busy' : '') }, h('span', { style: `width:${e == null ? 50 : winPercent(e)}%` })),
+      coach,
+      a.next && !c.better && h('p', { class: 'ana-line next' }, h('i', { class: 'swatch' }), bold(t('suggestion', { move: a.next.move }), a.next.move)),
+      (a.onPrevError || a.onNextError) && h('div', { class: 'ana-nav' },
+        h('button', { class: 'link', onclick: a.onPrevError, disabled: !a.onPrevError }, '‹ ' + t('prevError')),
+        h('button', { class: 'link', onclick: a.onNextError, disabled: !a.onNextError }, t('nextError') + ' ›')),
+      a.tip && h('p', { class: 'ana-tip' }, a.tip),
       table, graph,
-      h('p', { class: 'ana-note' + (a.judgement ? ' j-' + a.judgement : '') },
-        a.ply === 0 ? t('startPos') : [h('b', {}, last, a.judgement && sym[a.judgement]), ' ',
-          a.judgement ? [t(a.judgement), a.better && ` · ${t('betterWas', { move: a.better })}`] : a.wasBest ? t('bestMove') : ''],
-        a.suggestion && h('span', { class: 'ana-sugg' }, t('suggestion', { move: a.suggestion }))),
       h('div', { class: 'ana-moves' }, rows));
   }
 
@@ -699,6 +845,42 @@ function clockPicker(value, onChange, nameEl) {
   return el;
 }
 
+const GLYPH = ['', '♟', '♞', '♝', '♜', '♛', '♚'];
+const PAWN_W = 1;
+const roll960 = () => Math.floor(Math.random() * 960);
+// The editor's FEN: castling rights where king and rook stand on their usual squares, no en passant, move 1.
+// shortcut: no toggles for castling rights or en passant; add them if players ask.
+function editorFen(pos) {
+  const b = pos.board, at = (sq, p) => b[sq] === p;
+  pos.kings = [b.indexOf(KING), b.indexOf(KING | BLACK)];
+  pos.readCastling((at(0x74, KING) ? (at(0x77, ROOK) ? 'K' : '') + (at(0x70, ROOK) ? 'Q' : '') : '') +
+    (at(0x04, KING | BLACK) ? (at(0x07, ROOK | BLACK) ? 'k' : '') + (at(0x00, ROOK | BLACK) ? 'q' : '') : ''));
+  pos.ep = -1; pos.halfmove = 0; pos.fullmove = 1;
+  return pos.fen();
+}
+
+// Standard, a Chess960 shuffle (its number, or a new one) or an own position from the editor, with a photo of it.
+function startPicker(s, nameEl, onPreview, onEdit) {
+  const tools = h('div', { class: 'start-tools' }), photoBox = h('div', { class: 'start-photo' });
+  const show = () => {
+    const fen = s.start === '960' ? fen960(s.n960) : s.start === 'custom' ? s.fen : START_FEN;
+    nameEl.textContent = s.start === '960' ? `${t('chess960')} · ${t('number')} ${s.n960}` : t(s.start === 'custom' ? 'customPos' : 'standard');
+    const photo = h('canvas', { width: 168, height: 168 });
+    drawDiagram(photo.getContext('2d'), 0, 0, 168, new Position(fen).board);
+    const num = h('input', { class: 'num-input', type: 'number', min: 0, max: 959, value: s.n960, 'aria-label': t('chess960') + ' ' + t('number') });
+    num.addEventListener('change', () => { const n = Math.round(+num.value); if (n >= 0 && n <= 959) s.n960 = n; show(); });
+    photoBox.replaceChildren(...(s.start === 'standard' ? [] : [h('div', { class: 'card-photo' }, photo)]));
+    tools.replaceChildren(...(s.start === '960'
+      ? [h('span', { class: 'tc-unit' }, t('number')), num, h('button', { class: 'link', onclick: () => { s.n960 = roll960(); show(); } }, t('shuffle'))]
+      : s.start === 'custom' ? [h('button', { class: 'link', onclick: onEdit }, t('editPos'))] : []));
+    onPreview?.(fen);
+  };
+  const el = h('div', { class: 'start-pick' }, h('div', {}, choice([['standard', t('standard')], ['960', t('chess960')], ['custom', t('customPos')]], s.start,
+    (v) => { s.start = v; if (v === '960') s.n960 = roll960(); show(); }), tools), photoBox);
+  show();
+  return el;
+}
+
 function select(options, value, onChange, label) {
   const el = h('select', { class: 'select', 'aria-label': label }, options.map(([v, text]) => h('option', { value: v, selected: v === value }, text)));
   el.addEventListener('change', () => onChange(el.value));
@@ -723,13 +905,48 @@ const wire = (d) => `<svg viewBox="0 0 20 60"><path d="${d}" fill="none" stroke=
 const CLIP_BACK = wire('M17 12 V50 a7 7 0 0 1 -14 0 V9 a5 5 0 0 1 10 0 V15');
 const CLIP_FRONT = wire('M13 14 V45 a2.5 2.5 0 0 1 -5 0 V18');
 
-// The wastebasket in line art: wire mesh, and crumpled sheets over the rim while it holds games.
-const BASKET = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-<g class="balls" stroke-width="1.1"><path d="M17 19c-2-4 1-8 5-8 3-2 7 0 8 3 2 3 0 6-3 7-3 1-8 1-10-2z"/><path d="M20 14l3 3 3-2M22 19l2-2"/>
-<path d="M33 18c0-4 4-7 8-6 4 0 6 4 5 7-1 2-4 3-7 3-3 0-6-1-6-4z"/><path d="M37 14l2 3 4-1M39 20l1-3"/></g>
-<path d="M10 20h44l-5 38H15z" stroke-width="1.4"/><path d="M10 20c0 2 10 3 22 3s22-1 22-3" stroke-width="1"/>
-<path d="M19 23l2 35M26 23.5l1 34.5M32 24v34M38 23.5l-1 34.5M45 23l-2 35" stroke-width=".7" opacity=".6"/>
-<path d="M12 30q20 3 40 0M13.5 40q18.5 3 37 0M14.5 50q17.5 2.5 35 0" stroke-width=".7" opacity=".6"/></svg>`;
+// Creases of a crumpled sheet as light and shadow lines, different on every sheet (seeded by its id).
+function creases(id) {
+  let seed = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 233280, 7);
+  const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const line = () => { const a = Math.round(r() * 180), p = 25 + Math.round(r() * 50); return `linear-gradient(${a}deg, transparent ${p - 1}%, rgba(255,255,255,.55) ${p}%, rgba(60,45,25,.16) ${p + 0.6}%, transparent ${p + 2.5}%)`; };
+  return { bg: `background:${[line(), line(), line(), line()].join(',')},radial-gradient(ellipse at ${Math.round(r() * 100)}% ${Math.round(r() * 100)}%, rgba(60,45,25,.13), transparent 60%)`, tilt: `--tilt:${(r() * 6 - 3).toFixed(1)}deg` };
+}
+
+// The wastebasket: a brass-rimmed wire-mesh basket. The crumpled sheets inside show through the mesh and pile up over
+// the rim as it fills (n: games in it).
+const BALLS = [[50, 98, 12], [72, 97, 11], [61, 84, 12], [40, 80, 11], [79, 78, 11], [55, 66, 13], [33, 60, 11], [78, 58, 12],
+  [62, 44, 12], [42, 40, 12], [82, 36, 11], [52, 22, 13], [73, 17, 12], [34, 20, 11]];
+const crumple = ([cx, cy, r], i) => {
+  const pts = Array.from({ length: 11 }, (_, k) => {
+    const a = (k / 11) * Math.PI * 2 + rnd(i * 31 + k) * 0.3, d = r * (0.8 + rnd(i * 17 + k) * 0.3);
+    return `${(cx + Math.cos(a) * d).toFixed(1)},${(cy + Math.sin(a) * d * 0.92).toFixed(1)}`;
+  });
+  // creases: short kinked lines scattered over the ball
+  const fold = (k) => {
+    const q = (j) => rnd(i * 13 + k * 5 + j), a = q(0) * 6.3, b = a + (q(1) - 0.5) * 2.2, l = r * (0.25 + q(2) * 0.3);
+    const x = cx + (q(3) - 0.5) * r, y = cy + (q(4) - 0.5) * r;
+    return `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}l${(Math.cos(b) * l * 0.7).toFixed(1)} ${(Math.sin(b) * l * 0.7).toFixed(1)}`;
+  };
+  return `<polygon points="${pts.join(' ')}" fill="url(#bk-paper)" stroke="rgba(70,60,45,.55)" stroke-width=".7"/><path d="${fold(1)}${fold(2)}${fold(3)}${fold(4)}" stroke="rgba(90,78,60,.38)" stroke-width=".7" fill="none" stroke-linejoin="round"/>`;
+};
+const rnd = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+const RIM_BACK = 'M12 24A48 9 0 0 1 108 24', RIM_FRONT = 'M12 24A48 9 0 0 0 108 24', SIDES = 'L97 110Q60 118 23 110Z';
+function basketArt(n) {
+  const k = Math.min(BALLS.length, n <= 4 ? n : Math.round(4 + Math.sqrt(n - 4) * 2.6));
+  return `<svg viewBox="0 0 120 124" aria-hidden="true"><defs>
+<linearGradient id="bk-brass" x1="0" x2="1"><stop offset="0" stop-color="#6e4f22"/><stop offset=".3" stop-color="#e9cf92"/><stop offset=".55" stop-color="#b48c4a"/><stop offset="1" stop-color="#5a3f19"/></linearGradient>
+<linearGradient id="bk-shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".3" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".7" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>
+<radialGradient id="bk-in" cx=".5" cy=".08" r="1"><stop offset="0" stop-color="#2c2823"/><stop offset=".6" stop-color="#110f0d"/></radialGradient>
+<radialGradient id="bk-paper" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fdfaf2"/><stop offset=".55" stop-color="#e4ddce"/><stop offset="1" stop-color="#9d9483"/></radialGradient>
+<pattern id="bk-mesh" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 .45H5.5M.45 0V5.5" stroke="#b39b6e" stroke-width=".85"/></pattern></defs>
+<ellipse cx="60" cy="116" rx="47" ry="6" fill="#000" opacity=".6"/>
+<path d="${RIM_BACK}${SIDES}" fill="url(#bk-in)"/><path d="${RIM_BACK}" stroke="#7d5f2e" stroke-width="2.6" fill="none"/>
+<g class="bk-balls">${BALLS.slice(0, k).map(crumple).join('')}</g>
+<path d="${RIM_FRONT}${SIDES}" fill="url(#bk-mesh)"/><path d="${RIM_FRONT}${SIDES}" fill="url(#bk-shade)"/>
+<path d="M23 104Q60 112 97 104L97 110Q60 118 23 110Z" fill="url(#bk-brass)"/>
+<path d="${RIM_FRONT}" stroke="url(#bk-brass)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+}
 
 // One score sheet at reading size. Its pages turn over the top edge like on a clipboard: forward lifts the
 // page towards you and over, back lays the earlier page down again. Buttons, arrow keys and the mouse wheel.

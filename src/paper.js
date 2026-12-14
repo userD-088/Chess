@@ -97,10 +97,25 @@ function stamp(ctx, text, cx, cy, size) {
   ctx.restore();
 }
 
+// Where a move is written on its page (canvas px): text origin on the baseline, letter size and room.
+export function cellOf(ply, w, h) {
+  const u = w / 100, L = 6 * u, R = w - 6 * u, t0 = 25.6 * u, rh = (h - 14 * u - t0) / ROWS;
+  const colN = L + 7 * u, colW = colN + (R - colN) / 2, r = Math.floor(ply / 2) % ROWS;
+  return { x: (ply % 2 ? colW : colN) + 2.4 * u, y: t0 + r * rh + rh * 0.76, size: rh * 0.9, maxW: R - colW - 4 * u };
+}
+
+// The ink of one move, for the pen that writes it: from x0 to x1 along the baseline y, letters `size` high.
+export function inkSpan(ctx, ply, san, w, h) {
+  const c = cellOf(ply, w, h), text = localSan(san);
+  ctx.font = `700 ${c.size}px ${HAND}`;
+  return { x0: c.x, x1: c.x + Math.min(ctx.measureText(text).width, c.maxW), y: c.y, size: c.size, letters: text.length };
+}
+
 /**
  * Draw one page of a score sheet.
- * s: { white, black, date, info, sans, page, current, result, stamp }
+ * s: { white, black, date, info, sans, page, current, result, stamp, pages? }
  *   current: ply to highlight (replay) or -1 · result: '1-0' | '0-1' | '1/2-1/2' | '' · stamp: short word or ''
+ *   pages: page count for the footer when it differs from the moves' (a move about to be written)
  */
 export function drawPaper(ctx, w, h, s) {
   const u = w / 100;
@@ -151,7 +166,7 @@ export function drawPaper(ctx, w, h, s) {
     for (let k = 0; k < 2; k++) {
       const ply = n * 2 + k;
       if (ply >= sans.length) continue;
-      const x = (k ? colW : colN) + 2.4 * u;
+      const c = cellOf(ply, w, h), x = c.x;
       if (ply === s.current) {
         // highlighter stroke
         ctx.fillStyle = 'rgba(250,206,70,0.55)';
@@ -162,12 +177,12 @@ export function drawPaper(ctx, w, h, s) {
         ctx.lineTo(x - 0.8 * u, t0 + r * rh + rh * 0.88);
         ctx.fill();
       }
-      hand(ctx, localSan(sans[ply]), x, y, rh * 0.9, ply * 3 + 10, (R - colW) - 4 * u);
+      hand(ctx, localSan(sans[ply]), x, c.y, c.size, ply * 3 + 10, c.maxW);
     }
   }
 
   // footer: page, date, game, result box
-  const pages = pageCount(sans.length);
+  const pages = s.pages ?? pageCount(sans.length);
   if (pages > 1) {
     ctx.font = `400 ${1.8 * u}px ${SANS}`; ctx.fillStyle = FAINT; ctx.textAlign = 'left';
     ctx.fillText(t('pageOf', { n: s.page + 1, m: pages }), L, bottom + 2.6 * u);

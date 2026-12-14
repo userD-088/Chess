@@ -25,14 +25,12 @@ const R_DIRS = [-16, -1, 1, 16];
 const K_DIRS = [-17, -16, -15, -1, 1, 15, 16, 17];
 const PIECE_CHARS = ' pnbrqk';
 
-// Castling rights bits: 1 = K, 2 = Q, 4 = k, 8 = q. Mask applied on any move touching a square.
-const CASTLE_MASK = new Uint8Array(128).fill(15);
-CASTLE_MASK[0x74] = 15 & ~3; // e1
-CASTLE_MASK[0x77] = 15 & ~1; // h1
-CASTLE_MASK[0x70] = 15 & ~2; // a1
-CASTLE_MASK[0x04] = 15 & ~12; // e8
-CASTLE_MASK[0x07] = 15 & ~4; // h8
-CASTLE_MASK[0x00] = 15 & ~8; // a8
+// Castling rights bits: 1 = K, 2 = Q, 4 = k, 8 = q. A castle is encoded as the king taking its own rook (so Chess960
+// castles are never ambiguous); the king still ends on the g- or c-file and the rook beside it on the f- or d-file.
+export const castleSquares = (m) => {
+  const from = mFrom(m), rank = from & 0x70, short = mTo(m) > from;
+  return { kt: rank | (short ? 6 : 2), rt: rank | (short ? 5 : 3) };
+};
 
 // Zobrist keys as two 32-bit halves (no BigInt: it is slow in hot loops).
 let seed = 0x9e3779b9;
@@ -71,13 +69,39 @@ export class Position {
       }
     }
     this.side = side === 'b' ? BLACK : WHITE;
-    this.castling = (castling.includes('K') ? 1 : 0) | (castling.includes('Q') ? 2 : 0) |
-      (castling.includes('k') ? 4 : 0) | (castling.includes('q') ? 8 : 0);
+    this.readCastling(castling || '-');
     this.ep = ep && ep !== '-' ? sqFromName(ep) : -1;
     this.halfmove = +half || 0;
     this.fullmove = +full || 1;
     this.stack.length = 0;
     this.computeHash();
+  }
+
+  // KQkq (the outermost rook on that side, as in X-FEN) or Shredder file letters (HAha) for Chess960 rooks.
+  // Rights whose king or rook isn't there are dropped. rookSq: the castling rooks' squares [K, Q, k, q].
+  readCastling(text) {
+    this.castling = 0;
+    this.rookSq = [0x77, 0x70, 0x07, 0x00];
+    for (const ch of text) {
+      const black = ch !== ch.toUpperCase(), rook = (black ? BLACK : WHITE) | ROOK, rank = black ? 0 : 0x70;
+      const k = this.kings[black ? 1 : 0], u = ch.toUpperCase();
+      if (this.board[k] !== ((black ? BLACK : WHITE) | KING) || (k & 0x70) !== rank) continue;
+      let rf = -1;
+      if (u === 'K' || u === 'Q') {
+        for (let s = k + (u === 'K' ? 1 : -1); !(s & 0x88); s += u === 'K' ? 1 : -1) if (this.board[s] === rook) rf = s;
+      } else if (u >= 'A' && u <= 'H') rf = rank | (u.charCodeAt(0) - 65);
+      if (rf < 0 || rf === k || this.board[rf] !== rook) continue;
+      const i = (black ? 2 : 0) + (rf > k ? 0 : 1);
+      this.castling |= 1 << i;
+      this.rookSq[i] = rf;
+    }
+    // a move from or to a king's or castling rook's home square ends those rights
+    this.cmask = new Uint8Array(128).fill(15);
+    for (let i = 0; i < 4; i++) {
+      if (!(this.castling & (1 << i))) continue;
+      this.cmask[this.rookSq[i]] &= ~(1 << i);
+      this.cmask[this.kings[i >> 1]] &= ~(3 << (i & 2));
+    }
   }
 
   computeHash() {
@@ -115,8 +139,10 @@ export class Position {
       if (empty) s += empty;
       if (r < 7) s += '/';
     }
-    const c = this.castling;
-    const cs = (c & 1 ? 'K' : '') + (c & 2 ? 'Q' : '') + (c & 4 ? 'k' : '') + (c & 8 ? 'q' : '') || '-';
+    // KQkq when kings and rooks stand where they do in standard chess, otherwise the rooks' files (Shredder-FEN)
+    const rights = [0, 1, 2, 3].filter((i) => this.castling & (1 << i));
+    const std = rights.every((i) => (this.rookSq[i] & 7) === (i & 1 ? 0 : 7) && (this.kings[i >> 1] & 7) === 4);
+    const cs = rights.map((i) => { const ch = std ? 'KQ'[i & 1] : 'ABCDEFGH'[this.rookSq[i] & 7]; return i < 2 ? ch : ch.toLowerCase(); }).join('') || '-';
     return `${s} ${this.side ? 'b' : 'w'} ${cs} ${this.ep >= 0 ? sqName(this.ep) : '-'} ${this.halfmove} ${this.fullmove}`;
   }
 
@@ -220,18 +246,19 @@ export class Position {
     return out;
   }
 
+  // Castles of the king on `from`: the squares between king, rook and their targets are empty (but for those two) and
+  // the king is not in check and crosses no attacked square (the landing square is checked by make()).
   genCastles(from, out) {
     const b = this.board, us = this.side, them = us ^ BLACK;
-    if (us === WHITE && from === 0x74) {
-      if (this.castling & 1 && !b[0x75] && !b[0x76] && b[0x77] === (WHITE | ROOK) &&
-        !this.attacked(0x74, them) && !this.attacked(0x75, them) && !this.attacked(0x76, them)) out.push(mk(0x74, 0x76, 0, F_CASTLE));
-      if (this.castling & 2 && !b[0x73] && !b[0x72] && !b[0x71] && b[0x70] === (WHITE | ROOK) &&
-        !this.attacked(0x74, them) && !this.attacked(0x73, them) && !this.attacked(0x72, them)) out.push(mk(0x74, 0x72, 0, F_CASTLE));
-    } else if (us === BLACK && from === 0x04) {
-      if (this.castling & 4 && !b[0x05] && !b[0x06] && b[0x07] === (BLACK | ROOK) &&
-        !this.attacked(0x04, them) && !this.attacked(0x05, them) && !this.attacked(0x06, them)) out.push(mk(0x04, 0x06, 0, F_CASTLE));
-      if (this.castling & 8 && !b[0x03] && !b[0x02] && !b[0x01] && b[0x00] === (BLACK | ROOK) &&
-        !this.attacked(0x04, them) && !this.attacked(0x03, them) && !this.attacked(0x02, them)) out.push(mk(0x04, 0x02, 0, F_CASTLE));
+    for (let i = us ? 2 : 0, end = i + 2; i < end; i++) {
+      if (!(this.castling & (1 << i))) continue;
+      const rf = this.rookSq[i];
+      if (b[rf] !== (us | ROOK)) continue;
+      const { kt, rt } = castleSquares(mk(from, rf, 0, 0));
+      let ok = true;
+      for (let s = Math.min(from, rf, kt, rt), hi = Math.max(from, rf, kt, rt); s <= hi && ok; s++) if (b[s] && s !== from && s !== rf) ok = false;
+      for (let s = from, d = Math.sign(kt - from); ok; s += d) { if (this.attacked(s, them)) ok = false; if (s === kt) break; }
+      if (ok) out.push(mk(from, rf, 0, F_CASTLE));
     }
   }
 
@@ -244,27 +271,29 @@ export class Position {
   make(m) {
     const b = this.board, from = mFrom(m), to = mTo(m), flags = mFlags(m), promo = mPromo(m);
     const p = b[from], us = this.side;
-    let captured = b[to], capSq = to;
+    let captured = flags & F_CASTLE ? 0 : b[to], capSq = to;
     if (flags & F_EP) { capSq = to + (us === WHITE ? 16 : -16); captured = b[capSq]; }
     this.stack.push(m, captured, this.castling, this.ep, this.epHashed, this.halfmove, this.hashLo, this.hashHi);
 
-    if (captured) { this.xorPiece(captured, capSq); b[capSq] = 0; }
-    this.xorPiece(p, from);
-    b[from] = 0;
-    const placed = promo ? (us | promo) : p;
-    b[to] = placed;
-    this.xorPiece(placed, to);
-    if ((p & 7) === KING) {
-      this.kings[us ? 1 : 0] = to;
-      if (flags & F_CASTLE) {
-        const [rf, rt] = to === from + 2 ? [from + 3, from + 1] : [from - 4, from - 1];
-        const r = b[rf];
-        b[rf] = 0; this.xorPiece(r, rf);
-        b[rt] = r; this.xorPiece(r, rt);
-      }
+    if (flags & F_CASTLE) {
+      // lift both, then set both: in Chess960 the king and the rook can land on each other's squares
+      const { kt, rt } = castleSquares(m), r = b[to];
+      b[from] = b[to] = 0;
+      this.xorPiece(p, from); this.xorPiece(r, to);
+      b[kt] = p; b[rt] = r;
+      this.xorPiece(p, kt); this.xorPiece(r, rt);
+      this.kings[us ? 1 : 0] = kt;
+    } else {
+      if (captured) { this.xorPiece(captured, capSq); b[capSq] = 0; }
+      this.xorPiece(p, from);
+      b[from] = 0;
+      const placed = promo ? (us | promo) : p;
+      b[to] = placed;
+      this.xorPiece(placed, to);
+      if ((p & 7) === KING) this.kings[us ? 1 : 0] = to;
     }
     this.hashLo ^= Z_CASTLE_LO[this.castling]; this.hashHi ^= Z_CASTLE_HI[this.castling];
-    this.castling &= CASTLE_MASK[from] & CASTLE_MASK[to];
+    this.castling &= this.cmask[from] & this.cmask[to];
     this.hashLo ^= Z_CASTLE_LO[this.castling]; this.hashHi ^= Z_CASTLE_HI[this.castling];
     if (this.epHashed) { this.hashLo ^= Z_EP_LO[this.ep & 7]; this.hashHi ^= Z_EP_HI[this.ep & 7]; }
     this.ep = -1; this.epHashed = false;
@@ -291,17 +320,18 @@ export class Position {
     this.side ^= BLACK;
     const us = this.side;
     if (us === BLACK) this.fullmove--;
-    const placed = b[to];
-    b[from] = mPromo(m) ? (us | PAWN) : placed;
-    b[to] = 0;
-    if (flags & F_EP) b[to + (us === WHITE ? 16 : -16)] = captured;
-    else b[to] = captured;
-    if ((placed & 7) === KING) {
+    if (flags & F_CASTLE) {
+      const { kt, rt } = castleSquares(m), k = b[kt], r = b[rt];
+      b[kt] = b[rt] = 0;
+      b[from] = k; b[to] = r;
       this.kings[us ? 1 : 0] = from;
-      if (flags & F_CASTLE) {
-        const [rf, rt] = to === from + 2 ? [from + 3, from + 1] : [from - 4, from - 1];
-        b[rf] = b[rt]; b[rt] = 0;
-      }
+    } else {
+      const placed = b[to];
+      b[from] = mPromo(m) ? (us | PAWN) : placed;
+      b[to] = 0;
+      if (flags & F_EP) b[to + (us === WHITE ? 16 : -16)] = captured;
+      else b[to] = captured;
+      if ((placed & 7) === KING) this.kings[us ? 1 : 0] = from;
     }
     this.castling = castling; this.ep = ep; this.epHashed = epHashed; this.halfmove = halfmove;
     this.hashLo = hashLo; this.hashHi = hashHi;
@@ -331,12 +361,8 @@ export class Position {
 
   pieceAt(sq) { return this.board[sq]; }
 
-  // Move from UCI text ("e2e4", "e7e8q"); null if illegal.
-  moveFromUci(uci) {
-    const from = sqFromName(uci.slice(0, 2)), to = sqFromName(uci.slice(2, 4));
-    const promo = uci[4] ? PIECE_CHARS.indexOf(uci[4]) : 0;
-    return this.legalMoves().find((m) => mFrom(m) === from && mTo(m) === to && mPromo(m) === promo) ?? null;
-  }
+  // Move from UCI text ("e2e4", "e7e8q", a castle as king takes rook "e1h1" or king to its square "e1g1"); null if illegal.
+  moveFromUci(uci) { return findUci(this.legalMoves(), uci); }
 
   san(m, legal = this.legalMoves()) {
     const from = mFrom(m), to = mTo(m), flags = mFlags(m), p = this.board[from] & 7;
@@ -384,6 +410,36 @@ export class Position {
 }
 
 export const toUci = (m) => sqName(mFrom(m)) + sqName(mTo(m)) + (mPromo(m) ? PIECE_CHARS[mPromo(m)] : '');
+// The legal move a UCI text names; a castle also by the king's own target square (older records, standard chess),
+// unless a plain king move goes there.
+export const findUci = (legal, uci) => legal.find((m) => toUci(m) === uci) ??
+  legal.find((m) => mFlags(m) & F_CASTLE && sqName(mFrom(m)) === uci.slice(0, 2) && sqName(castleSquares(m).kt) === uci.slice(2, 4)) ?? null;
+
+// Chess960 start position number n (0…959, 518 is the usual one) as FEN, by Scharnagl's numbering.
+export function fen960(n) {
+  const row = Array(8).fill(null), free = () => row.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
+  row[(n % 4) * 2 + 1] = 'b'; n = Math.floor(n / 4);
+  row[(n % 4) * 2] = 'b'; n = Math.floor(n / 4);
+  row[free()[n % 6]] = 'q'; n = Math.floor(n / 6);
+  const [a, b] = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]][n], f = free();
+  row[f[a]] = row[f[b]] = 'n';
+  const [r1, k, r2] = free();
+  row[r1] = row[r2] = 'r'; row[k] = 'k';
+  const back = row.join('');
+  return `${back}/pppppppp/8/8/8/8/PPPPPPPP/${back.toUpperCase()} w KQkq - 0 1`;
+}
+// Why a FEN cannot start a game (an i18n key), or null when it can.
+export function fenProblem(fen) {
+  const f = String(fen).trim().split(/\s+/), rows = f[0].split('/');
+  if (!/^[wb]$/.test(f[1] || '') || rows.length !== 8 ||
+    rows.some((r) => !/^[pnbrqkPNBRQK1-8]+$/.test(r) || [...r].reduce((n, c) => n + (+c || 1), 0) !== 8)) return 'fenBad';
+  const p = new Position(f.slice(0, 4).join(' ')), b = [...p.board];
+  if (b.filter((x) => x === KING).length !== 1 || b.filter((x) => x === (KING | BLACK)).length !== 1) return 'fenKings';
+  if (b.some((x, sq) => (x & 7) === PAWN && (sq >> 4 === 0 || sq >> 4 === 7))) return 'fenPawns';
+  if (p.inCheck(p.side ^ BLACK)) return 'fenCheck';
+  if (!p.legalMoves().length) return 'fenOver';
+  return null;
+}
 export const pieceColor = (p) => p & BLACK;
 export const pieceType = (p) => p & 7;
 export const pieceChar = (p) => (p & BLACK ? PIECE_CHARS[p & 7] : PIECE_CHARS[p & 7].toUpperCase());

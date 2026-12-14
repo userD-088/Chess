@@ -1,14 +1,14 @@
 // A game record on top of Position: move list with SAN, undo, result detection, PGN.
 import {
   Position, START_FEN, WHITE, KING, F_CAPTURE, F_EP, F_CASTLE,
-  mFrom, mTo, mPromo, mFlags, toUci, sqName,
+  mFrom, mTo, mPromo, mFlags, toUci, findUci, castleSquares, sqName,
 } from './chess.js';
 
 export class Game {
   constructor(startFen = START_FEN, ucis = []) {
     this.startFen = startFen;
     this.pos = new Position(startFen);
-    this.moves = []; // { uci, san, from, to, flags, promo, captured, capSq, rook: [from, to] | null }
+    this.moves = []; // { uci, san, from, to, flags, promo, captured, capSq, rook: [from, to] | null } (to: where the piece lands)
     this.hashes = [this.pos.hashLo, this.pos.hashHi]; // every position so far, current last
     this.result = null; // { result: '1-0' | '0-1' | '1/2-1/2', reason }
     for (const u of ucis) this.play(u);
@@ -29,17 +29,17 @@ export class Game {
   movesFrom(from) { return this.legalMoves().filter((m) => mFrom(m) === from); }
 
   play(uci) {
-    const m = this.legalMoves().find((x) => toUci(x) === uci);
+    const m = findUci(this.legalMoves(), uci);
     if (!m) throw new Error('Illegal move ' + uci + ' in ' + this.pos.fen());
-    const from = mFrom(m), to = mTo(m), flags = mFlags(m);
+    const from = mFrom(m), to = mTo(m), flags = mFlags(m), castle = flags & F_CASTLE ? castleSquares(m) : null;
     const san = this.pos.san(m, this.legalMoves());
     const capSq = flags & F_EP ? to + (this.pos.side === WHITE ? 16 : -16) : to;
     const rec = {
-      uci, san, from, to, flags, promo: mPromo(m),
+      uci: toUci(m), san, from, to: castle ? castle.kt : to, flags, promo: mPromo(m),
       piece: this.pos.board[from],
       captured: flags & F_CAPTURE ? this.pos.board[capSq] : 0,
       capSq,
-      rook: flags & F_CASTLE ? (to > from ? [from + 3, from + 1] : [from - 4, from - 1]) : null,
+      rook: castle ? [to, castle.rt] : null,
     };
     this.pos.make(m);
     this.moves.push(rec);

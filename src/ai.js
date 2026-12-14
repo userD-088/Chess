@@ -8,11 +8,12 @@ export class AI {
       if (data.id !== this.id || !this.pending) return;
       const done = this.pending;
       this.pending = null;
-      done(data.uci);
+      done(data);
     };
   }
 
-  // request: { startFen, ucis, level } or { startFen, ucis, opts }. Resolves to a UCI move, or null if cancelled.
+  // request: { startFen, ucis, level } or { startFen, ucis, opts }. Resolves to { uci, score } (score for the side to
+  // move; uci null when it has no move), or null if cancelled.
   think(request) {
     this.cancel();
     return new Promise((resolve) => {
@@ -31,20 +32,21 @@ export class AI {
   }
 }
 
-// Reviews a whole game on several workers at once (positions 0..n, in chunks so each worker's hash table helps
-// with the next position). onEval(ply, score, best) fires as positions finish; `done` resolves true when all have.
+// Scores a game's positions on several workers at once: `plies` (default all, 0..n), in chunks of neighbours so each
+// worker's hash table helps with the next one. onEval(ply, score, best) fires as positions finish; `done` resolves
+// true when all have. `workers` caps the number of workers (a game in progress leaves room for the computer's search).
 // shortcut: our own engine at 0.7 s a position judges less surely than Stockfish; bundle a Stockfish WASM build if verdicts feel off.
-export function analyseGame({ startFen, ucis }, onEval, { timeMs = 700 } = {}) {
-  const n = ucis.length + 1, CHUNK = 6;
-  const count = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1, Math.ceil(n / CHUNK)));
+export function analyseGame({ startFen, ucis, plies = Array.from({ length: ucis.length + 1 }, (_, i) => i) }, onEval, { timeMs = 700, workers: max = 6 } = {}) {
+  const n = plies.length, CHUNK = 6;
+  const count = Math.max(1, Math.min(max, (navigator.hardwareConcurrency || 4) - 1, Math.ceil(n / CHUNK)));
   let next = 0, busy = count, stopped = false, finish;
   const done = new Promise((r) => { finish = r; });
   const workers = Array.from({ length: count }, () => new Worker(new URL('./engine/worker.js', import.meta.url), { type: 'module' }));
   const feed = (w) => {
     if (next < n) {
-      const from = next;
-      next = Math.min(n, next + CHUNK);
-      return w.postMessage({ type: 'analyse', startFen, ucis, from, to: next, depth: 64, timeMs });
+      const chunk = plies.slice(next, next + CHUNK);
+      next += chunk.length;
+      return w.postMessage({ type: 'analyse', startFen, ucis, plies: chunk, depth: 64, timeMs });
     }
     w.terminate();
     if (--busy === 0) finish(true);

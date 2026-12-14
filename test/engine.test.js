@@ -1,6 +1,6 @@
 // Self-check for the chess engine: perft (move generation), SAN, draws, AI sanity. Run: npm test
 import assert from 'node:assert/strict';
-import { Position, toUci } from '../src/engine/chess.js';
+import { Position, toUci, fen960, fenProblem, START_FEN } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
@@ -22,6 +22,13 @@ const cases = [
   ['8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1', [14, 191, 2812, 43238, 674624]],
   ['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', [6, 264, 9467, 422333]],
   ['rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', [44, 1486, 62379, 2103487]],
+  // Chess960 (Shredder-FEN castling)
+  ['bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 2 9', [21, 528, 12189, 326672]],
+  ['2nnrbkr/p1qppppp/8/1ppb4/6PP/3PP3/PPP2P2/BQNNRBKR w HEhe - 1 9', [21, 807, 18002, 667366]],
+  ['b1q1rrkb/pppppppp/3nn3/8/P7/1PPP4/4PPPP/BQNNRKRB w GEe - 3 9', [20, 479, 10471, 273318]],
+  ['qbbnnrkr/2pp2pp/p7/1p2pp2/8/P3PP2/1PPP1KPP/QBBNNR1R w hf - 0 9', [22, 593, 13440, 382958]],
+  ['1nbbnrkr/p1p1ppp1/3p4/1p3P1p/3Pq2P/8/PPP1P1P1/QNBBNRKR w HFhf - 0 9', [28, 1120, 31058, 1171749]],
+  ['qnbnr1kr/ppp1b1pp/4p3/3p1p2/8/2NPP3/PPP1BPPP/QNB1R1KR w HEhe - 1 9', [29, 899, 26578, 824055]],
 ];
 let t = Date.now();
 for (const [fen, counts] of cases) {
@@ -66,6 +73,61 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const r = new Game('4k3/8/8/R7/8/8/8/R3K3 w - - 0 1');
   assert.equal(r.pos.san(r.pos.moveFromUci('a1a3')), 'R1a3');
   console.log('san ok');
+}
+
+// Chess960: start positions, castling onto the rook's square, king and rook swapping, legacy king-target castles
+{
+  assert.equal(fen960(518), START_FEN);
+  assert.equal(fen960(0).split(' ')[0], 'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR');
+  const seen = new Set();
+  for (let n = 0; n < 960; n++) {
+    const f = fen960(n), row = f.split('/')[0];
+    seen.add(row);
+    const k = row.indexOf('k'), r = [row.indexOf('r'), row.lastIndexOf('r')], b = [row.indexOf('b'), row.lastIndexOf('b')];
+    assert.ok(r[0] < k && k < r[1] && (b[0] + b[1]) % 2 === 1, 'valid 960 row ' + row);
+    assert.equal(new Position(f).legalMoves().length >= 18, true);
+  }
+  assert.equal(seen.size, 960, 'all 960 rows differ');
+  // king f1, rook g1: short castling swaps them
+  const g = new Game('rk5r/8/8/8/8/8/8/R4KR1 w GAha - 0 1');
+  const short = g.legalMoves().find((m) => toUci(m) === 'f1g1');
+  assert.ok(short, 'castle as king takes rook');
+  const rec = g.play('f1g1');
+  assert.deepEqual([rec.san, rec.to, rec.rook], ['O-O', 0x76, [0x76, 0x75]]);
+  assert.equal(g.pos.fen(), 'rk5r/8/8/8/8/8/8/R4RK1 b ha - 1 1');
+  // black king b8, rook a8: long castling takes the king to c8 and the rook to d8
+  const rec2 = g.play('b8a8');
+  assert.deepEqual([rec2.san, rec2.to, rec2.rook], ['O-O-O', 0x02, [0x00, 0x03]]);
+  assert.equal(g.pos.fen(), '2kr3r/8/8/8/8/8/8/R4RK1 w - - 2 2');
+  g.undo(); g.undo();
+  assert.equal(g.pos.fen(), 'rk5r/8/8/8/8/8/8/R4KR1 w GAha - 0 1', 'undo restores both castles');
+  assert.ok(!new Game('rk4r1/8/8/8/8/8/8/R4KR1 w GA - 0 1').legalMoves().some((m) => toUci(m) === 'f1g1'), 'no castling onto an attacked square');
+  // a king already on its castling square: only the rook moves
+  const c = new Game('4k3/8/8/8/8/8/8/R1K5 w A - 0 1');
+  const r3 = c.play('c1a1');
+  assert.deepEqual([r3.san, r3.to, r3.rook], ['O-O-O', 0x72, [0x70, 0x73]]);
+  // standard records still play: e1g1 is the short castle
+  const old = new Game(START_FEN, ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'e1g1']);
+  assert.deepEqual([old.moves.at(-1).san, old.moves.at(-1).uci], ['O-O', 'e1h1']);
+  // castling through an attacked square is refused, onto a square shielded only by the castling rook too
+  assert.ok(!new Game('1k2r3/8/8/8/8/8/8/1K1R4 w D - 0 1').legalMoves().some((m) => toUci(m) === 'b1d1'), 'the king may not cross e1');
+  assert.ok(!new Game('4k3/8/8/8/8/8/8/rR1K4 w B - 0 1').legalMoves().some((m) => toUci(m) === 'd1b1'), 'nor land where only its rook shielded it');
+  assert.ok(new Game('4k3/8/8/8/8/8/8/1R1K4 w B - 0 1').legalMoves().some((m) => toUci(m) === 'd1b1'), 'without the attacker it may');
+  console.log('chess960 ok');
+}
+
+// a position from the editor must be playable
+{
+  const bad = {
+    'nonsense': 'fenBad', '8/8/8/8/8/8/8/8': 'fenBad', '9/8/8/8/8/8/8/K6k w - - 0 1': 'fenBad', 'k7/8/8/8/8/8/8/K7 x - - 0 1': 'fenBad',
+    'k7/8/8/8/8/8/8/7 w - - 0 1': 'fenBad', '8/8/8/8/8/8/8/K7 w - - 0 1': 'fenKings', 'kk6/8/8/8/8/8/8/K7 w - - 0 1': 'fenKings',
+    'k6P/8/8/8/8/8/8/K7 w - - 0 1': 'fenPawns', 'k7/8/8/8/8/8/8/K6p b - - 0 1': 'fenPawns',
+    '4k3/4Q3/8/8/8/8/8/4K3 w - - 0 1': 'fenCheck', '4k3/4Q3/4K3/8/8/8/8/8 b - - 0 1': 'fenOver', 'k7/2Q5/1K6/8/8/8/8/8 b - - 0 1': 'fenOver',
+  };
+  for (const [fen, why] of Object.entries(bad)) assert.equal(fenProblem(fen), why, fen);
+  for (const fen of [START_FEN, fen960(0), '4k3/8/8/8/8/8/8/4K3 b - - 0 1', '4k3/4Q3/8/8/8/8/8/4K3 b - - 0 1', '4k3/8/8/8/8/8/8/4K3 w'])
+    assert.equal(fenProblem(fen), null, fen);
+  console.log('fen check ok');
 }
 
 // Results

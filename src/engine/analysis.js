@@ -19,6 +19,15 @@ export function formatEval(s) {
   return v === '0.0' ? '0.0' : (s > 0 ? '+' : '−') + v;
 }
 
+// The score in words: { key, side, n } for the texts (evEqual, evSlight … evWinning, evMate; whiteWins on the board).
+export function evalWords(s) {
+  if (s == null) return null;
+  const side = s > 0 ? 'white' : 'black', c = Math.abs(s);
+  if (c === MATE) return { key: s > 0 ? 'whiteWins' : 'blackWins' };
+  if (isMate(s)) return { key: 'evMate', side, n: Math.ceil((MATE - c) / 2) };
+  return c < 30 ? { key: 'evEqual' } : { key: c < 100 ? 'evSlight' : c < 250 ? 'evBetter' : c < 600 ? 'evClear' : 'evWinning', side };
+}
+
 // The move from position i to i + 1 by the side that was to move: 'blunder' | 'mistake' | 'inaccuracy' | null
 export function judge(before, after, whiteMoved) {
   const loss = (winChance(before) - winChance(after)) * (whiteMoved ? 1 : -1);
