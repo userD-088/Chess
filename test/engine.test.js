@@ -8,6 +8,10 @@ import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, trailing } from '../src/stats.js';
 import { puzzles } from '../src/training.js';
+import { parse, diagram } from '../src/book/markup.js';
+import { sanMove } from '../src/pgn.js';
+import bookDe from '../src/book/de.js';
+import bookEn from '../src/book/en.js';
 import { readFileSync } from 'node:fs';
 
 function perft(pos, depth) {
@@ -319,6 +323,41 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const best2 = best.map((u, i) => (i === 4 ? moves[4] : u));
   assert.deepEqual(puzzles([{ ...e('g', 'pvp', null, evals, 1), analysis: { evals, best: best2, acc: [50, 50] } }]).map((p) => p.ply), [5]); // the engine's own move is never an error
   console.log('training ok');
+}
+
+// The chess book: both texts parse, every diagram can be drawn, the two books have the same chapters, sections and
+// diagrams, and every opening they cite with a code and moves ("**Name** (C60): 1.e4 e5 …") has that code in the table
+{
+  const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
+  const shape = (book) => {
+    const blocks = [book.preface, book.text, book.ecoIntro].flatMap((src) => parse(src));
+    const boards = blocks.flatMap((b) => (b.type === 'board' ? [b] : b.type === 'boards' ? b.list : []));
+    boards.forEach((b) => assert.ok(diagram(b).startsWith('<svg'), b.pos));
+    return { heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows]) };
+  };
+  const de = shape(bookDe), en = shape(bookEn);
+  assert.equal(de.heads, en.heads, 'the same chapters and sections');
+  assert.deepEqual(de.boards, en.boards, 'the same diagrams');
+  let cited = 0;
+  const MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8])([.,]?)$/;
+  for (const [book, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
+    for (const [, eco, rest] of book.text.matchAll(/\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/g)) {
+      const pos = new Position(START_FEN), ucis = [];
+      for (const tok of rest.split(' ')) {
+        const m = MOVE.exec(tok);
+        if (!m) break; // the moves end where the words begin
+        const mv = sanMove(pos, m[1].replace(/^[KDTLS]/, (c) => (letters === 'KDTLS' ? 'KQRBN'['KDTLS'.indexOf(c)] : c)));
+        assert.ok(mv, `${tok} in "${rest}"`);
+        ucis.push(toUci(mv));
+        pos.make(mv);
+        if (m[2]) break; // a full stop or a comma ends them too
+      }
+      assert.equal(openingOf(START_FEN, ucis, table)?.eco, eco, `${rest.slice(0, 40)} is ${eco}`);
+      cited++;
+    }
+  }
+  assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
+  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams');
 }
 
 console.log('ALL TESTS PASSED');

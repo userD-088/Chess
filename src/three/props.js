@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { TABLE_Y } from './stage.js';
 import { drawPaper, inkSpan, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
 import { walnut } from './designs.js';
+import { GLYPHS, PLINTH } from '../book/markup.js';
 
 const lacquer = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -707,29 +708,72 @@ export function makeCup(stage) {
   return g;
 }
 
-// Three books, the biggest at the bottom, not quite square on each other.
-export function makeBooks(stage) {
-  const g = new THREE.Group();
-  const pages = new THREE.MeshStandardMaterial({ color: 0xe8dfc9, roughness: 0.95 });
-  let y = 0;
-  [[3.2, 2.2, 0.42, 0x5b1e1c, 0.04], [3.0, 2.05, 0.34, 0x1f3a2e, -0.09], [2.8, 1.9, 0.3, 0x1c2742, 0.12]].forEach(([w, d, h, color, rot]) => {
-    const book = new THREE.Group(), cover = new THREE.MeshStandardMaterial({ color, roughness: 0.6 }), c = 0.035;
-    const plate = new RoundedBoxGeometry(w, c, d, 2, 0.012);
-    const bottom = new THREE.Mesh(plate, cover), top = new THREE.Mesh(plate, cover);
-    bottom.position.y = c / 2; top.position.y = h - c / 2;
-    const spine = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.05, 2, 0.02), cover);
-    spine.position.set(0, h / 2, -d / 2 + 0.025);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, h - 2 * c, d - 0.1), pages);
-    block.position.set(0, h / 2, 0.02);
-    book.add(bottom, top, spine, block);
-    book.traverse((m) => { m.castShadow = m.receiveShadow = true; });
-    book.position.y = y;
-    book.rotation.y = rot;
-    y += h;
-    g.add(book);
+// The chess book (src/book.js), closed: red leather with a gilt title, a ribbon hanging out at the foot.
+// setTitle() stamps the title in the language the book is read in; hitTargets open it.
+export function makeBook(stage) {
+  const g = new THREE.Group(), w = 2.3, d = 3.2, h = 0.5, c = 0.04, z0 = -0.18; // z0: the ribbon makes the front longer
+  const leather = new THREE.MeshStandardMaterial({ color: 0x5b1e1c, roughness: 0.62 });
+  const edge = texCanvas(4, 96);
+  for (let y = 0; y < 96; y++) { edge.ctx.fillStyle = y % 3 ? '#ebe2cc' : '#cfc2a6'; edge.ctx.fillRect(0, y, 4, 1); }
+  const pages = new THREE.MeshStandardMaterial({ map: edge.tex, roughness: 0.95 });
+  const plate = new RoundedBoxGeometry(w, c, d, 2, 0.012);
+  const bottom = new THREE.Mesh(plate, leather), top = new THREE.Mesh(plate, leather);
+  bottom.position.set(0, c / 2, z0); top.position.set(0, h - c / 2, z0);
+  const spine = new THREE.Mesh(new RoundedBoxGeometry(0.07, h, d, 2, 0.03), leather);
+  spine.position.set(-w / 2 + 0.035, h / 2, z0);
+  const block = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, h - 2 * c, d - 0.12), pages);
+  block.position.set(0.04, h / 2, z0);
+  // the ribbon leaves the pages at the foot and drops onto the table
+  const silk = new THREE.MeshStandardMaterial({ color: 0x8e2b21, roughness: 0.45 });
+  const foot = z0 + (d - 0.12) / 2, fall = 0.28, run = 0.26;
+  const slope = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.006, Math.hypot(fall, run)), silk);
+  slope.position.set(0.55, fall / 2 + 0.004, foot + run / 2);
+  slope.rotation.x = Math.atan2(fall, run);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.006, 0.18), silk);
+  tail.position.set(0.55, 0.0035, foot + run + 0.09);
+  const cover = texCanvas(512, 712);
+  const gilt = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.06, d - 0.06).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({
+    map: cover.tex, emissiveMap: cover.tex, emissive: 0x6b5326, transparent: true, alphaTest: 0.25, metalness: 0.55, roughness: 0.32,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); // a glow of its own: the room's dark ceiling would make pure metal look brown
+  gilt.position.set(0.02, h + 0.001, z0);
+  const parts = [bottom, top, spine, block, slope, tail];
+  for (const m of parts) m.castShadow = m.receiveShadow = true;
+  const shadow = stage.blobShadow(3.1, 4.1);
+  shadow.position.set(0, 0.003, z0);
+  g.add(...parts, gilt, shadow);
+  g.hitTargets = [...parts, gilt];
+  g.setTitle = (title) => document.fonts.load('600 60px "Cormorant Garamond"').catch(() => {}).then(() => {
+    drawCover(cover.ctx, 512, 712, title);
+    cover.tex.needsUpdate = true;
+    stage.invalidate();
   });
-  const shadow = stage.blobShadow(3.9, 2.9);
-  shadow.position.y = 0.003;
-  g.add(shadow);
   return g;
+}
+
+// The cover's gilding: a double frame, the book's king and the title, each with a darker edge as if stamped in.
+function drawCover(ctx, W, H, title) {
+  const stamp = (draw) => {
+    ctx.save(); ctx.translate(2, 3); ctx.fillStyle = ctx.strokeStyle = 'rgba(92, 58, 18, 0.7)'; draw(); ctx.restore();
+    ctx.fillStyle = ctx.strokeStyle = '#e4c372'; draw();
+  };
+  ctx.clearRect(0, 0, W, H);
+  stamp(() => { ctx.lineWidth = 5; ctx.strokeRect(30, 30, W - 60, H - 60); ctx.lineWidth = 2; ctx.strokeRect(44, 44, W - 88, H - 88); });
+  stamp(() => {
+    ctx.save(); ctx.translate(W / 2 - 55, 120); ctx.scale(1.1, 1.1);
+    for (const p of [...GLYPHS.K.parts, PLINTH]) ctx.fill(new Path2D(p));
+    ctx.restore();
+  });
+  // the title in as few lines as fit
+  ctx.font = '600 60px "Cormorant Garamond", Georgia, serif';
+  ctx.textAlign = 'center';
+  const lines = [];
+  for (const word of title.split(' ')) {
+    const l = lines.length ? `${lines.at(-1)} ${word}` : word;
+    if (lines.length && ctx.measureText(l).width <= W - 150) lines[lines.length - 1] = l; else lines.push(word);
+  }
+  const y0 = 390 - (lines.length - 1) * 34;
+  stamp(() => {
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, y0 + i * 68));
+    ctx.fillRect(W / 2 - 40, y0 + (lines.length - 1) * 68 + 46, 80, 3);
+  });
 }

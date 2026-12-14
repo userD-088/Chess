@@ -10,7 +10,7 @@ import './style.css';
 import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet, makeCup, makeBooks, CLOCK_TYPES, PENS } from './three/props.js';
+import { ChessClock, ScoreSheet, makeCup, makeBook, CLOCK_TYPES, PENS } from './three/props.js';
 import { loadFonts, localSan } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
@@ -22,6 +22,7 @@ import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats } from './stats.js';
 import { puzzles } from './training.js';
 import { UI, parseTc } from './ui.js';
+import { openBook, bookTitle } from './book.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved } from './storage.js';
 
@@ -581,6 +582,7 @@ function showMainMenu() {
     onArchive: () => showArchive(showMainMenu),
     onStats: () => showStats(showMainMenu),
     onTraining: () => showTraining(showMainMenu),
+    onBook: () => showBook(),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
   });
@@ -605,7 +607,7 @@ function showSettings(back) {
     if (key === 'fullscreen') return toggleFullscreen(value);
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'lang') { setLang(value); ui.refresh(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
+    if (key === 'lang') { setLang(value); ui.refresh(); decor.books.setTitle(bookTitle()); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
@@ -709,9 +711,27 @@ function openPause() {
     onResume: () => { ui.closePanel(); resume(); },
     onNewGame: () => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back),
     onArchive: () => showArchive(back),
+    onBook: () => showBook(),
     onSettings: () => showSettings(back),
     onMainMenu: goMainMenu,
   });
+}
+
+// The chess book opens over everything; a running game waits (its clock stops) until the book is closed.
+let book = null;
+async function showBook() {
+  if (book) return;
+  book = 'opening'; // the first opening lays the pages out, which takes a moment
+  const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
+  if (waits) pause();
+  canvas.dataset.cursor = '';
+  const done = () => { book = null; if (waits) resume(); };
+  try {
+    book = await openBook({ onTurn: () => sound.page(), onClose: done });
+  } catch (err) {
+    console.error(err);
+    done();
+  }
 }
 
 // The desktop app uses the window's own fullscreen (Esc does not end it, F11 toggles); a browser uses the HTML API.
@@ -1116,10 +1136,11 @@ function trainingView(s) {
 
 // ---------- the table: where the clock, the sheet and the extras stand ----------
 // layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
-const decor = { cup: makeCup(stage), books: makeBooks(stage) };
+const decor = { cup: makeCup(stage), books: makeBook(stage) };
+decor.books.setTitle(bookTitle());
 const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
 const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false] };
-const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.7, 1.2] }; // footprint half sizes (one: round)
+const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8] }; // footprint half sizes (one: round)
 // the quill's inkwell stands beyond the clipboard's top edge: the sheet takes more room, and must still fit where it is
 function fitSheet() {
   HALF.sheet[1] = settings.pen === 'quill' ? 2.62 : 1.95;
@@ -1260,6 +1281,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
+  if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { showBook(); return; }
   if (e.button !== 0 || !canMove() || ui.dialogOpen) return;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
@@ -1311,7 +1333,8 @@ canvas.addEventListener('pointermove', (e) => {
   }
   if (e.buttons || !S) return;
   const piece = canMove() ? stage.pickPiece(e.clientX, e.clientY) : null;
-  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom' : '';
+  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
+    : decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets) ? 'pointer' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
@@ -1396,4 +1419,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
+window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, get book() { return book; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

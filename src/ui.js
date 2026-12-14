@@ -100,7 +100,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onTraining, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -111,6 +111,7 @@ export class UI {
           item(n(), t('playComputer'), onComputer),
           item(n(), t('twoPlayers'), onFriend),
           item(n(), t('training'), onTraining),
+          item(n(), t('book'), onBook),
           item(n(), t('archive'), onArchive),
           item(n(), t('statistics'), onStats),
           item(n(), t('settings'), onSettings)),
@@ -290,7 +291,7 @@ export class UI {
   }
 
   // ---------- pause ----------
-  showPause({ onResume, onSettings, onArchive, onMainMenu, onNewGame }) {
+  showPause({ onResume, onSettings, onArchive, onBook, onMainMenu, onNewGame }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page' },
@@ -300,6 +301,7 @@ export class UI {
           item(n(), t('resume'), onResume),
           item(n(), t('newGame'), onNewGame),
           item(n(), t('archive'), onArchive),
+          item(n(), t('book'), onBook),
           item(n(), t('settings'), onSettings),
           item(n(), t('mainMenu'), onMainMenu)));
     });
