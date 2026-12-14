@@ -27,8 +27,20 @@ export async function openBook({ onTurn, onClose } = {}) {
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const localMoves = (line, pieces) => line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]);
 
+// Electron ships no hyphenation dictionaries (Chrome downloads them), and justified lines without hyphens gape:
+// where a long word does not break, the book is set ragged right.
+const PROBE = { de: 'Eröffnungsgrundsätze', en: 'extraordinarily' };
+function hyphenates(lang) {
+  const el = h('div', { lang, style: 'position:fixed;visibility:hidden;width:5em;hyphens:auto;-webkit-hyphens:auto' }, PROBE[lang]);
+  document.body.append(el);
+  const ok = el.scrollWidth <= el.clientWidth;
+  el.remove();
+  return ok;
+}
+
 async function layout(text, lang) {
   await Promise.all(FONTS.map((f) => document.fonts.load(f).catch(() => {})));
+  const ragged = !hyphenates(lang);
   // the outline first: the contents need it before any page exists
   const preface = parse(text.preface), main = parse(text.text), eco = parse(`# ${text.ecoTitle}\n\n${text.ecoIntro.replace('{n}', FAMILIES.length)}`);
   const outline = [];
@@ -48,7 +60,7 @@ async function layout(text, lang) {
   }
   outline.push({ no: '', title: text.index, anchor: 'index', sections: [], listed: true });
 
-  const body = h('div', { class: 'bk-body' }), host = h('div', { class: 'book-measure', lang, 'aria-hidden': 'true' }, h('div', { class: 'bk-page right' }, body));
+  const body = h('div', { class: 'bk-body' }), host = h('div', { class: 'book-measure' + (ragged ? ' ragged' : ''), lang, 'aria-hidden': 'true' }, h('div', { class: 'bk-page right' }, body));
   document.body.append(host);
   const pages = [], anchors = {}, terms = new Map();
   let kind = 'text', head = '', figNo = 0;
@@ -199,7 +211,7 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: TITLES[lang], subtitle: text.subtitle };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: TITLES[lang], subtitle: text.subtitle, ragged };
 }
 
 // ---------- the open book ----------
@@ -222,7 +234,7 @@ class BookView {
     this.nextBtn = btn('hud-btn', t('bookNext'), () => this.flip(this.cur + 1), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 6l8 6-8 6z"/></svg>');
     this.pos = h('span', { class: 'bk-pos' });
     const link = (label, fn) => h('button', { class: 'link', onclick: fn }, label);
-    this.el = h('div', { class: 'book', lang, role: 'dialog', 'aria-modal': 'true', 'aria-label': doc.title, tabindex: '-1' }, stage,
+    this.el = h('div', { class: 'book' + (doc.ragged ? ' ragged' : ''), lang, role: 'dialog', 'aria-modal': 'true', 'aria-label': doc.title, tabindex: '-1' }, stage,
       h('div', { class: 'bk-bar' }, this.prevBtn, this.pos, this.nextBtn,
         link(t('bookContents'), () => this.goPage(doc.toc)), link(t('bookIndex'), () => this.goPage(doc.index)), link(t('close'), () => this.close())));
     this.onKey = (e) => this.key(e);

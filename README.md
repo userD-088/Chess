@@ -1,15 +1,31 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (10 Stufen) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Schach960 und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (10 Stufen) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, Schachbuch, Schach960 und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.4.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.5.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.5
+
+- Das Schachbuch „Vom Spiel der Könige“: Gangarten der Figuren, Notation, Grundregeln, Eröffnungen, Strategie, Taktik und Schachgeschichte von den Anfängen bis heute, mit Diagrammen. Vorne ein Inhaltsverzeichnis zum Anklicken, ein Lesebändchen führt jederzeit dorthin zurück. Im Anhang stehen alle 146 Eröffnungsfamilien und ein Register. Es öffnet sich über **Schachbuch** im Menü oder per Klick auf das Buch, das sich auf den Tisch legen lässt (Einstellungen → Brett & Tisch → **Einrichten …**). Das Buch gibt es auf Deutsch und Englisch. In den anderen Sprachen erscheint die englische Ausgabe.
+- Training: Aufgaben aus den eigenen Fehlern und Patzern in analysierten Partien. Gesucht ist ein besserer Zug als der gespielte. Gelöste Aufgaben merkt sich das Spiel.
+- Statistik: Siege, Remis und Niederlagen pro Stufe und Farbe, die häufigsten Eröffnungen und die Genauigkeit über die Zeit.
+- PGN-Import: Im Archiv auf **PGN importieren** klicken. Fremde Partien liegen in einer eigenen Box, getrennt von den eigenen. Sie lassen sich nachspielen und analysieren.
+- Eröffnungsnamen mit ECO-Code auf dem Partieformular, im Archiv und in der Analyse (Namen auf Englisch).
+- Einstellungen in drei Reitern: **Allgemein** (Sprache, Lautstärke, Vollbild, Grafik), **Spielhilfen** (mögliche Züge, letzter Zug, Zurücknehmen, Tipps) und **Brett & Tisch** (Figuren, Brett, Tisch, Uhr, Stift).
+- Klänge je nach Material: Marmor, Holz, Metall, Glas und Kunststoff klingen verschieden. Der Stift kratzt beim Schreiben, die analoge Uhr tickt. Beides lässt sich abschalten.
+- Schachuhr analog oder digital. Zum Schreiben gibt es Bleistift, Kugelschreiber, Füller oder Feder mit Tintenfass. Ohne Stift erscheint der Zug einfach auf dem Formular.
+- Glasfiguren: Weiß aus mattiertem, Schwarz aus rauchig durchscheinendem Glas. Neu ist der Figurenstil **Modern**.
+- Brett und Tisch sind getrennt wählbar. Den Tisch gibt es aus Nussbaum, Eiche, grünem Filz, Turniertuch oder Schiefer.
+- Neue Grafikstufe **Ultra**.
+- **Letzten Zug markieren** lässt sich ausschalten. Dann zeigt nur die Bewegung, was gezogen wurde, wie am echten Brett.
+- Die Analyse während der Partie bewegt sich jetzt weich statt ruckartig.
 
 ## Neu in 1.4
 

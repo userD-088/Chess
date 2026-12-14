@@ -805,4 +805,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .bk-bar .link { margin-left: 16px; }
 .bk-bar .hud-btn:disabled { opacity: 0.3; }
 .book-measure { position: fixed; left: -9999px; top: 0; visibility: hidden; pointer-events: none; }
+.ragged .bk-body { text-align: left; } /* no hyphenation available: see hyphenates() in book.js */
 @media (prefers-reduced-motion: reduce) { .bk-stage, .book { transition: none; } }
