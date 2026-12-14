@@ -59,3 +59,8 @@ export function deleteEntries(ids) {
   const set = new Set(ids);
   localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().filter((e) => !set.has(e.id))));
 }
+
+// Training: when each puzzle (game id:ply) was first solved.
+const TRAINING_KEY = 'marblechess.training.v1';
+export const loadSolved = () => read(TRAINING_KEY, {});
+export const saveSolved = (solved) => localStorage.setItem(TRAINING_KEY, JSON.stringify(solved));

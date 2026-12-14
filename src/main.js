@@ -20,9 +20,10 @@ import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats } from './stats.js';
+import { puzzles } from './training.js';
 import { UI, parseTc } from './ui.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -103,7 +104,7 @@ const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.prom
 function seatColor() {
   if (!S) return WHITE;
   if (S.mode === 'ai') return S.human;
-  if (S.mode === 'replay') return S.entry.human ?? WHITE;
+  if (S.mode === 'replay') return S.training?.color ?? S.entry.human ?? WHITE;
   return settings.camera === 'auto' ? S.game.turn : WHITE;
 }
 
@@ -579,6 +580,7 @@ function showMainMenu() {
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
     onStats: () => showStats(showMainMenu),
+    onTraining: () => showTraining(showMainMenu),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
   });
@@ -649,14 +651,14 @@ function showArchive(back) {
 }
 
 // ---------- statistics ----------
-let statsRun = null; // the games being analysed from the statistics page (it stops when the page closes)
+let batch = null; // games being analysed from the statistics or training page (it stops when the page closes)
 function showStats(back) {
-  const stop = () => { statsRun?.cancel(); statsRun = null; };
+  const stop = () => { batch?.cancel(); batch = null; };
   loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves)), {
-    progress: statsRun && [statsRun.done, statsRun.total],
+    progress: batch && [batch.done, batch.total],
     onAnalyse: () => {
-      statsRun = analyseMissing((finished) => { if (finished) statsRun = null; showStats(back); });
-      if (!statsRun.total) statsRun = null;
+      batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
+      if (!batch.total) batch = null;
       showStats(back);
     },
     onStop: () => { stop(); showStats(back); },
@@ -751,17 +753,18 @@ function backToGame() {
 let autoplay = null;
 function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
 
-function openReplay(entry) {
+// training: { list, i, color, solved, peeked } opens the game at puzzle i, to find a better move than the one played
+function openReplay(entry, training = null) {
   closeReader(false);
   ai.cancel();
   stopAutoplay();
   stopAnalysis();
-  const full = gameOf(entry);
-  S = { mode: 'replay', entry, full, game: new Game(entry.startFen), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: null };
+  const full = gameOf(entry), at = training ? training.list[training.i].ply : 0;
+  S = { mode: 'replay', entry, full, game: new Game(entry.startFen, entry.moves.slice(0, at)), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: training ? at : null, training };
   startAnalysis();
   ui.closePanel();
   stage.orbiting = false;
-  stage.setPosition(S.game.pos.board);
+  stage.setPosition(S.game.pos.board, capturedOf(S.game));
   clock3d.visible = false;
   sheet.visible = true;
   showDecor();
@@ -819,10 +822,11 @@ function keepAnalysis(e, a, ucis) {
   try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
 }
 
-// Analyses the finished games against the computer that have no review yet, newest first, one after another.
+// Analyses the finished games of these modes that have no review yet, newest first, one after another.
 // onStep(finished) after each; the scores of an interrupted game are lost, the finished ones are kept.
-function analyseMissing(onStep) {
-  const todo = loadArchive().filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.analysis?.acc && e.moves.length);
+const unreviewed = (modes) => (e) => modes.includes(e.mode) && e.result && !e.trashed && !e.analysis?.acc && e.moves.length;
+function analyseMissing(onStep, modes = ['ai']) {
+  const todo = loadArchive().filter(unreviewed(modes));
   const run = { done: 0, total: todo.length, job: null, stopped: false, cancel() { this.stopped = true; this.job?.cancel(); } };
   (async () => {
     for (const e of todo) {
@@ -895,9 +899,11 @@ function analysisView() {
     const i = s.game.moves.length - v.base, ply = v.base + i - 1, vu = s.game.ucis(), last = s.game.moves.at(-1);
     const before = i === 1 ? a.evals[v.base] : v.evals[i - 1], after = v.evals[i], best = i === 1 ? a.best[v.base] : v.best[i - 1];
     const kind = before == null || after == null ? 'pending' : last.uci === best ? 'best' : judge(before, after, whiteMove(ply)) || 'good';
+    const first = s.retry === v.base && i === 1, tr = s.training;
     coach = {
-      kind, white: whiteMove(ply), retry: s.retry === v.base && i === 1, move: `${moveLabel(ply)} ${localSan(last.san)}`,
-      better: ERRORS.includes(kind) && best ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
+      kind, white: whiteMove(ply), retry: first && !tr?.peeked, shown: first && tr?.peeked, move: `${moveLabel(ply)} ${localSan(last.san)}`,
+      // a puzzle's wrong try keeps the answer to itself: no better move, no green arrow, until solved or shown
+      better: ERRORS.includes(kind) && best && !(first && tr && !tr.solved && !tr.peeked) ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
       change: kind === 'pending' ? null : [before, after],
       line: s.game.moves.slice(v.base).map((m, k) => (k === 0 || whiteMove(v.base + k) ? moveLabel(v.base + k) + ' ' : '') + localSan(m.san)).join(' '),
     };
@@ -935,8 +941,9 @@ function analysisView() {
     onPrevError: prevErr != null ? () => jump(prevErr) : null,
     onNextError: nextErr != null ? () => jump(nextErr) : null,
     onRetry: !live && ERRORS.includes(coach.kind) ? retry : null,
-    onSolution: coach.kind === 'retry' ? () => replayJump(p + 1) : null,
-    onBackToGame: v ? () => replayJump(v.base) : null,
+    onSolution: s.training ? (!s.training.solved && !s.training.peeked ? showSolution : null) : coach.kind === 'retry' ? () => replayJump(p + 1) : null,
+    onBackToGame: v && !s.training ? () => replayJump(v.base) : null,
+    training: s.training && trainingView(s),
     onShowBest: live && settings.allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
     onClose: live ? toggleLiveAnalysis : null,
   };
@@ -950,7 +957,8 @@ function showReplayHud() {
   const view = S.anaView = analysisView();
   ui.showHud({
     onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: view,
-    replay: {
+    training: view.training,
+    replay: !S.training && {
       ply: S.vari ? S.vari.base : S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
       onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
       onLast: () => replayJump(S.full.moves.length), onClose: closeReplay,
@@ -1007,6 +1015,7 @@ function replayJump(n) {
 // variation, which the engine scores so the move can be judged.
 async function explore(uci) {
   const s = S;
+  s.selected = -1; s.hover = -1;
   if (!s.vari && s.retry == null && s.full.moves[s.game.moves.length]?.uci === uci) return replayStep(1);
   s.vari ??= { base: s.game.moves.length, evals: [], best: [] };
   s.busy = true;
@@ -1025,6 +1034,7 @@ async function explore(uci) {
   if (!r || S !== s || !s.vari || s.game.ucis().join() !== ucis.join()) return; // moved on meanwhile
   s.vari.evals[i] = s.game.turn === WHITE ? r.score : -r.score;
   s.vari.best[i] = r.uci;
+  if (s.training && i === 1) checkPuzzle(s);
   showReplayHud();
   refresh();
 }
@@ -1048,6 +1058,61 @@ function retry() {
 }
 
 function closeReplay() { stopAutoplay(); goMainMenu(); }
+
+// ---------- training ----------
+// Positions from the player's own games where they went wrong, to find a better move: the review's retry, one game
+// after another. A first try the review calls best or good solves the puzzle (unless the solution was shown first).
+function showTraining(back) {
+  const all = puzzles(loadArchive()), solved = loadSolved(), open = all.filter((p) => !solved[p.key]);
+  const stop = () => { batch?.cancel(); batch = null; };
+  const start = (list) => { stop(); openPuzzle(list, 0); };
+  ui.showTraining({
+    total: all.length, open: open.length, unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
+    onStart: () => start(open), onRepeat: () => start(all),
+    onAnalyse: () => { batch = analyseMissing((finished) => { if (finished) batch = null; showTraining(back); }, TRAIN_MODES); if (!batch.total) batch = null; showTraining(back); },
+    onStop: () => { stop(); showTraining(back); },
+    onBack: () => { stop(); back(); },
+  });
+}
+const TRAIN_MODES = ['ai', 'pvp'];
+
+function openPuzzle(list, i) {
+  const p = list[i], entry = p && loadArchive().find((e) => e.id === p.id);
+  if (!entry) return list.length > 1 && p ? openPuzzle(list.filter((x) => x !== p), Math.min(i, list.length - 2)) : endTraining();
+  openReplay(entry, { list, i, color: p.white ? WHITE : BLACK, solved: false, peeked: false });
+}
+function endTraining() { stopAutoplay(); goMainMenu(); showTraining(showMainMenu); }
+
+function checkPuzzle(s) {
+  const tr = s.training, p = tr.list[tr.i], v = s.vari;
+  if (tr.peeked || tr.solved || v.base !== p.ply) return;
+  const uci = s.game.moves[v.base].uci;
+  if (uci !== s.ana.best[v.base] && judge(s.ana.evals[v.base], v.evals[1], p.white)) return;
+  tr.solved = true;
+  saveSolved({ ...loadSolved(), [p.key]: Date.now() });
+}
+
+// The engine's move at the puzzle, played as a try that no longer counts.
+function showSolution() {
+  const s = S, p = s.training.list[s.training.i], best = s.ana.best[p.ply];
+  if (!best || s.busy) return;
+  s.training.peeked = true;
+  replayJump(p.ply);
+  s.retry = p.ply;
+  explore(best);
+}
+
+function trainingView(s) {
+  const tr = s.training, p = tr.list[tr.i], e = s.entry;
+  return {
+    n: tr.i + 1, m: tr.list.length, solved: tr.solved,
+    info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: e.level }) : t('twoPlayers')].join(' · '),
+    played: `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`,
+    onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,
+    onNext: tr.i + 1 < tr.list.length ? () => openPuzzle(tr.list, tr.i + 1) : null,
+    onEnd: endTraining,
+  };
+}
 
 // ---------- the table: where the clock, the sheet and the extras stand ----------
 // layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
@@ -1294,13 +1359,14 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
     if (S?.past && !ui.panelOpen) return backToGame();
-    if (S?.vari) return replayJump(S.vari.base);
+    if (S?.vari) return S.training ? retry() : replayJump(S.vari.base);
+    if (S?.training) return endTraining();
     if (S?.retry != null) { S.retry = null; showReplayHud(); refresh(); return; }
     if (S && S.mode === 'replay') return closeReplay();
     if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
     if (S && !ui.panelOpen) return openPause();
   }
-  if (S && S.mode === 'replay') {
+  if (S && S.mode === 'replay' && !S.training) {
     if (e.key === 'ArrowRight') replayStep(1);
     if (e.key === 'ArrowLeft') replayStep(-1);
     if (e.key === 'Home') replayJump(0);

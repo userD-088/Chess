@@ -670,3 +670,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
   .tile:nth-child(4) { border-top: 1px solid var(--hair); }
   .st-cols { grid-template-columns: 1fr; }
 }
+
+/* ---------- training: the puzzle panel and its page ---------- */
+.train-info { margin: 0; font: 400 13px/1.7 var(--sans); color: var(--muted); }
+.train-info b { font-weight: 500; color: var(--soft); }
+.train-next { display: grid; gap: 12px; animation: rise 0.35s var(--ease); }
+.train-solved { font: 500 11px var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: #4cc46a; }
+.train-next .primary { width: 100%; padding: 13px 20px !important; }
+.page .message + .message { margin-top: 0; }
+.train-count { color: var(--ivory); }

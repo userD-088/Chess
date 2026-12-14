@@ -100,7 +100,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onTraining, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -110,6 +110,7 @@ export class UI {
           canContinue && item(n(), t('continueGame'), onContinue, continueInfo),
           item(n(), t('playComputer'), onComputer),
           item(n(), t('twoPlayers'), onFriend),
+          item(n(), t('training'), onTraining),
           item(n(), t('archive'), onArchive),
           item(n(), t('statistics'), onStats),
           item(n(), t('settings'), onSettings)),
@@ -650,6 +651,25 @@ export class UI {
     });
   }
 
+  // ---------- training ----------
+  // o: { total, open, unanalysed, progress: [done, total] while games are being analysed, onStart, onRepeat, onAnalyse, onStop, onBack }
+  showTraining(o) {
+    this.panel(() => {
+      const n = counter();
+      return h('div', { class: 'page' },
+        h('div', { class: 'overline' }, 'Marble Chess'),
+        h('h1', { class: 'title' }, t('training')),
+        h('p', { class: 'message' }, t('trainingIntro')),
+        h('p', { class: 'message train-count' }, o.total ? t('trainingCount', { n: o.open, m: o.total }) : t('trainingNone')),
+        h('nav', { class: 'items' },
+          o.open > 0 && item(n(), t('trainingStart'), o.onStart),
+          o.total > 0 && item(n(), o.open ? t('trainingAll') : t('trainingRepeat'), o.onRepeat),
+          o.progress ? item(n(), t('st_stop'), o.onStop, t('st_analysing', { n: o.progress[0], m: o.progress[1] }))
+            : o.unanalysed > 0 && item(n(), t('trainingAnalyse'), o.onAnalyse, t('trainingUnanalysed', { n: o.unanalysed }))),
+        h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
+    }, 'veil', escTo(o.onBack));
+  }
+
   // ---------- statistics ----------
   // How the player does against the computer: headline figures, accuracy over time, results by level, colour and
   // opening. st: gameStats(); cb: { progress: [done, total] while games are being analysed, onAnalyse, onStop,
@@ -851,6 +871,7 @@ export class UI {
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
           btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.replay && this.replayBar(o.replay),
+        o.training && this.trainingBar(o.training),
       ].filter(Boolean));
       if (o.analysis) {
         const panel = this.analysisPanel(o.analysis);
@@ -971,6 +992,7 @@ export class UI {
     const err = kinds.includes(c.kind);
     const title = c.kind === 'start' ? t('startPos') : c.kind === 'retry' ? t('findBetter', { side: side(c.white) }) : [
       c.retry && c.kind !== 'pending' && h('span', { class: 'coach-verdict' }, t(c.kind === 'best' ? 'right' : err ? 'notYet' : 'alsoGood') + ' '),
+      c.shown && h('span', { class: 'coach-verdict' }, t('solutionIs') + ' '),
       h('b', {}, c.move, err && sym[c.kind]), ' · ', t(c.kind === 'best' ? 'bestMove' : c.kind === 'good' ? 'coachGood' : c.kind === 'pending' ? 'coachPending' : c.kind)];
     const pct = (v) => Math.round(c.white ? winPercent(v) : 100 - winPercent(v)) + ' %';
     const act = (label, fn) => fn && h('button', { class: 'link', onclick: fn }, label);
@@ -984,16 +1006,28 @@ export class UI {
         c.better && h('p', { class: 'ana-line better' }, h('i', { class: 'swatch' }), bold(t('betterWas', { move: c.better }), c.better)),
         c.line && h('p', { class: 'coach-line' }, t('variation') + ': ', h('span', {}, c.line)),
         h('div', { class: 'coach-actions' }, act(t('retry'), a.onRetry), act(t('solution'), a.onSolution), act(t('backToGameLine'), a.onBackToGame), act(t('showBest'), a.onShowBest))));
+    const score = [h('div', { class: 'ana-score' },
+      h('b', { class: 'ana-eval' }, e == null ? '…' : formatEval(e)),
+      words && h('span', {}, t(words.key, { side: words.side && side(words.side === 'white'), n: words.n }))),
+    h('div', { class: 'eval-bar' + (busy ? ' busy' : '') }, h('span', { style: e == null ? '' : `width:${winPercent(e)}%` }))];
+    // a puzzle: the position, what was played in the game, the try and its verdict; no move list to give it away
+    if (a.training) {
+      const tr = a.training;
+      return h('aside', { class: 'analysis training' },
+        h('div', { class: 'ana-head' },
+          h('div', { class: 'overline' }, t('training')),
+          h('button', { class: 'ana-close', onclick: tr.onEnd, html: ICON.close, 'aria-label': t('endTraining'), title: t('endTraining') })),
+        h('p', { class: 'train-info' }, tr.info, h('br'), t('playedInGame'), ' ', h('b', {}, tr.played)),
+        score, coach,
+        tr.solved && h('div', { class: 'train-next' }, h('span', { class: 'train-solved' }, '✓ ' + t('solved')),
+          h('button', { class: 'primary', onclick: tr.onNext ?? tr.onEnd }, tr.onNext ? t('nextPuzzle') : t('trainingDone'))));
+    }
     return h('aside', { class: 'analysis' + (a.live ? ' live' : '') },
       h('div', { class: 'ana-head' },
         h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
         a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') })),
       a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.eco), a.opening.name),
-      h('div', { class: 'ana-score' },
-        h('b', { class: 'ana-eval' }, e == null ? '…' : formatEval(e)),
-        words && h('span', {}, t(words.key, { side: words.side && side(words.side === 'white'), n: words.n }))),
-      h('div', { class: 'eval-bar' + (busy ? ' busy' : '') }, h('span', { style: e == null ? '' : `width:${winPercent(e)}%` })),
-      coach,
+      score, coach,
       a.next && !c.better && h('p', { class: 'ana-line next' }, h('i', { class: 'swatch' }), bold(t('suggestion', { move: a.next.move }), a.next.move)),
       (a.onPrevError || a.onNextError) && h('div', { class: 'ana-nav' },
         h('button', { class: 'link', onclick: a.onPrevError, disabled: !a.onPrevError }, '‹ ' + t('prevError')),
@@ -1001,6 +1035,18 @@ export class UI {
       a.tip && h('p', { class: 'ana-tip' }, a.tip),
       table, graph,
       h('div', { class: 'ana-moves' }, rows));
+  }
+
+  // training: { n, m, onPrev, onNext, onEnd }
+  trainingBar(r) {
+    const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: !fn });
+    return h('div', { class: 'replay' },
+      h('div', { class: 'replay-progress' }, h('span', { style: `width:${(100 * r.n) / r.m}%` })),
+      h('div', { class: 'replay-row' },
+        b(ICON.prev, r.onPrev, t('prevPuzzle')),
+        h('span', { class: 'replay-pos' }, t('puzzleOf', { n: r.n, m: r.m })),
+        b(ICON.next, r.onNext, t('nextPuzzle')),
+        h('button', { class: 'link replay-close', onclick: r.onEnd }, t('endTraining'))));
   }
 
   // replay: { ply, total, playing, onFirst, onPrev, onNext, onLast, onToggle, onClose }
