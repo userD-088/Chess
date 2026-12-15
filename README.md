@@ -5,11 +5,25 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.5.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.7.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.7
+
+- Training auf einem eigenen Blatt: Öffnest du eine Aufgabe, liegt auf dem Klemmbrett ein Trainingsblatt mit der Ausgangsstellung. Darunter notiert der Stift jeden Versuch, zurückgenommene Züge werden durchgestrichen (mit dem Bleistift wegradiert). Ist die Aufgabe gelöst, kommt ein Stempel drauf. Ist das Blatt voll, wird es zerknüllt und ein neues kommt.
+- Im Arbeitsblatt wird sichtbar geblättert: Pfeile unten auf dem Blatt, und das nächste Blatt schaut rechts hervor und lässt sich anklicken.
+- Analyse: Der gespielte Zug trägt sein Bewertungszeichen direkt auf dem Brett. Pfeile zeigen den besseren Zug (grün) und den nächsten Zug (blau), jeweils durchgezogen, gestrichelt, gepunktet, pulsierend oder aus (Einstellungen, Reiter Allgemein, oder per Klick auf das Pfeilsymbol in der Analyse).
+- Solange die Engine die Partie durchrechnet, zeigt der Bericht einen Fortschrittsring statt halbfertiger Werte.
+- Die Pfeile an der Zugliste gehen genau einen Zug vor oder zurück.
+- Wer mehrere Züge vor oder zurück springt oder einen Zug zurücknimmt, sieht alle Züge dazwischen als Animation.
+- Zurückgenommene Züge bleiben auf dem Partieformular durchgestrichen stehen (mit dem Bleistift wegradiert).
+- Die Eröffnung schreibt der Stift jetzt aufs Partieformular.
+- Die geschätzte Spielstärke ist neu geeicht: Genauigkeit und Elo sind an Partien der Computerstufen gegeneinander abgeglichen und fallen deutlich vorsichtiger aus. Bei sehr kurzen Partien gibt es keine Schätzung.
+- Archiv: Neben einzelnen Blättern lassen sich ganze Tagesmappen, Monatsschubladen und der Schrank eines Jahres in den Papierkorb ziehen. Im Papierkorb liegen die Partien in ihren Tagesmappen, ohne Monate und Jahre. Eine Suche nach Name, Eröffnung oder Datum filtert die offene Schublade.
+- Alle Texte kommen ohne Gedankenstriche aus.
 
 ## Neu in 1.6
 

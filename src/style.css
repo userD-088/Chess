@@ -203,6 +203,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
   .set-rows .row { padding: 8px 0; }
   .row-hint { margin-top: 2px; }
 }
+@media (max-height: 760px) {
+  .set-rows .row { padding: 5px 0; } /* nine rows of settings on a 720 px screen */
+}
 .row { display: flex; align-items: center; justify-content: space-between; gap: 28px; border-top: 1px solid var(--hair); padding: 12px 0; min-height: 30px; }
 .row-label { font: 400 14.5px var(--sans); color: var(--soft); }
 .row .choice { justify-content: flex-end; gap: 4px 18px; }
