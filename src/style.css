@@ -1,6 +1,9 @@
 /* Editorial look: ivory on black, Cormorant Garamond display type, Jost small caps, hairlines, sharp corners.
    Deliberately no glass cards, blur, gradient pills or glow. */
 :root {
+  /* the move classes, from turquoise brilliant over the greens to the red blunder (the 3D badge reads them too) */
+  --brilliant: #2bb8ae; --great: #5d90d8; --best: #4faa45; --excellent: #86ba5c; --good: #a9c497; --book: #a9845f;
+  --inaccuracy: #e2bf3f; --mistake: #e98f30; --miss: #cf5d2b; --blunder: #d9463c;
   --ivory: #ece6da;
   --soft: rgba(236, 230, 218, 0.8);
   --muted: #918b80;
@@ -335,9 +338,6 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
   position: absolute; top: 76px; right: 24px; bottom: 24px; width: 320px; box-sizing: border-box; padding: 18px 20px 12px;
   display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
   background: rgba(9, 9, 10, 0.9); border: 1px solid var(--hair);
-  /* the move classes, from turquoise brilliant over the greens to the red blunder */
-  --brilliant: #2bb8ae; --great: #5d90d8; --best: #4faa45; --excellent: #86ba5c; --good: #a9c497; --book: #a9845f;
-  --inaccuracy: #e2bf3f; --mistake: #e98f30; --miss: #cf5d2b; --blunder: #d9463c;
 }
 .k-brilliant { --k: var(--brilliant); } .k-great { --k: var(--great); } .k-best { --k: var(--best); } .k-excellent { --k: var(--excellent); }
 .k-good { --k: var(--good); } .k-book { --k: var(--book); } .k-inaccuracy { --k: var(--inaccuracy); } .k-mistake { --k: var(--mistake); }
@@ -396,10 +396,19 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ana-line b { font-weight: 500; }
 .ana-line.better { color: #82d692; }
 .ana-line.next { flex: none; color: #8cc2ff; }
-.swatch { display: inline-block; position: relative; width: 16px; height: 3px; margin: 0 9px 0 0; vertical-align: 3px; background: currentColor; }
-.swatch::after { content: ''; position: absolute; right: -5px; top: -3px; border: 4.5px solid transparent; border-left: 6px solid currentColor; border-right: 0; }
+/* the arrow's picture in its style (a button: a click changes the style), also in the settings */
+.swatch { all: unset; display: inline-grid; place-items: center; width: 30px; height: 18px; margin: 0 6px 0 -4px; vertical-align: -4px; cursor: pointer; }
+.swatch:hover { background: rgba(236, 230, 218, 0.08); }
+.swatch:focus-visible { outline: 1px solid currentColor; }
+.arr { display: block; width: 24px; height: 10px; overflow: visible; }
+.arr-off { opacity: 0.45; }
+.arr-pulse { animation: arr-pulse 1.6s ease-in-out infinite; }
+@keyframes arr-pulse { 50% { opacity: 0.2; } }
+.choice.arrows { gap: 4px 14px; }
+.choice.arrows.better i { color: #82d692; }
+.choice.arrows.next i { color: #8cc2ff; }
 .ana-tip { flex: none; margin-top: -6px; font-size: 12px; color: var(--muted); }
-/* the moves: a heading with the way to the previous and next error, then the list */
+/* the moves: a heading with a step back and on, then the list */
 .ana-moves-head { flex: none; display: flex; align-items: center; justify-content: space-between; margin: -2px 0 -10px; }
 .ana-moves-head .overline { font-size: 10px; letter-spacing: 0.26em; }
 .ana-nav { display: flex; gap: 2px; margin-right: -8px; }
@@ -419,6 +428,17 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 /* the report: accuracy and a rough strength per player, the classes counted, the parts of the game rated */
 .rep-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin: -2px -8px 0 0; padding-right: 8px; }
 .rep-players { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rep-body.fresh { animation: rep-in 0.5s ease-out; }
+@keyframes rep-in { from { opacity: 0; transform: translateY(6px); } }
+/* while the engine scores the game: a ring that fills, then the report */
+.rep-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding-bottom: 40px; }
+.rep-wait p { margin: 0; max-width: 220px; font: 400 12.5px/1.5 var(--sans); color: var(--muted); }
+.rep-ring { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+.rep-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.rep-ring circle { fill: none; stroke-width: 3; }
+.rep-ring .bg { stroke: var(--hair); }
+.rep-ring .val { stroke: var(--ivory); stroke-linecap: round; }
+.rep-ring b { font: 500 26px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ivory); }
 .rep-player { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rep-name { display: flex; align-items: center; gap: 7px; font: 500 10px/1.3 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rep-acc { margin-top: 4px; font: 500 34px/1 var(--serif); color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }

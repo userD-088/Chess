@@ -11,8 +11,8 @@ const PRINT = '#2c2925', FAINT = '#8a8378', RULE = 'rgba(60,52,40,0.28)';
 // what the moves are written with (the pen chosen in the settings): graphite, ballpoint, royal-blue fountain-pen ink,
 // iron-gall ink from the quill; without a pen the moves appear in the ballpoint's blue-black
 const INKS = { pencil: 'rgba(52,52,58,0.82)', ballpoint: '#121c38', fountain: '#1d3a91', quill: '#2a1b10', none: '#121c38' };
-let ink = INKS.ballpoint;
-export const setInk = (pen) => { ink = INKS[pen] || INKS.ballpoint; };
+let ink = INKS.ballpoint, pencil = false;
+export const setInk = (pen) => { ink = INKS[pen] || INKS.ballpoint; pencil = pen === 'pencil'; };
 const HAND = 'Caveat, "Segoe Print", cursive';
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 const SANS = 'Jost, "Segoe UI", sans-serif';
@@ -104,6 +104,44 @@ function stamp(ctx, text, cx, cy, size) {
 
 const TABLE_TOP = 28; // the move table's top edge, in hundredths of the page width (below the opening line)
 
+// Taken-back moves in a cell, oldest first: in ink each is crossed out and the next written after it; in pencil each
+// is rubbed out and the next goes over the smudge. Draws them (unless draw is false) and returns where each one
+// stands and where the move that counts is written: { at: [{ x, w, text }], x }.
+function struckMoves(ctx, c, list = [], seed = 0, draw = true) {
+  ctx.font = `700 ${c.size}px ${HAND}`;
+  const at = [];
+  let x = c.x;
+  list.forEach((san, i) => {
+    const text = localSan(san), w = Math.min(ctx.measureText(text).width, c.maxW * 0.4);
+    at.push({ x, w, text });
+    if (draw && pencil) {
+      // the eraser leaves a grey smudge and a ghost of the letters
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      hand(ctx, text, x, c.y, c.size, seed + i * 7, w);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(96, 94, 100, 0.1)';
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, c.y - c.size * 0.3, w / 2 + c.size * 0.3, c.size * 0.42, (rnd(seed + i) - 0.5) * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      for (let k = 0; k < 4; k++) ctx.fillRect(x - c.size * 0.2, c.y - c.size * (0.62 - k * 0.15), w + c.size * 0.4, c.size * 0.05);
+      ctx.restore();
+    } else if (draw) {
+      hand(ctx, text, x, c.y, c.size, seed + i * 7, w);
+      ctx.save();
+      ctx.strokeStyle = ink; ctx.lineWidth = c.size * 0.075; ctx.lineCap = 'round';
+      const y = c.y - c.size * (0.28 + (rnd(seed + i) - 0.5) * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(x - c.size * 0.12, y + c.size * 0.05);
+      ctx.quadraticCurveTo(x + w / 2, y - c.size * 0.07, x + w + c.size * 0.14, y - c.size * 0.02);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (!pencil) x += w + c.size * 0.4;
+  });
+  return { at, x };
+}
+
 // Where a move is written on its page (canvas px): text origin on the baseline, letter size and room.
 export function cellOf(ply, w, h) {
   const u = w / 100, L = 6 * u, R = w - 6 * u, t0 = TABLE_TOP * u + 3 * u, rh = (h - 14 * u - t0) / ROWS;
@@ -111,18 +149,35 @@ export function cellOf(ply, w, h) {
   return { x: (ply % 2 ? colW : colN) + 2.4 * u, y: t0 + r * rh + rh * 0.76, size: rh * 0.9, maxW: R - colW - 4 * u };
 }
 
-// The ink of one move, for the pen that writes it: from x0 to x1 along the baseline y, letters `size` high.
-export function inkSpan(ctx, ply, san, w, h) {
-  const c = cellOf(ply, w, h), text = localSan(san);
+// The ink of one move, for the pen that writes it: from x0 to x1 along the baseline y, letters `size` high (after any
+// taken-back moves in its cell).
+export function inkSpan(ctx, ply, san, w, h, struck) {
+  const c = cellOf(ply, w, h), text = localSan(san), x0 = struckMoves(ctx, c, struck?.[ply], 0, false).x;
   ctx.font = `700 ${c.size}px ${HAND}`;
-  return { x0: c.x, x1: c.x + Math.min(ctx.measureText(text).width, c.maxW), y: c.y, size: c.size, letters: text.length };
+  return { x0, x1: x0 + Math.min(ctx.measureText(text).width, c.maxW - (x0 - c.x)), y: c.y, size: c.size, letters: text.length };
+}
+
+// The newest taken-back move of a cell, for the pen that crosses (or rubs) it out.
+export function struckSpan(ctx, ply, w, h, struck) {
+  const c = cellOf(ply, w, h), last = struckMoves(ctx, c, struck?.[ply], 0, false).at.at(-1);
+  return last && { x0: last.x, x1: last.x + last.w, y: c.y, size: c.size, letters: 2 };
+}
+
+// The opening's line where `text` differs from what was there (`was`), for the pen that writes it.
+export function openingSpan(ctx, text, was, w) {
+  const u = w / 100, x = 21 * u, wd = (s) => Math.min(ctx.measureText(s).width, 73 * u);
+  ctx.font = `700 ${3.6 * u}px ${HAND}`;
+  let k = 0;
+  while (k < text.length && k < was.length && text[k] === was[k]) k++;
+  return { x0: x + wd(text.slice(0, k)), x1: x + Math.max(wd(text), wd(was)), y: 25 * u, size: 3.6 * u, letters: Math.max(text.length, was.length) - k };
 }
 
 /**
  * Draw one page of a score sheet.
- * s: { white, black, date, info, opening, sans, page, current, result, stamp, pages? }
+ * s: { white, black, date, info, opening, sans, page, current, result, stamp, pages?, struck? }
  *   current: ply to highlight (replay) or -1 · result: '1-0' | '0-1' | '1/2-1/2' | '' · stamp: short word or ''
  *   pages: page count for the footer when it differs from the moves' (a move about to be written)
+ *   struck: { ply: [san, …] } moves taken back in that cell, oldest first
  */
 export function drawPaper(ctx, w, h, s) {
   const u = w / 100;
@@ -152,7 +207,7 @@ export function drawPaper(ctx, w, h, s) {
   ctx.fillRect(mid, 19.4 * u, R - mid, 0.15 * u);
   // the opening, on its own line
   label(ctx, t('opening'), L, 24.6 * u, 1.8 * u);
-  hand(ctx, s.opening || '', L + 15 * u, 25 * u, 3.6 * u, 5, R - L - 15 * u);
+  hand(ctx, s.opening || '', L + 15 * u, 25 * u, 3.6 * u, 5, R - L - 15 * u); // (openingSpan follows this)
   ctx.fillStyle = RULE;
   ctx.fillRect(L + 14 * u, 25.6 * u, R - L - 14 * u, 0.15 * u);
 
@@ -176,8 +231,8 @@ export function drawPaper(ctx, w, h, s) {
     ctx.fillStyle = FAINT; ctx.textAlign = 'center';
     ctx.fillText(String(n + 1), L + 3.5 * u, y - rh * 0.06);
     for (let k = 0; k < 2; k++) {
-      const ply = n * 2 + k;
-      if (ply >= sans.length) continue;
+      const ply = n * 2 + k, gone = s.struck?.[ply];
+      if (ply >= sans.length && !gone) continue;
       const c = cellOf(ply, w, h), x = c.x;
       if (ply === s.current) {
         // highlighter stroke
@@ -189,7 +244,8 @@ export function drawPaper(ctx, w, h, s) {
         ctx.lineTo(x - 0.8 * u, t0 + r * rh + rh * 0.88);
         ctx.fill();
       }
-      hand(ctx, localSan(sans[ply]), x, c.y, c.size, ply * 3 + 10, c.maxW);
+      const at = struckMoves(ctx, c, gone, ply * 3 + 11).x;
+      if (ply < sans.length) hand(ctx, localSan(sans[ply]), at, c.y, c.size, ply * 3 + 10, c.maxW - (at - c.x));
     }
   }
 

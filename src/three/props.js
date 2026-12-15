@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TABLE_Y } from './stage.js';
-import { drawPaper, inkSpan, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
+import { drawPaper, inkSpan, struckSpan, openingSpan, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
 import { walnut } from './designs.js';
 import { GLYPHS, PLINTH } from '../book/markup.js';
 
@@ -296,7 +296,7 @@ const SHEET = 0.0016; // paper thickness in the stack
 // everything one page of the sheet shows: it is redrawn only when this changes
 const pageKey = (d, i) => {
   const a = i * ROWS * 2, b = a + ROWS * 2;
-  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.opening, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp]);
+  return JSON.stringify([i, d.white, d.black, d.date, d.info, d.opening, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp, d.struck]);
 };
 // the pen held for writing: tip on the paper, the top leaning back towards the writer's right hand
 const PEN_HELD = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.38, 0.82, 0.45).normalize());
@@ -537,16 +537,21 @@ export class ScoreSheet {
     this.stage.invalidate();
   }
 
-  // data: { white, black, date, info, sans, current, result, stamp }. Away from reading mode the open page
-  // follows the newest (or replayed) move, turning pages over as the game goes on. A move added to a game in
-  // progress is written by the pen; until then the page shows the moves before it.
+  // data: { white, black, date, info, opening, sans, current, result, stamp, struck }. Away from reading mode the open
+  // page follows the newest (or replayed) move, turning pages over as the game goes on. In a game in progress the pen
+  // writes a new move (and the opening's name when it changes) and crosses out a move taken back; until then the
+  // page shows what was there before.
   draw(data, animate = true) {
     const prev = this.latest, ply = data.sans.length - 1;
-    const write = animate && this.group.visible && !!prev && data.current < 0 && prev.current < 0 &&
-      ply === prev.sans.length && data.sans.slice(0, -1).join() === prev.sans.join();
+    const live = animate && this.group.visible && !!prev && data.current < 0 && prev.current < 0;
+    const write = live && ply === prev.sans.length && data.sans.slice(0, -1).join() === prev.sans.join();
+    const back = live && data.sans.length < prev.sans.length && prev.sans.slice(0, data.sans.length).join() === data.sans.join();
+    const jobs = write ? [{ ply }] : back ? prev.sans.map((_, p) => ({ ply: p, strike: true })).slice(data.sans.length).reverse() : [];
+    if (jobs.length && data.opening !== prev.opening) jobs.push({ opening: prev.opening || '' });
     this.latest = data;
     this.wgen++;
-    this.data = write ? { ...data, sans: data.sans.slice(0, -1), result: '', stamp: '', pages: pageCount(data.sans.length) } : data;
+    this.data = write ? { ...data, sans: data.sans.slice(0, -1), opening: prev.opening, result: '', stamp: '', pages: pageCount(data.sans.length) }
+      : back ? { ...data, sans: prev.sans, struck: prev.struck, opening: prev.opening, pages: pageCount(data.sans.length) } : data;
     const n = pageCount(data.sans.length);
     if (n !== this.pages.length) {
       while (this.pages.length < n) this.addPage();
@@ -556,13 +561,15 @@ export class ScoreSheet {
     const focus = data.current >= 0 ? data.current : data.sans.length - 1;
     this.assign();
     if (!this.reading) this.go(pageOfPly(Math.max(0, focus)), animate && this.group.visible);
-    if (write) this.write(data, ply);
+    if (jobs.length) this.write(data, jobs);
   }
 
-  // The pen comes over from the clip (the quill from its inkwell), the move's letters appear under its tip from left
-  // to right, then it lifts and, when no move follows for a while, goes back. Without a pen the move fades in.
-  async write(data, ply) {
-    const gen = this.wgen, page = pageOfPly(ply);
+  // The pen comes over from the clip (the quill from its inkwell) and goes along each job's ink in turn, which appears
+  // under its tip from left to right: a move ({ ply }), the line through a move taken back ({ ply, strike }; a pencil
+  // rubs it out) or the opening's new name ({ opening: the old one }). Then it lifts and, when nothing follows for a
+  // while, goes back. Without a pen the ink fades in. Only what is on the open page is drawn so.
+  async write(data, jobs) {
+    const gen = this.wgen, page = this.goal;
     clearTimeout(this.penTimer);
     await this.turning; // a new page is turned over first
     if (gen !== this.wgen) return;
@@ -577,44 +584,51 @@ export class ScoreSheet {
     };
     if (!t || this.shown !== page) return finish();
     const { c, ctx, tex } = t, W = c.width, H = c.height;
-    // the finished page off screen; the texture takes its new move from it a slice at a time
+    // the finished page off screen; the texture takes the new ink from it a slice at a time
     const ink = this.ink ??= document.createElement('canvas');
     ink.width = W; ink.height = H;
     const ictx = ink.getContext('2d');
     drawPaper(ictx, W, H, { ...data, result: '', stamp: '', page });
-    const sp = inkSpan(ictx, ply, data.sans[ply], W, H);
-    t.drawn = ''; // half written: any redraw meanwhile starts over from the moves before
+    const spans = jobs.map((j) => (j.opening != null ? openingSpan(ictx, data.opening || '', j.opening, W)
+      : pageOfPly(j.ply) !== page ? null : j.strike ? struckSpan(ictx, j.ply, W, H, data.struck) : inkSpan(ictx, j.ply, data.sans[j.ply], W, H, data.struck)))
+      .filter((sp) => sp && sp.x1 - sp.x0 > 1);
+    t.drawn = ''; // half written: any redraw meanwhile starts over from what was there before
     const X = (px) => -PAPER_W / 2 + (px / W) * PAPER_W, Z = (py) => 0.02 - PAPER_H / 2 + (py / H) * PAPER_H;
-    const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004, zMid = sp.y - sp.size * 0.28;
-    const sx = sp.x0 - sp.size * 0.25, sy = sp.y - sp.size * 0.95, sh = sp.size * 1.45, sw = sp.x1 + sp.size * 0.4 - sx;
-    if (this.penType === 'none') {
-      // no pen: the move fades in where it belongs
-      const before = ctx.getImageData(sx, sy, sw, sh);
-      await this.stage.tween(260, (k) => {
+    const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004;
+    const box = (sp) => { const sx = sp.x0 - sp.size * 0.25; return [sx, sp.y - sp.size * 0.95, sp.x1 + sp.size * 0.4 - sx, sp.size * 1.45]; };
+    for (const sp of spans) {
+      const [sx, sy, sw, sh] = box(sp), zMid = sp.y - sp.size * 0.28;
+      if (this.penType === 'none') {
+        // no pen: the ink fades in where it belongs
+        const before = ctx.getImageData(sx, sy, sw, sh);
+        await this.stage.tween(260, (k) => {
+          if (gen !== this.wgen || t.page !== page) return;
+          ctx.putImageData(before, sx, sy);
+          ctx.globalAlpha = k;
+          ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh);
+          ctx.globalAlpha = 1;
+          tex.needsUpdate = true;
+        });
+        if (gen !== this.wgen) return;
+        continue;
+      }
+      await this.penTo({ pos: new THREE.Vector3(X(sp.x0), y, Z(zMid)), quat: PEN_HELD }, 320, 0.3);
+      if (gen !== this.wgen) return;
+      const pen = this.pen, pg = this.pgen, ms = Math.min(720, 160 + 75 * sp.letters);
+      this.onWrite?.(ms);
+      // (pages turned while reading can take the texture over: then it just stops)
+      await this.stage.tween(ms, (k) => {
         if (gen !== this.wgen || t.page !== page) return;
-        ctx.putImageData(before, sx, sy);
-        ctx.globalAlpha = k;
-        ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh);
-        ctx.globalAlpha = 1;
-        tex.needsUpdate = true;
+        const x = sp.x0 + (sp.x1 - sp.x0) * k;
+        if (x > sx) { ctx.drawImage(ink, sx, sy, x + sp.size * 0.1 - sx, sh, sx, sy, x + sp.size * 0.1 - sx, sh); tex.needsUpdate = true; }
+        // the tip follows the strokes: along the line and up and down through the letters
+        if (pg === this.pgen) pen.position.set(X(x), y, Z(zMid + Math.sin(k * sp.letters * Math.PI * 2) * sp.size * 0.22));
       });
-      return finish();
+      if (gen !== this.wgen) return;
+      if (t.page === page) { ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh); tex.needsUpdate = true; } // the last stroke
+      await this.penTo({ pos: new THREE.Vector3(X(sp.x1) + 0.05, y + 0.2, Z(zMid) + 0.05), quat: PEN_HELD }, 220);
+      if (gen !== this.wgen) return;
     }
-    await this.penTo({ pos: new THREE.Vector3(X(sp.x0), y, Z(zMid)), quat: PEN_HELD }, 320, 0.3);
-    if (gen !== this.wgen) return;
-    const pen = this.pen, pg = this.pgen, ms = Math.min(720, 160 + 75 * sp.letters);
-    this.onWrite?.(ms);
-    // (pages turned while reading can take the texture over: then it just stops)
-    await this.stage.tween(ms, (k) => {
-      if (gen !== this.wgen || t.page !== page) return;
-      const x = sp.x0 + (sp.x1 - sp.x0) * k;
-      if (x > sx) { ctx.drawImage(ink, sx, sy, x + sp.size * 0.1 - sx, sh, sx, sy, x + sp.size * 0.1 - sx, sh); tex.needsUpdate = true; }
-      // the tip follows the strokes: along the line and up and down through the letters
-      if (pg === this.pgen) pen.position.set(X(x), y, Z(zMid + Math.sin(k * sp.letters * Math.PI * 2) * sp.size * 0.22));
-    });
-    if (gen !== this.wgen) return;
-    if (t.page === page) { ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh); tex.needsUpdate = true; } // the last stroke
-    this.penTo({ pos: new THREE.Vector3(X(sp.x1) + 0.05, y + 0.2, Z(zMid) + 0.05), quat: PEN_HELD }, 220);
     finish();
   }
 

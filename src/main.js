@@ -22,7 +22,7 @@ import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats } from './stats.js';
 import { puzzles } from './training.js';
-import { UI, parseTc } from './ui.js';
+import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookTitle } from './book.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved } from './storage.js';
@@ -145,6 +145,7 @@ function sheetData(entry, game, current = -1) {
     opening: op ? `${op.eco} ${op.name}` : '',
     sans: [...(off ? ['…'] : []), ...sans(game)], current: current >= 0 ? current + off : -1,
     result: r ? r.result : '', stamp: r?.reason ? t('s_' + r.reason) : '', // an imported record may not say how it ended
+    struck: entry.struck && Object.fromEntries(Object.entries(entry.struck).map(([p, l]) => [+p + off, l])),
   };
 }
 // a PGN date ("1858.??.??") as far as it is known
@@ -225,7 +226,9 @@ function refresh() {
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
   if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
   stage.setMarks(marks);
-  stage.setArrow(anaShown() ? S.anaView?.arrow ?? null : null);
+  const view = anaShown() ? S.anaView : null, style = settings.arrows;
+  stage.setArrows((view?.arrows ?? []).filter((a) => style[a.kind] !== 'off').map((a) => ({ ...a, color: a.kind === 'better' ? GREEN : BLUE, style: style[a.kind] })));
+  showBadge(view?.badge);
   updateStatus();
 }
 
@@ -385,7 +388,7 @@ async function commitMove(uci) {
   backToGame();
   s.busy = true;
   s.selected = -1; s.hint = null; s.hover = -1;
-  stage.setArrow(null);
+  clearNotes();
   chargeClock();
   const mover = s.game.turn;
   const rec = s.game.play(uci);
@@ -494,15 +497,19 @@ function finishGame() {
 }
 
 // ---------- actions ----------
-function undo() {
+async function undo() {
   if (!S || !assist().allowUndo || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
   backToGame();
   ai.cancel();
-  S.thinking = false; S.hint = null; S.selected = -1;
-  let n = 0;
-  if (S.mode === 'ai') {
-    do { if (!S.game.undo()) break; n++; } while (S.game.turn !== S.human && S.game.moves.length);
-  } else { S.game.undo(); n = 1; }
+  const s = S, recs = [];
+  s.thinking = false; s.hint = null; s.selected = -1;
+  if (s.mode === 'ai') {
+    do { const r = s.game.undo(); if (!r) break; recs.push(r); } while (s.game.turn !== s.human && s.game.moves.length);
+  } else recs.push(s.game.undo());
+  const n = recs.length;
+  // the sheet keeps what was taken back, crossed out (or rubbed out, in pencil)
+  s.entry.struck ??= {};
+  recs.forEach((r, i) => { const ply = s.game.moves.length + n - 1 - i; (s.entry.struck[ply] ??= []).push(r.san); });
   if (S.clock) {
     S.timeLog.length = Math.max(1, S.timeLog.length - n);
     S.times = [...S.timeLog.at(-1)];
@@ -511,10 +518,15 @@ function undo() {
   }
   forgetAnalysisAfter(S.game.moves.length);
   if (S.anaOpen) { startAnalysis(); showGameHud(); }
-  stage.setPosition(S.game.pos.board, capturedOf(S.game));
-  sound.move();
   drawSheet();
   save();
+  s.busy = true;
+  clearNotes();
+  stage.setMarks([]);
+  for (const r of recs) { await stage.unmove(r, { speed: 0.8 }); if (S !== s) return; }
+  s.busy = false;
+  stage.syncTo(s.game.pos.board, capturedOf(s.game));
+  sound.move();
   if (S.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
   refresh();
   maybeComputerMove();
@@ -748,26 +760,73 @@ document.addEventListener('fullscreenchange', () => setFullscreenFlag(!!document
 // ---------- looking back during a game ----------
 // ← / → show earlier positions while the game goes on (moves wait meanwhile); → past the last move, End, Esc,
 // a click on the board or any new move bring the game back.
-const browse = (d) => S && browseTo((S.past || S.game).moves.length + d);
+// (counted from where the board is heading, so quick key presses add up)
+const browse = (d) => S && browseTo((walking && walking.game === S.past ? walking.goal.length : (S.past || S.game).moves.length) + d);
 
-function browseTo(at) {
-  if (!S || S.mode === 'replay' || S.busy || S.promo) return;
-  const n = S.game.moves.length;
+async function browseTo(at) {
+  if (!S || S.mode === 'replay' || (S.busy && !walking) || S.promo) return;
+  const s = S, n = s.game.moves.length;
   at = Math.max(0, Math.min(n, at));
-  if (at === n) return backToGame();
-  S.past = new Game(S.game.startFen, S.game.ucis().slice(0, at));
-  S.selected = -1; S.hint = null;
-  stage.setPosition(S.past.pos.board, capturedOf(S.past));
-  if (S.anaOpen) showGameHud();
+  if (!s.past && at === n) return;
+  s.selected = -1; s.hint = null;
+  s.past ??= new Game(s.game.startFen, s.game.ucis());
+  await walk(s.past, s.game.ucis().slice(0, at));
+  if (S !== s || !s.past) return;
+  if (s.past.moves.length === s.game.moves.length) return backToGame();
+  if (s.anaOpen) showGameHud();
   refresh();
 }
 
-function backToGame() {
-  if (!S?.past) return;
-  S.past = null;
-  stage.setPosition(S.game.pos.board, capturedOf(S.game));
-  if (S.anaOpen) showGameHud();
+// animate: play the moves in between (the keys and a click); a move of the game itself comes back at once
+function backToGame(animate = false) {
+  const s = S;
+  if (!s?.past) return;
+  if (animate) return browseTo(s.game.moves.length);
+  if (walking?.game === s.past) { walking.abort = true; s.busy = false; }
+  s.past = null;
+  stage.setPosition(s.game.pos.board, capturedOf(s.game));
+  if (s.anaOpen) showGameHud();
   refresh();
+}
+
+// Plays the board from the position of `game` to the one after the moves `goal`: back to where the two lines part,
+// then on, every move animated and all of them in about WALK_MS. A call while a walk runs on the same game only
+// changes where it goes.
+const WALK_MS = 1600;
+let walking = null;
+function walk(game, goal) {
+  if (walking?.game === game) { walking.goal = goal; return walking.done; }
+  const s = S, w = walking = { game, goal };
+  s.busy = true;
+  clearNotes();
+  w.done = (async () => {
+    try {
+      for (;;) {
+        if (w.abort || S !== s) return;
+        const have = game.ucis();
+        let k = 0;
+        while (k < have.length && k < w.goal.length && have[k] === w.goal[k]) k++;
+        const left = have.length - k + w.goal.length - k, speed = Math.min(1, WALK_MS / (left * 300));
+        if (!left) break;
+        if (have.length > k) {
+          const rec = game.undo();
+          stage.setMarks(lastMarks(game.moves.at(-1)));
+          await stage.unmove(rec, { speed });
+          if (left === 1) sound.move();
+        } else {
+          const rec = game.play(w.goal[k]);
+          stage.setMarks(lastMarks(rec));
+          await stage.animateMove(rec, { fast: true, speed });
+          if (left === 1 && !w.abort) { if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move(); }
+        }
+      }
+      stage.syncTo(game.pos.board, capturedOf(game));
+    } finally {
+      if (walking === w) walking = null;
+      if (!w.abort && S === s) s.busy = false;
+    }
+  })();
+  return w.done;
 }
 
 // ---------- replay ----------
@@ -874,7 +933,7 @@ function stopAnalysis() {
   anaJob?.cancel();
   anaJob = null;
   anaAi?.cancel();
-  stage.setArrow(null);
+  clearNotes();
   stage.setInset(0);
 }
 
@@ -904,8 +963,21 @@ function moveLabel(ply) {
 }
 const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).play(uci); } catch { return null; } };
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
-const arrowAt = (ucis, uci, color) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, color } : null; };
+const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
+// moves after which the engine's own choice is worth an arrow: everything short of the best
+const SHOW_BETTER = ['excellent', 'good', ...ERRORS];
+
+// The class of the move on the board as a badge above its piece; drawn again only when it changes.
+let badgeKey = '';
+function showBadge(b) {
+  const key = b ? `${b.sq} ${b.kind}` : '';
+  if (key === badgeKey) return;
+  badgeKey = key;
+  stage.setBadge(b && { sq: b.sq, canvas: badgeCanvas(b.kind) });
+}
+// arrows and badge go while pieces move, refresh() brings them back
+function clearNotes() { stage.setArrows(); showBadge(null); }
 
 // What the panel shows for the position on the board, and the arrow it puts there.
 function analysisView() {
@@ -913,23 +985,24 @@ function analysisView() {
   const p = v ? v.base : (s.past || s.game).moves.length; // where the board is on the game's own line
   const ucis = main.ucis(), wf = whiteFirst(fen), d = sheetData(s.entry, main);
   const whiteMove = (ply) => (ply % 2 === 0) === wf;
-  let coach, evalNow, next = null, arrow = null;
+  let coach, evalNow, next = null, better = null, nextArrow = null, badge = null;
   if (v) {
     // the player's own line: its newest move judged against the engine's view of the position before it
     const i = s.game.moves.length - v.base, ply = v.base + i - 1, vu = s.game.ucis(), last = s.game.moves.at(-1);
     const before = i === 1 ? a.evals[v.base] : v.evals[i - 1], after = v.evals[i], best = i === 1 ? a.best[v.base] : v.best[i - 1];
     const kind = before == null || after == null ? 'pending' : grade(before, after, whiteMove(ply), last.uci === best);
-    const first = s.retry === v.base && i === 1, tr = s.training;
+    const first = s.retry === v.base && i === 1, tr = s.training, hide = first && tr && !tr.solved && !tr.peeked;
     coach = {
       kind, white: whiteMove(ply), retry: first && !tr?.peeked, shown: first && tr?.peeked, move: `${moveLabel(ply)} ${localSan(last.san)}`,
       // a puzzle's wrong try keeps the answer to itself: no better move, no green arrow, until solved or shown
-      better: ERRORS.includes(kind) && best && !(first && tr && !tr.solved && !tr.peeked) ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
+      better: SHOW_BETTER.includes(kind) && best && !hide ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
       change: kind === 'pending' ? null : [before, after],
       line: s.game.moves.slice(v.base).map((m, k) => (k === 0 || whiteMove(v.base + k) ? moveLabel(v.base + k) + ' ' : '') + localSan(m.san)).join(' '),
     };
     evalNow = after;
-    if (v.best[i] && !s.game.result) next = `${moveLabel(ply + 1)} ${sanAt(vu, v.best[i])}`;
-    arrow = coach.better ? arrowAt(vu.slice(0, -1), best, GREEN) : next && arrowAt(vu, v.best[i], BLUE);
+    if (v.best[i] && !s.game.result) { next = `${moveLabel(ply + 1)} ${sanAt(vu, v.best[i])}`; nextArrow = arrowAt(vu, v.best[i], 'next'); }
+    if (coach.better) better = arrowAt(vu.slice(0, -1), best, 'better');
+    if (kind !== 'pending') badge = { sq: last.to, kind };
   } else if (s.retry === p && !live) {
     coach = { kind: 'retry', white: whiteMove(p) };
     evalNow = a.evals[p];
@@ -938,28 +1011,33 @@ function analysisView() {
     coach = p === 0 ? { kind: 'start' } : {
       kind, white: whiteMove(p - 1),
       move: `${moveLabel(p - 1)} ${localSan(main.moves[p - 1].san)}`,
-      better: ERRORS.includes(kind) && a.best[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
+      better: SHOW_BETTER.includes(kind) && a.best[p - 1] && a.best[p - 1] !== ucis[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
       change: known ? [a.evals[p - 1], a.evals[p]] : null,
     };
     evalNow = a.evals[p];
     const over = p === ucis.length && !!main.result;
     // during a game the engine's move stays hidden until asked for
-    if (a.best[p] && !over && (!live || s.showBest === p)) next = `${moveLabel(p)} ${sanAt(ucis.slice(0, p), a.best[p])}`;
-    arrow = coach.better ? arrowAt(ucis.slice(0, p - 1), a.best[p - 1], GREEN) : next && arrowAt(ucis.slice(0, p), a.best[p], BLUE);
+    if (a.best[p] && !over && (!live || s.showBest === p)) { next = `${moveLabel(p)} ${sanAt(ucis.slice(0, p), a.best[p])}`; nextArrow = arrowAt(ucis.slice(0, p), a.best[p], 'next'); }
+    if (coach.better) better = arrowAt(ucis.slice(0, p - 1), a.best[p - 1], 'better');
+    if (known) badge = { sq: main.moves[p - 1].to, kind };
   }
-  // the player's own mistakes in a game against the computer, everybody's otherwise
-  const errs = (a.review?.classes || []).map((c, i) => (ERRORS.includes(c) && (s.entry.mode !== 'ai' || whiteMove(i) === (s.entry.human === WHITE)) ? i + 1 : 0)).filter(Boolean);
-  const at = v ? v.base + 0.5 : p, prevErr = errs.findLast((x) => x < at), nextErr = errs.find((x) => x > at);
   const jump = live ? browseTo : replayJump;
   return {
     live, ply: p, sans: main.moves.map((m) => localSan(m.san)), firstNo: +fen.split(' ')[5] || 1, wf,
     opening: openingOf(fen, v ? s.game.ucis() : ucis.slice(0, p)), // of the position on the board
     evals: a.evals, review: a.review, progress: a.evals.filter((x) => x != null).length / a.evals.length,
-    names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrow,
+    names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrows: [better, nextArrow].filter(Boolean), badge,
+    arrowStyle: settings.arrows, onArrowStyle: (kind) => {
+      const k = ARROW_STYLES.indexOf(settings.arrows[kind]);
+      settings.arrows = { ...settings.arrows, [kind]: ARROW_STYLES[(k + 1) % ARROW_STYLES.length] };
+      saveSettings(settings);
+      showAnaHud();
+    },
     tip: !live && !v && s.retry == null ? t('tryHint') : null,
     onJump: jump,
-    onPrevError: prevErr != null ? () => jump(prevErr) : null,
-    onNextError: nextErr != null ? () => jump(nextErr) : null,
+    // one move back or on; in a variation back through its own moves
+    onPrevMove: (v ? s.game.moves.length : p) > 0 ? () => (live ? browseTo(p - 1) : replayStep(-1)) : null,
+    onNextMove: !v && p < ucis.length ? () => (live ? browseTo(p + 1) : replayStep(1)) : null,
     onRetry: !live && ERRORS.includes(coach.kind) ? retry : null,
     onSolution: s.training ? (!s.training.solved && !s.training.peeked ? showSolution : null) : coach.kind === 'retry' ? () => replayJump(p + 1) : null,
     onBackToGame: v && !s.training ? () => replayJump(v.base) : null,
@@ -999,38 +1077,31 @@ function showReplayHud() {
   stage.setInset(panelInset());
 }
 
-async function replayStep(d) {
-  if (!S || S.mode !== 'replay' || S.busy) return;
-  const s = S, g = s.game;
+// One move on or back, from where the board is heading (a variation steps back through its own moves).
+function replayStep(d) {
+  if (!S || S.mode !== 'replay' || (S.busy && !walking)) return;
+  const s = S, line = walking ? walking.goal : s.game.ucis(), n = line.length;
   s.anaTab = 'moves';
-  if (d > 0 && !s.vari && g.moves.length < s.full.moves.length) {
-    s.busy = true;
-    s.retry = null;
-    stage.setArrow(null);
-    const rec = g.play(s.full.moves[g.moves.length].uci);
-    stage.setMarks(lastMarks(rec));
-    await stage.animateMove(rec, { fast: true });
-    if (S !== s) return;
-    if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
-    s.busy = false;
-  } else if (d < 0 && g.moves.length) {
-    g.undo();
-    if (s.vari && g.moves.length <= s.vari.base) s.vari = null;
-    if (!s.vari && s.retry !== g.moves.length) s.retry = null;
-    stage.setPosition(g.pos.board, capturedOf(g));
-  } else return;
-  drawSheet();
-  showReplayHud();
-  refresh();
+  if (d > 0 && !s.vari && n < s.full.moves.length) { s.retry = null; return replayWalk(s.entry.moves.slice(0, n + 1)); }
+  if (d < 0 && n) {
+    if (s.vari && n - 1 <= s.vari.base) s.vari = null;
+    if (!s.vari && s.retry !== n - 1) s.retry = null;
+    return replayWalk(line.slice(0, -1));
+  }
 }
 
 function replayJump(n) {
-  if (!S || S.mode !== 'replay' || S.busy) return;
+  if (!S || S.mode !== 'replay' || (S.busy && !walking)) return;
   S.anaTab = 'moves';
   S.vari = null;
   S.retry = null;
-  S.game = new Game(S.entry.startFen, S.entry.moves.slice(0, n));
-  stage.setPosition(S.game.pos.board, capturedOf(S.game));
+  return replayWalk(S.entry.moves.slice(0, n));
+}
+
+async function replayWalk(goal) {
+  const s = S;
+  await walk(s.game, goal);
+  if (S !== s || walking) return;
   drawSheet();
   showReplayHud();
   refresh();
@@ -1047,7 +1118,7 @@ async function explore(uci) {
   s.busy = true;
   const rec = s.game.play(uci);
   stage.setMarks(lastMarks(rec));
-  stage.setArrow(null);
+  clearNotes();
   await stage.animateMove(rec, { fast: true });
   if (S !== s) return;
   if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
@@ -1210,7 +1281,7 @@ function arrangeTable(back) {
   stage.orbiting = false;
   stage.controls.enabled = false;
   stage.setInset(0);
-  stage.setArrow(null);
+  clearNotes();
   clock3d.visible = true;
   sheet.visible = true;
   applyLayout();
@@ -1296,7 +1367,7 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
-  if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(); return; }
+  if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(true); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { showBook(); return; }
@@ -1399,7 +1470,7 @@ window.addEventListener('keydown', (e) => {
   if (ui.keys?.(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
-    if (S?.past && !ui.panelOpen) return backToGame();
+    if (S?.past && !ui.panelOpen) return backToGame(true);
     if (S?.vari) return S.training ? retry() : replayJump(S.vari.base);
     if (S?.training) return endTraining();
     if (S?.retry != null) { S.retry = null; showReplayHud(); refresh(); return; }
@@ -1416,7 +1487,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') browse(-1);
     if (e.key === 'ArrowRight') browse(1);
     if (e.key === 'Home') browse(-Infinity);
-    if (e.key === 'End') backToGame();
+    if (e.key === 'End') backToGame(true);
     if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleLiveAnalysis();
   }
   if (S && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo();

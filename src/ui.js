@@ -63,6 +63,32 @@ const badge = (k, small) => {
   if (g.startsWith('<svg')) el.innerHTML = g; else el.textContent = g;
   return el;
 };
+// How the analysis draws its arrows on the board, and a small picture of each for the panel and the settings.
+export const ARROW_STYLES = ['solid', 'dashed', 'dotted', 'pulse', 'off'];
+const arrowIcon = (style) => `<svg viewBox="0 0 26 10" class="arr arr-${style}"><path d="M1.5 5h15" stroke="currentColor" stroke-width="2.2" ${
+  { dashed: 'stroke-dasharray="4 2.6"', dotted: 'stroke-dasharray="0.1 3.5" stroke-linecap="round" stroke-width="2.6"' }[style] ?? ''}/><path d="M16 1.2L24.5 5 16 8.8z" fill="currentColor"/>${
+  style === 'off' ? '<path d="M5 9.5L21 .5" stroke="currentColor" stroke-width="1.2"/>' : ''}</svg>`;
+// The same badge as a picture for the 3D board, with a light rim so it stands out on dark and light squares.
+export function badgeCanvas(k) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), S = 128, g = MARK[k];
+  c.width = c.height = S;
+  x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim() || '#5f5a52';
+  x.shadowColor = 'rgba(0, 0, 0, 0.5)'; x.shadowBlur = 10; x.shadowOffsetY = 3;
+  x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 12, 0, Math.PI * 2); x.fill();
+  x.shadowColor = 'transparent';
+  x.strokeStyle = 'rgba(255, 253, 247, 0.92)'; x.lineWidth = 5; x.stroke();
+  x.fillStyle = x.strokeStyle = '#0b0b0c';
+  if (g.startsWith('<svg')) {
+    x.translate(S / 2 - 28, S / 2 - 28); x.scale(3.5, 3.5); // the 16-unit glyph
+    const p = new Path2D(/ d="([^"]+)"/.exec(g)[1]);
+    if (g.includes('stroke=')) { x.lineWidth = 2.3; x.lineCap = x.lineJoin = 'round'; x.stroke(p); } else x.fill(p);
+  } else {
+    x.font = `700 ${g.length > 1 ? 50 : 60}px Jost, sans-serif`; x.letterSpacing = '-3px';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(g, S / 2, S / 2 + 3);
+  }
+  return c;
+}
 
 // A time control is 'none' or 'minutes+increment' (seconds per move), e.g. '3+2'.
 export const parseTc = (s) => { const m = /^(\d+)\+(\d+)$/.exec(s || ''); return m ? [+m[1], +m[2]] : null; };
@@ -291,6 +317,9 @@ export class UI {
         row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, set('fullscreen'))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
+        ...['better', 'next'].map((kind) => row(t(kind === 'better' ? 'arrowBetter' : 'arrowNext'), choice(ARROW_STYLES.map((v) => [v, v === 'off' ? t('arr_off') : '']),
+          settings.arrows[kind], (v) => onChange('arrows', { ...settings.arrows, [kind]: v }),
+          { cls: 'arrows ' + kind, deco: (v) => v !== 'off' && h('i', { html: arrowIcon(v) }), label: (v) => t('arr_' + v) }))),
       ],
       table: () => [
         row(t('pieceStyle'), choice(opts(PIECE_STYLES, 'st_'), settings.style, set('style'))),
@@ -1060,6 +1089,19 @@ export class UI {
     const tabs = a.onTab && h('div', { class: 'tablist ana-tabs', role: 'tablist' }, [['report', t('reportTab')], ['moves', t('movesTab')]].map(([k, label]) =>
       h('button', { class: 'tab' + (a.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(a.tab === k), onclick: () => a.onTab(k) }, label)));
     if (a.tab === 'report' && !a.training) {
+      // the report comes in one piece once every move is scored; until then a ring shows how far the engine is
+      // (a redraw during the fade-in carries on where it was)
+      if (this.repBusy && !busy) this.repDoneAt = performance.now();
+      this.repBusy = busy;
+      const since = performance.now() - (this.repDoneAt ?? -1e9), fresh = since < 500;
+      if (busy) {
+        const C = 2 * Math.PI * 42, pct = Math.min(99, Math.round(a.progress * 100));
+        return h('aside', { class: 'analysis report' }, head, tabs, h('div', { class: 'rep-wait', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+          h('div', { class: 'rep-ring', html: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="val" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - a.progress)).toFixed(1)}"/></svg>` },
+            h('b', {}, pct + ' %')),
+          h('p', {}, t('reportWait')),
+          h('button', { class: 'link rep-go', onclick: () => a.onTab('moves') }, t('viewMoves') + ' ›')));
+      }
       const num = (v) => (v == null ? '·' : v.toLocaleString(getLang(), { minimumFractionDigits: 1 }));
       const players = h('div', { class: 'rep-players' }, a.names.map((name, i) => h('div', { class: 'rep-player' },
         h('div', { class: 'rep-name' }, h('i', { class: 'turn-dot ' + (i ? 'b' : 'w') }), name),
@@ -1069,7 +1111,7 @@ export class UI {
       const cell = (k) => h('td', {}, k ? badge(k, true) : h('span', { class: 'rep-none' }, '·'));
       const parts = [['partOpening', 0], ['partMiddlegame', 1], ['partEndgame', 2]];
       return h('aside', { class: 'analysis report' + (a.live ? ' live' : '') }, head, tabs,
-        h('div', { class: 'rep-body' },
+        h('div', { class: 'rep-body' + (fresh ? ' fresh' : ''), style: fresh ? `animation-delay:-${Math.round(since)}ms` : '' },
           players, graph,
           h('table', { class: 'rep-table' },
             ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'].map((k) => h('tr', { class: rv && !rv.counts[0][k] && !rv.counts[1][k] ? 'zero' : '' },
@@ -1099,6 +1141,9 @@ export class UI {
       c.shown && h('span', { class: 'coach-verdict' }, t('solutionIs') + ' '),
       h('b', {}, c.move), ' · ', c.kind === 'pending' ? t('coachPending') : classLabel(c.kind)];
     const pct = (v) => Math.round(c.white ? winPercent(v) : 100 - winPercent(v)) + ' %';
+    // the arrow's own picture explains its colour; a click shows it another way or hides it
+    const arrowKey = (kind) => { const st = a.arrowStyle?.[kind] ?? 'solid', label = `${t('arrowCycle')} (${t('arr_' + st)})`;
+      return h('button', { class: 'swatch ' + kind, onclick: a.onArrowStyle && (() => a.onArrowStyle(kind)), title: label, 'aria-label': label, html: arrowIcon(st) }); };
     const act = (label, fn) => fn && h('button', { class: 'link', onclick: fn }, label);
     const coach = h('div', { class: 'coach k-' + c.kind },
       badge(c.kind),
@@ -1107,7 +1152,7 @@ export class UI {
         (c.kind === 'retry' || judged) && h('p', {}, t(c.kind === 'retry' ? 'retryHint' : 'why_' + c.kind)),
         c.change && h('p', { class: 'coach-change' }, t('chances', { side: side(c.white), a: pct(c.change[0]), b: pct(c.change[1]) }),
           h('span', { class: 'num' }, ` (${formatEval(c.change[0])} → ${formatEval(c.change[1])})`)),
-        c.better && h('p', { class: 'ana-line better' }, h('i', { class: 'swatch' }), bold(t('betterWas', { move: c.better }), c.better)),
+        c.better && h('p', { class: 'ana-line better' }, arrowKey('better'), bold(t('betterWas', { move: c.better }), c.better)),
         c.line && h('p', { class: 'coach-line' }, t('variation') + ': ', h('span', {}, c.line)),
         h('div', { class: 'coach-actions' }, act(t('retry'), a.onRetry), act(t('solution'), a.onSolution), act(t('backToGameLine'), a.onBackToGame), act(t('showBest'), a.onShowBest))));
     const score = [h('div', { class: 'ana-score' },
@@ -1126,13 +1171,13 @@ export class UI {
         tr.solved && h('div', { class: 'train-next' }, h('span', { class: 'train-solved' }, '✓ ' + t('solved')),
           h('button', { class: 'primary', onclick: tr.onNext ?? tr.onEnd }, tr.onNext ? t('nextPuzzle') : t('trainingDone'))));
     }
-    const nav = (a.onPrevError || a.onNextError) && h('span', { class: 'ana-nav' },
-      h('button', { class: 'hud-btn', onclick: a.onPrevError, disabled: !a.onPrevError, html: ICON.left, 'aria-label': t('prevError'), title: t('prevError') }),
-      h('button', { class: 'hud-btn', onclick: a.onNextError, disabled: !a.onNextError, html: ICON.right, 'aria-label': t('nextError'), title: t('nextError') }));
+    const nav = h('span', { class: 'ana-nav' },
+      h('button', { class: 'hud-btn', onclick: a.onPrevMove, disabled: !a.onPrevMove, html: ICON.left, 'aria-label': t('prevMove'), title: t('prevMove') }),
+      h('button', { class: 'hud-btn', onclick: a.onNextMove, disabled: !a.onNextMove, html: ICON.right, 'aria-label': t('nextMove'), title: t('nextMove') }));
     return h('aside', { class: 'analysis' + (a.live ? ' live' : '') }, head, tabs,
       a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.eco), a.opening.name),
       score, coach,
-      a.next && !c.better && h('p', { class: 'ana-line next' }, h('i', { class: 'swatch' }), bold(t('suggestion', { move: a.next.move }), a.next.move)),
+      a.next && h('p', { class: 'ana-line next' }, arrowKey('next'), bold(t('suggestion', { move: a.next.move }), a.next.move)),
       a.tip && h('p', { class: 'ana-tip' }, a.tip),
       graph,
       h('div', { class: 'ana-moves-head' }, h('span', { class: 'overline' }, t('movesTab')), nav),

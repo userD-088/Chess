@@ -418,8 +418,9 @@ export class Stage {
     });
   }
 
-  // Animate a move record from Game.play(). Resolves when the moving piece lands.
-  async animateMove(rec, { fast = false } = {}) {
+  // Animate a move record from Game.play(). Resolves when the moving piece lands. speed < 1: a quicker move, one of
+  // several played through at once; it waits for a captured piece too.
+  async animateMove(rec, { fast = false, speed = 1 } = {}) {
     const g = this.pieces.get(rec.from), rg = rec.rook && this.pieces.get(rec.rook[0]);
     if (!g) return;
     // take both castling pieces off their squares before setting them down: in Chess960 they may swap
@@ -432,7 +433,7 @@ export class Stage {
     const to = sqToWorld(rec.to);
     const dist = g.position.distanceTo(to);
     const knight = (g.userData.piece & 7) === KNIGHT;
-    const dur = (fast ? 0.55 : 1) * Math.min(520, 260 + dist * 45);
+    const dur = (fast ? 0.55 : 1) * speed * Math.min(520, 260 + dist * 45);
     const jobs = [this.hop(g, to, dur, knight ? 0.75 : 0.12 + dist * 0.03)];
     if (rg) {
       this.pieces.set(rec.rook[1], rg);
@@ -443,10 +444,44 @@ export class Stage {
       const slot = this.captureSlot(victim.userData.piece);
       this.captured.push(victim);
       // the victim leaves just before the attacker lands
-      setTimeout(() => this.hop(victim, slot, fast ? 380 : 620, 1.1), dur * 0.55);
+      const off = new Promise((r) => setTimeout(r, dur * 0.55)).then(() => this.hop(victim, slot, (fast ? 380 : 620) * speed, 1.1));
+      if (speed < 1) jobs.push(off);
     }
     await Promise.all(jobs);
     if (rec.promo) await this.promote(g, (g.userData.piece & BLACK) | rec.promo);
+  }
+
+  // A move taken back: the piece goes home, a castling rook too, a captured piece comes back from beside the board and
+  // a promoted piece turns into its pawn again.
+  async unmove(rec, { speed = 1 } = {}) {
+    const g = this.pieces.get(rec.to), rg = rec.rook && this.pieces.get(rec.rook[1]);
+    if (!g) return;
+    this.pieces.delete(rec.to);
+    if (rg) this.pieces.delete(rec.rook[1]);
+    this.pieces.set(rec.from, g);
+    g.userData.sq = rec.from;
+    if (rg) { this.pieces.set(rec.rook[0], rg); rg.userData.sq = rec.rook[0]; }
+    if (rec.promo) { g.userData.piece = rec.piece; this.dressPiece(g); }
+    const home = sqToWorld(rec.from), dist = g.position.distanceTo(home);
+    const dur = 0.55 * speed * Math.min(520, 260 + dist * 45);
+    const jobs = [this.hop(g, home, dur, (rec.piece & 7) === KNIGHT ? 0.75 : 0.12 + dist * 0.03)];
+    if (rg) jobs.push(this.hop(rg, sqToWorld(rec.rook[0]), dur, 0.7));
+    const i = rec.captured ? this.captured.findLastIndex((x) => x.userData.piece === rec.captured) : -1;
+    if (i >= 0) {
+      const [v] = this.captured.splice(i, 1);
+      this.pieces.set(rec.capSq, v);
+      v.userData.sq = rec.capSq;
+      jobs.push(this.hop(v, sqToWorld(rec.capSq), dur * 1.2, 1.1));
+    }
+    await Promise.all(jobs);
+  }
+
+  // After moves played through one by one: puts the pieces right if anything went astray.
+  syncTo(board, capturedList) {
+    const off = this.captured.length !== capturedList.length || [...this.pieces].some(([sq, g]) => board[sq] !== g.userData.piece);
+    let n = 0;
+    for (let sq = 0; sq < 128; sq++) { if (sq & 0x88) { sq += 7; continue; } if (board[sq]) n++; }
+    if (off || n !== this.pieces.size) this.setPosition(board, capturedList);
   }
 
   async promote(g, piece) {
@@ -637,21 +672,50 @@ export class Stage {
     });
   }
 
-  // A move as a flat arrow on the board, { from, to, color } (the analysis's better or next move); null removes it.
-  setArrow(a) {
-    if (this.arrow) { this.scene.remove(this.arrow); this.arrow.geometry.dispose(); this.arrow = null; }
-    if (a) {
-      const p = sqToWorld(a.from), q = sqToWorld(a.to), dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz);
-      const s = new THREE.Shape(), w = 0.08, hw = 0.24, hl = 0.42, l0 = 0.22;
-      s.moveTo(l0, -w); s.lineTo(len - hl, -w); s.lineTo(len - hl, -hw); s.lineTo(len - 0.1, 0);
-      s.lineTo(len - hl, hw); s.lineTo(len - hl, w); s.lineTo(l0, w); s.closePath();
-      this.arrowMat ??= new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
-      this.arrowMat.color.setHex(a.color ?? 0x3d9bff);
-      this.arrow = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2), this.arrowMat);
-      this.arrow.position.set(p.x, 0.02, p.z);
-      this.arrow.rotation.y = -Math.atan2(dz, dx);
-      this.arrow.renderOrder = 3;
-      this.scene.add(this.arrow);
+  // Moves as flat arrows on the board: [{ from, to, color, style: 'solid'|'dashed'|'dotted'|'pulse' }] (the analysis's
+  // better and next move); none removes them.
+  setArrows(list = []) {
+    const key = JSON.stringify(list);
+    if (key === this.arrowKey) return; // refresh() asks on every hover
+    this.arrowKey = key;
+    for (const m of this.arrows ?? []) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); m.children[0].material.dispose(); }
+    const V = (x, y) => new THREE.Vector2(x, y), w = 0.095, hw = 0.27, hl = 0.44, l0 = 0.12;
+    const bar = (a, b) => new THREE.Shape([V(a, -w), V(b, -w), V(b, w), V(a, w)]);
+    this.arrows = list.map((a, i) => {
+      const p = sqToWorld(a.from), q = sqToWorld(a.to), dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz), end = len - hl;
+      const shapes = [new THREE.Shape([V(end, -hw), V(len - 0.1, 0), V(end, hw)])];
+      if (a.style === 'dashed') for (let x = l0; x < end - 0.06; x += 0.32) shapes.push(bar(x, Math.min(x + 0.19, end)));
+      else if (a.style === 'dotted') for (let x = l0 + 0.07; x < end - 0.05; x += 0.2) shapes.push(new THREE.Shape().absarc(x, 0, 0.068, 0, Math.PI * 2));
+      else shapes.push(bar(l0, end));
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.82, depthWrite: false, toneMapped: false }));
+      // a faint copy drawn through the pieces: a short arrow mostly hides under its own piece otherwise
+      const ghost = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.26, depthTest: false, depthWrite: false, toneMapped: false }));
+      ghost.renderOrder = 4;
+      m.add(ghost);
+      m.position.set(p.x, 0.02 + i * 0.002, p.z);
+      m.rotation.y = -Math.atan2(dz, dx);
+      m.renderOrder = 3;
+      m.userData.pulse = a.style === 'pulse';
+      this.scene.add(m);
+      return m;
+    });
+    this.invalidate();
+  }
+
+  // The class of the move just played as a round badge at the top of its piece, { sq, canvas } (the UI draws it); null
+  // removes it. It stays visible through the pieces, the way a sticker on the screen would.
+  setBadge(b) {
+    if (this.badge) { this.scene.remove(this.badge); this.badge.material.map.dispose(); this.badge.material.dispose(); this.badge = null; }
+    if (b) {
+      const tex = new THREE.CanvasTexture(b.canvas), g = this.pieces.get(b.sq);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const s = this.badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false }));
+      sqToWorld(b.sq, s.position).y = g ? new THREE.Box3().setFromObject(g).max.y : 0.4;
+      s.center.set(-0.05, -0.05); // up and to the right of that point on screen, whichever way the board is seen
+      s.scale.set(0.52, 0.52, 1);
+      s.renderOrder = 5;
+      this.scene.add(s);
     }
     this.invalidate();
   }
@@ -742,6 +806,12 @@ export class Stage {
       this.dirty = true;
     }
     for (const fn of this.listeners) fn(now, dt);
+    for (const m of this.arrows ?? []) {
+      if (!m.userData.pulse) continue;
+      m.material.opacity = 0.5 + 0.38 * Math.sin(now / 260);
+      m.children[0].material.opacity = m.material.opacity * 0.32;
+      this.dirty = true;
+    }
     if (this.promo) {
       const k = (now - this.promo.t0) / 1000;
       this.promo.group.children.forEach((m, i) => {
