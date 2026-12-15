@@ -1202,11 +1202,12 @@ function checkPuzzle(s) {
 }
 
 // The engine's move at the puzzle, played as a try that no longer counts.
-function showSolution() {
+async function showSolution() {
   const s = S, p = s.training.list[s.training.i], best = s.ana.best[p.ply];
   if (!best || s.busy) return;
   s.training.peeked = true;
-  replayJump(p.ply);
+  await replayJump(p.ply); // the walk back has to end before the solution is played
+  if (S !== s || s.game.moves.length !== p.ply) return; // the player went elsewhere meanwhile
   s.retry = p.ply;
   explore(best);
 }

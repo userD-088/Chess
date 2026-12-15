@@ -242,7 +242,10 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(opening.counts[0].book, 2);
   assert.equal(review(evals(600), best('d2d4'), [...line, 'd2d4'], START_FEN, 5).report[0].parts[0], 'book', "white's opening all theory");
   assert.ok(eloFor(50) < eloFor(80) && eloFor(80) < eloFor(95) && eloFor(0) >= 100 && eloFor(100) <= 3000, 'strength rises with accuracy');
-  console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map(eloFor) }));
+  // the levels' own accuracy in games against each other gives back their strength
+  assert.deepEqual([60, 72, 83, 93.5, 99].map((a) => eloFor(a)), [400, 600, 1000, 1400, 1800], 'calibrated on the levels');
+  assert.equal(eloFor(90, 9), null, 'too short a game for a guess');
+  console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map((a) => eloFor(a)) }));
 }
 // opening names: the deepest named position wins, transpositions count, other starts get none
 {

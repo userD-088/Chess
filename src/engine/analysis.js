@@ -163,12 +163,14 @@ export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0) {
   return { classes, judgements, best, counts, report, acc: accuracy(evals.slice(0, classes.length + 1), wf, best) };
 }
 
-// A rough playing strength from a game's accuracy.
-// shortcut: one fitted curve, blind to the opponent and the length of the game; fair over several games at best.
-// Upgrade: rate the moves' losses against the opponent's known strength.
-const ELO_AT = [[0, 100], [40, 400], [55, 700], [65, 1000], [72, 1250], [78, 1500], [84, 1800], [89, 2100], [93, 2400], [97, 2750], [100, 3000]];
-export function eloFor(acc) {
-  if (acc == null) return null;
+// A rough playing strength from a game's accuracy, on the scale of the computer's levels: fitted to 68 games of the
+// levels against their neighbours, reviewed as here (400 played at about 60 %, 600 at 72, 1000 at 83, 1400 at 94,
+// 1800 at 99), so whoever plays as accurately as a level is put at its strength. None for fewer than ten moves.
+// shortcut: one curve, blind to the opponent and the length of the game; fair over several games at best. Upgrade:
+// rate the moves' losses against the opponent's known strength.
+const ELO_AT = [[0, 100], [45, 200], [60, 400], [72, 600], [77, 800], [83, 1000], [88, 1200], [93.5, 1400], [97, 1600], [99, 1800], [99.7, 2000], [100, 2200]];
+export function eloFor(acc, moves = Infinity) {
+  if (acc == null || moves < 10) return null;
   const k = ELO_AT.findIndex(([a]) => a >= acc), [a1, e1] = ELO_AT[Math.max(1, k)], [a0, e0] = ELO_AT[Math.max(1, k) - 1];
   return Math.round((e0 + ((e1 - e0) * (Math.min(100, acc) - a0)) / (a1 - a0)) / 50) * 50;
 }
