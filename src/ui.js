@@ -8,6 +8,7 @@ import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { winPercent, formatEval, evalWords, eloFor, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO } from './engine/search.js';
 import { trailing } from './stats.js';
+import { diagram, defs } from './book/markup.js';
 
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -53,6 +54,9 @@ const MARK = {
 };
 const CLASS_LABEL = { best: 'bestMove', good: 'coachGood', book: 'bookMove' };
 const classLabel = (k) => t(CLASS_LABEL[k] || k);
+// the worksheet's own marks: a printed star for the difficulty, and the trainer's pencil tick on a solved puzzle
+const STAR = '<svg viewBox="0 0 10 10"><path d="M5 .7l1.25 2.75 3 .33-2.24 2.03.62 2.96L5 7.27 2.37 8.77l.62-2.96L.75 3.78l3-.33z"/></svg>';
+const TICK = '<svg viewBox="0 0 44 34"><path d="M3.5 18.5c3.2 1.4 6.6 5.4 9.6 11.6 2.4-6.3 9-17 27.2-26.4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const NOTABLE = ['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']; // marked in the move list and graph
 const badge = (k, small) => {
   const g = MARK[k] ?? '', el = h('span', { class: 'badge k-' + k + (small ? ' sm' : ''), 'aria-hidden': 'true' });
@@ -682,23 +686,63 @@ export class UI {
     });
   }
 
-  // ---------- training ----------
-  // o: { total, open, unanalysed, progress: [done, total] while games are being analysed, onStart, onRepeat, onAnalyse, onStop, onBack }
+  // ---------- training: a worksheet ----------
+  // The puzzles from the player's own games, six to a sheet as diagrams on paper, the way a chess trainer hands them
+  // out; a click plays one on the board. o: { page, pages, items: [{ no, fen, white, stars, sign, solved, onOpen }],
+  // dates, total, solved, unanalysed, progress: [done, total] while games are analysed, onPage(i), onNext, onAnalyse,
+  // onStop, onBack }
   showTraining(o) {
+    if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
+    const turn = (d) => o.pages > 1 && o.onPage((o.page + d + o.pages) % o.pages);
     this.panel(() => {
-      const n = counter();
-      return h('div', { class: 'page' },
-        h('div', { class: 'overline' }, 'Marble Chess'),
-        h('h1', { class: 'title' }, t('training')),
-        h('p', { class: 'message' }, t('trainingIntro')),
-        h('p', { class: 'message train-count' }, o.total ? t('trainingCount', { n: o.open, m: o.total }) : t('trainingNone')),
-        h('nav', { class: 'items' },
-          o.open > 0 && item(n(), t('trainingStart'), o.onStart),
-          o.total > 0 && item(n(), o.open ? t('trainingAll') : t('trainingRepeat'), o.onRepeat),
-          o.progress ? item(n(), t('st_stop'), o.onStop, t('st_analysing', { n: o.progress[0], m: o.progress[1] }))
-            : o.unanalysed > 0 && item(n(), t('trainingAnalyse'), o.onAnalyse, t('trainingUnanalysed', { n: o.unanalysed }))),
-        h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
-    }, 'veil', escTo(o.onBack));
+      const star = (on) => h('i', { class: 'ws-star' + (on ? ' on' : ''), html: STAR });
+      const sign = (x) => (x === '∓' ? h('span', { class: 'flip' }, '±') : x); // the fonts have ± but not ∓: ± upside down
+      const done = o.items.filter((it) => it.solved).length;
+      const cell = (it) => h('button', {
+        class: 'ws-item' + (it.solved ? ' solved' : ''), onclick: it.onOpen,
+        'aria-label': [t('puzzleN', { n: it.no }), !it.white && t('wsBlack'), it.solved && t('solved')].filter(Boolean).join(', '),
+      },
+        h('div', { class: 'ws-board', html: diagram({ pos: it.fen }) }),
+        h('div', { class: 'ws-cap' },
+          h('b', { class: 'ws-no' }, it.no), !it.white && h('i', { class: 'ws-turn', title: t('wsBlack') }),
+          h('span', { class: 'ws-stars', title: t('wsStars') }, [1, 2, 3].map((k) => star(k <= it.stars))),
+          h('span', { class: 'ws-sign' }, sign(it.sign))),
+        it.solved && h('i', { class: 'ws-tick', html: TICK }));
+      const paper = h('div', { class: 'ws-paper' },
+        h('header', { class: 'ws-head' },
+          h('div', { class: 'ws-kicker' }, 'Marble Chess · ' + t('training')),
+          h('h2', {}, t('sheetN', { n: o.page + 1 })),
+          o.dates && h('p', { class: 'ws-sub' }, t('sheetFrom', { d: o.dates })),
+          done > 0 && h('span', { class: 'ws-score', 'aria-label': t('trainingCount', { n: done, m: o.items.length }) }, `${done}/${o.items.length}`)),
+        // an empty sheet: the frames still blank, and a note stuck on it saying where the puzzles come from
+        o.items.length ? h('div', { class: 'ws-grid' }, o.items.map(cell))
+          : h('div', { class: 'ws-grid blank' }, Array.from({ length: 6 }, () => h('i', { class: 'ws-slot' })), h('p', { class: 'ws-postit' }, t('trainingNone'))),
+        h('footer', { class: 'ws-foot' },
+          h('span', {}, h('i', { class: 'ws-turn' }), t('wsBlack')),
+          h('span', {}, star(true), t('wsStars')),
+          h('span', {}, h('b', {}, '+− ± = ', sign('∓'), ' −+'), t('wsSigns')),
+          h('span', { class: 'ws-pg' }, o.page + 1)));
+      const arrow = (icon, d, label) => h('button', { class: 'hud-btn', onclick: () => turn(d), html: icon, 'aria-label': label, title: label });
+      return h('div', { class: 'ws' },
+        h('div', { class: 'ws-side' },
+          h('div', { class: 'overline' }, 'Marble Chess'),
+          h('h1', { class: 'title' }, t('training')),
+          h('p', { class: 'ed-hint' }, t('trainingIntro')),
+          o.total > 0 && h('p', { class: 'ws-count' }, t('trainingCount', { n: o.solved, m: o.total })),
+          o.pages > 1 && h('div', { class: 'ws-pager' }, arrow(ICON.left, -1, t('prevSheet')), h('span', {}, t('sheetOf', { n: o.page + 1, m: o.pages })), arrow(ICON.right, 1, t('nextSheet'))),
+          o.progress ? h('p', { class: 'ws-note' }, t('st_analysing', { n: o.progress[0], m: o.progress[1] }), h('button', { class: 'link', onclick: o.onStop }, t('st_stop')))
+            : o.unanalysed > 0 && h('p', { class: 'ws-note' }, t('wsUnanalysed', { n: o.unanalysed }), h('button', { class: 'link', onclick: o.onAnalyse }, t('trainingAnalyse'))),
+          h('div', { class: 'actions' },
+            o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('nextOpen')),
+            h('button', { class: 'link', onclick: o.onBack }, t('back')))),
+        paper);
+    }, 'desk', (e) => {
+      if (e.key === 'Escape') { o.onBack(); return true; }
+      const d = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 }[e.key];
+      if (!d || o.pages < 2) return false;
+      turn(d);
+      return true;
+    });
   }
 
   // ---------- statistics ----------
@@ -1076,7 +1120,7 @@ export class UI {
       return h('aside', { class: 'analysis training' },
         h('div', { class: 'ana-head' },
           h('div', { class: 'overline' }, t('training')),
-          h('button', { class: 'ana-close', onclick: tr.onEnd, html: ICON.close, 'aria-label': t('endTraining'), title: t('endTraining') })),
+          h('button', { class: 'ana-close', onclick: tr.onEnd, html: ICON.close, 'aria-label': t('toSheet'), title: t('toSheet') })),
         h('p', { class: 'train-info' }, tr.info, h('br'), t('playedInGame'), ' ', h('b', {}, tr.played)),
         score, coach,
         tr.solved && h('div', { class: 'train-next' }, h('span', { class: 'train-solved' }, '✓ ' + t('solved')),
@@ -1095,16 +1139,16 @@ export class UI {
       h('div', { class: 'ana-moves' }, rows));
   }
 
-  // training: { n, m, onPrev, onNext, onEnd }
+  // training: { n, m (of the sheet), no, sheet, onPrev, onNext, onEnd }
   trainingBar(r) {
     const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: !fn });
     return h('div', { class: 'replay' },
       h('div', { class: 'replay-progress' }, h('span', { style: `width:${(100 * r.n) / r.m}%` })),
       h('div', { class: 'replay-row' },
         b(ICON.prev, r.onPrev, t('prevPuzzle')),
-        h('span', { class: 'replay-pos' }, t('puzzleOf', { n: r.n, m: r.m })),
+        h('span', { class: 'replay-pos' }, t('puzzleOnSheet', { n: r.no, s: r.sheet })),
         b(ICON.next, r.onNext, t('nextPuzzle')),
-        h('button', { class: 'link replay-close', onclick: r.onEnd }, t('endTraining'))));
+        h('button', { class: 'link replay-close', onclick: r.onEnd }, t('toSheet'))));
   }
 
   // replay: { ply, total, playing, onFirst, onPrev, onNext, onLast, onToggle, onClose }

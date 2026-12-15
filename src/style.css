@@ -694,14 +694,66 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
   .st-cols { grid-template-columns: 1fr; }
 }
 
-/* ---------- training: the puzzle panel and its page ---------- */
+/* ---------- training: the puzzle panel and the worksheet ---------- */
 .train-info { margin: 0; font: 400 13px/1.7 var(--sans); color: var(--muted); }
 .train-info b { font-weight: 500; color: var(--soft); }
 .train-next { display: grid; gap: 12px; animation: rise 0.35s var(--ease); }
 .train-solved { font: 500 11px var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: #4cc46a; }
 .train-next .primary { width: 100%; padding: 13px 20px !important; }
-.page .message + .message { margin-top: 0; }
-.train-count { color: var(--ivory); }
+
+/* the worksheet: a printed sheet from a trainer's folder, punched for the binder, on the dark desk; its sizes follow
+   the sheet's height (cqh), so it reads the same on every screen */
+.ws { position: absolute; inset: 0; box-sizing: border-box; padding: 3vh 4vw; display: flex; align-items: center; justify-content: center;
+  gap: clamp(32px, 5vw, 96px); animation: rise 0.5s var(--ease); }
+.ws-side { width: 330px; flex: 0 1 330px; min-width: 250px; display: flex; flex-direction: column; }
+.ws-side .title { font-size: clamp(34px, 3.3vw, 48px); margin-bottom: 12px; }
+.ws-count { margin: 0 0 18px; font: 400 15px var(--sans); color: var(--ivory); }
+.ws-pager { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font: 500 11px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--soft); }
+.ws-pager span { min-width: 120px; text-align: center; }
+.ws-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font: 400 13px/1.55 var(--sans); color: var(--muted); }
+.ws-side .actions { margin-top: 22px; flex-direction: column; align-items: flex-start; gap: 16px; }
+.ws-paper { flex: none; height: min(94vh, 1120px); aspect-ratio: 210 / 297; box-sizing: border-box; container-type: size; position: relative;
+  display: flex; flex-direction: column; padding: 4cqh 5.6cqh 2.6cqh 8.6cqh; color: #2b2219; transform: rotate(0.5deg);
+  background:
+    radial-gradient(circle at 3.6cqh 22%, #0b0b0c 0 1.05cqh, rgba(0, 0, 0, 0.25) 1.15cqh, transparent 1.4cqh),
+    radial-gradient(circle at 3.6cqh 78%, #0b0b0c 0 1.05cqh, rgba(0, 0, 0, 0.25) 1.15cqh, transparent 1.4cqh),
+    linear-gradient(100deg, #f1e9d8, #f9f4e9 12%, #fbf8f0 55%, #f4ecdc);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.62), 0 3px 8px rgba(0, 0, 0, 0.4); }
+.ws-paper * { font-variant-numeric: lining-nums !important; } /* "1", not the old-style figure that reads like "I"; the font shorthand of each part would reset it */
+.ws-head { position: relative; padding-bottom: 1.4cqh; border-bottom: 0.12cqh solid #2b2219; margin-bottom: 1.8cqh; }
+.ws-kicker { font: 500 1.15cqh/1 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: #8a7a66; }
+.ws-head h2 { margin: 1.1cqh 0 0; font: 600 4.3cqh/1 var(--serif); letter-spacing: 0.005em; }
+.ws-sub { margin: 0.7cqh 0 0; font: italic 500 1.9cqh/1.2 var(--serif); color: #4d3f31; }
+.ws-score { position: absolute; right: 0.6cqh; top: 1.6cqh; font: 700 4.4cqh/1 var(--hand); color: #b03a2e; transform: rotate(-6deg); }
+.ws-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1cqh 3cqh; }
+.ws-item { position: relative; justify-self: center; height: 100%; max-width: 100%; aspect-ratio: 1 / 1.12; display: flex; flex-direction: column;
+  padding: 0 !important; color: inherit !important; background: none !important; border: 0 !important; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.ws-board { width: 100%; aspect-ratio: 1; transition: transform 0.2s var(--ease), filter 0.2s; }
+.ws-item:hover .ws-board, .ws-item:focus-visible .ws-board { transform: translateY(-0.4cqh); filter: drop-shadow(0 0.5cqh 0.6cqh rgba(43, 34, 25, 0.22)); }
+.ws-item:focus-visible { outline: 0.2cqh solid #8e2b21; outline-offset: 0.6cqh; }
+.ws-cap { flex: 1; display: flex; align-items: center; gap: 0.9cqh; padding: 0 1.6% 0 7%; font: 500 1.7cqh/1 var(--serif); }
+.ws-no { font: 600 2.1cqh/1 var(--serif); }
+.ws-turn { display: inline-block; width: 1.05cqh; height: 1.05cqh; border-radius: 50%; background: #2b2219; flex: none; }
+.ws-stars { display: flex; gap: 0.25cqh; margin-left: auto; }
+.ws-star { display: inline-flex; width: 1.4cqh; height: 1.4cqh; color: #2b2219; }
+.ws-star svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 0.7; stroke-linejoin: round; }
+.ws-star.on svg { fill: currentColor; }
+.ws-sign { min-width: 3.4cqh; text-align: right; font: 600 2cqh/1 var(--serif); }
+.flip { display: inline-block; transform: rotate(180deg); }
+.ws-tick { position: absolute; right: 2%; top: -1.2cqh; width: 5.6cqh; color: #b03a2e; transform: rotate(-4deg); pointer-events: none; }
+.ws-tick svg { display: block; width: 100%; }
+.ws-item.solved .ws-board { opacity: 0.8; }
+.ws-grid.blank { position: relative; }
+.ws-slot { justify-self: center; height: 89%; aspect-ratio: 1; box-sizing: border-box; border: 0.14cqh dashed rgba(43, 34, 25, 0.2); }
+.ws-postit { position: absolute; left: 50%; top: 44%; width: 52%; margin: 0; box-sizing: border-box; padding: 2.6cqh 2.8cqh 3cqh;
+  transform: translate(-50%, -50%) rotate(-2.5deg); background: linear-gradient(170deg, #fff6b8, #f8e889); color: #2f3b66;
+  font: 600 2.7cqh/1.3 var(--hand); box-shadow: 0 1.2cqh 1.8cqh -0.6cqh rgba(0, 0, 0, 0.35), 0 0.2cqh 0.4cqh rgba(0, 0, 0, 0.12); }
+.ws-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6cqh 2.6cqh; margin-top: 1.4cqh; padding-top: 1.1cqh; border-top: 0.1cqh solid rgba(43, 34, 25, 0.3);
+  font: 400 1.15cqh/1.2 var(--sans); color: #6b5b49; }
+.ws-foot span { display: inline-flex; align-items: center; gap: 0.7cqh; }
+.ws-foot b { font: 600 1.6cqh/1 var(--serif); color: #2b2219; letter-spacing: 0.05em; }
+.ws-foot .ws-star { width: 1.2cqh; height: 1.2cqh; }
+.ws-pg { margin-left: auto; font: 500 1.5cqh/1 var(--serif) !important; color: #2b2219; }
 
 /* ---------- the chess book ---------- */
 .book { position: absolute; inset: 0; z-index: 20; pointer-events: auto; opacity: 0; transition: opacity 0.3s ease;

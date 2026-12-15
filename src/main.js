@@ -1086,15 +1086,27 @@ function retry() {
 function closeReplay() { stopAutoplay(); goMainMenu(); }
 
 // ---------- training ----------
-// Positions from the player's own games where they went wrong, to find a better move: the review's retry, one game
-// after another. A first try the review calls best or good solves the puzzle (unless the solution was shown first).
+// Positions from the player's own games where they went wrong, to find a better move: the review's retry. They come
+// six to a worksheet; a puzzle opens with the others of its sheet to go on to. A first try the review calls best or
+// good solves the puzzle (unless the solution was shown first).
+const SHEET = 6;
+let sheetAt = null; // the sheet last looked at; at first the earliest with an open puzzle
 function showTraining(back) {
-  const all = puzzles(loadArchive()), solved = loadSolved(), open = all.filter((p) => !solved[p.key]);
+  const all = puzzles(loadArchive()), solved = loadSolved(), pages = Math.ceil(all.length / SHEET);
+  const open = (p) => !solved[p.key], sheetOf = (k) => all.slice(k * SHEET, k * SHEET + SHEET);
+  all.forEach((p, i) => { p.no = i + 1; });
+  if (sheetAt == null || sheetAt >= pages) sheetAt = Math.max(0, Math.floor(all.findIndex(open) / SHEET));
+  const sheet = sheetOf(sheetAt), days = sheet.map((p) => p.created);
+  const next = [...all.slice(sheetAt * SHEET), ...all.slice(0, sheetAt * SHEET)].find(open); // from this sheet on
   const stop = () => { batch?.cancel(); batch = null; };
-  const start = (list) => { stop(); openPuzzle(list, 0); };
+  const play = (k, i) => { stop(); sheetAt = k; openPuzzle(sheetOf(k), i); };
   ui.showTraining({
-    total: all.length, open: open.length, unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
-    onStart: () => start(open), onRepeat: () => start(all),
+    page: sheetAt, pages, total: all.length, solved: all.filter((p) => !open(p)).length,
+    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), onOpen: () => play(sheetAt, i) })),
+    dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)) : null,
+    unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
+    onPage: (k) => { sheetAt = k; showTraining(back); },
+    onNext: next ? () => play(Math.floor((next.no - 1) / SHEET), (next.no - 1) % SHEET) : null,
     onAnalyse: () => { batch = analyseMissing((finished) => { if (finished) batch = null; showTraining(back); }, TRAIN_MODES); if (!batch.total) batch = null; showTraining(back); },
     onStop: () => { stop(); showTraining(back); },
     onBack: () => { stop(); back(); },
@@ -1131,7 +1143,7 @@ function showSolution() {
 function trainingView(s) {
   const tr = s.training, p = tr.list[tr.i], e = s.entry;
   return {
-    n: tr.i + 1, m: tr.list.length, solved: tr.solved,
+    n: tr.i + 1, m: tr.list.length, no: p.no, sheet: Math.ceil(p.no / SHEET), solved: tr.solved,
     info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
     played: `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`,
     onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,

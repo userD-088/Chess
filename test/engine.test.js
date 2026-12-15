@@ -7,7 +7,7 @@ import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, ma
 import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, trailing } from '../src/stats.js';
-import { puzzles } from '../src/training.js';
+import { puzzles, difficulty, resultSign } from '../src/training.js';
 import { parse, diagram } from '../src/book/markup.js';
 import { sanMove } from '../src/pgn.js';
 import bookDe from '../src/book/de.js';
@@ -336,7 +336,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   console.log('stats ok');
 }
 
-// Training puzzles: the player's own mistakes and blunders only (both sides with two players), newest game first
+// Training puzzles: the player's own mistakes and blunders only (both sides with two players), oldest game first
 {
   const moves = ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6', 'h5f7'];
   // by these scores white's Bc4 (ply 4) and black's Nf6 (ply 5, allowing mate) are blunders, the rest is fine
@@ -344,11 +344,19 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const e = (id, mode, human, ev, created) => ({ id, mode, human, startFen: START_FEN, moves, result: '1-0', created, analysis: { v: 2, evals: ev, best, acc: [50, 50] } });
   const list = puzzles([e('a', 'ai', 8, evals, 1), e('b', 'pvp', null, evals, 2), e('c', 'ai', 0, evals, 3), { ...e('d', 'ai', 0, evals, 4), trashed: 5 }, { ...e('f', 'ai', 0, evals, 6), analysis: undefined }]);
   assert.deepEqual(list.map((p) => [p.id, p.ply, p.white, p.kind]), [
-    ['c', 4, true, 'blunder'],   // the player had white: their own move only
-    ['b', 4, true, 'blunder'], ['b', 5, false, 'blunder'], // two players: both sides
     ['a', 5, false, 'blunder'],  // the player had black
+    ['b', 4, true, 'blunder'], ['b', 5, false, 'blunder'], // two players: both sides
+    ['c', 4, true, 'blunder'],   // the player had white: their own move only
   ]);
-  assert.equal(list[0].key, 'c:4');
+  assert.equal(list[0].key, 'a:5');
+  // the position before the wrong move, the evaluation with the best one as a sign, and how hard that move is to find
+  assert.equal(list[0].fen, new Game(START_FEN, moves.slice(0, 5)).pos.fen());
+  assert.deepEqual(list.map((p) => p.sign), ['−+', '=', '−+', '=']);
+  assert.deepEqual(list.map((p) => p.stars), [3, 2, 3, 2]); // ...Qe7 quietly keeps black's win; Qf3 just defends
+  assert.equal(difficulty(new Position('4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1'), 'd1d5', 900), 1); // takes what hangs
+  assert.equal(difficulty(new Position('4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1'), 'd1d5', 0), 3); // gives the queen
+  assert.equal(difficulty(new Position(START_FEN), 'e2e4', 20), 2);
+  assert.deepEqual([400, 150, 0, -150, -400].map(resultSign), ['+−', '±', '=', '∓', '−+']);
   const best2 = best.map((u, i) => (i === 4 ? moves[4] : u));
   assert.deepEqual(puzzles([{ ...e('g', 'pvp', null, evals, 1), analysis: { evals, best: best2, acc: [50, 50] } }]).map((p) => p.ply), [5]); // the engine's own move is never an error
   console.log('training ok');
