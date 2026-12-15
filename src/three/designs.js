@@ -192,12 +192,15 @@ export function pieceMaterial(set, white, tex, q, img, style = 'classic') {
       return grained(make({ map, roughness: white ? 0.42 : 0.34 }, 0.5));
     }
     case 'metal': return make({ color: white ? 0xe2e4e8 : 0x6a4526, metalness: 1, roughness: white ? 0.26 : 0.32 }, 0.3);
-    // white: frosted, milky crystal that lets some light through · black: clear smoked glass
-    case 'glass': return q > 0
-      ? new THREE.MeshPhysicalMaterial(white
-        ? { ...base, color: 0xf3f5f5, transmission: 0.7, thickness: 1.2, ior: 1.5, roughness: 0.32, attenuationColor: new THREE.Color(0xeef2f2), attenuationDistance: 2.5, clearcoat: 0.6, clearcoatRoughness: 0.1 }
-        : { ...base, color: 0xffffff, transmission: 1, thickness: 0.5, ior: 1.5, roughness: 0.07, attenuationColor: new THREE.Color(0x9ea4ac), attenuationDistance: 0.5 })
-      : new THREE.MeshStandardMaterial({ ...base, color: white ? 0xe6ebee : 0x3b3f46, roughness: white ? 0.3 : 0.08, transparent: true, opacity: white ? 0.9 : 0.62 });
+    // one polished glass for both sides: white is clear crystal with a faint cool tint, black is smoked glass
+    case 'glass': {
+      const glass = { ...base, transmission: 1, thickness: 1, ior: 1.5, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 };
+      return q > 0
+        ? new THREE.MeshPhysicalMaterial(white
+          ? { ...glass, color: 0xf6f8f8, attenuationColor: new THREE.Color(0xe4eaee), attenuationDistance: 2.5 }
+          : { ...glass, color: 0xd0d4da, attenuationColor: new THREE.Color(0x3a3f46), attenuationDistance: 2 })
+        : new THREE.MeshStandardMaterial({ ...base, color: white ? 0xe8eef0 : 0x2c3036, roughness: 0.08, transparent: true, opacity: 0.85 });
+    }
     case 'plastic': return make({ color: white ? 0xebe4d0 : 0x1b1b1d, roughness: 0.45 }, 0.2);
     default: { // marble, in warm ivory instead of paper white
       if (!classic) {

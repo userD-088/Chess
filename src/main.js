@@ -1254,7 +1254,7 @@ function arrangeUp() {
   canvas.dataset.cursor = 'grab';
   if (d.x == null) return;
   setLayout(d.k, { 0: d.x, 1: d.z });
-  sound.move();
+  sound.prop(d.k);
 }
 
 function arrangeTurn(e) {

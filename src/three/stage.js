@@ -263,6 +263,9 @@ export class Stage {
     const board = !look ? mk('board', { color: new THREE.Color(0.76, 0.75, 0.73) })
       : q > 0 ? new THREE.MeshPhysicalMaterial({ map: look.map, roughness: look.roughness, clearcoat: look.coat, clearcoatRoughness: 0.08 })
         : new THREE.MeshStandardMaterial({ map: look.map, roughness: look.roughness });
+    // a full coat mirrors the bright studio over the whole board when seen low across it, and the squares wash out;
+    // the planar mirror below keeps the polished look from above
+    if (board.isMeshPhysicalMaterial) Object.assign(board, { clearcoat: Math.min(board.clearcoat, 0.35), specularIntensity: 0.3 });
     if (this.reflector) {
       const tReflect = this.reflector.getRenderTarget().texture, reflMatrix = this.reflMatrix, mirror = look ? look.mirror : 0.32;
       board.onBeforeCompile = (sh) => {

@@ -7,7 +7,9 @@ const HITS = {
 };
 // pens are recorded at the same loudness; a pencil is softer than a quill on paper
 const PEN_GAIN = { pencil: 0.55, ballpoint: 0.7, fountain: 0.75, quill: 0.8 };
-const FILES = [...new Set([...Object.values(HITS).flat(), 'heavy', 'capture', 'clock', 'page', 'tick', ...Object.keys(PEN_GAIN)])];
+// the things on the table, put down where the player arranged them: the book thuds, the cup clinks like stone
+const PROP_HIT = { books: ['book', {}], cup: ['stone2', { gain: 0.6, rate: 0.85 }], clock: ['heavy', { gain: 0.55 }], sheet: ['move2', { gain: 0.6, rate: 0.85 }] };
+const FILES = [...new Set([...Object.values(HITS).flat(), 'heavy', 'capture', 'clock', 'page', 'tick', 'book', ...Object.keys(PEN_GAIN)])];
 
 export class Sound {
   constructor(volume = 0.7) { this.volume = volume; this.ctx = null; this.buf = {}; this.hits = HITS.wood; }
@@ -88,6 +90,7 @@ export class Sound {
   end() { this.note(1047, 0, 0.09); this.note(784, 0.15, 0.09, 0.9); }
   topple() { this.play(this.hits === HITS.wood ? 'heavy' : this.hits[2], { rate: this.hits === HITS.wood ? 0.92 : 0.8 }); }
   page() { this.play('page', { rate: 0.95 + Math.random() * 0.1 }); }
+  prop(k) { const [n, o] = PROP_HIT[k] || PROP_HIT.clock; this.play(n, o); }
   // The pen on paper for ms: a stretch from somewhere in its take, faded in and out.
   write(pen, ms) {
     const b = this.buf[pen];

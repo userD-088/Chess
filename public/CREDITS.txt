@@ -19,6 +19,7 @@ Sounds (CC0, from freesound.org; trimmed and normalised):
 - fountain pen: "Writing with Fountain Pen Nib" by black_trillium, https://freesound.org/s/397282/
 - quill: "Ink Quill Writing on Parchment ASMR" by brktkrgll, https://freesound.org/s/856167/
 - ticking of the analog clock: "Chess clock_1(mechanical).wav" by o_ciz, https://freesound.org/s/475437/
+- the chess book put down on the table: "Putting Down Book" by Sheyvan, https://freesound.org/s/480891/
 The chimes are synthesised in the game.
 
 Opening names (openings.json): the ECO table of the npm package "chess-openings" by Guido Flohr (WTFPL),

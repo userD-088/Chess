@@ -207,7 +207,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
   background-position: right 7px center, right 2px center; background-size: 5px 5px; background-repeat: no-repeat;
 }
 .select option { background: #131313; color: var(--ivory); }
-.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--hair2) !important; display: grid !important; place-items: center; color: transparent !important; transition: background 0.15s; }
+button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--hair2) !important; display: grid !important; place-items: center; color: transparent !important; transition: background 0.15s; }
 .check svg { width: 14px; height: 14px; stroke-width: 2; }
 .check[aria-checked="true"] { background: var(--ivory) !important; border-color: var(--ivory) !important; color: #0b0b0c !important; }
 .range { -webkit-appearance: none; appearance: none; width: 220px; height: 20px; background: transparent; margin: 0; }
