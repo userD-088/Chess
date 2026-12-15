@@ -105,6 +105,23 @@ export class Sound {
     src.start(t, Math.random() * (b.duration - d));
     src.stop(t + d + 0.02);
   }
+  // a rubber stamp pressed onto the sheet on its clipboard
+  stamp() { this.play('book', { gain: 0.55, rate: 1.35, lowpass: 2400 }); }
+  // A sheet crumpled into a ball: crackles of noise, thick at first and thinning out.
+  crumple() {
+    if (!this.ready()) return;
+    const c = this.ctx, n = Math.floor(c.sampleRate * 0.75), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let k = 0; k < 110; k++) {
+      const at = Math.floor(n * Math.random() ** 1.7), len = 30 + Math.random() * 500, a = 0.15 + Math.random() * 0.85;
+      for (let i = 0; i < len && at + i < n; i++) d[at + i] += (Math.random() * 2 - 1) * a * Math.exp((-4 * i) / len);
+    }
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = b;
+    f.type = 'bandpass'; f.frequency.value = 2800; f.Q.value = 0.5;
+    g.gain.value = 0.32;
+    src.connect(f).connect(g).connect(this.master);
+    src.start();
+  }
   // a second of the mechanical clock's ticking (four beats); the running clock asks for it every second
   tick() { this.play('tick', { gain: 0.5 }); }
 }

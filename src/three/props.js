@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TABLE_Y } from './stage.js';
-import { drawPaper, inkSpan, struckSpan, openingSpan, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
+import { drawPaper, inkSpan, struckSpan, openingSpan, trySpan, stampRect, setInk, PAPER_RATIO, pageOfPly, pageCount, ROWS } from '../paper.js';
 import { walnut } from './designs.js';
 import { GLYPHS, PLINTH } from '../book/markup.js';
 
@@ -295,6 +295,7 @@ const TURNED = Math.PI + 0.045; // a turned page lies over the clip, sloping dow
 const SHEET = 0.0016; // paper thickness in the stack
 // everything one page of the sheet shows: it is redrawn only when this changes
 const pageKey = (d, i) => {
+  if (d.puzzle) return JSON.stringify([d.key, d.no, d.played, d.info, d.sheet, d.stamp, d.rows]);
   const a = i * ROWS * 2, b = a + ROWS * 2;
   return JSON.stringify([i, d.white, d.black, d.date, d.info, d.opening, d.sans.slice(a, b), d.current >= a && d.current < b ? d.current : -1, d.pages ?? pageCount(d.sans.length), d.result, d.stamp, d.struck]);
 };
@@ -542,7 +543,8 @@ export class ScoreSheet {
   // writes a new move (and the opening's name when it changes) and crosses out a move taken back; until then the
   // page shows what was there before.
   draw(data, animate = true) {
-    const prev = this.latest, ply = data.sans.length - 1;
+    if (data.puzzle) return this.drawPuzzle(data, animate);
+    const prev = this.latest?.puzzle ? null : this.latest, ply = data.sans.length - 1;
     const live = animate && this.group.visible && !!prev && data.current < 0 && prev.current < 0;
     const write = live && ply === prev.sans.length && data.sans.slice(0, -1).join() === prev.sans.join();
     const back = live && data.sans.length < prev.sans.length && prev.sans.slice(0, data.sans.length).join() === data.sans.join();
@@ -564,6 +566,85 @@ export class ScoreSheet {
     if (jobs.length) this.write(data, jobs);
   }
 
+  // The training sheet (see drawPuzzle in paper.js): one page. The pen writes each new move of the tries and crosses
+  // out (rubs out) the ones taken back; a solved puzzle gets the stamp. A full sheet is crumpled up first.
+  drawPuzzle(data, animate) {
+    const prev = this.latest?.puzzle && this.latest.key === data.key ? this.latest : null;
+    this.latest = data;
+    this.wgen++;
+    while (this.pages.length > 1) { const p = this.pages.pop(); this.hinge.remove(p.front, p.back); p.geo.dispose(); }
+    if (!this.pages.length) this.addPage();
+    if (this.shown || this.goal) this.settle(0);
+    if (!prev || !animate || !this.group.visible) { this.data = data; this.assign(); return; }
+    const was = new Map(prev.rows.flatMap((r) => r.entries).map((e) => [e.id, e])), all = data.rows.flatMap((r) => r.entries);
+    const jobs = [
+      ...all.filter((e) => e.struck && was.has(e.id) && !was.get(e.id).struck).reverse().map((e) => ({ id: e.id, strike: true })),
+      ...all.filter((e) => !was.has(e.id)).map((e) => ({ id: e.id })),
+      ...(data.stamp && !prev.stamp ? [{ stamp: true }] : []),
+    ];
+    if (data.sheet !== prev.sheet) this.crumple(); // the ball takes the old page's print along
+    // until the pen gets there the sheet shows what was there before
+    this.data = { ...data, stamp: prev.stamp && data.stamp, rows: data.rows.map((r) => ({ ...r, entries: r.entries.map((e) => ({ ...e, hidden: !was.has(e.id), struck: was.get(e.id)?.struck ?? false })) })) };
+    this.assign();
+    if (jobs.length) this.write(data, jobs);
+  }
+
+  // The open page crumpled into a ball, which drops onto the table beside the clipboard and fades away.
+  crumple() {
+    const t = this.pool.find((x) => x.page === this.shown);
+    if (!t) return;
+    const snap = document.createElement('canvas');
+    snap.width = t.c.width; snap.height = t.c.height;
+    snap.getContext('2d').drawImage(t.c, 0, 0);
+    const tex = new THREE.CanvasTexture(snap);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const geo = new THREE.PlaneGeometry(PAPER_W, PAPER_H, 14, 20).rotateX(-Math.PI / 2).translate(0, 0, PAPER_H / 2);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide, transparent: true });
+    const ball = new THREE.Mesh(geo, mat);
+    ball.castShadow = true;
+    ball.position.y = (this.pages.length - 1) * SHEET + 0.002;
+    this.hinge.add(ball);
+    // every point of the sheet has its place on the ball: round about where it lay, at a jagged radius
+    const pos = geo.attributes.position, n = pos.count, flat = Float32Array.from(pos.array), aim = new Float32Array(n * 3), R = 0.34;
+    const c = new THREE.Vector3(0, 0.3, PAPER_H / 2), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const a = (flat[i * 3] / PAPER_W + 0.5) * Math.PI * 2.6, b = (flat[i * 3 + 2] / PAPER_H) * Math.PI;
+      v.set(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a));
+      v.x += Math.sin(i * 12.99) * 0.55; v.y += Math.sin(i * 78.23) * 0.55; v.z += Math.sin(i * 37.71) * 0.55;
+      v.normalize().multiplyScalar(R * (0.72 + 0.28 * Math.abs(Math.sin(i * 4.7))));
+      aim.set([v.x, v.y, v.z], i * 3);
+    }
+    this.onCrumple?.();
+    const shape = (k) => {
+      const e = easeInOut(k), wob = Math.sin(Math.PI * k) * 0.22;
+      for (let i = 0; i < n; i++) {
+        for (let d = 0; d < 3; d++) pos.array[i * 3 + d] = flat[i * 3 + d] + (c.getComponent(d) + aim[i * 3 + d] - flat[i * 3 + d]) * e + Math.sin(i * (7.3 + d) + k * 9) * wob * 0.4;
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+    };
+    (async () => {
+      await this.stage.tween(650, shape);
+      // from here it moves as one: the ball round its own centre
+      geo.translate(-c.x, -c.y, -c.z);
+      ball.position.add(c);
+      // it lands on the side of the clipboard away from the board (the sheet may stand turned)
+      const away = new THREE.Vector3(Math.sign(this.group.position.x) || -1, 0, 0.35).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -this.group.rotation.y);
+      const from = ball.position.clone(), to = c.clone().addScaledVector(away, 2.4).setY(-0.062 + R * 0.86);
+      await this.stage.tween(520, (k) => {
+        ball.position.lerpVectors(from, to, k);
+        ball.position.y += Math.sin(Math.PI * k) * 0.6 * (1 - k * 0.4);
+        ball.rotation.set(k * 2.2, 0, k * 3.1);
+      });
+      await new Promise((r) => setTimeout(r, 900));
+      await this.stage.tween(600, (k) => { mat.opacity = 1 - k; });
+      this.hinge.remove(ball);
+      geo.dispose(); mat.dispose(); tex.dispose();
+      this.stage.invalidate();
+    })();
+  }
+
   // The pen comes over from the clip (the quill from its inkwell) and goes along each job's ink in turn, which appears
   // under its tip from left to right: a move ({ ply }), the line through a move taken back ({ ply, strike }; a pencil
   // rubs it out) or the opening's new name ({ opening: the old one }). Then it lifts and, when nothing follows for a
@@ -577,7 +658,7 @@ export class ScoreSheet {
     const finish = () => {
       if (gen !== this.wgen) return;
       // the texture now shows the page with the move: only a result (and its stamp) is left to draw
-      if (t?.page === page) t.drawn = pageKey({ ...data, result: '', stamp: '' }, page);
+      if (t?.page === page) t.drawn = pageKey(data.puzzle ? data : { ...data, result: '', stamp: '' }, page);
       this.data = data;
       this.assign();
       if (this.penType !== 'none') this.penTimer = setTimeout(() => this.penTo(this.penRest, 600, 0.35), 1600);
@@ -588,8 +669,9 @@ export class ScoreSheet {
     const ink = this.ink ??= document.createElement('canvas');
     ink.width = W; ink.height = H;
     const ictx = ink.getContext('2d');
-    drawPaper(ictx, W, H, { ...data, result: '', stamp: '', page });
-    const spans = jobs.map((j) => (j.opening != null ? openingSpan(ictx, data.opening || '', j.opening, W)
+    drawPaper(ictx, W, H, data.puzzle ? data : { ...data, result: '', stamp: '', page });
+    const spans = jobs.map((j) => (j.stamp ? { stamp: stampRect(W, H), x0: 0, x1: 2 } : j.id != null ? trySpan(ictx, data, j.id, W)
+      : j.opening != null ? openingSpan(ictx, data.opening || '', j.opening, W)
       : pageOfPly(j.ply) !== page ? null : j.strike ? struckSpan(ictx, j.ply, W, H, data.struck) : inkSpan(ictx, j.ply, data.sans[j.ply], W, H, data.struck)))
       .filter((sp) => sp && sp.x1 - sp.x0 > 1);
     t.drawn = ''; // half written: any redraw meanwhile starts over from what was there before
@@ -597,6 +679,17 @@ export class ScoreSheet {
     const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004;
     const box = (sp) => { const sx = sp.x0 - sp.size * 0.25; return [sx, sp.y - sp.size * 0.95, sp.x1 + sp.size * 0.4 - sx, sp.size * 1.45]; };
     for (const sp of spans) {
+      if (sp.stamp) {
+        // pressed on at once, with a thud that shakes the clipboard a little
+        await this.penTo(this.penRest, 500, 0.35);
+        if (gen !== this.wgen) return;
+        if (t.page === page) { ctx.drawImage(ink, ...sp.stamp, ...sp.stamp); tex.needsUpdate = true; }
+        this.onStamp?.();
+        const y0 = this.group.position.y;
+        await this.stage.tween(180, (k) => { this.group.position.y = y0 - Math.sin(Math.PI * k) * 0.015; });
+        this.group.position.y = y0;
+        continue;
+      }
       const [sx, sy, sw, sh] = box(sp), zMid = sp.y - sp.size * 0.28;
       if (this.penType === 'none') {
         // no pen: the ink fades in where it belongs

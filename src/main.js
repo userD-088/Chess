@@ -11,7 +11,7 @@ import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet, makeCup, makeBook, CLOCK_TYPES, PENS } from './three/props.js';
-import { loadFonts, localSan } from './paper.js';
+import { loadFonts, localSan, TRY_ROWS } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
@@ -156,6 +156,7 @@ const gameOf = (e) => { const g = new Game(e.startFen, e.moves); if (e.result) g
 // The sheet as it reads right now (a replay highlights the move on the board).
 function sheetNow() {
   if (!S) return { white: '', black: '', date: '', info: '', opening: '', sans: [], current: -1, result: '', stamp: '' };
+  if (S.training) return puzzleSheet(S);
   return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
 }
 const drawSheet = (animate = true) => {
@@ -163,6 +164,8 @@ const drawSheet = (animate = true) => {
   if (reading) showSheetBar(); // the game goes on while reading: a new page may have started
 };
 sheet.onTurn = () => sound.page();
+sheet.onStamp = () => sound.stamp();
+sheet.onCrumple = () => sound.crumple();
 
 // Reading the score sheet: the camera flies to the clipboard and the pages turn over its clip.
 // The game goes on meanwhile (the clock runs, the computer moves), as at a real board.
@@ -841,6 +844,7 @@ function openReplay(entry, training = null) {
   stopAnalysis();
   const full = gameOf(entry), at = training ? training.list[training.i].ply : 0;
   S = { mode: 'replay', entry, full, game: new Game(entry.startFen, entry.moves.slice(0, at)), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: training ? at : null, training };
+  if (training) Object.assign(training, { tries: [], sheet: 1, row0: 0, board: Array.from(S.game.pos.board) });
   startAnalysis();
   ui.closePanel();
   stage.orbiting = false;
@@ -1123,6 +1127,7 @@ async function explore(uci) {
   if (S !== s) return;
   if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move();
   s.busy = false;
+  if (s.training) drawSheet(); // the try is written down
   showReplayHud();
   refresh();
   const i = s.game.moves.length - s.vari.base, ucis = s.game.ucis();
@@ -1174,9 +1179,9 @@ function showTraining(back) {
   ui.showTraining({
     page: sheetAt, pages, total: all.length, solved: all.filter((p) => !open(p)).length,
     items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), onOpen: () => play(sheetAt, i) })),
-    dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)) : null,
+    dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
     unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
-    onPage: (k) => { sheetAt = k; showTraining(back); },
+    onPage: (k) => { sheetAt = k; sound.page(); showTraining(back); },
     onNext: next ? () => play(Math.floor((next.no - 1) / SHEET), (next.no - 1) % SHEET) : null,
     onAnalyse: () => { batch = analyseMissing((finished) => { if (finished) batch = null; showTraining(back); }, TRAIN_MODES); if (!batch.total) batch = null; showTraining(back); },
     onStop: () => { stop(); showTraining(back); },
@@ -1199,6 +1204,47 @@ function checkPuzzle(s) {
   if (uci !== s.ana.best[v.base] && judge(s.ana.evals[v.base], v.evals[1], p.white)) return;
   tr.solved = true;
   saveSolved({ ...loadSolved(), [p.key]: Date.now() });
+  const first = tr.tries.at(-1)?.find((e) => !e.struck && e.j === 0);
+  if (first) first.ok = true; // the solving move is never crossed out
+  drawSheet(); // the stamp
+}
+
+// ---------- the training sheet on the clipboard ----------
+// The puzzle's position, and under it every move tried from there: a line to each try (a long one runs on), the moves
+// taken back crossed out. A full sheet is crumpled up; the fresh one goes on with the try in hand.
+const TRY_PLIES = 6; // moves to a line
+function logTries(s) {
+  const tr = s.training, base = tr.list[tr.i].ply;
+  const cur = s.vari?.base === base ? s.game.moves.slice(base).map((m) => m.san) : [];
+  let line = tr.tries.at(-1);
+  const live = line ? line.filter((e) => !e.struck) : [];
+  let k = 0;
+  while (k < live.length && k < cur.length && live[k].san === cur[k]) k++;
+  for (const e of live.slice(k)) if (!e.ok) e.struck = true; // no longer on the board: taken back
+  if (cur.length <= k) return;
+  if (!line || (k === 0 && line.length)) tr.tries.push((line = []));
+  for (let j = k; j < cur.length; j++) line.push({ id: `${tr.tries.length - 1}:${line.length}`, j, san: cur[j], struck: false });
+}
+
+function puzzleSheet(s) {
+  const tr = s.training, p = tr.list[tr.i], v = trainingView(s);
+  logTries(s);
+  const rows = tr.tries.flatMap((line, k) => Array.from({ length: Math.ceil(line.length / TRY_PLIES) }, (_, a) => ({ k, entries: line.slice(a * TRY_PLIES, (a + 1) * TRY_PLIES) })));
+  if (rows.length > tr.row0 + TRY_ROWS) {
+    const own = rows.filter((r) => r.k === rows.at(-1).k).length;
+    tr.row0 = own <= TRY_ROWS ? rows.length - own : rows.length - 1;
+    tr.sheet++;
+  }
+  return {
+    puzzle: true, key: p.key, no: p.no, white: p.white, board: tr.board, sheet: tr.sheet, played: v.played, info: v.info,
+    stamp: tr.solved ? t('solved') : '',
+    rows: rows.slice(tr.row0, tr.row0 + TRY_ROWS).map((r) => ({
+      entries: r.entries.map((e, i) => {
+        const num = moveLabel(p.ply + e.j); // white's moves are numbered, black's only at the start of a line
+        return { id: e.id, san: e.san, struck: e.struck, num: num.endsWith('.') || i === 0 ? num : '' };
+      }),
+    })),
+  };
 }
 
 // The engine's move at the puzzle, played as a try that no longer counts.

@@ -292,6 +292,7 @@ const S = {
     wsStars: 'Difficulty',
     wsSigns: 'Evaluation after the best move',
     wsUnanalysed: 'Games not analysed yet: {n}',
+    wsTries: 'Your moves',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -585,6 +586,7 @@ const S = {
     wsStars: 'Schwierigkeit',
     wsSigns: 'Bewertung nach dem besten Zug',
     wsUnanalysed: 'Noch nicht analysierte Partien: {n}',
+    wsTries: 'Deine Züge',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',

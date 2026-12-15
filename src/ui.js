@@ -722,8 +722,13 @@ export class UI {
   // onStop, onBack }
   showTraining(o) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
-    const turn = (d) => o.pages > 1 && o.onPage((o.page + d + o.pages) % o.pages);
+    const can = (d) => o.page + d >= 0 && o.page + d < o.pages;
+    const turn = (d) => { if (can(d)) { this.wsTurn = d; o.onPage(o.page + d); } };
+    let from = this.wsTurn || 0; // the sheet just turned to slides in from that side (only on the first drawing)
+    this.wsTurn = 0;
     this.panel(() => {
+      const came = from;
+      from = 0;
       const star = (on) => h('i', { class: 'ws-star' + (on ? ' on' : ''), html: STAR });
       const sign = (x) => (x === '∓' ? h('span', { class: 'flip' }, '±') : x); // the fonts have ± but not ∓: ± upside down
       const done = o.items.filter((it) => it.solved).length;
@@ -737,7 +742,13 @@ export class UI {
           h('span', { class: 'ws-stars', title: t('wsStars') }, [1, 2, 3].map((k) => star(k <= it.stars))),
           h('span', { class: 'ws-sign' }, sign(it.sign))),
         it.solved && h('i', { class: 'ws-tick', html: TICK }));
-      const paper = h('div', { class: 'ws-paper' },
+      // printed arrows in the bottom corners turn the sheets, like the pages of a book
+      const pageArrow = (d) => h('button', {
+        class: 'ws-arrow' + (d < 0 ? ' back' : ''), disabled: !can(d), onclick: () => turn(d),
+        html: '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M3 8h33M28 2.5 36 8l-8 5.5"/></svg>',
+        'aria-label': t(d < 0 ? 'prevSheet' : 'nextSheet'), title: t(d < 0 ? 'prevSheet' : 'nextSheet'),
+      });
+      const paper = h('div', { class: 'ws-paper' + (came ? (came > 0 ? ' in-next' : ' in-prev') : '') },
         h('header', { class: 'ws-head' },
           h('div', { class: 'ws-kicker' }, 'Marble Chess · ' + t('training')),
           h('h2', {}, t('sheetN', { n: o.page + 1 })),
@@ -750,25 +761,28 @@ export class UI {
           h('span', {}, h('i', { class: 'ws-turn' }), t('wsBlack')),
           h('span', {}, star(true), t('wsStars')),
           h('span', {}, h('b', {}, '+− ± = ', sign('∓'), ' −+'), t('wsSigns')),
-          h('span', { class: 'ws-pg' }, o.page + 1)));
-      const arrow = (icon, d, label) => h('button', { class: 'hud-btn', onclick: () => turn(d), html: icon, 'aria-label': label, title: label });
-      return h('div', { class: 'ws' },
+          o.pages < 2 && h('span', { class: 'ws-pg' }, o.page + 1)),
+        o.pages > 1 && h('div', { class: 'ws-turns' }, pageArrow(-1), h('span', {}, t('sheetOf', { n: o.page + 1, m: o.pages })), pageArrow(1)));
+      // the next sheet lies under this one, its edge showing: a click pulls it out
+      const stack = h('div', { class: 'ws-stack' },
+        can(1) && h('button', { class: 'ws-under', onclick: () => turn(1), 'aria-label': t('nextSheet'), title: t('nextSheet') }),
+        paper);
+      return h('div', { class: 'ws' + (came ? ' still' : '') },
         h('div', { class: 'ws-side' },
           h('div', { class: 'overline' }, 'Marble Chess'),
           h('h1', { class: 'title' }, t('training')),
           h('p', { class: 'ed-hint' }, t('trainingIntro')),
           o.total > 0 && h('p', { class: 'ws-count' }, t('trainingCount', { n: o.solved, m: o.total })),
-          o.pages > 1 && h('div', { class: 'ws-pager' }, arrow(ICON.left, -1, t('prevSheet')), h('span', {}, t('sheetOf', { n: o.page + 1, m: o.pages })), arrow(ICON.right, 1, t('nextSheet'))),
           o.progress ? h('p', { class: 'ws-note' }, t('st_analysing', { n: o.progress[0], m: o.progress[1] }), h('button', { class: 'link', onclick: o.onStop }, t('st_stop')))
             : o.unanalysed > 0 && h('p', { class: 'ws-note' }, t('wsUnanalysed', { n: o.unanalysed }), h('button', { class: 'link', onclick: o.onAnalyse }, t('trainingAnalyse'))),
           h('div', { class: 'actions' },
             o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('nextOpen')),
             h('button', { class: 'link', onclick: o.onBack }, t('back')))),
-        paper);
+        stack);
     }, 'desk', (e) => {
       if (e.key === 'Escape') { o.onBack(); return true; }
       const d = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 }[e.key];
-      if (!d || o.pages < 2) return false;
+      if (!d) return false;
       turn(d);
       return true;
     });

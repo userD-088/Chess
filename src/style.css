@@ -736,10 +736,21 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ws-side { width: 330px; flex: 0 1 330px; min-width: 250px; display: flex; flex-direction: column; }
 .ws-side .title { font-size: clamp(34px, 3.3vw, 48px); margin-bottom: 12px; }
 .ws-count { margin: 0 0 18px; font: 400 15px var(--sans); color: var(--ivory); }
-.ws-pager { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font: 500 11px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--soft); }
-.ws-pager span { min-width: 120px; text-align: center; }
 .ws-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font: 400 13px/1.55 var(--sans); color: var(--muted); }
 .ws-side .actions { margin-top: 22px; flex-direction: column; align-items: flex-start; gap: 16px; }
+.ws.still { animation: none; }
+/* the sheets of the pile: the next one lies under the open one, its edge showing at the right; it slides out a little
+   under the pointer, and a click brings it to the top */
+.ws-stack { position: relative; flex: none; }
+.ws-under { position: absolute; inset: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: linear-gradient(100deg, #e9e0cc, #f3ecdd 40%, #efe6d3) !important; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translate(3.4%, 0.6%) rotate(1.4deg); transition: transform 0.25s var(--ease), filter 0.2s; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.ws-under:hover, .ws-under:focus-visible { transform: translate(7%, 0.4%) rotate(2.2deg); filter: brightness(1.04); }
+.ws-under:focus-visible { outline: 2px solid var(--ivory); outline-offset: 4px; }
+.ws-paper.in-next { animation: ws-in-next 0.45s var(--ease); }
+.ws-paper.in-prev { animation: ws-in-prev 0.45s var(--ease); }
+@keyframes ws-in-next { from { transform: translate(7%, 0.4%) rotate(2.2deg); filter: brightness(0.94); } }
+@keyframes ws-in-prev { from { transform: translate(-7%, -1.5%) rotate(-2.5deg); opacity: 0.3; } }
 .ws-paper { flex: none; height: min(94vh, 1120px); aspect-ratio: 210 / 297; box-sizing: border-box; container-type: size; position: relative;
   display: flex; flex-direction: column; padding: 4cqh 5.6cqh 2.6cqh 8.6cqh; color: #2b2219; transform: rotate(0.5deg);
   background:
@@ -782,6 +793,14 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ws-foot b { font: 600 1.6cqh/1 var(--serif); color: #2b2219; letter-spacing: 0.05em; }
 .ws-foot .ws-star { width: 1.2cqh; height: 1.2cqh; }
 .ws-pg { margin-left: auto; font: 500 1.5cqh/1 var(--serif) !important; color: #2b2219; }
+.ws-turns { display: flex; align-items: center; justify-content: space-between; margin: 0.9cqh -1.4cqh -1cqh; font: 500 1.5cqh/1 var(--serif); color: #2b2219; }
+.ws-arrow { display: inline-flex; padding: 0.8cqh 1.4cqh !important; border: 0 !important; background: none !important; color: #2b2219 !important;
+  cursor: url(./cursors/point.svg) 4 3, pointer; transition: color 0.15s, transform 0.2s var(--ease); }
+.ws-arrow svg { width: 5cqh; height: 2cqh; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ws-arrow.back svg { transform: scaleX(-1); }
+.ws-arrow:hover:not(:disabled), .ws-arrow:focus-visible { color: #8e2b21 !important; transform: translateX(0.5cqh); }
+.ws-arrow.back:hover:not(:disabled), .ws-arrow.back:focus-visible { transform: translateX(-0.5cqh); }
+.ws-arrow:disabled { visibility: hidden; }
 
 /* ---------- the chess book ---------- */
 .book { position: absolute; inset: 0; z-index: 20; pointer-events: auto; opacity: 0; transition: opacity 0.3s ease;

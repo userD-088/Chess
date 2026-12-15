@@ -114,32 +114,34 @@ function struckMoves(ctx, c, list = [], seed = 0, draw = true) {
   list.forEach((san, i) => {
     const text = localSan(san), w = Math.min(ctx.measureText(text).width, c.maxW * 0.4);
     at.push({ x, w, text });
-    if (draw && pencil) {
-      // the eraser leaves a grey smudge and a ghost of the letters
-      ctx.save();
-      ctx.globalAlpha = 0.2;
-      hand(ctx, text, x, c.y, c.size, seed + i * 7, w);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(96, 94, 100, 0.1)';
-      ctx.beginPath();
-      ctx.ellipse(x + w / 2, c.y - c.size * 0.3, w / 2 + c.size * 0.3, c.size * 0.42, (rnd(seed + i) - 0.5) * 0.1, 0, Math.PI * 2);
-      ctx.fill();
-      for (let k = 0; k < 4; k++) ctx.fillRect(x - c.size * 0.2, c.y - c.size * (0.62 - k * 0.15), w + c.size * 0.4, c.size * 0.05);
-      ctx.restore();
-    } else if (draw) {
-      hand(ctx, text, x, c.y, c.size, seed + i * 7, w);
-      ctx.save();
-      ctx.strokeStyle = ink; ctx.lineWidth = c.size * 0.075; ctx.lineCap = 'round';
-      const y = c.y - c.size * (0.28 + (rnd(seed + i) - 0.5) * 0.08);
-      ctx.beginPath();
-      ctx.moveTo(x - c.size * 0.12, y + c.size * 0.05);
-      ctx.quadraticCurveTo(x + w / 2, y - c.size * 0.07, x + w + c.size * 0.14, y - c.size * 0.02);
-      ctx.stroke();
-      ctx.restore();
-    }
+    if (draw) strikeWord(ctx, text, x, c.y, c.size, seed + i * 7, w);
     if (!pencil) x += w + c.size * 0.4;
   });
   return { at, x };
+}
+
+// One word taken back: crossed out with a curved stroke, or in pencil rubbed out to a grey smudge and a ghost.
+function strikeWord(ctx, text, x, y, size, seed, w) {
+  ctx.save();
+  if (pencil) {
+    ctx.globalAlpha = 0.2;
+    hand(ctx, text, x, y, size, seed, w);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(96, 94, 100, 0.1)';
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, y - size * 0.3, w / 2 + size * 0.3, size * 0.42, (rnd(seed) - 0.5) * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    for (let k = 0; k < 4; k++) ctx.fillRect(x - size * 0.2, y - size * (0.62 - k * 0.15), w + size * 0.4, size * 0.05);
+  } else {
+    hand(ctx, text, x, y, size, seed, w);
+    ctx.strokeStyle = ink; ctx.lineWidth = size * 0.075; ctx.lineCap = 'round';
+    const ly = y - size * (0.28 + (rnd(seed) - 0.5) * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.12, ly + size * 0.05);
+    ctx.quadraticCurveTo(x + w / 2, ly - size * 0.07, x + w + size * 0.14, ly - size * 0.02);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // Where a move is written on its page (canvas px): text origin on the baseline, letter size and room.
@@ -180,6 +182,7 @@ export function openingSpan(ctx, text, was, w) {
  *   struck: { ply: [san, …] } moves taken back in that cell, oldest first
  */
 export function drawPaper(ctx, w, h, s) {
+  if (s.puzzle) return drawPuzzle(ctx, w, h, s);
   const u = w / 100;
   ctx.save();
   ctx.textBaseline = 'alphabetic';
@@ -266,6 +269,113 @@ export function drawPaper(ctx, w, h, s) {
   if (s.result) hand(ctx, s.result === '1/2-1/2' ? '½-½' : s.result, bx + 2 * u, vy, 5 * u, 7, R - bx - 3 * u);
   if (s.stamp) stamp(ctx, s.stamp, w * 0.64, h * 0.8, 9 * u);
   ctx.restore();
+}
+
+// ---------- the training sheet: one puzzle, and the moves tried for it ----------
+export const TRY_ROWS = 6; // lines for tries on a sheet
+const TRY_TOP = 96.5, TRY_GAP = 6.4; // the first line's rule and the space between lines, in hundredths of the width
+const STAMP_AT = [0.7, 0.585];
+
+// Where each move of the tries stands: { id: { x, w, y, size, text } }. A line is one try (a long one runs on to the
+// next); a move takes back nothing of its room when it is crossed out.
+function tryWords(ctx, s, w) {
+  const u = w / 100, size = 4.4 * u, at = {};
+  ctx.font = `700 ${size}px ${HAND}`;
+  s.rows.forEach((r, i) => {
+    let x = 7.5 * u;
+    const y = (TRY_TOP + i * TRY_GAP) * u - 1.1 * u;
+    for (const e of r.entries) {
+      const text = (e.num ? e.num + ' ' : '') + localSan(e.san), tw = ctx.measureText(text).width;
+      at[e.id] = { x, w: tw, y, size, text };
+      x += tw + size * 0.55;
+    }
+  });
+  return at;
+}
+
+/**
+ * The training sheet: the puzzle's position printed at the top, the player's tries written below.
+ * s: { puzzle: true, no, white (white to move), board, played, info, sheet, stamp,
+ *   rows: [{ entries: [{ id, num, san, struck, hidden }] }] }: hidden moves are about to be written
+ */
+function drawPuzzle(ctx, w, h, s) {
+  const u = w / 100, L = 6 * u, R = w - 6 * u;
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+  paperBackground(ctx, w, h);
+  ctx.font = `600 ${3.1 * u}px ${SERIF}`;
+  ctx.letterSpacing = `${0.55 * u}px`;
+  ctx.fillStyle = PRINT; ctx.textAlign = 'left';
+  ctx.fillText('MARBLE CHESS', L, 7 * u);
+  ctx.letterSpacing = '0px';
+  ctx.font = `italic 500 ${3.4 * u}px ${SERIF}`;
+  ctx.fillStyle = '#5e574e'; ctx.textAlign = 'right';
+  ctx.fillText(t('training'), R, 7 * u);
+  ctx.fillStyle = PRINT;
+  ctx.fillRect(L, 8.8 * u, R - L, 0.26 * u);
+  // the puzzle's number (in Jost: the serif's old-style 1 reads as I), who is to move
+  ctx.font = `500 ${4.4 * u}px ${SANS}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(t('puzzleN', { n: s.no }), L, 16.6 * u);
+  ctx.beginPath();
+  ctx.arc(R - 1.3 * u, 15 * u, 1.3 * u, 0, Math.PI * 2);
+  ctx.lineWidth = 0.3 * u; ctx.strokeStyle = PRINT; ctx.fillStyle = s.white ? '#fbf8f1' : PRINT;
+  ctx.fill(); ctx.stroke();
+  ctx.font = `500 ${2.6 * u}px ${SERIF}`;
+  ctx.fillStyle = PRINT; ctx.textAlign = 'right';
+  const side = t(s.white ? 'white' : 'black');
+  ctx.fillText(side, R - 3.8 * u, 15.9 * u);
+  label(ctx, t('toMove'), R - 5.4 * u - ctx.measureText(side).width, 15.6 * u, 1.8 * u, 'right');
+  // the position, with its files and ranks
+  const D = 58 * u, dx = (w - D) / 2, dy = 21 * u, q = D / 8;
+  drawDiagram(ctx, dx, dy, D, s.board);
+  ctx.font = `400 ${1.7 * u}px ${SANS}`;
+  ctx.fillStyle = FAINT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 8; i++) {
+    ctx.fillText('abcdefgh'[i], dx + i * q + q / 2, dy + D + 1.8 * u);
+    ctx.fillText(String(8 - i), dx - 1.8 * u, dy + i * q + q / 2);
+  }
+  ctx.textBaseline = 'alphabetic';
+  // what was played in the game, in print
+  ctx.font = `italic 500 ${2.9 * u}px ${SERIF}`;
+  ctx.fillStyle = '#5e574e'; ctx.textAlign = 'left';
+  ctx.fillText(`${t('playedInGame')} ${s.played}`, L, 86.5 * u);
+  // the lines for the tries
+  label(ctx, t('wsTries'), L, 90.6 * u, 1.8 * u);
+  ctx.fillStyle = RULE;
+  for (let i = 0; i < TRY_ROWS; i++) ctx.fillRect(L, (TRY_TOP + i * TRY_GAP) * u, R - L, 0.15 * u);
+  const words = tryWords(ctx, s, w);
+  s.rows.forEach((r, i) => r.entries.forEach((e, k) => {
+    const at = words[e.id];
+    if (e.hidden) return;
+    if (e.struck) strikeWord(ctx, at.text, at.x, at.y, at.size, i * 13 + k * 3, at.w);
+    else hand(ctx, at.text, at.x, at.y, at.size, i * 13 + k * 3, R - at.x);
+  }));
+  ctx.font = `400 ${1.8 * u}px ${SANS}`;
+  ctx.fillStyle = FAINT; ctx.textAlign = 'left';
+  ctx.fillText(s.info || '', L, h - 3.4 * u);
+  // a later sheet of the same puzzle: numbered by hand in the corner, in a ring
+  if (s.sheet > 1) {
+    ctx.save();
+    ctx.strokeStyle = ink; ctx.lineWidth = 0.35 * u;
+    ctx.beginPath(); ctx.ellipse(R - 1.8 * u, h - 4.6 * u, 2.4 * u, 2.1 * u, 0.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    hand(ctx, String(s.sheet), R - 2.8 * u, h - 3.3 * u, 3.6 * u, 9, 4 * u);
+  }
+  if (s.stamp) stamp(ctx, s.stamp, w * STAMP_AT[0], h * STAMP_AT[1], 11 * u);
+  ctx.restore();
+}
+
+// The ink of one move of the tries (its id), for the pen that writes it or crosses it out.
+export function trySpan(ctx, s, id, w) {
+  const at = tryWords(ctx, s, w)[id];
+  return at && { x0: at.x, x1: at.x + at.w, y: at.y, size: at.size, letters: at.text.length };
+}
+
+// Where the stamp lands (canvas px): [x, y, width, height], with room for its tilt.
+export function stampRect(w, h) {
+  const u = w / 100;
+  return [w * STAMP_AT[0] - 21 * u, h * STAMP_AT[1] - 9 * u, 42 * u, 18 * u];
 }
 
 // A printed diagram of a position (0x88 board array), for archive sheets.
