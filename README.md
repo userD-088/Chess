@@ -1,6 +1,6 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (10 Stufen) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, Schachbuch, Schach960 und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, Schachbuch, Schach960 und 10 Sprachen.
 
 ## Herunterladen und spielen
 
@@ -10,6 +10,18 @@
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.6
+
+- Zugbewertung in zehn Stufen, jede mit eigener Farbe und eigenem Zeichen: Brillant (ein Opfer, das aufgeht), Großartig (bestraft einen Fehler sofort), Bester Zug, Exzellent, Gut, Theoriezug, Ungenauigkeit, Verpasst (lässt einen Fehler des Gegners ungestraft), Fehler und Patzer.
+- Spielbericht nach der Partie: Genauigkeit und geschätzte Spielstärke (Elo) beider Seiten, wie oft jede Stufe vorkam, und Noten für Eröffnung, Mittelspiel, Endspiel, Taktik und Strategie. Über den Reiter **Züge** geht es durch die Partie.
+- Übersichtlichere Analyse während der Partie: Bewertung, Kommentar zum letzten Zug, Graph und Zugliste mit Pfeilen zum vorigen und nächsten Fehler.
+- Die Spielstärke des Computers wird als Elo gewählt (400 bis 2200) statt als Stufe 1 bis 10.
+- Spielhilfen gehören jetzt zur Partie: Im Dialog **Neue Partie** stehen die Reiter **Partie**, **Schachuhr** und **Spielhilfen**. Dort lassen sich mögliche Züge, letzter Zug, Zurücknehmen, Tipps und die Analyse während der Partie für dieses Spiel ein- und ausschalten. Die Wahl gilt auch für die nächste Partie.
+- Training als Arbeitsblatt: sechs Aufgaben pro Blatt als Diagramme, mit Zugrecht (●), Schwierigkeit (Sterne) und der Bewertung nach dem besten Zug (+−, ±, =, ∓, −+). Ein Klick auf ein Diagramm spielt die Aufgabe auf dem Brett. Gelöste Aufgaben bekommen einen roten Haken.
+- Glasfiguren wirken einheitlicher: Weiß ist klares Kristallglas, Schwarz Rauchglas.
+- Das Brett blendet aus flachem Blickwinkel nicht mehr so stark.
+- Das Buch klingt beim Hinlegen wie ein Buch.
 
 ## Neu in 1.5
 
