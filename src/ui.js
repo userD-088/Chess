@@ -387,7 +387,8 @@ export class UI {
   // ---------- archive: a filing cabinet ----------
   // A wooden cabinet per year with a drawer for every month. The open drawer's games lie on the desk in a folder per
   // day, each a score sheet with its final position clipped on. Click selects (Ctrl / Shift for several), a double
-  // click opens; the wastebasket takes dragged or deleted games and gives them back until it is emptied.
+  // click opens; the wastebasket takes dragged or deleted games (a sheet, a day's folder, a month's drawer or a year's
+  // whole cabinet) and gives them back until it is emptied. A search narrows the open drawer down.
   // Imported games (PGN) lie in a box file of their own beside the cabinet, apart from the player's games.
   // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onImport(text), onBack }
   showArchive(entries, cb) {
@@ -395,7 +396,7 @@ export class UI {
     const monthOf = (e) => { const d = new Date(e.created); return d.getFullYear() * 12 + d.getMonth(); };
     const lang = getLang();
     let filter = 'all', view = null, reading = null, readView = null; // view: a month (year * 12 + month), 'import' or 'trash'
-    let picked = new Set(), anchor = null;
+    let picked = new Set(), anchor = null, query = '', carried = null; // carried: { list, el } being dragged
     let deskEl, sideEl, basketEl;
     const papers = new Map();
     const paperOf = (e) => papers.get(e.id) || papers.set(e.id, cb.paper(e)).get(e.id);
@@ -403,14 +404,25 @@ export class UI {
     const live = () => entries.filter((e) => own(e) && matches(e, filter));
     const imports = () => entries.filter((e) => !e.trashed && e.mode === 'import');
     const trashed = () => entries.filter((e) => e.trashed).sort((a, b) => b.trashed - a.trashed || b.created - a.created);
-    const shown = () => (view === 'trash' ? trashed() : view === 'import' ? imports() : live().filter((e) => monthOf(e) === view));
+    // the search: every word somewhere in a game's names, event, opening, result or date
+    const words = new Map();
+    const textOf = (e) => {
+      if (!words.has(e.id)) {
+        const d = paperOf(e), c = new Date(e.created);
+        words.set(e.id, [d.white, d.black, d.info, d.opening, d.date, e.result && resultText(e.result), c.toLocaleDateString(lang),
+          c.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' ').toLowerCase());
+      }
+      return words.get(e.id);
+    };
+    const found = (e) => query.trim().toLowerCase().split(/\s+/).every((w) => textOf(e).includes(w));
+    const shown = () => (view === 'trash' ? trashed() : view === 'import' ? imports() : live().filter((e) => monthOf(e) === view)).filter(found);
     const months = () => [...new Set(live().map(monthOf))]; // newest first
     const byId = (id) => entries.find((e) => e.id === id);
     const pickedList = () => shown().filter((e) => picked.has(e.id));
     if (view === null) view = months()[0] ?? monthOf({ created: Date.now() });
 
     // ----- actions -----
-    const setView = (v) => { view = v; picked = new Set(); anchor = null; reading = null; this.render(); deskEl.scrollTop = 0; };
+    const setView = (v) => { view = v; picked = new Set(); anchor = null; reading = null; query = ''; this.render(); deskEl.scrollTop = 0; };
     const select = (ids) => { picked = new Set(ids); updatePicks(); };
     const redraw = () => { const top = deskEl.scrollTop; this.render(); deskEl.scrollTop = top; };
     const pick = (e, ev) => {
@@ -437,10 +449,10 @@ export class UI {
       list.forEach((e) => { e.marked = on; });
       redraw();
     };
-    // Lift the games' sheets out of the desk and fly them to target(e) (an element): crumpled into the basket, or
-    // smoothed out back into their month's drawer.
-    const fly = (list, target, crumpled) => Promise.all(list.map((e) => [e, deskEl.querySelector(`[data-id="${e.id}"]`)]).filter(([, el]) => el).map(([e, el], i) => {
-      const r = el.getBoundingClientRect(), to = target(e).getBoundingClientRect();
+    // Lift a sheet (or a folder, a drawer, a cabinet) out of its place and fly it to the element `target`: crumpled
+    // into the basket, or smoothed out back into its month's drawer.
+    const flyEl = (el, target, crumpled, i = 0) => {
+      const r = el.getBoundingClientRect(), to = target.getBoundingClientRect();
       const dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height * (crumpled ? 0.3 : 0.5) - (r.top + r.height / 2);
       // out of the desk's scroll box, which would clip the flight; the cards left behind close up
       Object.assign(el.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, zIndex: 50 });
@@ -454,11 +466,14 @@ export class UI {
         { transform: `translate(${dx * 0.2}px, ${dy * 0.2 - 24}px) scale(0.8) rotate(4deg)`, offset: 0.3 },
         { transform: `translate(${dx}px, ${dy}px) scale(0.15)`, opacity: 0 },
       ], { duration: crumpled ? 620 : 560, delay: Math.min(i, 12) * 40, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished;
-    }));
-    // the games' sheets crumple and fly into the basket, then the desk closes up
-    const toBasket = async (list) => {
+    };
+    const fly = (list, target, crumpled) => Promise.all(list.map((e) => [e, deskEl.querySelector(`[data-id="${e.id}"]`)]).filter(([, el]) => el)
+      .map(([e, el], i) => flyEl(el, target(e), crumpled, i)));
+    // the games' sheets (or what holds them: `el`) crumple and fly into the basket, then the desk closes up
+    const toBasket = async (list, el = null) => {
+      list = list.filter((e) => !e.trashed);
       if (!list.length) return;
-      await fly(list, () => basketEl, true);
+      await (el ? flyEl(el, basketEl, true) : fly(list, () => basketEl, true));
       cb.onTrash(list.map((e) => e.id));
       const now = Date.now();
       list.forEach((e) => { e.trashed = now; });
@@ -490,6 +505,15 @@ export class UI {
     const openSheet = (e) => { reading = e; this.render(); };
     const closeSheet = () => { reading = null; this.render(); };
 
+    // dragging something to the basket: a card (the selection), a day's folder, a drawer or a cabinet
+    const carry = (ev, list, el = null) => {
+      carried = { list, el };
+      ev.dataTransfer.setData('text/plain', list.map((e) => e.id).join(' '));
+      ev.dataTransfer.effectAllowed = 'move';
+      basketEl.classList.add('ready');
+    };
+    const dropEnd = () => { carried = null; deskEl.classList.remove('dragging'); basketEl.classList.remove('ready'); };
+
     // ----- the cabinet: a year's twelve drawers, then the wastebasket -----
     const cabinet = () => {
       const counts = new Map();
@@ -501,6 +525,7 @@ export class UI {
         return h('button', {
           class: 'drawer' + (k === view ? ' on' : '') + (n ? '' : ' empty'), disabled: !n && k !== view, 'data-month': k,
           title: new Date(y, m, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' }), onclick: () => setView(k),
+          draggable: n ? 'true' : null, ondragstart: (ev) => carry(ev, live().filter((e) => monthOf(e) === k), ev.currentTarget), ondragend: dropEnd,
         }, h('span', { class: 'drawer-label' }, name, n ? h('b', {}, n) : null), h('span', { class: 'drawer-pull' }));
       };
       const k = imports().length;
@@ -512,11 +537,15 @@ export class UI {
         class: 'basket' + (n ? ' full' : '') + (view === 'trash' ? ' on' : ''), onclick: () => setView('trash'),
         ondragover: (ev) => { ev.preventDefault(); basketEl.classList.add('over'); },
         ondragleave: () => basketEl.classList.remove('over'),
-        ondrop: (ev) => { ev.preventDefault(); basketEl.classList.remove('over'); toBasket(pickedList()); },
+        ondrop: (ev) => { ev.preventDefault(); basketEl.classList.remove('over'); toBasket(carried ? carried.list : pickedList(), carried?.el); },
       }, h('span', { class: 'basket-art', html: basketArt(n) }),
       h('span', { class: 'basket-label' }, h('span', { class: 'basket-name' }, t('trash')), h('b', {}, n || ''), h('span', { class: 'basket-hint' }, t('dropHere'))));
       return h('nav', { class: 'cab' },
-        h('div', { class: 'cab-years' }, years.map((y) => h('div', { class: 'cab-year' },
+        h('div', { class: 'cab-years' }, years.map((y) => h('div', {
+          class: 'cab-year', draggable: 'true', ondragend: dropEnd,
+          // the whole cabinet, taken by its frame or plate (a drawer is dragged on its own)
+          ondragstart: (ev) => { if (ev.target === ev.currentTarget) carry(ev, live().filter((e) => Math.floor(monthOf(e) / 12) === y), ev.currentTarget); },
+        },
           h('div', { class: 'cab-plate' }, String(y)),
           h('div', { class: 'cab-drawers' }, Array.from({ length: 12 }, (_, m) => drawer(y, m)))))),
         box, basketEl);
@@ -533,12 +562,10 @@ export class UI {
         onclick: (ev) => pick(e, ev), ondblclick: () => open(e),
         ondragstart: (ev) => {
           if (!picked.has(e.id)) select([e.id]);
-          ev.dataTransfer.setData('text/plain', e.id);
-          ev.dataTransfer.effectAllowed = 'move';
+          carry(ev, pickedList());
           deskEl.classList.add('dragging');
-          basketEl.classList.add('ready');
         },
-        ondragend: () => { deskEl.classList.remove('dragging'); basketEl.classList.remove('ready'); },
+        ondragend: dropEnd,
       },
       h('span', { class: 'clip back', html: CLIP_BACK }),
       h('div', { class: 'card-photo' }, photo),
@@ -553,30 +580,50 @@ export class UI {
       if (e.trashed) el.style.cssText = creases(e.id).tilt;
       return el;
     };
-    const desk = () => {
-      const list = shown();
-      const isTrash = view === 'trash', isImport = view === 'import';
-      const title = isTrash ? t('trash') : isImport ? t('imported') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
-      const days = [];
-      const when = (e) => new Date(isTrash ? e.trashed : e.created);
+    // the cards in their day's folders; in the basket too each game lies in the folder of the day it was played
+    const days = () => {
+      const list = shown(), isTrash = view === 'trash', isImport = view === 'import', folders = new Map();
       for (const e of list) {
-        const key = when(e).toDateString();
-        if (days.at(-1)?.key !== key) days.push({ key, list: [] });
-        days.at(-1).list.push(e);
+        const key = new Date(e.created).toDateString();
+        if (!folders.has(key)) folders.set(key, []);
+        folders.get(key).push(e);
       }
+      if (!list.length) {
+        return h('p', { class: 'empty' }, t(query.trim() ? 'noMatch' : isTrash ? 'trashEmpty' : isImport ? 'importEmpty' : entries.some(own) ? 'nothingHere' : 'archiveEmpty'));
+      }
+      return h('div', { class: 'days' }, [...folders.values()].map((d) => h('section', {
+        class: 'day', draggable: isTrash ? null : 'true', ondragend: dropEnd,
+        // the whole folder, taken by its tab (a sheet in it is dragged on its own)
+        ondragstart: (ev) => { if (ev.target === ev.currentTarget) carry(ev, d, ev.currentTarget); },
+      },
+      h('div', { class: 'day-tab' }, new Date(d[0].created).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.length)),
+      h('div', { class: 'day-cards' }, d.map(card)))));
+    };
+    // a new search: only the cards and the count change, the field keeps the focus
+    const refill = () => {
+      picked = new Set();
+      deskEl.querySelector('.days, .empty').replaceWith(days());
+      deskEl.querySelector('.desk-count').textContent = t('gamesN', { n: shown().length });
+      sideEl.replaceChildren(...side().flat());
+    };
+    const desk = () => {
+      const isTrash = view === 'trash', isImport = view === 'import', n = shown().length;
+      const title = isTrash ? t('trash') : isImport ? t('imported') : new Date(Math.floor(view / 12), view % 12, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      // (not in the basket: there the restore and empty buttons need the room)
+      const search = !isTrash && (query || (isImport ? imports() : live().filter((e) => monthOf(e) === view)).length > 1) && h('input', {
+        class: 'desk-search', type: 'search', value: query, placeholder: t('searchGames'), 'aria-label': t('searchGames'), spellcheck: 'false',
+        oninput: (ev) => { query = ev.target.value; refill(); },
+      });
       deskEl = h('div', { class: 'desk' + (isTrash ? ' trash' : ''), role: 'listbox', 'aria-multiselectable': 'true', onclick: (ev) => { if (ev.target === deskEl) select([]); } },
         h('header', { class: 'desk-head' },
-          h('h2', {}, title), h('span', { class: 'desk-count' }, t('gamesN', { n: list.length })),
+          h('h2', {}, title), h('span', { class: 'desk-count' }, t('gamesN', { n })), search,
           isTrash
-            ? list.length > 0 && [
-              h('button', { class: 'link', onclick: () => restore(list) }, t('restoreAll')),
-              h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmEmpty')) }, t('emptyTrash'))]
-            : [list.length > 1 && h('button', { class: 'link', onclick: () => select(list.map((e) => e.id)) }, t('selectAll')),
+            ? trashed().length > 0 && [
+              h('button', { class: 'link', onclick: () => restore(trashed()) }, t('restoreAll')),
+              h('button', { class: 'link danger', onclick: () => destroy(trashed(), t('confirmEmpty')) }, t('emptyTrash'))]
+            : [n > 1 && h('button', { class: 'link', onclick: () => select(shown().map((e) => e.id)) }, t('selectAll')),
               isImport && h('button', { class: 'link', onclick: importPgn }, t('importPgn'))]),
-        list.length ? h('div', { class: 'days' }, days.map((d) => h('section', { class: 'day' },
-          h('div', { class: 'day-tab' }, when(d.list[0]).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }), h('b', {}, d.list.length)),
-          h('div', { class: 'day-cards' }, d.list.map(card)))))
-          : h('p', { class: 'empty' }, t(isTrash ? 'trashEmpty' : isImport ? 'importEmpty' : entries.some(own) ? 'nothingHere' : 'archiveEmpty')));
+        days());
       return deskEl;
     };
 
@@ -699,7 +746,10 @@ export class UI {
 
     this.panel(build, 'desk', (ev) => {
       if (reading) return ev.key === 'Escape' ? (closeSheet(), true) : readView.key(ev);
-      if (ev.key === 'Escape') { if (picked.size) select([]); else cb.onBack(); return true; }
+      if (ev.key === 'Escape') {
+        if (query) { query = ''; redraw(); } else if (picked.size) select([]); else cb.onBack();
+        return true;
+      }
       if (ev.key.startsWith('Arrow')) { move(ev.key); return true; }
       if (ev.key === 'PageDown' || ev.key === 'PageUp') { stepMonth(ev.key === 'PageDown' ? 1 : -1); return true; }
       if (ev.key === 'Home' || ev.key === 'End') { const ids = shown().map((e) => e.id); if (ids.length) { anchor = ev.key === 'Home' ? ids[0] : ids.at(-1); select([anchor]); } return true; }

@@ -44,3 +44,17 @@ export function difficulty(pos, uci, cp) {
 // the evaluation with the best move as the sign a chess book prints: +− white wins, ± white is better, = level, and
 // the same for black
 export const resultSign = (cp) => (cp >= 300 ? '+−' : cp >= 100 ? '±' : cp > -100 ? '=' : cp > -300 ? '∓' : '−+');
+
+// The tries written on the training sheet: a line (an array of { id, j, san, struck, ok }) to each try at the puzzle.
+// `cur` is the try on the board now (its moves from the puzzle on, or [] when the board is elsewhere): moves no longer
+// on the board are crossed out (the solving one, ok, never is), new ones are added, a new first move starts a line.
+export function logTries(tries, cur) {
+  let line = tries.at(-1);
+  const live = line ? line.filter((e) => !e.struck) : [];
+  let k = 0;
+  while (k < live.length && k < cur.length && live[k].san === cur[k]) k++;
+  for (const e of live.slice(k)) if (!e.ok) e.struck = true;
+  if (cur.length <= k) return;
+  if (!line || (k === 0 && line.length)) tries.push((line = []));
+  for (let j = k; j < cur.length; j++) line.push({ id: `${tries.length - 1}:${line.length}`, j, san: cur[j], struck: false });
+}

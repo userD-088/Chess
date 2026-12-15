@@ -21,7 +21,7 @@ import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats } from './stats.js';
-import { puzzles } from './training.js';
+import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookTitle } from './book.js';
 import { t, setLang, getLang } from './i18n.js';
@@ -1213,22 +1213,9 @@ function checkPuzzle(s) {
 // The puzzle's position, and under it every move tried from there: a line to each try (a long one runs on), the moves
 // taken back crossed out. A full sheet is crumpled up; the fresh one goes on with the try in hand.
 const TRY_PLIES = 6; // moves to a line
-function logTries(s) {
-  const tr = s.training, base = tr.list[tr.i].ply;
-  const cur = s.vari?.base === base ? s.game.moves.slice(base).map((m) => m.san) : [];
-  let line = tr.tries.at(-1);
-  const live = line ? line.filter((e) => !e.struck) : [];
-  let k = 0;
-  while (k < live.length && k < cur.length && live[k].san === cur[k]) k++;
-  for (const e of live.slice(k)) if (!e.ok) e.struck = true; // no longer on the board: taken back
-  if (cur.length <= k) return;
-  if (!line || (k === 0 && line.length)) tr.tries.push((line = []));
-  for (let j = k; j < cur.length; j++) line.push({ id: `${tr.tries.length - 1}:${line.length}`, j, san: cur[j], struck: false });
-}
-
 function puzzleSheet(s) {
   const tr = s.training, p = tr.list[tr.i], v = trainingView(s);
-  logTries(s);
+  logTries(tr.tries, s.vari?.base === p.ply ? s.game.moves.slice(p.ply).map((m) => m.san) : []);
   const rows = tr.tries.flatMap((line, k) => Array.from({ length: Math.ceil(line.length / TRY_PLIES) }, (_, a) => ({ k, entries: line.slice(a * TRY_PLIES, (a + 1) * TRY_PLIES) })));
   if (rows.length > tr.row0 + TRY_ROWS) {
     const own = rows.filter((r) => r.k === rows.at(-1).k).length;

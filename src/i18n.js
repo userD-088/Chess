@@ -293,6 +293,8 @@ const S = {
     wsSigns: 'Evaluation after the best move',
     wsUnanalysed: 'Games not analysed yet: {n}',
     wsTries: 'Your moves',
+    searchGames: 'Name, opening, date',
+    noMatch: 'Nothing found.',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -587,6 +589,8 @@ const S = {
     wsSigns: 'Bewertung nach dem besten Zug',
     wsUnanalysed: 'Noch nicht analysierte Partien: {n}',
     wsTries: 'Deine Züge',
+    searchGames: 'Name, Eröffnung, Datum',
+    noMatch: 'Nichts gefunden.',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',

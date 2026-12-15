@@ -7,7 +7,7 @@ import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, ma
 import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, trailing } from '../src/stats.js';
-import { puzzles, difficulty, resultSign } from '../src/training.js';
+import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram } from '../src/book/markup.js';
 import { sanMove } from '../src/pgn.js';
 import bookDe from '../src/book/de.js';
@@ -362,6 +362,20 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual([400, 150, 0, -150, -400].map(resultSign), ['+−', '±', '=', '∓', '−+']);
   const best2 = best.map((u, i) => (i === 4 ? moves[4] : u));
   assert.deepEqual(puzzles([{ ...e('g', 'pvp', null, evals, 1), analysis: { evals, best: best2, acc: [50, 50] } }]).map((p) => p.ply), [5]); // the engine's own move is never an error
+  // the tries on the training sheet: what leaves the board is crossed out, a new first move starts a line
+  const tries = [], show = () => tries.map((l) => l.map((e) => (e.struck ? '~' : '') + e.san).join(' '));
+  logTries(tries, ['Nxe5']);
+  logTries(tries, []);
+  logTries(tries, ['Bxf7+', 'Kxf7']);
+  logTries(tries, ['Bxf7+']);
+  logTries(tries, ['Bxf7+', 'Ke7']);
+  assert.deepEqual(show(), ['~Nxe5', 'Bxf7+ ~Kxf7 Ke7']);
+  tries[1][0].ok = true; // solved by it
+  logTries(tries, ['Nxd4']);
+  assert.deepEqual(show(), ['~Nxe5', 'Bxf7+ ~Kxf7 ~Ke7', 'Nxd4']);
+  assert.deepEqual(tries[1].map((e) => e.id), ['1:0', '1:1', '1:2']);
+  logTries(tries, ['Nxd4']);
+  assert.equal(tries.length, 3, 'nothing new: nothing written');
   console.log('training ok');
 }
 
