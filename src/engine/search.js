@@ -302,6 +302,10 @@ function pickSoft(root, temperature) {
 }
 
 // Difficulty 1..10: low levels search shallow and pick "softly"; high levels think longer and play the best move.
+// The levels as playing strength, for the player to choose by.
+// shortcut: estimates from games against the levels next to each other, not a calibrated rating; upgrade by playing
+// the levels against an engine of known strength.
+export const LEVEL_ELO = [null, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200];
 export const LEVELS = [
   null,
   { depth: 1, temperature: 220 },

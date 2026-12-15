@@ -98,8 +98,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 }
 .opt:hover { color: var(--ivory) !important; }
 .opt.on { color: var(--ivory) !important; border-bottom-color: var(--ivory) !important; }
-.choice.levels { justify-content: space-between; gap: 4px 0; max-width: 420px; }
-.choice.levels .opt { font: 500 25px/1 var(--serif) !important; width: 30px; justify-content: center; }
+/* the computer's strength in Elo: two rows of five */
+.choice.levels { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 8px 0; max-width: 400px; }
+.choice.levels .opt { font: 500 23px/1 var(--serif) !important; font-variant-numeric: lining-nums tabular-nums !important; min-width: 52px; justify-content: center; }
 /* clock: a small timetable — speed columns, then own minutes + increment */
 .tc-grid { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; max-width: 440px; }
 .tc-col { display: flex; flex-direction: column; align-items: flex-start; }
@@ -332,8 +333,13 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
   position: absolute; top: 76px; right: 24px; bottom: 24px; width: 320px; box-sizing: border-box; padding: 18px 20px 12px;
   display: flex; flex-direction: column; gap: 14px; pointer-events: auto;
   background: rgba(9, 9, 10, 0.9); border: 1px solid var(--hair);
-  --blunder: #e5604e; --mistake: #e9a23b; --inaccuracy: #74b4e6;
+  /* the move classes, from turquoise brilliant over the greens to the red blunder */
+  --brilliant: #2bb8ae; --great: #5d90d8; --best: #4faa45; --excellent: #86ba5c; --good: #a9c497; --book: #a9845f;
+  --inaccuracy: #e2bf3f; --mistake: #e98f30; --miss: #cf5d2b; --blunder: #d9463c;
 }
+.k-brilliant { --k: var(--brilliant); } .k-great { --k: var(--great); } .k-best { --k: var(--best); } .k-excellent { --k: var(--excellent); }
+.k-good { --k: var(--good); } .k-book { --k: var(--book); } .k-inaccuracy { --k: var(--inaccuracy); } .k-mistake { --k: var(--mistake); }
+.k-miss { --k: var(--miss); } .k-blunder { --k: var(--blunder); } .k-retry { --k: #f2c14e; }
 /* slides in and out together with the board (Stage.setInset) */
 .analysis.enter { animation: ana-in 0.42s var(--ease) both; }
 .analysis.leave { animation: ana-out 0.3s var(--ease) both; pointer-events: none; }
@@ -343,47 +349,38 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ana-close { width: 28px; height: 28px; margin: -6px -8px -6px 0; display: grid !important; place-items: center; color: var(--muted) !important; }
 .ana-close svg { width: 16px; height: 16px; }
 .ana-close:hover { color: var(--ivory) !important; }
-.ana-opening { margin-top: -8px; font: 400 12.5px/1.35 var(--sans); color: var(--soft); }
+.ana-tabs { flex: none; margin-top: -8px; border-bottom: 1px solid var(--hair); }
+.ana-tabs .tab { font-size: 10.5px !important; padding: 4px 0 8px !important; margin-bottom: -1px; }
+.ana-opening { margin-top: -6px; font: 400 12.5px/1.35 var(--sans); color: var(--soft); }
 .ana-opening .eco { margin-right: 7px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .ana-score { display: flex; align-items: baseline; gap: 12px; margin-top: -4px; font: 400 13px/1.3 var(--sans); color: var(--soft); }
 .ana-eval { flex: none; min-width: 54px; font: 500 26px/1 var(--serif); color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }
-.eval-bar { flex: none; height: 7px; background: #1d1d20; box-shadow: inset 0 0 0 1px var(--hair); }
+.eval-bar { flex: none; height: 6px; margin-top: -6px; background: #1d1d20; box-shadow: inset 0 0 0 1px var(--hair); }
 .eval-bar span { display: block; width: 50%; height: 100%; background: var(--ivory); transition: width 0.6s var(--ease); }
 .ana-eval.stale { opacity: 0.4; transition: opacity 0.3s; }
 .eval-bar.busy span { opacity: 0.6; }
-.ana-table { width: 100%; border-collapse: collapse; font: 400 12.5px/1.25 var(--sans); }
-.ana-table th { padding: 0 0 6px; text-align: right; white-space: nowrap; font: 500 10px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.ana-table th .turn-dot { display: inline-block; margin-right: 6px; vertical-align: -1px; }
-.ana-table td { padding: 2px 0; text-align: right; color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
-.ana-table td:first-child { text-align: left; color: var(--muted); }
-.ana-table tr.acc td { padding-bottom: 6px; font: 500 24px/1.1 var(--serif); color: var(--ivory); }
-.ana-table tr.acc td:first-child { font: 400 12.5px var(--sans); color: var(--muted); }
-.ana-table sup, .ana-mv sup { margin-left: 3px; font-weight: 600; line-height: 0; }
-.j-blunder sup, .ana-note.j-blunder b { color: var(--blunder); }
-.j-mistake sup, .ana-note.j-mistake b { color: var(--mistake); }
-.j-inaccuracy sup, .ana-note.j-inaccuracy b { color: var(--inaccuracy); }
-.ana-graph { flex: none; height: 76px; background: #151517; cursor: url(./cursors/point.svg) 4 3, pointer; }
-.ana-graph svg { display: block; width: 100%; height: 100%; }
+.ana-graph { flex: none; height: 64px; background: #151517; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.ana-graph svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ana-graph line { vector-effect: non-scaling-stroke; }
 .g-area { fill: rgba(236, 230, 218, 0.82); }
 .g-mid { stroke: rgba(140, 140, 140, 0.55); stroke-dasharray: 3 3; }
 .g-now { stroke: #f2c14e; stroke-width: 1.5; }
-.g-blunder, .g-mistake, .g-inaccuracy { stroke-width: 3; }
-.g-blunder { stroke: var(--blunder); }
-.g-mistake { stroke: var(--mistake); }
-.g-inaccuracy { stroke: var(--inaccuracy); }
-/* the coach: what the move on the board was worth, in a colour per verdict */
+/* a zero-length line with round caps: a round dot however the graph is stretched */
+.g-dot { stroke: var(--k); stroke-width: 7; stroke-linecap: round; }
+/* the badge of a move class: a coloured disc with its mark */
+.badge {
+  flex: none; width: 26px; height: 26px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--k, var(--dim)); color: #0b0b0c; font: 700 12px/1 var(--sans); letter-spacing: -0.06em;
+}
+.badge svg { width: 14px; height: 14px; }
+.badge.sm { width: 17px; height: 17px; margin: 0; font-size: 9px; }
+.badge.sm svg { width: 10px; height: 10px; }
+.k-start .badge, .k-pending .badge, .badge.k-start, .badge.k-pending { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair2); }
+/* the coach: what the move on the board was worth, in its class's colour */
 .coach {
   flex: none; display: flex; gap: 12px; padding: 12px 14px 12px 12px; background: rgba(236, 230, 218, 0.045);
   border-left: 2px solid var(--k); --k: var(--dim);
 }
-.k-best { --k: #5cc46e; } .k-good { --k: #a3c08c; } .k-retry { --k: #f2c14e; }
-.k-inaccuracy { --k: var(--inaccuracy); } .k-mistake { --k: var(--mistake); } .k-blunder { --k: var(--blunder); }
-.badge {
-  flex: none; width: 26px; height: 26px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--k); color: #0b0b0c; font: 600 12px/1 var(--sans); letter-spacing: -0.04em;
-}
-.k-start .badge, .k-pending .badge { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair2); }
 .coach-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .coach-title { font: 400 14px/1.4 var(--sans); color: var(--soft); }
 .coach-title b { font-weight: 500; color: var(--ivory); font-variant-numeric: lining-nums; }
@@ -393,32 +390,58 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .coach-line span { color: var(--ivory); }
 .coach-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .coach-actions:empty { display: none; }
-.coach-actions .link, .ana-nav .link { font-size: 10.5px !important; letter-spacing: 0.18em; color: var(--ivory) !important; border-bottom-color: var(--hair) !important; padding: 6px 0 4px !important; }
+.coach-actions .link, .rep-go { font-size: 10.5px !important; letter-spacing: 0.18em; color: var(--ivory) !important; border-bottom-color: var(--hair) !important; padding: 6px 0 4px !important; }
 .ana-line b { font-weight: 500; }
 .ana-line.better { color: #82d692; }
 .ana-line.next { flex: none; color: #8cc2ff; }
 .swatch { display: inline-block; position: relative; width: 16px; height: 3px; margin: 0 9px 0 0; vertical-align: 3px; background: currentColor; }
 .swatch::after { content: ''; position: absolute; right: -5px; top: -3px; border: 4.5px solid transparent; border-left: 6px solid currentColor; border-right: 0; }
-.ana-nav { flex: none; display: flex; justify-content: space-between; margin-top: -6px; }
-.ana-nav .link:disabled { opacity: 0.3; }
 .ana-tip { flex: none; margin-top: -6px; font-size: 12px; color: var(--muted); }
+/* the moves: a heading with the way to the previous and next error, then the list */
+.ana-moves-head { flex: none; display: flex; align-items: center; justify-content: space-between; margin: -2px 0 -10px; }
+.ana-moves-head .overline { font-size: 10px; letter-spacing: 0.26em; }
+.ana-nav { display: flex; gap: 2px; margin-right: -8px; }
+.ana-nav .hud-btn { width: 30px; height: 26px; }
+.ana-nav .hud-btn svg { width: 14px; height: 14px; }
+.ana-nav .hud-btn:disabled { opacity: 0.25; }
 .ana-moves {
   position: relative; flex: 1; min-height: 60px; overflow-y: auto; display: grid; grid-template-columns: 30px 1fr 1fr; align-content: start;
-  padding-top: 8px; border-top: 1px solid var(--hair); font: 400 14px/1.2 var(--sans);
+  padding-top: 6px; border-top: 1px solid var(--hair); font: 400 14px/1.2 var(--sans);
 }
 .ana-no { padding: 5px 0; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.ana-mv { padding: 4px 8px !important; color: var(--soft) !important; }
+.ana-mv { display: flex !important; align-items: baseline; gap: 5px; padding: 4px 8px !important; color: var(--soft) !important; text-align: left; }
 .ana-mv:hover { background: rgba(236, 230, 218, 0.08) !important; color: #fff !important; }
 .ana-mv.on { background: var(--ivory) !important; color: #0b0b0c !important; }
+.mv-mark { font: 700 11px/1 var(--sans); letter-spacing: -0.04em; color: var(--k); }
+.ana-mv.on .mv-mark { color: #0b0b0c; }
+/* the report: accuracy and a rough strength per player, the classes counted, the parts of the game rated */
+.rep-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin: -2px -8px 0 0; padding-right: 8px; }
+.rep-players { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rep-player { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rep-name { display: flex; align-items: center; gap: 7px; font: 500 10px/1.3 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-acc { margin-top: 4px; font: 500 34px/1 var(--serif); color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }
+.rep-sub { font: 400 11.5px/1.3 var(--sans); color: var(--muted); }
+.rep-elo { min-height: 16px; font: italic 500 16px/1.2 var(--serif); color: var(--soft); }
+.rep-table { flex: none; width: 100%; border-collapse: collapse; font: 400 12.5px/1.2 var(--sans); }
+.rep-table th { padding: 3px 0; text-align: left; font-weight: 400; color: var(--soft); white-space: nowrap; }
+.rep-table th .badge { display: inline-grid; margin-right: 10px; vertical-align: -4px; }
+.rep-table td { width: 56px; padding: 3px 0; text-align: right; color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }
+.rep-table td .badge { display: inline-grid; vertical-align: -4px; }
+.rep-table tr.zero th, .rep-table tr.zero td { opacity: 0.38; }
+.rep-parts { padding-top: 10px; border-top: 1px solid var(--hair); }
+.rep-parts tr:first-child th, .rep-parts tr:first-child td { padding-top: 12px; }
+.rep-of { margin-right: 8px; font-size: 11.5px; color: var(--muted); }
+.rep-none { color: var(--dim); }
+.rep-go { align-self: flex-start; }
 @media (max-width: 1300px) {
   .hud { --ana-w: 300px; }
   .analysis { width: 280px; right: 20px; padding: 16px 16px 10px; }
 }
-/* short windows keep room for the move list: the error counts show in the list anyway */
+/* short windows keep room for the move list */
 @media (max-height: 820px) {
   .analysis { gap: 10px; bottom: 16px; }
-  .ana-table tr:not(.acc):not(:first-child), .ana-tip { display: none; }
-  .ana-graph { height: 52px; }
+  .ana-tip { display: none; }
+  .ana-graph { height: 48px; }
 }
 
 /* ---------- archive: a filing cabinet per year, the desk, a wastebasket ---------- */

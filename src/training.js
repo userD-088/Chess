@@ -9,7 +9,7 @@ export function puzzles(entries) {
   for (const e of entries) {
     if (e.trashed || !(e.mode === 'ai' || e.mode === 'pvp') || !e.analysis?.acc) continue; // a complete review only
     const { evals, best } = e.analysis, wf = e.startFen.split(' ')[1] !== 'b';
-    review(evals, best, e.moves, wf).judgements.forEach((j, ply) => {
+    review(evals, best, e.moves, e.startFen).judgements.forEach((j, ply) => {
       const white = (ply % 2 === 0) === wf;
       if ((j === 'mistake' || j === 'blunder') && best[ply] && (e.mode === 'pvp' || white === (e.human === WHITE))) {
         list.push({ id: e.id, ply, white, kind: j, key: `${e.id}:${ply}`, created: e.created });

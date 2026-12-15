@@ -1,6 +1,8 @@
-// Game review the way lichess does it: engine scores → winning chances → move judgements and accuracy.
+// Game review the way lichess and chess.com do it: engine scores → winning chances → a class for every move (brilliant
+// … blunder), accuracy, a rating per part of the game and a rough playing strength.
 // Scores here are search scores from white's point of view (centipawns; mates as ±(MATE − plies to mate)).
 import { MATE } from './search.js';
+import { Position, START_FEN, findUci, mTo, mFlags, mPromo, F_EP, BLACK, PAWN, KING } from './chess.js';
 
 const MATE_CP = 1000; // a mate counts as a ten-pawn edge, as on lichess
 export const isMate = (s) => Math.abs(s) > MATE - 500;
@@ -62,16 +64,111 @@ export function accuracy(evals, whiteFirst = true, isBest = []) {
   return sums.map(([aw, w, inv, n]) => (n ? Math.round(((aw / w + n / inv) / 2) * 10) / 10 : null));
 }
 
-// Everything the review shows, from the evals of positions 0..n and the engine's best move in each.
-// → { judgements[i] for move i, best[i] boolean, counts: [white, black] of { blunder, mistake, inaccuracy }, acc }
-export function review(evals, bestMoves, ucis, whiteFirst = true) {
-  const judgements = [], best = [], counts = [{ blunder: 0, mistake: 0, inaccuracy: 0 }, { blunder: 0, mistake: 0, inaccuracy: 0 }];
-  for (let i = 0; i < ucis.length; i++) {
-    const white = (i % 2 === 0) === whiteFirst, isBest = bestMoves[i] === ucis[i];
-    const j = isBest ? null : judge(evals[i], evals[i + 1], white); // the engine's own move is never its error
-    judgements.push(j);
-    best.push(isBest);
-    if (j) counts[white ? 0 : 1][j]++;
+// The classes of moves from best to worst, as the big sites have them; the last four are the errors.
+export const CLASSES = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
+export const ERRORS = ['inaccuracy', 'mistake', 'miss', 'blunder'];
+
+// A move on its own: the engine's choice is best, a loss under 2 percentage points of winning chances excellent, under
+// 5 good, beyond that one of judge()'s errors.
+export function grade(before, after, whiteMoved, isBest) {
+  if (isBest) return 'best';
+  return judge(before, after, whiteMoved) || ((winPercent(before) - winPercent(after)) * (whiteMoved ? 1 : -1) < 2 ? 'excellent' : 'good');
+}
+
+// ---------- sacrifices and phases, from the position itself ----------
+const VAL = [0, 1, 3, 3, 5, 9, 0]; // pawns
+const takes = (pos, m) => (mFlags(m) & F_EP ? 1 : VAL[pos.board[mTo(m)] & 7]) + (mPromo(m) ? VAL[mPromo(m)] - 1 : 0);
+
+// The most material the side to move wins by captures if it may stop any time (so never less than 0).
+function captureGain(pos, alpha, beta, depth) {
+  if (beta <= 0 || !depth) return 0;
+  alpha = Math.max(alpha, 0);
+  let best = 0;
+  for (const [won, m] of pos.genMoves([], true).map((m) => [takes(pos, m), m]).sort((a, b) => b[0] - a[0])) {
+    if (won <= alpha || !pos.make(m)) continue; // the answer can only take back, so `won` bounds what this capture is worth
+    const v = won - captureGain(pos, won - beta, won - alpha, depth - 1);
+    pos.unmake();
+    if (v > best) { best = v; alpha = Math.max(alpha, v); if (v >= beta) break; }
   }
-  return { judgements, best, counts, acc: accuracy(evals, whiteFirst, best) };
+  return best;
+}
+
+// What a move leaves the mover in material once the other side has taken all it profitably can: −3 = a piece given.
+// shortcut: captures only, six plies deep, blind to pins and mates; enough to tell a sacrifice, not to judge one.
+export function materialAfter(pos, m) {
+  const won = takes(pos, m);
+  pos.make(m);
+  const lost = captureGain(pos, 0, 99, 6);
+  pos.unmake();
+  return won - lost;
+}
+
+// The part of the game a position belongs to, as lichess divides it: 2 endgame with at most six queens, rooks and minor
+// pieces left, 1 middlegame with at most ten or a back rank down to under four pieces, 0 the opening before that.
+export function phaseOf(pos) {
+  let pieces = 0, backW = 0, backB = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) { sq += 7; continue; }
+    const p = pos.board[sq], t = p & 7;
+    if (!p) continue;
+    if (t !== PAWN && t !== KING) pieces++;
+    if (sq >> 4 === 7 && !(p & BLACK)) backW++;
+    if (sq >> 4 === 0 && p & BLACK) backB++;
+  }
+  return pieces <= 6 ? 2 : pieces <= 10 || backW < 4 || backB < 4 ? 1 : 0;
+}
+
+// ---------- the review ----------
+const zero = () => Object.fromEntries(CLASSES.map((c) => [c, 0]));
+const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+// a part of the game, rated like a move by the mean accuracy of the side's moves in it
+export const rate = (acc) => (acc == null ? null : acc >= 95 ? 'best' : acc >= 85 ? 'excellent' : acc >= 70 ? 'good' : acc >= 55 ? 'inaccuracy' : acc >= 40 ? 'mistake' : 'blunder');
+
+// Everything the review shows, from the scores of positions 0..n and the engine's best move in each; book: how many of
+// the first moves are known theory. Per move i: classes[i], judgements[i] (the plain error, as judge() has it, for
+// training), best[i] (the engine's own move). Per side, [white, black]: counts of each class, acc, and the report:
+// parts [opening, middlegame, endgame] and strategy (quiet moves) rated, tactics { used, chances, rating } — a chance
+// being the move after the other side's mistake or blunder.
+export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0) {
+  const wf = startFen.split(' ')[1] !== 'b', pos = new Position(startFen);
+  const classes = [], judgements = [], best = [], counts = [zero(), zero()];
+  const parts = [[[], [], []], [[], [], []]], quiet = [[], []], chances = [[0, 0], [0, 0]], bookOnly = [true, true];
+  let phase = 0;
+  for (let i = 0; i < ucis.length; i++) {
+    const m = findUci(pos.legalMoves(), ucis[i]);
+    if (!m) break;
+    const white = (i % 2 === 0) === wf, side = white ? 0 : 1, isBest = bestMoves[i] === ucis[i];
+    const mine = (s) => (white ? winPercent(s) : 100 - winPercent(s));
+    const j = isBest ? null : judge(evals[i], evals[i + 1], white); // the engine's own move is never its error
+    const chance = judgements[i - 1] === 'mistake' || judgements[i - 1] === 'blunder';
+    let c = i < book ? 'book' : grade(evals[i], evals[i + 1], white, isBest);
+    if (chance && (c === 'inaccuracy' || c === 'mistake')) c = 'miss'; // the other side's error not punished
+    else if ((c === 'best' || c === 'excellent') && mine(evals[i]) < 92 && mine(evals[i + 1]) >= 50 && materialAfter(pos, m) <= -2) c = 'brilliant';
+    else if (c === 'best' && chance && mine(evals[i + 1]) - mine(evals[i - 1]) >= 10) c = 'great'; // and it was punished
+    phase = Math.max(phase, phaseOf(pos));
+    const acc = isBest ? 100 : moveAccuracy(mine(evals[i]), mine(evals[i + 1]));
+    parts[side][phase].push(acc);
+    if (phase === 0 && c !== 'book') bookOnly[side] = false;
+    const capture = !!takes(pos, m);
+    pos.make(m);
+    if (chance) { chances[side][1]++; if (!ERRORS.includes(c)) chances[side][0]++; } else if (c !== 'book' && !capture && !pos.inCheck()) quiet[side].push(acc);
+    classes.push(c); judgements.push(j); best.push(isBest);
+    counts[side][c]++;
+  }
+  const report = [0, 1].map((s) => ({
+    parts: parts[s].map((xs, k) => (k === 0 && xs.length && bookOnly[s] ? 'book' : rate(mean(xs)))),
+    strategy: rate(mean(quiet[s])),
+    tactics: { used: chances[s][0], chances: chances[s][1], rating: chances[s][1] ? rate((100 * chances[s][0]) / chances[s][1]) : null },
+  }));
+  return { classes, judgements, best, counts, report, acc: accuracy(evals.slice(0, classes.length + 1), wf, best) };
+}
+
+// A rough playing strength from a game's accuracy.
+// shortcut: one fitted curve, blind to the opponent and the length of the game; fair over several games at best.
+// Upgrade: rate the moves' losses against the opponent's known strength.
+const ELO_AT = [[0, 100], [40, 400], [55, 700], [65, 1000], [72, 1250], [78, 1500], [84, 1800], [89, 2100], [93, 2400], [97, 2750], [100, 3000]];
+export function eloFor(acc) {
+  if (acc == null) return null;
+  const k = ELO_AT.findIndex(([a]) => a >= acc), [a1, e1] = ELO_AT[Math.max(1, k)], [a0, e0] = ELO_AT[Math.max(1, k) - 1];
+  return Math.round((e0 + ((e1 - e0) * (Math.min(100, acc) - a0)) / (a1 - a0)) / 50) * 50;
 }

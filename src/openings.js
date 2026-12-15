@@ -10,15 +10,17 @@ export function loadOpenings() {
 }
 
 // Positions match by board, side to move and castling rights (FEN's first three fields).
+// → { eco, name, ply }, ply: the moves it took to get there, all of them theory
 export function openingOf(startFen, ucis, positions = table) {
   if (!positions || startFen !== START_FEN) return null;
   const pos = new Position(START_FEN);
-  let best = null;
+  let best = null, ply = 0;
   for (let i = 0; i < Math.min(ucis.length, MAX_PLY); i++) {
     const m = findUci(pos.legalMoves(), ucis[i]);
     if (!m) break;
     pos.make(m);
-    best = positions[pos.fen().split(' ', 3).join(' ')] ?? best;
+    const hit = positions[pos.fen().split(' ', 3).join(' ')];
+    if (hit) { best = hit; ply = i + 1; }
   }
-  return best && { eco: best[0], name: best[1] };
+  return best && { eco: best[0], name: best[1], ply };
 }

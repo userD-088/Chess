@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Position, toUci, fen960, fenProblem, START_FEN } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
-import { winChance, formatEval, judge, moveAccuracy, accuracy, review } from '../src/engine/analysis.js';
+import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, phaseOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, trailing } from '../src/stats.js';
@@ -214,6 +214,35 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(r3.judgements[2], null, "the engine's own move is no error, whatever the next search says");
   assert.equal(r3.acc[0], accuracy([20, 30, 20, 20])[0], 'nor does it cost accuracy');
   console.log('review ok', JSON.stringify({ calm: [w, b], blunder: [w2, b2] }));
+}
+// move classes: brilliant … blunder, sacrifices, phases, the report and the strength guess
+{
+  assert.equal(grade(0, 0, true, true), 'best');
+  assert.equal(grade(0, -5, true, false), 'excellent');
+  assert.equal(grade(0, -40, true, false), 'good');
+  assert.equal(grade(0, -60, true, false), 'inaccuracy');
+  const sac = (fen, uci) => { const p = new Position(fen); return materialAfter(p, p.moveFromUci(uci)); };
+  assert.equal(sac('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1', 'a1c1'), 0, 'a safe move gives nothing');
+  assert.equal(sac('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1', 'a1a4'), 0);
+  assert.equal(sac('4k3/8/8/3p4/8/8/8/2R1K3 w - - 0 1', 'c1c4'), -5, 'the rook put where a pawn takes it');
+  assert.equal(sac('4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), 1, 'a free pawn');
+  assert.equal(sac('4k3/8/4p3/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), -4, 'a rook for a defended pawn');
+  assert.equal(phaseOf(new Position(START_FEN)), 0);
+  assert.equal(phaseOf(new Position('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1')), 2);
+  // white's fifth move after black's blunder (f6??): punished (great), not punished (miss), or with a sacrifice (brilliant)
+  const line = ['e2e4', 'e7e5', 'g1f3', 'f7f6'], evals = (last) => [20, 30, 20, 20, 600, last];
+  const best = (fifth) => ['e2e4', 'e7e5', 'g1f3', 'd7d6', fifth];
+  const great = review(evals(600), best('d2d4'), [...line, 'd2d4']);
+  assert.deepEqual(great.classes, ['best', 'best', 'best', 'blunder', 'great']);
+  assert.deepEqual(great.report[0].tactics, { used: 1, chances: 1, rating: 'best' });
+  assert.equal(review(evals(400), best('b1c3'), [...line, 'd2d4']).classes[4], 'miss');
+  assert.equal(review(evals(600), best('f3e5'), [...line, 'f3e5']).classes[4], 'brilliant', 'Nxe5, the knight for a pawn');
+  const opening = review(evals(600), best('d2d4'), [...line, 'd2d4'], START_FEN, 3);
+  assert.deepEqual(opening.classes.slice(0, 4), ['book', 'book', 'book', 'blunder']);
+  assert.equal(opening.counts[0].book, 2);
+  assert.equal(review(evals(600), best('d2d4'), [...line, 'd2d4'], START_FEN, 5).report[0].parts[0], 'book', "white's opening all theory");
+  assert.ok(eloFor(50) < eloFor(80) && eloFor(80) < eloFor(95) && eloFor(0) >= 100 && eloFor(100) <= 3000, 'strength rises with accuracy');
+  console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map(eloFor) }));
 }
 // opening names: the deepest named position wins, transpositions count, other starts get none
 {

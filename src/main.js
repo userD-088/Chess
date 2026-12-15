@@ -15,7 +15,8 @@ import { loadFonts, localSan } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
-import { review, judge } from './engine/analysis.js';
+import { review, judge, grade, ERRORS } from './engine/analysis.js';
+import { LEVEL_ELO } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
@@ -132,7 +133,7 @@ function sheetData(entry, game, current = -1) {
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
   const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
-    : [entry.mode === 'ai' ? t('level', { n: entry.level }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
+    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
@@ -575,7 +576,7 @@ function showMainMenu() {
   const ongoing = latestOngoing();
   ui.showMain({
     canContinue: !!ongoing,
-    continueInfo: ongoing && `${ongoing.mode === 'ai' ? t('level', { n: ongoing.level }) : t('twoPlayers')} · ${t('movesN', { n: Math.ceil(ongoing.moves.length / 2) })}`,
+    continueInfo: ongoing && `${ongoing.mode === 'ai' ? t('level', { n: LEVEL_ELO[ongoing.level] }) : t('twoPlayers')} · ${t('movesN', { n: Math.ceil(ongoing.moves.length / 2) })}`,
     onContinue: () => openSession(latestOngoing()),
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
@@ -801,7 +802,6 @@ function openReplay(entry, training = null) {
 // a game the same panel follows the game and the moves looked back at.
 let anaJob = null, anaFrame = 0, anaAi = null;
 const ANA_VERSION = 2; // 2: castles are king-takes-rook UCIs (Chess960), so older best moves no longer compare equal
-const ERRORS = ['inaccuracy', 'mistake', 'blunder'];
 const whiteFirst = (fen) => fen.split(' ')[1] !== 'b';
 const mainLine = () => (S.mode === 'replay' ? S.full : S.game);
 const anaShown = () => !!S?.ana && (S.mode === 'replay' || !!S.anaOpen);
@@ -867,7 +867,7 @@ function analyseMissing(onStep, modes = ['ai']) {
 function reviewAnalysis(a, ucis, fen) {
   let k = a.evals.findIndex((v) => v == null);
   if (k < 0) k = a.evals.length;
-  a.review = k > 1 ? { ...review(a.evals.slice(0, k), a.best.slice(0, k), ucis.slice(0, k - 1), whiteFirst(fen)), complete: k === a.evals.length } : null;
+  a.review = k > 1 ? { ...review(a.evals.slice(0, k), a.best.slice(0, k), ucis.slice(0, k - 1), fen, openingOf(fen, ucis)?.ply), complete: k === a.evals.length } : null;
 }
 
 function stopAnalysis() {
@@ -918,7 +918,7 @@ function analysisView() {
     // the player's own line: its newest move judged against the engine's view of the position before it
     const i = s.game.moves.length - v.base, ply = v.base + i - 1, vu = s.game.ucis(), last = s.game.moves.at(-1);
     const before = i === 1 ? a.evals[v.base] : v.evals[i - 1], after = v.evals[i], best = i === 1 ? a.best[v.base] : v.best[i - 1];
-    const kind = before == null || after == null ? 'pending' : last.uci === best ? 'best' : judge(before, after, whiteMove(ply)) || 'good';
+    const kind = before == null || after == null ? 'pending' : grade(before, after, whiteMove(ply), last.uci === best);
     const first = s.retry === v.base && i === 1, tr = s.training;
     coach = {
       kind, white: whiteMove(ply), retry: first && !tr?.peeked, shown: first && tr?.peeked, move: `${moveLabel(ply)} ${localSan(last.san)}`,
@@ -934,11 +934,11 @@ function analysisView() {
     coach = { kind: 'retry', white: whiteMove(p) };
     evalNow = a.evals[p];
   } else {
-    const rv = a.review, known = p > 0 && !!rv && p - 1 < rv.judgements.length, j = known ? rv.judgements[p - 1] : null;
+    const rv = a.review, known = p > 0 && !!rv && p - 1 < rv.classes.length, kind = known ? rv.classes[p - 1] : 'pending';
     coach = p === 0 ? { kind: 'start' } : {
-      kind: !known ? 'pending' : j || (rv.best[p - 1] ? 'best' : 'good'), white: whiteMove(p - 1),
+      kind, white: whiteMove(p - 1),
       move: `${moveLabel(p - 1)} ${localSan(main.moves[p - 1].san)}`,
-      better: j && a.best[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
+      better: ERRORS.includes(kind) && a.best[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
       change: known ? [a.evals[p - 1], a.evals[p]] : null,
     };
     evalNow = a.evals[p];
@@ -948,7 +948,7 @@ function analysisView() {
     arrow = coach.better ? arrowAt(ucis.slice(0, p - 1), a.best[p - 1], GREEN) : next && arrowAt(ucis.slice(0, p), a.best[p], BLUE);
   }
   // the player's own mistakes in a game against the computer, everybody's otherwise
-  const errs = (a.review?.judgements || []).map((j, i) => (j && (s.entry.mode !== 'ai' || whiteMove(i) === (s.entry.human === WHITE)) ? i + 1 : 0)).filter(Boolean);
+  const errs = (a.review?.classes || []).map((c, i) => (ERRORS.includes(c) && (s.entry.mode !== 'ai' || whiteMove(i) === (s.entry.human === WHITE)) ? i + 1 : 0)).filter(Boolean);
   const at = v ? v.base + 0.5 : p, prevErr = errs.findLast((x) => x < at), nextErr = errs.find((x) => x > at);
   const jump = live ? browseTo : replayJump;
   return {
@@ -964,6 +964,9 @@ function analysisView() {
     onSolution: s.training ? (!s.training.solved && !s.training.peeked ? showSolution : null) : coach.kind === 'retry' ? () => replayJump(p + 1) : null,
     onBackToGame: v && !s.training ? () => replayJump(v.base) : null,
     training: s.training && trainingView(s),
+    // a finished game's review opens on the report; going through the moves shows them
+    tab: live || s.training ? 'moves' : s.anaTab ?? 'report',
+    onTab: live || s.training ? null : (k) => { s.anaTab = k; showReplayHud(); },
     onShowBest: live && settings.allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
     onClose: live ? toggleLiveAnalysis : null,
   };
@@ -999,6 +1002,7 @@ function showReplayHud() {
 async function replayStep(d) {
   if (!S || S.mode !== 'replay' || S.busy) return;
   const s = S, g = s.game;
+  s.anaTab = 'moves';
   if (d > 0 && !s.vari && g.moves.length < s.full.moves.length) {
     s.busy = true;
     s.retry = null;
@@ -1022,6 +1026,7 @@ async function replayStep(d) {
 
 function replayJump(n) {
   if (!S || S.mode !== 'replay' || S.busy) return;
+  S.anaTab = 'moves';
   S.vari = null;
   S.retry = null;
   S.game = new Game(S.entry.startFen, S.entry.moves.slice(0, n));
@@ -1036,6 +1041,7 @@ function replayJump(n) {
 async function explore(uci) {
   const s = S;
   s.selected = -1; s.hover = -1;
+  s.anaTab = 'moves';
   if (!s.vari && s.retry == null && s.full.moves[s.game.moves.length]?.uci === uci) return replayStep(1);
   s.vari ??= { base: s.game.moves.length, evals: [], best: [] };
   s.busy = true;
@@ -1126,7 +1132,7 @@ function trainingView(s) {
   const tr = s.training, p = tr.list[tr.i], e = s.entry;
   return {
     n: tr.i + 1, m: tr.list.length, solved: tr.solved,
-    info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: e.level }) : t('twoPlayers')].join(' · '),
+    info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
     played: `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`,
     onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,
     onNext: tr.i + 1 < tr.list.length ? () => openPuzzle(tr.list, tr.i + 1) : null,

@@ -5,7 +5,8 @@ import { Position, BLACK, WHITE, KING, ROOK, START_FEN, fen960, fenProblem } fro
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
-import { winPercent, formatEval, evalWords } from './engine/analysis.js';
+import { winPercent, formatEval, evalWords, eloFor, ERRORS } from './engine/analysis.js';
+import { LEVEL_ELO } from './engine/search.js';
 import { trailing } from './stats.js';
 
 export function h(tag, props = {}, ...kids) {
@@ -39,6 +40,24 @@ const ICON = {
   right: svg('<path d="M9 3.5l8.5 8.5L9 20.5"/>'),
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
+};
+
+// The move classes: a coloured badge each (glyphs of our own), a name, and a line on what the class means.
+const mark = (d) => `<svg viewBox="0 0 16 16" fill="currentColor">${d}</svg>`;
+const MARK = {
+  brilliant: '!!', great: '!', inaccuracy: '?!', mistake: '?', miss: '×', blunder: '??', start: '◇', pending: '…', retry: '↺',
+  best: mark('<path d="M8 1.4l1.95 4.2 4.6.5-3.45 3.1 1 4.55L8 11.4l-4.1 2.35 1-4.55L1.45 6.1l4.6-.5z"/>'),
+  excellent: mark('<path d="M8 1.3c.55 3.5 1.7 5.4 6.7 6.7-5 1.3-6.15 3.2-6.7 6.7C7.45 11.2 6.3 9.3 1.3 8 6.3 6.7 7.45 4.8 8 1.3z"/>'),
+  good: mark('<path d="M3.2 8.6l3.1 3L12.8 4.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'),
+  book: mark('<path d="M1.8 3.6c2-.7 3.9-.5 5.6.7v9.2c-1.7-1.1-3.6-1.3-5.6-.7zM14.2 3.6c-2-.7-3.9-.5-5.6.7v9.2c1.7-1.1 3.6-1.3 5.6-.7z"/>'),
+};
+const CLASS_LABEL = { best: 'bestMove', good: 'coachGood', book: 'bookMove' };
+const classLabel = (k) => t(CLASS_LABEL[k] || k);
+const NOTABLE = ['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']; // marked in the move list and graph
+const badge = (k, small) => {
+  const g = MARK[k] ?? '', el = h('span', { class: 'badge k-' + k + (small ? ' sm' : ''), 'aria-hidden': 'true' });
+  if (g.startsWith('<svg')) el.innerHTML = g; else el.textContent = g;
+  return el;
 };
 
 // A time control is 'none' or 'minutes+increment' (seconds per move), e.g. '3+2'.
@@ -143,8 +162,8 @@ export class UI {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
           (v) => { s.color = v; }, { deco: (v) => h('span', { class: 'disc ' + v }) })));
         const band = h('em', {}, levelBand(s.level));
-        fields.push(field([h('span', {}, t('difficulty')), band], choice(Array.from({ length: 10 }, (_, i) => [i + 1, String(i + 1)]), s.level,
-          (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: v }) })));
+        fields.push(field([h('span', {}, t('difficulty')), band], choice(Array.from({ length: 10 }, (_, i) => [i + 1, String(LEVEL_ELO[i + 1])]), s.level,
+          (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: LEVEL_ELO[v] }) })));
       }
       const tcName = h('em');
       fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
@@ -701,7 +720,7 @@ export class UI {
         tile(t('st_games'), T.n.toLocaleString(lang), st.pvp ? t('st_pvp', { n: st.pvp }) : null),
         tile(t('st_won'), pct(T.w, T.n), wdl(T)),
         tile(t('accuracy'), last.length ? num(mean) : '–', last.length ? t('st_lastN', { n: last.length }) : t('st_noAcc')),
-        tile(t('st_best'), st.best ?? '–', st.best ? null : t('st_noWin'))),
+        tile(t('st_best'), st.best ? LEVEL_ELO[st.best] : '–', st.best ? null : t('st_noWin'))),
       section(t('st_accTitle'), t('st_accSub'),
         st.acc.length > 0 && [
           h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'dot' }), t('st_oneGame')), h('span', {}, h('i', { class: 'line' }), t('st_avg5'))),
@@ -709,11 +728,11 @@ export class UI {
           h('details', { class: 'st-table' }, h('summary', {}, t('st_table')),
             h('table', {}, h('tr', {}, [t('date'), t('st_level'), t('st_color'), t('result'), t('accuracy')].map((c) => h('th', {}, c))),
               [...st.acc].reverse().map((x) => h('tr', {},
-                h('td', {}, new Date(x.entry.created).toLocaleDateString(lang)), h('td', {}, x.entry.level),
+                h('td', {}, new Date(x.entry.created).toLocaleDateString(lang)), h('td', {}, LEVEL_ELO[x.entry.level]),
                 h('td', {}, t(x.entry.human ? 'black' : 'white')), h('td', {}, t('st_' + x.outcome)), h('td', {}, num(x.value))))))],
         coverage()),
       h('div', { class: 'st-cols' },
-        section(t('st_byLevel'), null, h('div', { class: 'legend' }, key('w'), key('d'), key('l')), st.levels.map((x) => row(t('level', { n: x.level }), x))),
+        section(t('st_byLevel'), null, h('div', { class: 'legend' }, key('w'), key('d'), key('l')), st.levels.map((x) => row(t('level', { n: LEVEL_ELO[x.level] }), x))),
         h('div', {},
           section(t('st_byColor'), null, st.colors.map((x) => row(t(x.color ? 'black' : 'white'), x))),
           st.openings.length > 0 && section(t('st_openings'), t('st_openingsSub'), st.openings.map((x) => row(x.name, x))))),
@@ -760,7 +779,7 @@ export class UI {
       svg.querySelectorAll('.acc-dot.on').forEach((d) => d.classList.remove('on'));
       svg.querySelector(`.acc-dot[data-i="${i}"]`).classList.add('on');
       tip.replaceChildren(h('b', {}, fmt(p.value)),
-        h('span', {}, `${date(p.entry, { day: 'numeric', month: 'long', year: 'numeric' })} · ${t('level', { n: p.entry.level })} · ${t('st_' + p.outcome)}`),
+        h('span', {}, `${date(p.entry, { day: 'numeric', month: 'long', year: 'numeric' })} · ${t('level', { n: LEVEL_ELO[p.entry.level] })} · ${t('st_' + p.outcome)}`),
         h('span', {}, `${t('st_avg5')}: ${fmt(avg[i])}`), h('em', {}, t('st_open')));
       tip.style.left = `${Math.min(Math.max(x(i), 110), W - 110)}px`;
       tip.style.top = `${y(p.value)}px`;
@@ -856,7 +875,7 @@ export class UI {
       const btn = (icon, label, fn, show, on) => show && h('button', { class: 'hud-btn' + (on ? ' on' : ''), 'aria-label': label, 'data-label': label, onclick: fn, html: icon });
       // the status line and the analysis panel stay in place across redraws, so they can slide and the eval bar can grow
       const prev = this.hudEl.querySelector('.analysis:not(.leave)');
-      const keep = prev?.querySelector('.ana-moves')?.scrollTop, barW = prev?.querySelector('.eval-bar span')?.style.width;
+      const keep = prev?.querySelector('.ana-moves')?.scrollTop, keepRep = prev?.querySelector('.rep-body')?.scrollTop, barW = prev?.querySelector('.eval-bar span')?.style.width;
       const score = prev?.querySelector('.ana-eval')?.textContent;
       this.statusEl ??= h('div', { class: 'status', 'aria-live': 'polite' });
       for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && !c.classList.contains('leave')) c.remove();
@@ -903,6 +922,8 @@ export class UI {
       const list = this.hudEl.querySelector('.analysis:not(.leave) .ana-moves'), on = list?.querySelector('.on');
       if (list) list.scrollTop = keep ?? 0;
       if (on && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = on.offsetTop - list.clientHeight / 2;
+      const rep = this.hudEl.querySelector('.analysis:not(.leave) .rep-body');
+      if (rep && keepRep) rep.scrollTop = keepRep;
     };
     this.hudRender();
     this.hudEl.classList.remove('hidden');
@@ -960,49 +981,76 @@ export class UI {
     this.root.append(this.barEl);
   }
 
-  // The analysis beside the board: the score in numbers and words; the coach, which says what the move on the board was
-  // worth and what was better (the board shows it as a green arrow, the engine's next move as a blue one); accuracy and
-  // errors per side; the eval graph (click to jump); the move list marked with ?!, ?, ??. a: see analysisView() in main.js
+  // The analysis beside the board. Moves: the score in numbers and words; the coach, which says what the move on the
+  // board was worth (its class, from brilliant to blunder) and what was better (a green arrow on the board, the
+  // engine's next move a blue one); the eval graph (click to jump); the moves, the notable ones marked. A finished
+  // game's review adds the report: accuracy and a rough strength per player, the classes counted, the parts of the
+  // game rated. a: see analysisView() in main.js
   analysisPanel(a) {
     const n = a.sans.length, rv = a.review, e = a.eval, c = a.coach, busy = a.progress < 1;
-    const kinds = ['blunder', 'mistake', 'inaccuracy'];
-    const sym = { blunder: '??', mistake: '?', inaccuracy: '?!' };
     const side = (white) => t(white ? 'white' : 'black');
     const bold = (text, part) => { const i = text.indexOf(part); return i < 0 ? text : [text.slice(0, i), h('b', {}, part), text.slice(i + part.length)]; };
-    // the graph: white's share of the winning chances under the curve, errors as ticks, the position as a line
-    const W = 280, H = 76, x = (i) => (n ? (i / n) * W : 0), y = (v) => H - (winPercent(v) / 100) * H;
+    // the graph: white's share of the winning chances under the curve, notable moves as dots, the position as a line
+    const W = 280, H = 64, x = (i) => (n ? (i / n) * W : 0), y = (v) => H - (winPercent(v) / 100) * H;
     const pts = a.evals.map((v, i) => v != null && [x(i), y(v)]).filter(Boolean);
     const area = pts.length ? `<path class="g-area" d="M0,${H} ${pts.map(([px, py]) => `L${px.toFixed(1)},${py.toFixed(1)}`).join(' ')} L${pts.at(-1)[0].toFixed(1)},${H}Z"/>` : '';
-    const ticks = rv ? rv.judgements.map((j, i) => j && `<line class="g-${j}" x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(a.evals[i + 1]) - 5}" y2="${y(a.evals[i + 1]) + 5}"/>`).filter(Boolean).join('') : '';
+    const dots = rv ? rv.classes.map((k, i) => NOTABLE.includes(k) && `<line class="g-dot k-${k}" x1="${x(i + 1)}" x2="${x(i + 1)}" y1="${y(a.evals[i + 1])}" y2="${y(a.evals[i + 1])}"/>`).filter(Boolean).join('') : '';
     const graph = h('div', {
       class: 'ana-graph', title: t('jumpHint'),
-      html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${area}<line class="g-mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>${ticks}<line class="g-now" x1="${x(a.ply)}" x2="${x(a.ply)}" y1="0" y2="${H}"/></svg>`,
+      html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${area}<line class="g-mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><line class="g-now" x1="${x(a.ply)}" x2="${x(a.ply)}" y1="0" y2="${H}"/>${dots}</svg>`,
       onclick: (ev) => { const r = ev.currentTarget.getBoundingClientRect(); a.onJump(Math.round(((ev.clientX - r.left) / r.width) * n)); },
     });
-    const table = h('table', { class: 'ana-table' },
-      h('tr', {}, h('th'), a.names.map((name, i) => h('th', {}, h('i', { class: 'turn-dot ' + (i ? 'b' : 'w') }), name))),
-      h('tr', { class: 'acc' }, h('td', {}, t('accuracy')), [0, 1].map((i) => h('td', {}, rv ? (rv.acc[i]?.toLocaleString(getLang(), { minimumFractionDigits: 1 }) ?? '–') : '…'))),
-      kinds.map((k) => h('tr', { class: 'j-' + k }, h('td', {}, t(k), h('sup', {}, sym[k])), [0, 1].map((i) => h('td', {}, rv ? rv.counts[i][k] : '…')))));
-    const mv = (i) => h('button', {
-      class: 'ana-mv' + (rv?.judgements[i] ? ' j-' + rv.judgements[i] : '') + (i === a.ply - 1 ? ' on' : ''), onclick: () => a.onJump(i + 1),
-    }, a.sans[i], rv?.judgements[i] && h('sup', {}, sym[rv.judgements[i]]));
+    const head = h('div', { class: 'ana-head' },
+      h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
+      a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') }));
+    const tabs = a.onTab && h('div', { class: 'tablist ana-tabs', role: 'tablist' }, [['report', t('reportTab')], ['moves', t('movesTab')]].map(([k, label]) =>
+      h('button', { class: 'tab' + (a.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(a.tab === k), onclick: () => a.onTab(k) }, label)));
+    if (a.tab === 'report' && !a.training) {
+      const num = (v) => (v == null ? '–' : v.toLocaleString(getLang(), { minimumFractionDigits: 1 }));
+      const players = h('div', { class: 'rep-players' }, a.names.map((name, i) => h('div', { class: 'rep-player' },
+        h('div', { class: 'rep-name' }, h('i', { class: 'turn-dot ' + (i ? 'b' : 'w') }), name),
+        h('b', { class: 'rep-acc' }, rv ? num(rv.acc[i]) : '…'),
+        h('span', { class: 'rep-sub' }, t('accuracy')),
+        h('span', { class: 'rep-elo', title: t('eloHint') }, rv?.acc[i] != null && !busy ? t('estStrength', { elo: eloFor(rv.acc[i]) }) : ''))));
+      const cell = (k) => h('td', {}, k ? badge(k, true) : h('span', { class: 'rep-none' }, '–'));
+      const parts = [['partOpening', 0], ['partMiddlegame', 1], ['partEndgame', 2]];
+      return h('aside', { class: 'analysis report' + (a.live ? ' live' : '') }, head, tabs,
+        h('div', { class: 'rep-body' },
+          players, graph,
+          h('table', { class: 'rep-table' },
+            ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'].map((k) => h('tr', { class: rv && !rv.counts[0][k] && !rv.counts[1][k] ? 'zero' : '' },
+              h('th', {}, badge(k, true), classLabel(k)), [0, 1].map((i) => h('td', {}, rv ? rv.counts[i][k] : '…'))))),
+          h('table', { class: 'rep-table rep-parts' },
+            parts.map(([key, k]) => h('tr', {}, h('th', {}, t(key)), [0, 1].map((i) => cell(rv?.report[i].parts[k])))),
+            h('tr', { title: t('tacticsHint') }, h('th', {}, t('tactics')), [0, 1].map((i) => {
+              const tc = rv?.report[i].tactics;
+              return h('td', {}, tc?.chances ? [h('span', { class: 'rep-of' }, `${tc.used}/${tc.chances}`), badge(tc.rating, true)] : h('span', { class: 'rep-none' }, '–'));
+            })),
+            h('tr', { title: t('strategyHint') }, h('th', {}, t('strategy')), [0, 1].map((i) => cell(rv?.report[i].strategy)))),
+          h('button', { class: 'link rep-go', onclick: () => a.onTab('moves') }, t('viewMoves') + ' ›')));
+    }
+    const mv = (i) => {
+      const k = rv?.classes[i];
+      return h('button', { class: 'ana-mv' + (i === a.ply - 1 ? ' on' : ''), onclick: () => a.onJump(i + 1) },
+        a.sans[i], NOTABLE.includes(k) && h('span', { class: 'mv-mark k-' + k }, MARK[k]));
+    };
     // numbered from the game's first move; a game that starts with black's move leaves white's first cell empty
     const off = a.wf ? 0 : 1, rows = [];
     for (let k = 0; k < n + off; k += 2) rows.push(h('span', { class: 'ana-no' }, a.firstNo + k / 2), k >= off ? mv(k - off) : h('span'), k + 1 - off < n ? mv(k + 1 - off) : h('span'));
     // the coach
     const words = e == null ? null : evalWords(e);
-    const err = kinds.includes(c.kind);
+    const err = ERRORS.includes(c.kind), judged = c.kind in MARK && !['start', 'pending', 'retry'].includes(c.kind);
     const title = c.kind === 'start' ? t('startPos') : c.kind === 'retry' ? t('findBetter', { side: side(c.white) }) : [
       c.retry && c.kind !== 'pending' && h('span', { class: 'coach-verdict' }, t(c.kind === 'best' ? 'right' : err ? 'notYet' : 'alsoGood') + ' '),
       c.shown && h('span', { class: 'coach-verdict' }, t('solutionIs') + ' '),
-      h('b', {}, c.move, err && sym[c.kind]), ' · ', t(c.kind === 'best' ? 'bestMove' : c.kind === 'good' ? 'coachGood' : c.kind === 'pending' ? 'coachPending' : c.kind)];
+      h('b', {}, c.move), ' · ', c.kind === 'pending' ? t('coachPending') : classLabel(c.kind)];
     const pct = (v) => Math.round(c.white ? winPercent(v) : 100 - winPercent(v)) + ' %';
     const act = (label, fn) => fn && h('button', { class: 'link', onclick: fn }, label);
     const coach = h('div', { class: 'coach k-' + c.kind },
-      h('span', { class: 'badge', 'aria-hidden': 'true' }, { start: '◇', pending: '…', retry: '↺', best: '★', good: '✓', ...sym }[c.kind]),
+      badge(c.kind),
       h('div', { class: 'coach-body' },
         h('div', { class: 'coach-title' }, title),
-        (c.kind === 'retry' || c.kind in { best: 1, good: 1, ...sym }) && h('p', {}, t(c.kind === 'retry' ? 'retryHint' : 'why_' + c.kind)),
+        (c.kind === 'retry' || judged) && h('p', {}, t(c.kind === 'retry' ? 'retryHint' : 'why_' + c.kind)),
         c.change && h('p', { class: 'coach-change' }, t('chances', { side: side(c.white), a: pct(c.change[0]), b: pct(c.change[1]) }),
           h('span', { class: 'num' }, ` (${formatEval(c.change[0])} → ${formatEval(c.change[1])})`)),
         c.better && h('p', { class: 'ana-line better' }, h('i', { class: 'swatch' }), bold(t('betterWas', { move: c.better }), c.better)),
@@ -1024,18 +1072,16 @@ export class UI {
         tr.solved && h('div', { class: 'train-next' }, h('span', { class: 'train-solved' }, '✓ ' + t('solved')),
           h('button', { class: 'primary', onclick: tr.onNext ?? tr.onEnd }, tr.onNext ? t('nextPuzzle') : t('trainingDone'))));
     }
-    return h('aside', { class: 'analysis' + (a.live ? ' live' : '') },
-      h('div', { class: 'ana-head' },
-        h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
-        a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') })),
+    const nav = (a.onPrevError || a.onNextError) && h('span', { class: 'ana-nav' },
+      h('button', { class: 'hud-btn', onclick: a.onPrevError, disabled: !a.onPrevError, html: ICON.left, 'aria-label': t('prevError'), title: t('prevError') }),
+      h('button', { class: 'hud-btn', onclick: a.onNextError, disabled: !a.onNextError, html: ICON.right, 'aria-label': t('nextError'), title: t('nextError') }));
+    return h('aside', { class: 'analysis' + (a.live ? ' live' : '') }, head, tabs,
       a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.eco), a.opening.name),
       score, coach,
       a.next && !c.better && h('p', { class: 'ana-line next' }, h('i', { class: 'swatch' }), bold(t('suggestion', { move: a.next.move }), a.next.move)),
-      (a.onPrevError || a.onNextError) && h('div', { class: 'ana-nav' },
-        h('button', { class: 'link', onclick: a.onPrevError, disabled: !a.onPrevError }, '‹ ' + t('prevError')),
-        h('button', { class: 'link', onclick: a.onNextError, disabled: !a.onNextError }, t('nextError') + ' ›')),
       a.tip && h('p', { class: 'ana-tip' }, a.tip),
-      table, graph,
+      graph,
+      h('div', { class: 'ana-moves-head' }, h('span', { class: 'overline' }, t('movesTab')), nav),
       h('div', { class: 'ana-moves' }, rows));
   }
 
