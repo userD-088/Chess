@@ -207,7 +207,7 @@ export function drawPaper(ctx, w, h, s) {
   label(ctx, t('result'), bx, ly - 2.4 * u, 1.8 * u);
   ctx.strokeStyle = PRINT; ctx.lineWidth = 0.22 * u;
   ctx.strokeRect(bx, ly - 1.4 * u, R - bx, 7.4 * u);
-  if (s.result) hand(ctx, s.result === '1/2-1/2' ? '½–½' : s.result.replace('-', '–'), bx + 2 * u, vy, 5 * u, 7, R - bx - 3 * u);
+  if (s.result) hand(ctx, s.result === '1/2-1/2' ? '½-½' : s.result, bx + 2 * u, vy, 5 * u, 7, R - bx - 3 * u);
   if (s.stamp) stamp(ctx, s.stamp, w * 0.64, h * 0.8, 9 * u);
   ctx.restore();
 }

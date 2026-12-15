@@ -101,7 +101,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 /* the computer's strength in Elo: two rows of five */
 .choice.levels { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 8px 0; max-width: 400px; }
 .choice.levels .opt { font: 500 23px/1 var(--serif) !important; font-variant-numeric: lining-nums tabular-nums !important; min-width: 52px; justify-content: center; }
-/* clock: a small timetable — speed columns, then own minutes + increment */
+/* clock: a small timetable: speed columns, then own minutes + increment */
 .tc-grid { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; max-width: 440px; }
 .tc-col { display: flex; flex-direction: column; align-items: flex-start; }
 .tc-head { font: 500 9.5px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); min-height: 10px; margin-bottom: 8px; white-space: nowrap; }
@@ -818,7 +818,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-body ul { margin: 3px 0 3px 1.25em; padding: 0; list-style: none; text-align: left; }
 .bk-body p + ul, .bk-body h3 + ul { margin-top: 8px; }
 .bk-body ul + p, .bk-body ul + h3 { margin-top: 8px; }
-.bk-body li::before { content: '–'; display: inline-block; width: 1.05em; margin-left: -1.05em; color: #8e2b21; }
+.bk-body li::before { content: '•'; display: inline-block; width: 1.05em; margin-left: -1.05em; color: #8e2b21; }
 .bk-note { margin: 12px 0; padding: 8px 14px 9px; border-left: 2px solid #8e2b21; background: rgba(142, 43, 33, 0.055); font-style: italic; text-align: left; }
 .bk-fig { margin: 14px auto 12px; width: 270px; text-align: center; }
 .bk-fig.small { width: 200px; margin: 0; }

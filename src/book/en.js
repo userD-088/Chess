@@ -19,7 +19,7 @@ To turn a page, click the right or the left page, or use the arrow keys or the m
 
 The appendix lists every opening Marble Chess knows, with its code from the *Encyclopaedia of Chess Openings*.
 
-Enjoy reading – and playing.
+Enjoy reading, and enjoy playing.
 `,
 
   text: `
@@ -29,7 +29,7 @@ Chess is a game for two players who move in turn. There is no luck in it: whoeve
 
 ## Board and Squares {chessboard; square; file; rank; diagonal}
 
-The game is played on a board of 64 squares, alternately light and dark. It is placed so that each player has a light square in the right-hand corner nearest to them – hence the rule “light on the right”.
+The game is played on a board of 64 squares, alternately light and dark. It is placed so that each player has a light square in the right-hand corner nearest to them. Hence the rule “light on the right”.
 
 The vertical columns are called *files* and are lettered a to h; the horizontal rows are called *ranks* and are numbered 1 to 8, counted from White's side. So every square has a name of its own: e4 lies on the e-file and the fourth rank. Slanting lines of squares of the same color are called *diagonals*.
 
@@ -43,7 +43,7 @@ At the start, the white pieces stand on the first rank, with the eight white paw
 
 White moves first, then the players take turns, making exactly one move each time. No piece may move to a square occupied by a piece of its own side. If it moves to a square occupied by an enemy piece, that piece is *captured* and taken off the board.
 
-The aim is to checkmate the enemy king: to attack it so that it can no longer escape the attack in any way. The king itself is never captured – the game ends before that. A game can also be decided by resignation or by running out of time, or end undecided, in a *draw*.
+The aim is to checkmate the enemy king: to attack it so that it can no longer escape the attack in any way. The king itself is never captured, because the game ends before that. A game can also be decided by resignation or by running out of time, or end undecided, in a *draw*.
 
 # The Pieces {moves of the pieces}
 
@@ -59,7 +59,7 @@ The king moves one square in any direction. But it may never move to a square at
 
 @ 8/8/8/8/3Q4/8/8/8 | a4 b4 c4 e4 f4 g4 h4 d1 d2 d3 d5 d6 d7 d8 a1 b2 c3 e5 f6 g7 h8 a7 b6 c5 e3 f2 g1 | | The queen on d4 controls 27 squares.
 
-The queen is the strongest piece. She moves any distance in a straight line – horizontally, vertically and diagonally – as long as the way is clear. Precisely because she can do so much, she should not come out too early: otherwise lesser pieces chase her around and gain time.
+The queen is the strongest piece. She moves any distance in a straight line (horizontally, vertically or diagonally) as long as the way is clear. Precisely because she can do so much, she should not come out too early: otherwise lesser pieces chase her around and gain time.
 
 ## The Rook {rook}
 
@@ -77,7 +77,7 @@ The bishop moves any distance diagonally. It therefore always stays on the color
 
 @ 8/8/8/8/3N4/8/8/8 | c6 e6 f5 f3 e2 c2 b3 b5 | | The knight on d4 reaches eight squares.
 
-The knight moves in the shape of an L: two squares straight ahead and one to the side. It is the only piece that jumps over others, and with every move it changes the color of its square. On the edge it loses much of its power – “a knight on the rim is dim”.
+The knight moves in the shape of an L: two squares straight ahead and one to the side. It is the only piece that jumps over others, and with every move it changes the color of its square. On the edge it loses much of its power. As the saying goes, “a knight on the rim is dim”.
 
 ## The Pawn {pawn}
 
@@ -125,7 +125,7 @@ The rook, on the other hand, may be attacked, and when castling queenside it may
 
 ## Capturing en Passant {en passant}
 
-@ 4k3/8/8/3pP3/8/8/8/4K3 | d6 | e5d6 | Black has just played d7–d5. White can play exd6 e.p. and takes the pawn on d5 off the board.
+@ 4k3/8/8/3pP3/8/8/8/4K3 | d6 | e5d6 | Black has just played d7-d5. White can play exd6 e.p. and takes the pawn on d5 off the board.
 
 If a pawn advances two squares from its starting square and lands right next to an enemy pawn, that pawn may capture it as if it had advanced only one square. This is allowed only on the very next move; after that the right expires. In notation, “e.p.” is often added, for the French *en passant*, “in passing”.
 
@@ -133,7 +133,7 @@ If a pawn advances two squares from its starting square and lands right next to 
 
 @ 8/k3P3/8/8/8/8/8/4K3 | e8 | e7e8 | The pawn moves to e8 and becomes a queen: e8=Q.
 
-When a pawn reaches the last rank, it is turned in the same move into a queen, rook, bishop or knight of its own color – the player's choice, whatever pieces are still on the board. Usually one picks a queen. An *underpromotion* to a knight or a rook can be needed to avoid stalemate or to win at once with check. In Marble Chess the four pieces to choose from float above the pawn.
+When a pawn reaches the last rank, it is turned in the same move into a queen, rook, bishop or knight of its own color. The player chooses freely, whatever pieces are still on the board. Usually one picks a queen. An *underpromotion* to a knight or a rook can be needed to avoid stalemate or to win at once with check. In Marble Chess the four pieces to choose from float above the pawn.
 
 # Check, Mate and Draw
 
@@ -157,7 +157,7 @@ If a check cannot be met in any of these ways, the king is *checkmated* and the 
 
 @ k7/8/1Q6/8/8/8/8/7K | | | Black is to move, is not in check and cannot move: stalemate.
 
-If the player to move has no legal move but is not in check, it is *stalemate*. The game ends in a draw at once – even if the opponent was far ahead. So take care, above all with plenty of material in the endgame.
+If the player to move has no legal move but is not in check, it is *stalemate*. The game ends in a draw at once, even if the opponent was far ahead. So take care, above all with plenty of material in the endgame.
 
 ## Draws {draw; threefold repetition; fifty-move rule; insufficient material}
 
@@ -166,7 +166,7 @@ A game ends in a draw when
 - both players agree to a draw,
 - the player to move is stalemated,
 - the same position arises for the third time with the same player to move (threefold repetition),
-- for fifty moves – fifty by White and fifty by Black – no pawn has moved and nothing has been captured (fifty-move rule),
+- neither side has moved a pawn or captured anything in its last fifty moves (fifty-move rule),
 - neither side can checkmate any more, as with king against king, or king and bishop or knight against king (insufficient material).
 
 In tournaments, a repetition or the fifty-move rule has to be claimed from the arbiter; Marble Chess spots these cases itself and ends the game.
@@ -189,16 +189,15 @@ A move is described by the piece and the square it goes to, such as Nf3: a knigh
 | Rook | R | T |
 | Bishop | B | L |
 | Knight | N | S |
-| Pawn | – | – |
 
 ## The Signs {notation signs}
 
-- x – captures: Bxf7; a capturing pawn names its file: exd5
-- + – check: Qh5+
-- # – mate: Qxf7#
-- O-O and O-O-O – castling kingside and queenside
-- e8=Q – promotion to a queen
-- e.p. – en passant
+- **x** captures, as in Bxf7. A capturing pawn names its file: exd5
+- **+** gives check, as in Qh5+
+- **#** gives mate, as in Qxf7#
+- **O-O** and **O-O-O** are castling kingside and queenside
+- **e8=Q** promotes to a queen
+- **e.p.** stands for en passant
 
 If two pieces of the same kind can move to the same square, the file or rank the move starts from is added: Nbd2 means the knight on the b-file moves to d2; R1e2, the rook on the first rank moves to e2.
 
@@ -224,11 +223,11 @@ Moves are numbered in pairs, White's first, then Black's. A famous example is Sc
 
 @ e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7 | | | After 4.Qxf7# the king cannot take the queen, because the bishop on c4 protects her.
 
-At the board, both players write the game down on a *scoresheet* – just as the pen in Marble Chess writes every move on the sheet beside the board.
+At the board, both players write the game down on a *scoresheet*, just as the pen in Marble Chess writes every move on the sheet beside the board.
 
 ## PGN and FEN {PGN; FEN}
 
-On a computer, games are usually saved as *PGN* (Portable Game Notation): first header lines such as \`[White "Morphy"]\` and \`[Result "1-0"]\`, then the moves. A single position is described by *FEN* (Forsyth–Edwards Notation) in one line, for example the starting position:
+On a computer, games are usually saved as *PGN* (Portable Game Notation): first header lines such as \`[White "Morphy"]\` and \`[Result "1-0"]\`, then the moves. A single position is described by *FEN* (Forsyth-Edwards Notation) in one line, for example the starting position:
 
 \`rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\`
 
@@ -285,7 +284,7 @@ After 1.e4 e5 come the *open games*, with quick piece play.
 
 **Petrov's Defense** (C42): 1.e4 e5 2.Nf3 Nf6, also called the Russian Game. Black strikes back at once; solid and hard to crack.
 
-**King's Gambit** (C30): 1.e4 e5 2.f4. White gives up a pawn for quick development and an attack on f7 – the opening of the Romantics of the 19th century.
+**King's Gambit** (C30): 1.e4 e5 2.f4. White gives up a pawn for quick development and an attack on f7. It was the opening of the Romantics of the 19th century.
 
 ## Semi-Open Games {semi-open games; Sicilian Defense; French Defense; Caro-Kann Defense}
 
@@ -315,7 +314,7 @@ After 1.d4 d5 the game is called *closed*: the pawn structure is firmer, the fig
 @s d2d4 d7d5 c2c4 | | | Queen's Gambit
 @s d2d4 d7d5 c2c4 c7c6 | | | Slav Defense
 
-**London System**: 1.d4 with Bf4, e3, Nf3 and c3 – a comfortable setup that White can play against almost any reply.
+**London System**: 1.d4 with Bf4, e3, Nf3 and c3. A comfortable setup that White can play against almost any reply.
 
 ## Indian Defenses {Indian defenses; King's Indian Defense; Nimzo-Indian Defense; Grünfeld Defense}
 
@@ -334,7 +333,7 @@ Today Black often answers 1.d4 with 1…Nf6. Instead of occupying the center wit
 
 **Dutch Defense** (A80): 1.d4 f5 fights for the e4 square with the f-pawn.
 
-**Benoni Defense** (A60): 1.d4 Nf6 2.c4 c5 3.d5 e6 – unbalanced and combative.
+**Benoni Defense** (A60): 1.d4 Nf6 2.c4 c5 3.d5 e6. Unbalanced and combative.
 
 ## Flank Openings {flank openings; English Opening; Réti Opening}
 
@@ -344,7 +343,7 @@ Not every opening starts with a center pawn.
 
 **Réti Opening** (A09): 1.Nf3 d5 2.c4. White attacks Black's center from the wing.
 
-**King's Indian Attack** (A07): Nf3, g3, Bg2, O-O, d3 and e4 – a setup that works against almost anything.
+**King's Indian Attack** (A07): Nf3, g3, Bg2, O-O, d3 and e4. A setup that works against almost anything.
 
 ## Gambits {gambit}
 
@@ -360,7 +359,7 @@ Whoever controls the center has more space and can bring their pieces to either 
 
 ## King Safety {king safety}
 
-In the opening and the middlegame, a king in the middle of the board is in danger. After castling, its pawns protect it – don't push them without good reason, because every pawn move leaves holes through which enemy pieces can get in. Only in the endgame, once the queens are off, does the king become a strong, active piece.
+In the opening and the middlegame, a king in the middle of the board is in danger. After castling, its pawns protect it. Don't push them without good reason, because every pawn move leaves holes through which enemy pieces can get in. Only in the endgame, once the queens are off, does the king become a strong, active piece.
 
 ## Pawn Structure {pawn structure; doubled pawns; isolated pawn; backward pawn; passed pawn}
 
@@ -381,7 +380,7 @@ A bishop whose own pawns are fixed on its color is *bad*: it bites on granite. S
 
 @ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | The knight on d5 stands on an outpost: the pawn on e4 protects it, and no black pawn can drive it away.
 
-Knights need firm footholds. An *outpost* is a square in the opponent's half that one of your pawns protects and that no enemy pawn can attack any more – the ideal place for a knight.
+Knights need firm footholds. An *outpost* is a square in the opponent's half that one of your pawns protects and that no enemy pawn can attack any more. That is the ideal place for a knight.
 
 ## Rooks and Open Files {open file; seventh rank}
 
@@ -397,10 +396,10 @@ Whoever has more material should trade pieces, but not pawns: the emptier the bo
 
 The endgame has laws of its own:
 
-- The king becomes a fighting piece – bring it to the center.
+- The king becomes a fighting piece: bring it to the center.
 - *Opposition*: when the kings face each other with one square between them, the player to move has to give way; the other has the opposition. It decides many pawn endgames.
 - *Rule of the square*: a passed pawn runs through to promotion unstopped if the enemy king can no longer step into the square between the pawn and its promotion square.
-- Rooks belong behind passed pawns – behind your own and behind your opponent's.
+- Rooks belong behind passed pawns, behind your own and behind your opponent's.
 
 ## The Basic Mates {basic mates; rook mate}
 
@@ -410,7 +409,7 @@ With king and queen or king and rook against a lone king, you must be able to ma
 
 # Tactics {tactics}
 
-Most games are decided by tactics: short, forcing sequences that win material or give mate. You should know the following motifs – and look out for them after every move your opponent makes.
+Most games are decided by tactics: short, forcing sequences that win material or give mate. You should know the following motifs and look out for them after every move your opponent makes.
 
 ## The Fork {fork; double attack}
 
@@ -434,7 +433,7 @@ The counterpart of the pin: the more valuable piece stands in front and has to m
 
 @ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Nf6+ is a double check: knight and rook give check at the same time, and the king has to move.
 
-If a piece moves away and opens the line of another piece of its side, the result is a *discovered attack* – two threats with one move. If the piece that is uncovered attacks the king, it is a *discovered check*. If both pieces give check, it is a *double check*: only a king move helps against it.
+If a piece moves away and opens the line of another piece of its side, the result is a *discovered attack*: two threats with one move. If the piece that is uncovered attacks the king, it is a *discovered check*. If both pieces give check, it is a *double check*: only a king move helps against it.
 
 ## Deflection and Decoy {deflection; decoy; overloading}
 
@@ -517,7 +516,7 @@ In 1924 the World Chess Federation, FIDE, was founded in Paris. In 1927 the firs
 
 ## Humans and Machines {computer chess; Deep Blue; AlphaZero}
 
-Around 1950 Claude Shannon and Alan Turing described how a computer could play chess; Turing still worked through his program by hand, on paper. In 1997 IBM's Deep Blue beat world champion Garry Kasparov in a six-game match. Today chess programs play far better than any human; since AlphaZero (2017) they have learned with neural networks. They have become indispensable training partners for players of every level – like the analysis in Marble Chess.
+Around 1950 Claude Shannon and Alan Turing described how a computer could play chess; Turing still worked through his program by hand, on paper. In 1997 IBM's Deep Blue beat world champion Garry Kasparov in a six-game match. Today chess programs play far better than any human; since AlphaZero (2017) they have learned with neural networks. They have become indispensable training partners for players of every level, just like the analysis in Marble Chess.
 
 ## Chess Today {Chess960; online chess}
 

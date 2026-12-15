@@ -18,7 +18,7 @@ Zum Blättern klickst du auf die rechte oder die linke Seite oder benutzt die Pf
 
 Im Anhang stehen alle Eröffnungen, die Marble Chess kennt, mit ihren Codes aus der *Encyclopaedia of Chess Openings*.
 
-Viel Freude beim Lesen – und beim Spielen.
+Viel Freude beim Lesen und beim Spielen.
 `,
 
   text: `
@@ -28,7 +28,7 @@ Schach ist ein Spiel für zwei Personen, die abwechselnd ziehen. Es kennt keinen
 
 ## Brett und Felder {Schachbrett; Feld; Linie; Reihe; Diagonale}
 
-Gespielt wird auf einem Brett aus 64 Feldern, abwechselnd hell und dunkel. Es liegt so, dass jeder Spieler rechts unten ein helles Feld hat – daher die Merkregel »rechts weiß«.
+Gespielt wird auf einem Brett aus 64 Feldern, abwechselnd hell und dunkel. Es liegt so, dass jeder Spieler rechts unten ein helles Feld hat. Daher kommt die Merkregel »rechts weiß«.
 
 Die senkrechten Spalten heißen *Linien* und tragen die Buchstaben a bis h; die waagerechten Zeilen heißen *Reihen* und sind von 1 bis 8 nummeriert, von Weiß aus gezählt. So hat jedes Feld einen eindeutigen Namen: e4 liegt auf der e-Linie und der vierten Reihe. Schräge Ketten gleichfarbiger Felder heißen *Diagonalen*.
 
@@ -42,7 +42,7 @@ Zu Beginn stehen auf der ersten Reihe die weißen Figuren, davor auf der zweiten
 
 Weiß beginnt, danach ziehen die Spieler abwechselnd, jedes Mal genau einen Zug. Kein Stein darf auf ein Feld ziehen, auf dem schon ein eigener steht. Zieht er auf ein Feld mit einem gegnerischen Stein, wird dieser *geschlagen* und vom Brett genommen.
 
-Ziel ist es, den gegnerischen König mattzusetzen: ihn so anzugreifen, dass er dem Angriff auf keine Weise mehr entkommt. Geschlagen wird der König nie – die Partie endet vorher. Eine Partie kann außerdem durch Aufgabe oder Zeitüberschreitung entschieden werden oder unentschieden enden, *remis*.
+Ziel ist es, den gegnerischen König mattzusetzen: ihn so anzugreifen, dass er dem Angriff auf keine Weise mehr entkommt. Geschlagen wird der König nie, denn die Partie endet vorher. Eine Partie kann außerdem durch Aufgabe oder Zeitüberschreitung entschieden werden oder unentschieden enden, *remis*.
 
 # Die Figuren {Gangart}
 
@@ -58,7 +58,7 @@ Der König zieht ein Feld weit in jede Richtung. Er darf jedoch nie auf ein Feld
 
 @ 8/8/8/8/3Q4/8/8/8 | a4 b4 c4 e4 f4 g4 h4 d1 d2 d3 d5 d6 d7 d8 a1 b2 c3 e5 f6 g7 h8 a7 b6 c5 e3 f2 g1 | | Die Dame auf d4 beherrscht 27 Felder.
 
-Die Dame ist die stärkste Figur. Sie zieht beliebig weit in gerader Linie – waagerecht, senkrecht und diagonal –, solange der Weg frei ist. Gerade weil sie so viel kann, bringt man sie nicht zu früh ins Spiel: Sonst wird sie von leichteren Figuren mit Tempogewinn gejagt.
+Die Dame ist die stärkste Figur. Sie zieht beliebig weit in gerader Linie (waagerecht, senkrecht und diagonal), solange der Weg frei ist. Gerade weil sie so viel kann, bringt man sie nicht zu früh ins Spiel: Sonst wird sie von leichteren Figuren mit Tempogewinn gejagt.
 
 ## Der Turm {Turm}
 
@@ -76,7 +76,7 @@ Der Läufer zieht beliebig weit diagonal. Er bleibt deshalb immer auf der Farbe,
 
 @ 8/8/8/8/3N4/8/8/8 | c6 e6 f5 f3 e2 c2 b3 b5 | | Der Springer auf d4 erreicht acht Felder.
 
-Der Springer zieht in Form eines L: zwei Felder geradeaus und eines zur Seite. Als einzige Figur springt er über andere Steine hinweg, und mit jedem Zug wechselt er die Feldfarbe. Am Rand verliert er viel von seiner Kraft – »Springer am Rand bringt Kummer und Schand«.
+Der Springer zieht in Form eines L: zwei Felder geradeaus und eines zur Seite. Als einzige Figur springt er über andere Steine hinweg, und mit jedem Zug wechselt er die Feldfarbe. Am Rand verliert er viel von seiner Kraft. Nicht umsonst heißt es: »Springer am Rand bringt Kummer und Schand«.
 
 ## Der Bauer {Bauer}
 
@@ -124,7 +124,7 @@ Der Turm dagegen darf angegriffen sein und bei der langen Rochade auch über ein
 
 ## Schlagen im Vorbeigehen {en passant; Schlagen im Vorbeigehen}
 
-@ 4k3/8/8/3pP3/8/8/8/4K3 | d6 | e5d6 | Schwarz hat gerade d7–d5 gezogen. Weiß kann exd6 e.p. spielen und nimmt den Bauern d5 vom Brett.
+@ 4k3/8/8/3pP3/8/8/8/4K3 | d6 | e5d6 | Schwarz hat gerade d7-d5 gezogen. Weiß kann exd6 e.p. spielen und nimmt den Bauern d5 vom Brett.
 
 Zieht ein Bauer aus der Grundstellung zwei Felder vor und landet dabei direkt neben einem gegnerischen Bauern, darf dieser ihn so schlagen, als wäre er nur ein Feld vorgerückt. Das geht nur im unmittelbar folgenden Zug; danach verfällt das Recht. In der Notation schreibt man oft »e.p.« für *en passant* dazu.
 
@@ -132,7 +132,7 @@ Zieht ein Bauer aus der Grundstellung zwei Felder vor und landet dabei direkt ne
 
 @ 8/k3P3/8/8/8/8/8/4K3 | e8 | e7e8 | Der Bauer zieht nach e8 und wird zur Dame: e8=D.
 
-Erreicht ein Bauer die letzte Reihe, wird er im selben Zug in eine Dame, einen Turm, einen Läufer oder einen Springer seiner Farbe umgewandelt – nach Wahl des Spielers und unabhängig davon, welche Figuren noch auf dem Brett stehen. Meist wählt man die Dame. Eine *Unterverwandlung* in einen Springer oder Turm kann nötig sein, um ein Patt zu vermeiden oder sofort mit Schach zu gewinnen. In Marble Chess schweben die vier Figuren zur Wahl über dem Bauern.
+Erreicht ein Bauer die letzte Reihe, wird er im selben Zug in eine Dame, einen Turm, einen Läufer oder einen Springer seiner Farbe umgewandelt. Der Spieler wählt frei, unabhängig davon, welche Figuren noch auf dem Brett stehen. Meist wählt man die Dame. Eine *Unterverwandlung* in einen Springer oder Turm kann nötig sein, um ein Patt zu vermeiden oder sofort mit Schach zu gewinnen. In Marble Chess schweben die vier Figuren zur Wahl über dem Bauern.
 
 # Schach, Matt und Remis
 
@@ -156,7 +156,7 @@ Lässt sich ein Schach auf keine dieser Arten aufheben, ist der König *schachma
 
 @ k7/8/1Q6/8/8/8/8/7K | | | Schwarz ist am Zug, steht nicht im Schach und kann nicht ziehen: patt.
 
-Hat der Spieler am Zug keinen erlaubten Zug, steht aber nicht im Schach, ist er *patt*. Die Partie endet dann sofort remis – auch wenn der Gegner haushoch überlegen war. Gerade mit viel Material im Endspiel heißt es deshalb aufpassen.
+Hat der Spieler am Zug keinen erlaubten Zug, steht aber nicht im Schach, ist er *patt*. Die Partie endet dann sofort remis, auch wenn der Gegner haushoch überlegen war. Gerade mit viel Material im Endspiel heißt es deshalb aufpassen.
 
 ## Remis {Remis; Stellungswiederholung; Fünfzig-Züge-Regel; ungenügendes Material}
 
@@ -165,7 +165,7 @@ Eine Partie endet unentschieden, wenn
 - sich beide Spieler auf remis einigen,
 - der Spieler am Zug patt ist,
 - dieselbe Stellung zum dritten Mal mit demselben Spieler am Zug entsteht (dreifache Stellungswiederholung),
-- fünfzig Züge lang – je fünfzig von Weiß und von Schwarz – kein Bauer gezogen und kein Stein geschlagen wurde (Fünfzig-Züge-Regel),
+- beide Seiten in ihren letzten je fünfzig Zügen keinen Bauern gezogen und nichts geschlagen haben (Fünfzig-Züge-Regel),
 - keine Seite mehr mattsetzen kann, etwa bei König gegen König oder bei König und Läufer oder Springer gegen König (ungenügendes Material).
 
 Im Turnier muss man Wiederholung und Fünfzig-Züge-Regel beim Schiedsrichter beanspruchen; Marble Chess erkennt diese Fälle selbst und beendet die Partie.
@@ -188,16 +188,15 @@ Ein Zug wird durch die Figur und ihr Zielfeld beschrieben, etwa Sf3: Ein Springe
 | Turm | T | R |
 | Läufer | L | B |
 | Springer | S | N |
-| Bauer | – | – |
 
 ## Die Zeichen {Schlagzeichen; Schachgebot}
 
-- x – schlägt: Lxf7; ein schlagender Bauer nennt seine Linie: exd5
-- + – Schach: Dh5+
-- # – Matt: Dxf7#
-- 0-0 und 0-0-0 – kurze und lange Rochade
-- e8=D – Umwandlung in eine Dame
-- e.p. – Schlagen im Vorbeigehen
+- **x** schlägt, etwa Lxf7. Ein schlagender Bauer nennt seine Linie: exd5
+- **+** gibt Schach, etwa Dh5+
+- **#** setzt matt, etwa Dxf7#
+- **0-0** und **0-0-0** sind die kurze und die lange Rochade
+- **e8=D** wandelt in eine Dame um
+- **e.p.** steht für Schlagen im Vorbeigehen
 
 Können zwei gleiche Steine auf dasselbe Feld ziehen, nennt man zusätzlich die Linie oder Reihe, von der der Zug ausgeht: Sbd2 heißt, der Springer von der b-Linie zieht nach d2; T1e2, der Turm von der ersten Reihe zieht nach e2.
 
@@ -223,7 +222,7 @@ Die Züge werden paarweise nummeriert, erst der weiße, dann der schwarze. Ein b
 
 @ e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7 | | | Nach 4.Dxf7# kann der König die Dame nicht schlagen, denn der Läufer c4 deckt sie.
 
-Am Brett schreiben beide Spieler die Partie auf einem *Partieformular* mit – so, wie der Stift in Marble Chess jeden Zug auf das Blatt neben dem Brett schreibt.
+Am Brett schreiben beide Spieler die Partie auf einem *Partieformular* mit, so wie der Stift in Marble Chess jeden Zug auf das Blatt neben dem Brett schreibt.
 
 ## PGN und FEN {PGN; FEN}
 
@@ -237,7 +236,7 @@ Im Archiv von Marble Chess kannst du PGN-Partien importieren und jede Partie als
 
 Wer im Verein oder im Turnier spielt, begegnet einigen Regeln und Gepflogenheiten, die über die Gangarten hinausgehen.
 
-## Berührt – geführt {berührt – geführt; j'adoube}
+## Berührt, geführt {berührt, geführt; j'adoube}
 
 Wer am Zug ist und absichtlich einen eigenen Stein berührt, muss mit ihm ziehen; wer einen gegnerischen berührt, muss ihn schlagen, sofern das möglich ist. Ein losgelassener Stein steht. Will man einen Stein nur zurechtrücken, kündigt man das vorher an: »Ich rücke zurecht« oder französisch *j'adoube*.
 
@@ -284,7 +283,7 @@ Nach 1.e4 e5 entstehen *offene Spiele* mit schnellem Figurenspiel.
 
 **Russische Verteidigung** (C42): 1.e4 e5 2.Sf3 Sf6. Schwarz greift sofort zurück an; solide und schwer zu knacken.
 
-**Königsgambit** (C30): 1.e4 e5 2.f4. Weiß opfert einen Bauern für schnelle Entwicklung und Angriff auf f7 – die Eröffnung der Romantiker des 19. Jahrhunderts.
+**Königsgambit** (C30): 1.e4 e5 2.f4. Weiß opfert einen Bauern für schnelle Entwicklung und Angriff auf f7. Es war die Eröffnung der Romantiker des 19. Jahrhunderts.
 
 ## Halboffene Spiele {Halboffene Spiele; Sizilianische Verteidigung; Französische Verteidigung; Caro-Kann-Verteidigung}
 
@@ -314,7 +313,7 @@ Nach 1.d4 d5 spricht man von *geschlossenen Spielen*: Die Bauernstruktur ist fes
 @s d2d4 d7d5 c2c4 | | | Damengambit
 @s d2d4 d7d5 c2c4 c7c6 | | | Slawische Verteidigung
 
-**Londoner System**: 1.d4 mit Lf4, e3, Sf3 und c3 – ein bequemer Aufbau, den Weiß gegen fast jede Antwort spielen kann.
+**Londoner System**: 1.d4 mit Lf4, e3, Sf3 und c3. Ein bequemer Aufbau, den Weiß gegen fast jede Antwort spielen kann.
 
 ## Indische Verteidigungen {Indische Verteidigungen; Königsindische Verteidigung; Nimzowitsch-Indische Verteidigung; Grünfeld-Indische Verteidigung}
 
@@ -333,7 +332,7 @@ Auf 1.d4 antwortet Schwarz heute oft mit 1…Sf6. Statt das Zentrum mit Bauern z
 
 **Holländische Verteidigung** (A80): 1.d4 f5 kämpft mit dem f-Bauern um das Feld e4.
 
-**Benoni-Verteidigung** (A60): 1.d4 Sf6 2.c4 c5 3.d5 e6 – unsymmetrisch und kämpferisch.
+**Benoni-Verteidigung** (A60): 1.d4 Sf6 2.c4 c5 3.d5 e6. Unsymmetrisch und kämpferisch.
 
 ## Flankeneröffnungen {Flankeneröffnungen; Englische Eröffnung; Réti-Eröffnung}
 
@@ -343,7 +342,7 @@ Nicht jede Eröffnung beginnt mit einem Zentrumsbauern.
 
 **Réti-Eröffnung** (A09): 1.Sf3 d5 2.c4. Weiß greift das schwarze Zentrum vom Flügel aus an.
 
-**Königsindischer Angriff** (A07): Sf3, g3, Lg2, 0-0, d3 und e4 – ein Aufbau, der gegen fast alles funktioniert.
+**Königsindischer Angriff** (A07): Sf3, g3, Lg2, 0-0, d3 und e4. Ein Aufbau, der gegen fast alles funktioniert.
 
 ## Gambits {Gambit}
 
@@ -359,7 +358,7 @@ Wer das Zentrum beherrscht, hat mehr Raum und bringt seine Figuren schneller auf
 
 ## Königssicherheit {Königssicherheit}
 
-In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach der Rochade schützen ihn seine Bauern – ziehe sie nicht ohne Grund vor, denn jeder Bauernzug schafft Löcher, in die feindliche Figuren eindringen können. Erst im Endspiel, wenn die Damen getauscht sind, wird der König zu einer starken, aktiven Figur.
+In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach der Rochade schützen ihn seine Bauern. Ziehe sie nicht ohne Grund vor, denn jeder Bauernzug schafft Löcher, in die feindliche Figuren eindringen können. Erst im Endspiel, wenn die Damen getauscht sind, wird der König zu einer starken, aktiven Figur.
 
 ## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer}
 
@@ -380,7 +379,7 @@ Ein Läufer, dessen eigene Bauern auf seiner Feldfarbe festgelegt sind, ist *sch
 
 @ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | Der Springer auf d5 steht auf einem Vorposten: Der Bauer e4 deckt ihn, und kein schwarzer Bauer kann ihn vertreiben.
 
-Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann – der ideale Platz für einen Springer.
+Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann. Für einen Springer ist das der ideale Platz.
 
 ## Türme und offene Linien {offene Linie; siebte Reihe}
 
@@ -396,10 +395,10 @@ Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das
 
 Im Endspiel gelten eigene Gesetze:
 
-- Der König wird zur Kampffigur – führe ihn ins Zentrum.
+- Der König wird zur Kampffigur: Führe ihn ins Zentrum.
 - *Opposition*: Stehen sich die Könige mit einem Feld Abstand gegenüber, muss der Spieler am Zug ausweichen; der andere hat die Opposition. Sie entscheidet viele Bauernendspiele.
 - *Quadratregel*: Ein Freibauer läuft ungehindert zur Dame, wenn der gegnerische König das Quadrat zwischen dem Bauern und seinem Umwandlungsfeld nicht mehr betreten kann.
-- Türme gehören hinter Freibauern – hinter die eigenen wie hinter die gegnerischen.
+- Türme gehören hinter Freibauern, hinter die eigenen wie hinter die gegnerischen.
 
 ## Die Grundmatts {Grundmatt; Turmmatt}
 
@@ -409,7 +408,7 @@ Mit König und Dame oder König und Turm gegen den einzelnen König muss man mat
 
 # Taktik {Taktik}
 
-Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen – und nach jedem Zug des Gegners nach ihnen Ausschau halten.
+Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen und nach jedem Zug des Gegners nach ihnen Ausschau halten.
 
 ## Die Gabel {Gabel; Doppelangriff}
 
@@ -433,7 +432,7 @@ Das Gegenstück zur Fesselung: Der wertvollere Stein steht vorn, muss ausweichen
 
 @ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Sf6+ ist ein Doppelschach: Springer und Turm geben zugleich Schach, der König muss ziehen.
 
-Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff* – zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug.
+Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff*: zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug.
 
 ## Ablenkung und Hinlenkung {Ablenkung; Hinlenkung; Überlastung}
 
@@ -516,7 +515,7 @@ Die Tabelle nennt das Jahr, in dem der Titel gewonnen wurde. Von 1993 bis 2006 w
 
 ## Mensch und Maschine {Computerschach; Deep Blue; AlphaZero}
 
-Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spielen könnte; Turing rechnete sein Programm noch von Hand auf Papier durch. 1997 besiegte der IBM-Rechner Deep Blue den Weltmeister Garri Kasparow in einem Wettkampf über sechs Partien. Heute spielen Schachprogramme weit stärker als jeder Mensch; seit AlphaZero (2017) lernen sie mit neuronalen Netzen. Für Spieler aller Stärken sind sie unentbehrliche Trainingspartner geworden – wie die Analyse in Marble Chess.
+Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spielen könnte; Turing rechnete sein Programm noch von Hand auf Papier durch. 1997 besiegte der IBM-Rechner Deep Blue den Weltmeister Garri Kasparow in einem Wettkampf über sechs Partien. Heute spielen Schachprogramme weit stärker als jeder Mensch; seit AlphaZero (2017) lernen sie mit neuronalen Netzen. Für Spieler aller Stärken sind sie unentbehrliche Trainingspartner geworden, so wie die Analyse in Marble Chess.
 
 ## Schach heute {Schach960; Online-Schach}
 

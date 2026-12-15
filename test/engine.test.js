@@ -189,7 +189,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(formatEval(4), '0.0');
   assert.equal(formatEval(MATE - 5), '#3');
   assert.equal(formatEval(-(MATE - 2)), '#−1');
-  assert.equal(formatEval(MATE), '1–0', 'mate on the board');
+  assert.equal(formatEval(MATE), '1-0', 'mate on the board');
   assert.equal(judge(0, -20, true), null);
   assert.equal(judge(0, -60, true), 'inaccuracy');
   assert.equal(judge(0, 60, false), 'inaccuracy', 'black loses when white gains');

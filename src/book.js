@@ -190,7 +190,7 @@ async function layout(text, lang) {
   let vol = '';
   for (const [eco1, eco2, name, line, n] of FAMILIES) {
     if (eco1[0] !== vol) { vol = eco1[0]; add(h('div', { class: 'bk-letter keep' }, vol)); }
-    add(h('div', { class: 'bk-entry' }, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}–${eco2}`), ' ', h('b', {}, name),
+    add(h('div', { class: 'bk-entry' }, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}-${eco2}`), ' ', h('b', {}, name),
       h('span', { class: 'sub' }, [line && localMoves(line, text.pieces), text.lines.replace('{n}', n)].filter(Boolean).join(' · '))));
   }
   // the index: its terms in the language's alphabetical order, under their initial letters

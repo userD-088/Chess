@@ -1,5 +1,5 @@
 // HTML overlay: menus, in-game HUD, dialogs, score-sheet reader, paper archive, replay controls. Pure DOM, no framework.
-// Look: editorial — serif display type, small-caps sans labels, hairlines, sharp corners, no glass or glow.
+// Look: editorial. Serif display type, small-caps sans labels, hairlines, sharp corners, no glass or glow.
 import { t, LANGS, getLang } from './i18n.js';
 import { Position, BLACK, WHITE, KING, ROOK, START_FEN, fen960, fenProblem } from './engine/chess.js';
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
@@ -73,7 +73,7 @@ const INCREMENTS = [0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 45, 60];
 const tcBand = ([m, i]) => { const est = m * 60 + 40 * i; return t(est < 180 ? 'tcBullet' : est < 480 ? 'tcBlitz' : est < 1500 ? 'tcRapid' : 'tcClassical'); };
 
 const levelBand = (n) => t(n <= 3 ? 'diff1' : n <= 6 ? 'diff2' : n <= 8 ? 'diff3' : 'diff4');
-const resultText = (r) => r.replace('1/2-1/2', '½–½').replace('-', '–');
+const resultText = (r) => r.replace('1/2-1/2', '½-½');
 const matches = (e, f) => f === 'all' || (f === 'marked' ? !!e.marked : (f === 'ongoing') === !e.result);
 
 export class UI {
@@ -94,8 +94,8 @@ export class UI {
     if (this.hudRender) this.hudRender();
   }
 
-  // kind: 'veil' — left column over the dimmed scene · 'band' — strip at the bottom, the scene stays usable
-  // · 'desk' — full screen. keys(e) may handle a keydown and return true.
+  // kind: 'veil': left column over the dimmed scene · 'band': strip at the bottom, the scene stays usable
+  // · 'desk': full screen. keys(e) may handle a keydown and return true.
   panel(build, kind = 'veil', keys = null) {
     this.keys = keys;
     this.render = () => {
@@ -580,13 +580,13 @@ export class UI {
         [t('gameInfo'), [d.info, t('movesN', { n: Math.ceil(e.moves.length / 2) })].filter(Boolean).join(' · ')],
         d.opening && [t('opening'), d.opening],
         imported && d.date && [t('date'), d.date],
-        [t('result'), e.result ? [resultText(e.result), e.reason && t('r_' + e.reason)].filter(Boolean).join(' · ') : imported ? '–' : t('ongoing')],
-        acc && [t('accuracy'), acc.map((v, i) => `${d[i ? 'black' : 'white']} ${v?.toLocaleString(lang, { minimumFractionDigits: 1 }) ?? '–'}`).join(' · ')],
+        (e.result || !imported) && [t('result'), e.result ? [resultText(e.result), e.reason && t('r_' + e.reason)].filter(Boolean).join(' · ') : t('ongoing')],
+        acc && [t('accuracy'), acc.map((v, i) => v != null && `${d[i ? 'black' : 'white']} ${v.toLocaleString(lang, { minimumFractionDigits: 1 })}`).filter(Boolean).join(' · ')],
         e.trashed && [t('thrownAway'), new Date(e.trashed).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })],
       ].filter(Boolean);
       return [
         h('div', { class: 'overline' }, imported ? `${t('imported')} · ${new Date(e.created).toLocaleDateString(lang, { dateStyle: 'long' })}` : new Date(e.created).toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' })),
-        h('h1', { class: 'title' }, `${d.white} – ${d.black}`),
+        h('h1', { class: 'title' }, `${d.white} · ${d.black}`),
         h('div', { class: 'side-photo' }, photo),
         h('dl', { class: 'meta' }, meta.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
         h('div', { class: 'actions stacked' },
@@ -773,8 +773,8 @@ export class UI {
       h('div', { class: 'tiles' },
         tile(t('st_games'), T.n.toLocaleString(lang), st.pvp ? t('st_pvp', { n: st.pvp }) : null),
         tile(t('st_won'), pct(T.w, T.n), wdl(T)),
-        tile(t('accuracy'), last.length ? num(mean) : '–', last.length ? t('st_lastN', { n: last.length }) : t('st_noAcc')),
-        tile(t('st_best'), st.best ? LEVEL_ELO[st.best] : '–', st.best ? null : t('st_noWin'))),
+        tile(t('accuracy'), last.length ? num(mean) : '·', last.length ? t('st_lastN', { n: last.length }) : t('st_noAcc')),
+        tile(t('st_best'), st.best ? LEVEL_ELO[st.best] : '·', st.best ? null : t('st_noWin'))),
       section(t('st_accTitle'), t('st_accSub'),
         st.acc.length > 0 && [
           h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'dot' }), t('st_oneGame')), h('span', {}, h('i', { class: 'line' }), t('st_avg5'))),
@@ -1060,13 +1060,13 @@ export class UI {
     const tabs = a.onTab && h('div', { class: 'tablist ana-tabs', role: 'tablist' }, [['report', t('reportTab')], ['moves', t('movesTab')]].map(([k, label]) =>
       h('button', { class: 'tab' + (a.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(a.tab === k), onclick: () => a.onTab(k) }, label)));
     if (a.tab === 'report' && !a.training) {
-      const num = (v) => (v == null ? '–' : v.toLocaleString(getLang(), { minimumFractionDigits: 1 }));
+      const num = (v) => (v == null ? '·' : v.toLocaleString(getLang(), { minimumFractionDigits: 1 }));
       const players = h('div', { class: 'rep-players' }, a.names.map((name, i) => h('div', { class: 'rep-player' },
         h('div', { class: 'rep-name' }, h('i', { class: 'turn-dot ' + (i ? 'b' : 'w') }), name),
         h('b', { class: 'rep-acc' }, rv ? num(rv.acc[i]) : '…'),
         h('span', { class: 'rep-sub' }, t('accuracy')),
         h('span', { class: 'rep-elo', title: t('eloHint') }, rv?.acc[i] != null && !busy ? t('estStrength', { elo: eloFor(rv.acc[i]) }) : ''))));
-      const cell = (k) => h('td', {}, k ? badge(k, true) : h('span', { class: 'rep-none' }, '–'));
+      const cell = (k) => h('td', {}, k ? badge(k, true) : h('span', { class: 'rep-none' }, '·'));
       const parts = [['partOpening', 0], ['partMiddlegame', 1], ['partEndgame', 2]];
       return h('aside', { class: 'analysis report' + (a.live ? ' live' : '') }, head, tabs,
         h('div', { class: 'rep-body' },
@@ -1078,7 +1078,7 @@ export class UI {
             parts.map(([key, k]) => h('tr', {}, h('th', {}, t(key)), [0, 1].map((i) => cell(rv?.report[i].parts[k])))),
             h('tr', { title: t('tacticsHint') }, h('th', {}, t('tactics')), [0, 1].map((i) => {
               const tc = rv?.report[i].tactics;
-              return h('td', {}, tc?.chances ? [h('span', { class: 'rep-of' }, `${tc.used}/${tc.chances}`), badge(tc.rating, true)] : h('span', { class: 'rep-none' }, '–'));
+              return h('td', {}, tc?.chances ? [h('span', { class: 'rep-of' }, `${tc.used}/${tc.chances}`), badge(tc.rating, true)] : h('span', { class: 'rep-none' }, '·'));
             })),
             h('tr', { title: t('strategyHint') }, h('th', {}, t('strategy')), [0, 1].map((i) => cell(rv?.report[i].strategy)))),
           h('button', { class: 'link rep-go', onclick: () => a.onTab('moves') }, t('viewMoves') + ' ›')));

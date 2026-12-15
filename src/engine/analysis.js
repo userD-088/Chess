@@ -13,9 +13,9 @@ export const winChance = (s) => 2 / (1 + Math.exp(-0.00368208 * cp(s))) - 1;
 // 0 … 100 for white
 export const winPercent = (s) => 50 + 50 * winChance(s);
 
-// "+1.4", "−0.3", "#3" (white mates in 3), "#−2", "1–0" (mate on the board)
+// "+1.4", "−0.3", "#3" (white mates in 3), "#−2", "1-0" (mate on the board)
 export function formatEval(s) {
-  if (Math.abs(s) === MATE) return s > 0 ? '1–0' : '0–1';
+  if (Math.abs(s) === MATE) return s > 0 ? '1-0' : '0-1';
   if (isMate(s)) return (s > 0 ? '#' : '#−') + Math.ceil((MATE - Math.abs(s)) / 2);
   const v = (Math.abs(s) / 100).toFixed(1);
   return v === '0.0' ? '0.0' : (s > 0 ? '+' : '−') + v;
@@ -127,7 +127,7 @@ export const rate = (acc) => (acc == null ? null : acc >= 95 ? 'best' : acc >= 8
 // Everything the review shows, from the scores of positions 0..n and the engine's best move in each; book: how many of
 // the first moves are known theory. Per move i: classes[i], judgements[i] (the plain error, as judge() has it, for
 // training), best[i] (the engine's own move). Per side, [white, black]: counts of each class, acc, and the report:
-// parts [opening, middlegame, endgame] and strategy (quiet moves) rated, tactics { used, chances, rating } — a chance
+// parts [opening, middlegame, endgame] and strategy (quiet moves) rated, tactics { used, chances, rating }: a chance
 // being the move after the other side's mistake or blunder.
 export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0) {
   const wf = startFen.split(' ')[1] !== 'b', pos = new Position(startFen);
