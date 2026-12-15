@@ -149,30 +149,47 @@ export class UI {
   // ---------- new game setup ----------
   // cb.onPreview(fen) shows the chosen start position on the 3D board
   showSetup(mode, setup, cb) {
-    const { onStart, onBack, onPreview } = cb, s = { ...setup };
+    const { onStart, onBack, onPreview } = cb, s = { ...setup, assist: { ...setup.assist } };
     if (fenProblem(s.fen || '')) s.fen = START_FEN; // settings come from storage
     if (s.start === '960') s.n960 = roll960(); // a fresh shuffle for every new game; the number field picks a given one
     const edit = () => this.showEditor(s.fen, {
       onDone: (fen) => { s.fen = fen; this.showSetup(mode, s, cb); },
       onBack: () => this.showSetup(mode, s, cb),
     });
+    // tabs: the game itself · its clock (with the other choices against the computer the page gets too tall for a laptop)
+    // · what it helps with; everything is kept for the next game
+    const tabs = mode === 'ai' ? ['game', 'clock', 'assist'] : ['game', 'assist'];
     this.panel(() => {
-      const fields = [];
-      if (mode === 'ai') {
+      if (!tabs.includes(this.setupTab)) this.setupTab = 'game';
+      const on = this.setupTab, fields = [];
+      const names = { game: t('tab_game'), clock: t('timeControl'), assist: t('tab_assist') };
+      const tab = (k) => h('button', {
+        class: 'tab' + (k === on ? ' on' : ''), role: 'tab', 'aria-selected': String(k === on), onclick: () => { this.setupTab = k; this.render(); },
+      }, names[k]);
+      const help = (k, hint = t(k + 'Hint')) => hinted(t(k), hint, check(t(k), s.assist[k], (v) => { s.assist[k] = v; }));
+      if (on === 'assist') {
+        fields.push(help('showMoves'), help('showLast'), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
+      }
+      if (on === 'game' && mode === 'ai') {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
           (v) => { s.color = v; }, { deco: (v) => h('span', { class: 'disc ' + v }) })));
         const band = h('em', {}, levelBand(s.level));
         fields.push(field([h('span', {}, t('difficulty')), band], choice(Array.from({ length: 10 }, (_, i) => [i + 1, String(LEVEL_ELO[i + 1])]), s.level,
           (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: LEVEL_ELO[v] }) })));
       }
-      const tcName = h('em');
-      fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
-      const startName = h('em');
-      fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
+      if (on === 'clock' || (on === 'game' && mode !== 'ai')) {
+        const tcName = h('em');
+        fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
+      }
+      if (on === 'game') {
+        const startName = h('em');
+        fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
+      }
       return h('div', { class: 'page' },
         h('div', { class: 'overline' }, t('newGame')),
         h('h1', { class: 'title' }, mode === 'ai' ? t('playComputer') : t('twoPlayers')),
-        h('div', { class: 'fields' }, fields),
+        h('div', { class: 'tablist set-tabs', role: 'tablist' }, tabs.map(tab)),
+        h('div', { class: 'fields' + (on === 'assist' ? ' set-rows' : ''), role: 'tabpanel' }, fields),
         h('div', { class: 'actions' },
           h('button', { class: 'primary', onclick: () => onStart({ ...s }) }, t('start')),
           h('button', { class: 'link', onclick: onBack }, t('back'))));
@@ -256,12 +273,11 @@ export class UI {
   }
 
   // ---------- settings ----------
-  // Three tabs: general (language, sound, screen) · assists (what the game helps with) · table (pieces, board, table,
-  // clock, pen). Changes apply at once; the scene to the right shows them.
+  // Two tabs: general (language, sound, screen) · table (pieces, board, table, clock, pen). Changes apply at once; the
+  // scene to the right shows them. What a game helps with is chosen for each game in the new-game dialog.
   showSettings(settings, onChange, onBack, onArrange) {
     const set = (k) => (v) => onChange(k, v);
     const opts = (list, prefix) => list.map((k) => [k, t(prefix + k)]);
-    const hinted = (label, hint, control) => h('div', { class: 'row hinted' }, h('span', { class: 'row-label' }, label, h('span', { class: 'row-hint' }, hint)), control);
     const tabs = {
       general: () => [
         row(t('language'), select(LANGS.map((l) => [l.code, l.name]), settings.lang, set('lang'), t('language'))),
@@ -271,12 +287,6 @@ export class UI {
         row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, set('fullscreen'))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
-      ],
-      assist: () => [
-        hinted(t('showMoves'), t('showMovesHint'), check(t('showMoves'), settings.showMoves, set('showMoves'))),
-        hinted(t('showLast'), t('showLastHint'), check(t('showLast'), settings.showLast, set('showLast'))),
-        hinted(t('allowUndo'), t('allowUndoHint'), check(t('allowUndo'), settings.allowUndo, set('allowUndo'))),
-        hinted(t('allowHints'), t('allowHintsHint'), check(t('allowHints'), settings.allowHints, set('allowHints'))),
       ],
       table: () => [
         row(t('pieceStyle'), choice(opts(PIECE_STYLES, 'st_'), settings.style, set('style'))),
@@ -1126,6 +1136,10 @@ function field(label, control) {
 
 function row(label, control) {
   return h('div', { class: 'row' }, h('span', { class: 'row-label' }, label), control);
+}
+
+function hinted(label, hint, control) {
+  return h('div', { class: 'row hinted' }, h('span', { class: 'row-label' }, label, h('span', { class: 'row-hint' }, hint)), control);
 }
 
 // Text options in a row; the chosen one is underlined. opts: { deco(v) → node, cls, label(v) → aria-label }

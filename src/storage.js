@@ -4,11 +4,12 @@ import { START_FEN } from './engine/chess.js';
 const SETTINGS_KEY = 'marblechess.settings.v1';
 const ARCHIVE_KEY = 'marblechess.archive.v1';
 
+// what a game helps with: chosen for each game in the new-game dialog, the last choice is kept for the next
+const ASSIST = { showMoves: true, showLast: true, allowUndo: false, allowHints: false, liveAnalysis: true };
 export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false,
-  showMoves: true, showLast: true, allowUndo: false, allowHints: false,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
-  setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN },
+  setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
 // before 1.5 the table's surface came with the board design
 const TABLE_OF_BOARD = { wood: 'felt', tournament: 'cloth', glass: 'slate' };
@@ -18,8 +19,13 @@ const read = (key, fallback) => {
 };
 
 export function loadSettings() {
-  const s = read(SETTINGS_KEY, {});
-  return { ...DEFAULT_SETTINGS, table: TABLE_OF_BOARD[s.board] ?? 'walnut', ...s, setup: { ...DEFAULT_SETTINGS.setup, ...(s.setup || {}) } };
+  const s = read(SETTINGS_KEY, {}), old = {};
+  // before 1.6 the assists were general settings
+  for (const k in ASSIST) if (s?.[k] !== undefined) { old[k] = s[k]; delete s[k]; }
+  return {
+    ...DEFAULT_SETTINGS, table: TABLE_OF_BOARD[s.board] ?? 'walnut', ...s,
+    setup: { ...DEFAULT_SETTINGS.setup, ...(s.setup || {}), assist: { ...ASSIST, ...old, ...s.setup?.assist } },
+  };
 }
 export const saveSettings = (s) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 

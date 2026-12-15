@@ -98,8 +98,10 @@ function markSq(m, moves) {
   return kt !== mFrom(m) && !moves.some((o) => !(mFlags(o) & F_CASTLE) && mTo(o) === kt) ? kt : mTo(m);
 }
 const movesTo = (moves, sq) => moves.filter((m) => markSq(m, moves) === sq);
+// what the player chose for this game to help with; games from before 1.6 take the last choice
+const assist = () => S?.entry?.setup?.assist ?? settings.setup.assist;
 // the last move's squares, unless the player wants only the movement to show it, as at a real board
-const lastMarks = (m) => (m && settings.showLast ? [{ sq: m.from, kind: 'last' }, { sq: m.to, kind: 'last' }] : []);
+const lastMarks = (m) => (m && assist().showLast ? [{ sq: m.from, kind: 'last' }, { sq: m.to, kind: 'last' }] : []);
 // a review takes moves too: they start a variation
 const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.promo && !S.game.result && !autoplay);
 
@@ -210,7 +212,7 @@ function refresh() {
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
   if (S.selected >= 0) {
     marks.push({ sq: S.selected, kind: 'select' });
-    if (settings.showMoves) {
+    if (assist().showMoves) {
       const seen = new Set(), moves = g.movesFrom(S.selected);
       for (const m of moves) {
         const sq = markSq(m, moves);
@@ -351,7 +353,7 @@ function showGameHud() {
   const analysis = S.anaOpen ? (S.anaView = analysisView()) : null;
   ui.showHud({
     onMenu: openPause,
-    onAnalysis: toggleLiveAnalysis,
+    onAnalysis: assist().liveAnalysis || S.game.result ? toggleLiveAnalysis : null,
     analysis,
     onSheet: openReader,
     onUndo: undo,
@@ -359,8 +361,8 @@ function showGameHud() {
     onView: () => lookFromSeat(),
     onResign: resign,
     onDraw: agreeDraw,
-    showUndo: settings.allowUndo && !S.game.result,
-    showHint: settings.allowHints && S.mode === 'ai' && !S.game.result,
+    showUndo: assist().allowUndo && !S.game.result,
+    showHint: assist().allowHints && S.mode === 'ai' && !S.game.result,
     showDraw: S.mode === 'pvp' && !S.game.result,
     showResign: !S.game.result,
   });
@@ -493,7 +495,7 @@ function finishGame() {
 
 // ---------- actions ----------
 function undo() {
-  if (!settings.allowUndo || !S || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
+  if (!S || !assist().allowUndo || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
   backToGame();
   ai.cancel();
   S.thinking = false; S.hint = null; S.selected = -1;
@@ -519,7 +521,7 @@ function undo() {
 }
 
 async function hint() {
-  if (!settings.allowHints || !humanTurn()) return;
+  if (!humanTurn() || !assist().allowHints) return;
   const s = S, n = s.game.moves.length;
   s.thinking = true; updateStatus();
   const uci = (await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), opts: { depth: 64, timeMs: 900 } }))?.uci;
@@ -616,8 +618,6 @@ function showSettings(back) {
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
-    if (key === 'showMoves' || key === 'showLast') refresh();
-    if ((key === 'allowUndo' || key === 'allowHints') && S && S.mode !== 'replay') showGameHud();
   }, back, () => arrangeTable(() => showSettings(back)));
 }
 
@@ -889,7 +889,7 @@ function showAnaHud() {
 }
 
 function toggleLiveAnalysis() {
-  if (!S || S.mode === 'replay') return;
+  if (!S || S.mode === 'replay' || (!S.anaOpen && !assist().liveAnalysis && !S.game.result)) return;
   S.anaOpen = !S.anaOpen;
   if (S.anaOpen) startAnalysis(); else { anaJob?.cancel(); anaJob = null; }
   showGameHud();
@@ -967,7 +967,7 @@ function analysisView() {
     // a finished game's review opens on the report; going through the moves shows them
     tab: live || s.training ? 'moves' : s.anaTab ?? 'report',
     onTab: live || s.training ? null : (k) => { s.anaTab = k; showReplayHud(); },
-    onShowBest: live && settings.allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
+    onShowBest: live && assist().allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
     onClose: live ? toggleLiveAnalysis : null,
   };
 }

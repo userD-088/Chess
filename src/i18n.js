@@ -281,6 +281,10 @@ const S = {
     strategy: 'Strategy',
     strategyHint: 'Quiet moves – no capture, check or tactic – by their accuracy',
     viewMoves: 'Go through the moves',
+    tab_game: 'Game',
+    liveAnalysis: 'Analysis during the game',
+    liveAnalysisHint: 'Evaluation and mistakes while you play (key A). After the game the analysis is always there.',
+    allowHintsPvp: 'The analysis may show the engine’s best move.',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -563,6 +567,10 @@ const S = {
     strategy: 'Strategie',
     strategyHint: 'Ruhige Züge – ohne Schlagen, Schach oder Taktik – nach ihrer Genauigkeit',
     viewMoves: 'Züge durchgehen',
+    tab_game: 'Partie',
+    liveAnalysis: 'Analyse während der Partie',
+    liveAnalysisHint: 'Bewertung und Fehler schon beim Spielen (Taste A). Nach der Partie gibt es die Analyse immer.',
+    allowHintsPvp: 'Die Analyse darf den besten Zug der Engine zeigen.',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
