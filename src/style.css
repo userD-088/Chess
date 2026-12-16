@@ -1132,6 +1132,10 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-body p.bk-act { margin: 4px 0 12px; text-indent: 0; text-align: center; }
 .bk-act a { font: 500 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
 .bk-act a:hover { text-decoration: underline; }
+.bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 18px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
+  font: 500 10px/14px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6d5c49; white-space: nowrap; overflow: hidden; }
+.bk-mine a { color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.bk-mine a:hover { text-decoration: underline; }
 .bk-term a:hover { text-decoration: underline; }
 
 /* the title page */

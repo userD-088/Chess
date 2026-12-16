@@ -21,7 +21,7 @@ import { LEVEL_ELO } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
-import { gameStats } from './stats.js';
+import { gameStats, outcome } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, BOOKS } from './book.js';
@@ -877,7 +877,28 @@ const showBookBar = () => {
   });
 };
 
-const bookActions = { onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id) };
+const bookActions = {
+  onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id),
+  onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(),
+};
+// The player's finished games against the computer that went through an opening's moves: how many, the share of points.
+function openingRecords() {
+  const games = loadArchive().filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book && e.startFen === START_FEN);
+  return (line) => {
+    const list = games.filter((e) => line.every((u, i) => e.moves[i] === u)), pts = list.reduce((sum, e) => sum + { w: 1, d: 0.5, l: 0 }[outcome(e)], 0);
+    return { n: list.length, score: list.length && Math.round((100 * pts) / list.length) };
+  };
+}
+// A game against the computer (as set up last) that starts with an opening's moves already played and written down.
+function playOpening(ucis, color) {
+  if (!lib?.view || lib.busy) return;
+  bookToBoard(() => {
+    const e = newEntry('ai', { ...settings.setup, color, start: 'standard' });
+    e.moves = ucis;
+    if (e.clock) e.timeLog = ucis.concat('').map(() => [e.clock.base, e.clock.base]); // one entry per ply, as if played at once
+    openSession(e);
+  });
+}
 async function takeBook(b) {
   lib.busy = true;
   lib.hovered = null;

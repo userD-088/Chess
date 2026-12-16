@@ -1,6 +1,6 @@
 // The book's markup and its diagrams, without the DOM (so the tests can read every page): see parse().
-import { Position, START_FEN } from '../engine/chess.js';
-import { parsePgn } from '../pgn.js';
+import { Position, START_FEN, toUci } from '../engine/chess.js';
+import { parsePgn, sanMove } from '../pgn.js';
 import { GAMES } from './games.js';
 
 // ---------- the markup ----------
@@ -32,7 +32,7 @@ export function words(text) {
 export function parse(src) {
   const blocks = [], last = () => blocks.at(-1);
   let para = null;
-  const flush = () => { if (para) blocks.push({ type: 'p', words: words(para.join(' ')) }); para = null; };
+  const flush = () => { if (para) blocks.push({ type: 'p', words: words(para.join(' ')), src: para.join(' ') }); para = null; };
   for (const raw of src.split('\n')) {
     const line = raw.trim();
     let m;
@@ -73,6 +73,25 @@ export function parse(src) {
   }
   flush();
   return blocks;
+}
+
+// An opening cited as "**Name** (C60): 1.e4 e5 2.Sf3 …" in a book with these piece letters: its code and its moves as
+// UCI (they end where the words begin, or at a full stop or comma); null for any other paragraph.
+const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8])([.,]?)$/;
+export function citedLine(src, letters = 'KQRBN') {
+  const m = CITE.exec(src);
+  if (!m) return null;
+  const pos = new Position(START_FEN), ucis = [];
+  for (const tok of m[2].split(' ')) {
+    const t = MOVE.exec(tok);
+    if (!t) break;
+    const mv = sanMove(pos, t[1].replace(/^[A-Z]/, (c) => 'KQRBN'[letters.indexOf(c)] ?? c));
+    if (!mv) throw new Error(`book: ${tok} in "${m[2]}"`);
+    ucis.push(toUci(mv));
+    pos.make(mv);
+    if (t[2]) break;
+  }
+  return { eco: m[1], ucis };
 }
 
 // ---------- diagrams ----------

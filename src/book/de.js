@@ -8,6 +8,7 @@ export default {
   pieces: 'KDTLS',
   play: 'Gegen den Computer ausspielen',
   replay: 'Auf dem Brett nachspielen',
+  mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', white: 'Weiß', black: 'Schwarz' },
 
   books: {
     rules: {

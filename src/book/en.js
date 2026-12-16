@@ -9,6 +9,7 @@ export default {
   pieces: 'KQRBN',
   play: 'Play it out against the computer',
   replay: 'Replay it on the board',
+  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', white: 'White', black: 'Black' },
 
   books: {
     rules: {

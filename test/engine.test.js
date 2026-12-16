@@ -8,9 +8,8 @@ import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
-import { parse, diagram, playedGame } from '../src/book/markup.js';
+import { parse, diagram, playedGame, citedLine } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
-import { sanMove } from '../src/pgn.js';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
 import { BOOKS } from '../src/book/shelf.js';
@@ -425,20 +424,11 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.ok(de.acts.some(([act, arg]) => act === 'replay' && arg === id), `${id} is replayed somewhere`);
   }
   let cited = 0;
-  const MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8])([.,]?)$/;
   for (const [lang, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
-    for (const [, eco, rest] of Object.values(lang.books).map((b) => b.text).join('\n').matchAll(/\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/g)) {
-      const pos = new Position(START_FEN), ucis = [];
-      for (const tok of rest.split(' ')) {
-        const m = MOVE.exec(tok);
-        if (!m) break; // the moves end where the words begin
-        const mv = sanMove(pos, m[1].replace(/^[KDTLS]/, (c) => (letters === 'KDTLS' ? 'KQRBN'['KDTLS'.indexOf(c)] : c)));
-        assert.ok(mv, `${tok} in "${rest}"`);
-        ucis.push(toUci(mv));
-        pos.make(mv);
-        if (m[2]) break; // a full stop or a comma ends them too
-      }
-      assert.equal(openingOf(START_FEN, ucis, table)?.eco, eco, `${rest.slice(0, 40)} is ${eco}`);
+    for (const para of Object.values(lang.books).flatMap((b) => parse(b.text)).filter((b) => b.type === 'p')) {
+      const c = citedLine(para.src, letters);
+      if (!c) continue;
+      assert.equal(openingOf(START_FEN, c.ucis, table)?.eco, c.eco, `${para.src.slice(0, 50)} is ${c.eco}`);
       cited++;
     }
   }

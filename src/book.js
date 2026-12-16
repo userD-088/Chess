@@ -3,7 +3,7 @@
 // only scale with the camera and the page numbers never change. A BookView is the open book's two pages: they turn
 // like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
-import { esc, words, parse, diagram, defs, playedGame } from './book/markup.js';
+import { esc, words, parse, diagram, defs, playedGame, citedLine } from './book/markup.js';
 import { t, getLang } from './i18n.js';
 import { loadReading, saveReading } from './storage.js';
 import FAMILIES from './book/families.json';
@@ -161,7 +161,12 @@ async function layout(text, lang) {
       place(h('div', { class: 'bk-chapter keep', 'data-anchor': b.chapter.anchor, 'data-terms': b.terms.join(';') || false },
         b.chapter.no && h('div', { class: 'no' }, b.chapter.no), h('h2', {}, b.text), h('div', { class: 'orn', 'aria-hidden': 'true' }, '❦')));
     } else if (b.type === 'h2') place(h('h3', { class: 'keep', 'data-anchor': b.anchor, 'data-terms': b.terms.join(';') || false }, b.text));
-    else if (b.type === 'p') placeText(b.words, (blocks[i - 1]?.type === 'p' ? '' : 'first') + (b.words.at(-1).endsWith(':') ? ' keep' : '')); // a lead-in stays with what it introduces
+    else if (b.type === 'p') {
+      placeText(b.words, (blocks[i - 1]?.type === 'p' ? '' : 'first') + (b.words.at(-1).endsWith(':') ? ' keep' : '')); // a lead-in stays with what it introduces
+      // under an opening cited with its moves: the player's own games with it and a game to start from it (BookView.fill)
+      const cite = citedLine(b.src, text.pieces);
+      if (cite) place(h('div', { class: 'bk-mine', 'data-line': cite.ucis.join(' ') }));
+    }
     else if (b.type === 'ul') b.items.forEach((it) => place(h('ul', {}, h('li', { html: it }))));
     else if (b.type === 'note') place(h('aside', { class: 'bk-note', html: b.words.join(' ') }));
     else if (b.type === 'board') place(figure(b));
@@ -234,7 +239,7 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine };
 }
 
 // ---------- the open book ----------
@@ -265,10 +270,23 @@ class BookView {
         h('div', { class: 'crest', 'aria-hidden': 'true', html: `<svg viewBox="0 0 100 100"><use href="#bk-b${this.doc.glyph}"/></svg>` }),
         h('h1', {}, this.doc.title), h('div', { class: 'rule' }), h('p', { class: 'sub' }, this.doc.subtitle), h('p', { class: 'imprint' }, 'Marble Chess')));
     }
-    return h('div', { class: `bk-page ${side} ${p.kind}` },
+    const el = h('div', { class: `bk-page ${side} ${p.kind}` },
       p.head && h('div', { class: 'bk-head' }, side === 'left' ? this.doc.title : p.head),
       h('div', { class: 'bk-body', html: p.html }),
       h('div', { class: 'bk-foot' }, n));
+    this.fill(el);
+    return el;
+  }
+
+  // An opening's line: how the player has fared with it (their games as they are now), and links to play it.
+  fill(el) {
+    const m = this.doc.mine;
+    for (const box of el.querySelectorAll('.bk-mine')) {
+      this.records ??= this.cb.records?.() ?? (() => ({ n: 0 }));
+      const line = box.dataset.line, r = this.records(line.split(' '));
+      const as = (color) => h('a', { 'data-start': line, 'data-color': color }, m[color]);
+      box.replaceChildren(h('span', {}, r.n ? m.games.replace('{n}', r.n).replace('{p}', r.score) : m.none), h('span', {}, `${m.play} `, as('white'), ' · ', as('black')));
+    }
   }
 
   render() {
@@ -287,7 +305,8 @@ class BookView {
   }
 
   click(e) {
-    const act = e.target.closest('[data-play], [data-replay]');
+    const act = e.target.closest('[data-play], [data-replay], [data-start]');
+    if (act?.dataset.start) return this.cb.onOpening?.(act.dataset.start.split(' '), act.dataset.color);
     if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);
     const go = e.target.closest('[data-goto]');
     if (go) return this.goPage(+go.dataset.goto);
