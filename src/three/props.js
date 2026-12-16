@@ -10,7 +10,7 @@ import { GLYPHS, PLINTH } from '../book/markup.js';
 const lacquer = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
-function texCanvas(w, h) {
+export function texCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const tex = new THREE.CanvasTexture(c);
@@ -250,7 +250,7 @@ function analogClock(stage) {
 }
 
 // UVs projected along each vertex's main normal axis, so the wood grain runs straight across every face of a case.
-function boxUV(geo, scale) {
+export function boxUV(geo, scale) {
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) {
     const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));

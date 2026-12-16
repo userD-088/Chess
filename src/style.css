@@ -1052,20 +1052,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ws-arrow:disabled { visibility: hidden; }
 
 /* ---------- the chess book ---------- */
-.book { position: absolute; inset: 0; z-index: 20; pointer-events: auto; opacity: 0; transition: opacity 0.3s ease;
-  background: radial-gradient(ellipse at 50% 45%, rgba(10, 8, 6, 0.8), rgba(4, 3, 3, 0.95)); backdrop-filter: blur(3px); }
-.book.open { opacity: 1; }
-.bk-stage { position: absolute; left: 50%; top: 50%; width: 1100px; height: 780px; margin: -420px 0 0 -550px;
-  transform: scale(calc(var(--s) * 0.97)); transition: transform 0.45s var(--ease); }
-.book.open .bk-stage { transform: scale(var(--s)); }
-.bk-cover { position: absolute; inset: 0; border-radius: 7px; background:
-  radial-gradient(ellipse at 30% 20%, rgba(255, 210, 170, 0.07), transparent 60%),
-  repeating-radial-gradient(circle at 40% 60%, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
-  linear-gradient(160deg, #5c1d19, #3e1210 60%, #2e0d0b);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 220, 180, 0.08); }
-.bk-block { position: absolute; left: 22px; top: 14px; width: 1056px; height: 754px; border-radius: 3px;
-  background: repeating-linear-gradient(0deg, #e6dcc6 0 1px, #d8cbb0 1px 2px); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
-.bk-spread { position: absolute; left: 30px; top: 20px; width: 1040px; height: 740px; perspective: 2600px; transform-style: preserve-3d; }
+.bk-spread { position: absolute; left: 0; top: 0; width: 1040px; height: 740px; transform-style: preserve-3d; }
 .bk-spread::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 70px; margin-left: -35px; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(70, 48, 24, 0.13) 40%, rgba(50, 32, 16, 0.3) 50%, rgba(70, 48, 24, 0.13) 60%, transparent); }
 .bk-side { position: absolute; top: 0; width: 520px; height: 740px; cursor: url(./cursors/point.svg) 4 3, pointer; }
@@ -1077,7 +1064,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-page.endpaper { background:
   radial-gradient(circle, rgba(222, 178, 96, 0.22) 0 1.6px, transparent 2.4px) 0 0 / 22px 22px,
   radial-gradient(circle, rgba(222, 178, 96, 0.12) 0 1px, transparent 1.8px) 11px 11px / 22px 22px,
-  linear-gradient(135deg, #5a1a17, #3b110f); }
+  linear-gradient(135deg, var(--ep1, #5a1a17), var(--ep2, #3b110f)); }
 .bk-side.right:hover .bk-page:not(.endpaper)::before { content: ''; position: absolute; right: 0; bottom: 0; width: 42px; height: 42px;
   background: linear-gradient(135deg, transparent 50%, #e3d6bd 50%, #f8f2e5 72%); box-shadow: -3px -3px 6px rgba(43, 34, 25, 0.12); }
 .bk-side.left:hover .bk-page:not(.endpaper)::before { content: ''; position: absolute; left: 0; bottom: 0; width: 42px; height: 42px;
@@ -1141,6 +1128,10 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-entry .sub { display: block; font-style: italic; font-size: 13.5px; color: #6b5a48; }
 .bk-term { font-size: 15px; line-height: 1.35; text-align: left; }
 .bk-term a { font: 500 11px/1 var(--sans); color: #8e2b21; }
+.bk-body p.bk-moves { margin: 6px 0; text-indent: 0; text-align: left; font-weight: 600; word-spacing: 0.12em; }
+.bk-body p.bk-act { margin: 4px 0 12px; text-indent: 0; text-align: center; }
+.bk-act a { font: 500 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.bk-act a:hover { text-decoration: underline; }
 .bk-term a:hover { text-decoration: underline; }
 
 /* the title page */
@@ -1157,24 +1148,34 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-leaf.back { left: 0; transform-origin: 100% 50%; animation-name: bk-back; }
 @keyframes bk-fwd { from { transform: translateZ(var(--z)) rotateY(0deg); } to { transform: translateZ(var(--z)) rotateY(-180deg); } }
 @keyframes bk-back { from { transform: translateZ(var(--z)) rotateY(0deg); } to { transform: translateZ(var(--z)) rotateY(180deg); } }
-.bk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-.bk-face.back { transform: rotateY(180deg); }
+/* backface-visibility does not hold under the camera's transform (library.js): a leaf's two sides lie a hair apart,
+   and the one nearer the camera covers the other */
+.bk-face { position: absolute; inset: 0; overflow: hidden; transform: translateZ(0.3px); }
+.bk-face.back { transform: translateZ(-0.3px) rotateY(180deg); }
 .bk-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: bk-shade var(--dur) ease-in-out var(--delay) both; }
 .bk-leaf.fwd .front::after, .bk-leaf.back .back::after { background: linear-gradient(to right, rgba(50, 32, 16, 0.42), transparent 55%); }
 .bk-leaf.fwd .back::after, .bk-leaf.back .front::after { background: linear-gradient(to left, rgba(50, 32, 16, 0.42), transparent 55%); }
 @keyframes bk-shade { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
 
-/* the ribbon hangs out under the book, by the spine; it leads to the contents */
-.bk-ribbon { position: absolute; left: 574px; top: 752px; width: 22px; height: 52px; z-index: 4;
-  background: linear-gradient(90deg, #6e1a14, #a8352a 45%, #7d2018) !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); transition: height 0.25s var(--ease); }
-.bk-ribbon:hover, .bk-ribbon:focus-visible { height: 60px; }
-.bk-ribbon span { position: absolute; left: 30px; top: 18px; font: 500 10px/1 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--soft); white-space: nowrap; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-.bk-ribbon:hover span, .bk-ribbon:focus-visible span { opacity: 1; }
-.bk-bar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.bk-bar .bk-pos { min-width: 210px; text-align: center; font: 500 11px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); }
-.bk-bar .link { margin-left: 16px; }
-.bk-bar .hud-btn:disabled { opacity: 0.3; }
 .book-measure { position: fixed; left: -9999px; top: 0; visibility: hidden; pointer-events: none; }
 .ragged .bk-body { text-align: left; } /* no hyphenation available: see hyphenates() in book.js */
-@media (prefers-reduced-motion: reduce) { .bk-stage, .book { transition: none; } }
+
+/* ---------- the library: pages on the open book (library.js) ---------- */
+#pages3d { position: fixed; inset: 0; pointer-events: none; }
+.bk3d { width: 1040px; height: 740px; transform-style: preserve-3d; opacity: 0; transition: opacity 0.25s ease; }
+.bk3d.on { opacity: 1; }
+/* the ribbon: red silk lying in the fold where the reading stopped */
+.bk-band { position: absolute; left: 515px; top: 0; width: 10px; height: 740px; pointer-events: none;
+  background: linear-gradient(90deg, #6e1a14, #a8352a 45%, #7d2018); box-shadow: 0 0 3px rgba(40, 10, 5, 0.4); }
+#vignette { transition: opacity 0.6s ease; }
+body.close-read #vignette { opacity: 0; } /* up close the pages fill the window, as the book did before 1.10 */
+.book-bar { gap: 6px; }
+.book-bar .replay-pos { min-width: 210px; }
+#ui .book-bar .link { margin-left: 18px; }
+/* the library's bar stands over the scene: a dark fall-off behind it keeps it readable */
+.book-bar, .shelf-bar { isolation: isolate; }
+.book-bar::before, .shelf-bar::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: -22px; height: 100px; pointer-events: none;
+  background: linear-gradient(to top, rgba(10, 8, 6, 0.9), rgba(10, 8, 6, 0.6) 50%, rgba(10, 8, 6, 0)); }
+.shelf-label { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 340px; text-align: center; }
+.shelf-label b { font: 500 24px/1.1 var(--serif); color: var(--ivory); }
+.shelf-label small { font: 400 11px/1.3 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }

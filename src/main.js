@@ -11,6 +11,7 @@ import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, CLOCK_TYPES, PENS } from './three/props.js';
+import { Library } from './three/library.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
@@ -23,9 +24,10 @@ import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
-import { openBook, bookTitle } from './book.js';
+import { openBook, bookInfo, BOOKS } from './book.js';
+import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -49,6 +51,7 @@ stage.design = { style: settings.style, pieces: settings.pieces, board: settings
 await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
+const library = new Library(stage, BOOKS);
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
@@ -113,7 +116,7 @@ function seatColor() {
 }
 
 function lookFromSeat(animate = true) {
-  if (reading || arranging) return; // the camera is at the score sheet / above the table
+  if (reading || arranging || lib) return; // the camera is at the score sheet / above the table / at the books
   const c = seatColor();
   stage.setView(c, animate);
   sheet.face(c, animate);
@@ -581,7 +584,7 @@ async function agreeDraw() {
 // ---------- menus ----------
 function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed && e.mode !== 'import'); }
 
-function goMainMenu() {
+function goMainMenu(view = true) {
   if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
   closeReader(false);
   ai.cancel();
@@ -595,7 +598,7 @@ function goMainMenu() {
   sheet.visible = false; // the menu shows only the board
   showDecor();
   drawSheet(false);
-  stage.setView(WHITE, true, 1200).then(() => { if (!S) stage.orbiting = true; });
+  if (view) stage.setView(WHITE, true, 1200).then(() => { if (!S && !lib) stage.orbiting = true; });
   showMainMenu();
 }
 
@@ -610,7 +613,7 @@ function showMainMenu() {
     onArchive: () => showArchive(showMainMenu),
     onStats: () => { ui.statsView = null; showStats(showMainMenu); },
     onTraining: () => showTraining(showMainMenu),
-    onBook: () => showBook(),
+    onBook: () => openLibrary(),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
   });
@@ -635,7 +638,7 @@ function showSettings(back) {
     if (key === 'fullscreen') return toggleFullscreen(value);
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'lang') { setLang(value); ui.refresh(); decor.books.setTitle(bookTitle()); showDecor(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
+    if (key === 'lang') { setLang(value); ui.refresh(); titleBooks(); showDecor(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
@@ -748,27 +751,206 @@ function openPause() {
     onResume: () => { ui.closePanel(); resume(); },
     onNewGame: () => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back),
     onArchive: () => showArchive(back),
-    onBook: () => showBook(),
+    onBook: () => openLibrary(),
     onSettings: () => showSettings(back),
     onMainMenu: goMainMenu,
   });
 }
 
-// The chess book opens over everything; a running game waits (its clock stops) until the book is closed.
-let book = null;
-async function showBook() {
-  if (book) return;
-  book = 'opening'; // the first opening lays the pages out, which takes a moment
+// ---------- the library ----------
+// The bookcase stands beside the table. The camera goes over to it; a book is taken out, laid on the table, opened and
+// read there, from the chair or up close (library.js, book.js). A running game waits meanwhile (its clock stops).
+let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovered }
+// the titles on the spines and covers, and on the book lying on the table: the one read last
+function titleBooks() {
+  bookInfo().then((info) => {
+    library.setTitles(Object.fromEntries(Object.entries(info).map(([id, b]) => [id, b.title])));
+    decor.books.setTitle(info[loadReading().last ?? 'basics'].title);
+  });
+}
+
+function openLibrary(bookId) {
+  if (lib || reading || arranging || drag || S?.promo) return;
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
   if (waits) pause();
+  if (autoplay) stopAutoplay();
+  lib = { back: ui.snapshot(), waits, pos: stage.camera.position.clone(), target: stage.controls.target.clone(), fit: stage.fit, orbit: stage.orbiting, busy: true };
+  bookInfo().then((info) => { if (lib) lib.info = info; });
+  ui.closePanel();
+  ui.hideHud();
+  if (S) { S.selected = -1; S.hover = -1; refresh(); }
+  stage.orbiting = false;
+  stage.controls.enabled = false;
+  stage.setInset(0);
+  stage.held = true; // a new window size must not move the camera off the books
   canvas.dataset.cursor = '';
-  const done = () => { book = null; if (waits) resume(); };
+  library.show(true);
+  const b = bookId && library.books.find((x) => x.spec.id === bookId);
+  if (b) { reopenBook(b); return; }
+  showShelfBar();
+  library.fly(library.poses().shelf, 1500).then(() => { if (lib && !lib.view) lib.busy = false; });
+}
+
+// straight to the book left open on the table (back from the board)
+async function reopenBook(b) {
+  library.lay(b);
   try {
-    book = await openBook({ onTurn: () => sound.page(), onClose: done });
+    const [view] = await Promise.all([openBook(b.spec.id, bookActions), library.fly(library.poses().table, 1600)]);
+    if (!lib) return;
+    lib.view = view;
+    library.mount(view.el);
   } catch (err) {
     console.error(err);
-    done();
+    library.restore();
   }
+  if (!lib) return;
+  lib.busy = false;
+  if (lib.view) showBookBar(); else showShelfBar();
+}
+
+// From a book to the board: the pages fade, the camera flies back to the board (upright again after the close-up),
+// and then start() sets up the game; the book goes back to its shelf unseen.
+function bookToBoard(start) {
+  const l = lib;
+  Object.assign(l, { busy: true, view: null, zoomed: false }); // the library takes no input on the way out
+  document.body.classList.remove('close-read');
+  ui.libraryBar(null);
+  library.unmount();
+  library.fly({ pos: l.pos, target: l.target }, 1400).then(() => {
+    lib = null;
+    library.restore();
+    library.show(false);
+    stage.held = false;
+    applyControls();
+    start();
+  });
+}
+// a position of the endgame primer played out against the strongest computer; practice, not counted in the statistics
+function playFromBook(fen) {
+  if (!lib || lib.busy) return;
+  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: LEVEL_ELO.length - 1, time: 'none', start: 'custom', fen, book: true })));
+}
+// a famous game on the board, with the analysis beside it; closing it goes back to the page it came from
+function replayFromBook(id) {
+  if (!lib?.view || lib.busy) return;
+  const g = playedGame(id), book = lib.view.mark.split(':')[0], game = new Game(START_FEN, g.ucis), now = Date.now();
+  bookToBoard(() => openReplay({
+    id: `book-${id}`, mode: 'import', level: null, human: null, startFen: START_FEN, moves: g.ucis, result: g.result, reason: game.result?.reason ?? null,
+    clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(), tags: { White: g.white, Black: g.black, Event: g.site, Date: g.date },
+    setup: { start: 'standard' }, book,
+  }));
+}
+
+// Esc: a book goes back on the shelf first, then the camera returns to the table.
+function leaveLibrary() {
+  if (!lib || lib.busy) return;
+  if (lib.view) { putBookBack(); return; }
+  const l = lib;
+  lib = null;
+  ui.libraryBar(null);
+  library.hover(null);
+  canvas.dataset.cursor = '';
+  library.fly({ pos: l.pos, target: l.target }, 1400).then(() => {
+    if (lib) return;
+    library.show(false);
+    stage.held = false;
+    // the window may have changed meanwhile: frame the board as fitView would have
+    if (stage.fit !== l.fit) { stage.camera.position.sub(l.target).multiplyScalar(stage.fit / l.fit).add(l.target); stage.invalidate(); }
+    if (!reading && !arranging) applyControls();
+    stage.orbiting = l.orbit && !S;
+  });
+  if (S) { if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); }
+  l.back?.();
+  if (l.waits) resume();
+}
+
+const showShelfBar = () => {
+  const b = lib?.hovered, info = lib?.info?.[b?.spec.id], at = b && loadReading()[`${b.spec.id}:${info?.lang}`];
+  ui.libraryBar({ title: info?.title ?? t('libraryPick'), sub: info && [info.subtitle, at > 0 && t('bookRibbon', { n: 2 * at })].filter(Boolean).join(' · '), onBack: leaveLibrary });
+};
+const showBookBar = () => {
+  if (!lib?.view) return;
+  const st = lib.view.status();
+  ui.libraryBar({
+    ...st, zoomed: lib.zoomed, onPrev: () => lib.view.flip(lib.view.cur - 1), onNext: () => lib.view.flip(lib.view.cur + 1),
+    onContents: () => lib.view.contents(), onIndex: () => lib.view.index(), onZoom: () => zoomBook(), onShelf: putBookBack,
+  });
+};
+
+const bookActions = { onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id) };
+async function takeBook(b) {
+  lib.busy = true;
+  lib.hovered = null;
+  library.hover(null);
+  canvas.dataset.cursor = '';
+  ui.libraryBar(null);
+  saveReading({ ...loadReading(), last: b.spec.id });
+  try {
+    const [view] = await Promise.all([openBook(b.spec.id, bookActions), library.takeOut(b)]);
+    if (!lib) return;
+    lib.view = view;
+    library.mount(view.el);
+  } catch (err) {
+    console.error(err);
+    await library.putBack();
+  }
+  if (!lib) return;
+  lib.busy = false;
+  if (lib.view) showBookBar(); else showShelfBar();
+}
+
+async function putBookBack() {
+  if (!lib?.view || lib.busy) return;
+  lib.busy = true;
+  ui.libraryBar(null);
+  if (lib.zoomed) zoomBook(false, true);
+  lib.view = null;
+  await library.putBack();
+  titleBooks();
+  if (!lib) return;
+  lib.busy = false;
+  showShelfBar();
+}
+
+// From the chair to straight above the pages and back.
+function zoomBook(on = !lib.zoomed, force = false) {
+  if (!lib?.view || (lib.busy && !force) || on === lib.zoomed) return;
+  lib.zoomed = on;
+  document.body.classList.toggle('close-read', on);
+  library.fly(on ? library.closePose() : library.poses().table, 750);
+  showBookBar();
+}
+
+function libraryPointer(e, down) {
+  if (lib.busy || lib.view) { canvas.dataset.cursor = ''; return; }
+  const b = library.bookAt(e.clientX, e.clientY);
+  if (down) {
+    if (e.button === 2) leaveLibrary(); else if (e.button === 0 && b) takeBook(b);
+    return;
+  }
+  canvas.dataset.cursor = b ? 'pointer' : '';
+  if (b === lib.hovered) return;
+  lib.hovered = b;
+  library.hover(b);
+  showShelfBar();
+}
+
+let wheelAt = 0;
+function libraryWheel(e) {
+  e.preventDefault();
+  if (!lib?.view || e.timeStamp - wheelAt < 350 || Math.abs(e.deltaY) < 2) return;
+  wheelAt = e.timeStamp;
+  zoomBook(e.deltaY < 0);
+}
+library.css.domElement.addEventListener('wheel', (e) => { if (lib) libraryWheel(e); }, { passive: false });
+window.addEventListener('resize', () => {
+  if (!lib || lib.busy) return;
+  library.fly(lib.zoomed ? library.closePose() : lib.view ? library.poses().table : library.poses().shelf, 1);
+});
+
+function libraryKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); leaveLibrary(); return; }
+  if (lib.view && !lib.busy && lib.view.key(e)) e.preventDefault();
 }
 
 // The desktop app uses the window's own fullscreen (Esc does not end it, F11 toggles); a browser uses the HTML API.
@@ -1182,7 +1364,13 @@ function retry() {
   refresh();
 }
 
-function closeReplay() { stopAutoplay(); goMainMenu(); }
+// a game replayed from a book goes back to that book, open on the reading table (the menu waits behind the library)
+function closeReplay() {
+  stopAutoplay();
+  const book = S?.entry.book;
+  goMainMenu(!book);
+  if (book) { stage.orbiting = true; openLibrary(book); }
+}
 
 // ---------- training ----------
 // Positions from the player's own games where they went wrong, to find a better move: the review's retry. They come
@@ -1291,7 +1479,7 @@ function trainingView(s) {
 // ---------- the table: where the clock, the sheet and the extras stand ----------
 // layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
 const decor = { cup: makeCup(stage), books: makeBook(stage), cert: makeFrame(stage) };
-decor.books.setTitle(bookTitle());
+titleBooks();
 const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
 const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false], cert: [8.6, -4.9, -0.3, false] };
 const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8], cert: [1.3, 0.75] }; // footprint half sizes (one: round)
@@ -1431,6 +1619,7 @@ let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
   if (arranging) return arrangeDown(e);
+  if (lib) return libraryPointer(e, true);
   if (reading) {
     // click the open page to turn it, the turned pile to turn back; anywhere off the clipboard (or right-click) goes back
     const part = e.button === 0 ? sheet.partAt(e.clientX, e.clientY) : null;
@@ -1441,7 +1630,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(true); return; }
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
-  if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { showBook(); return; }
+  if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { openLibrary(); return; }
   if (e.button !== 0 || !canMove() || ui.dialogOpen) return;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
@@ -1468,6 +1657,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
+  if (lib) return libraryPointer(e, false);
   if (drag) {
     if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.dataset.cursor = 'grabbing'; }
     if (drag.active) {
@@ -1520,6 +1710,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
   if (arranging) { e.preventDefault(); return arrangeTurn(e); }
+  if (lib) return libraryWheel(e);
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }
@@ -1532,6 +1723,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
   if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return; // typing a FEN or number: Ctrl+Z, A, arrows stay in the field
   if (arranging) { if (e.key === 'Escape') endArrange(); return; }
+  if (lib) return libraryKey(e);
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
   if (reading) {
     const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];
@@ -1565,7 +1757,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging) openPause();
+  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging && !lib) openPause();
 });
 
 // ---------- start ----------
@@ -1579,4 +1771,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { stage, ui, sheet, clock3d, sound, get session() { return S; }, get book() { return book; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
+window.__mc = { library, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

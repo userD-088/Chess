@@ -1,11 +1,14 @@
 // The book's markup and its diagrams, without the DOM (so the tests can read every page): see parse().
 import { Position, START_FEN } from '../engine/chess.js';
+import { parsePgn } from '../pgn.js';
+import { GAMES } from './games.js';
 
 // ---------- the markup ----------
 // Blocks are separated by blank lines:  # Chapter {index terms; …}   ## Section {terms}   - list item
 // | table | row |  (the first row is the header)   > note   @ board | dots | arrows | caption   (@s: a small board; two
-// in a row stand side by side; board: a FEN board or moves from the start, e.g. "e2e4 e7e5")   anything else: text,
-// with *italics*, **bold** and `code`.
+// in a row stand side by side; board: a FEN board, moves from the start, e.g. "e2e4 e7e5", or a game of games.js after
+// n plies, e.g. "opera 31")   = game a-b: its moves a to b (plies) printed   ! play: the board before it played out
+// against the computer   ! replay game: that game on the board   anything else: text, with *italics*, **bold** and `code`.
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // text → words as HTML, each wrapped in the tags around it, so a paragraph can break between any two of them
@@ -44,6 +47,16 @@ export function parse(src) {
       if (!m[1]) blocks.push(b);
       else if (last()?.type === 'boards' && last().list.length < 2 && !para) last().list.push(b);
       else blocks.push({ type: 'boards', list: [b] });
+    } else if ((m = /^= (\w+)(?: (\d+)-(\d+))?$/.exec(line))) {
+      flush();
+      const n = playedGame(m[1]).ucis.length;
+      blocks.push({ type: 'moves', game: m[1], from: m[2] ? +m[2] : 0, to: m[3] ? Math.min(n, +m[3]) : n });
+    } else if ((m = /^! (play|replay)(?: (\w+))?$/.exec(line))) {
+      flush();
+      const board = blocks.findLast((b) => b.type === 'board' || b.type === 'boards');
+      const arg = m[1] === 'replay' ? (playedGame(m[2]), m[2]) : (board?.list?.at(-1) ?? board)?.pos;
+      if (m[1] === 'play' && !/^\S+ [wb] /.test(arg ?? '')) throw new Error('book: "! play" needs a board with a full FEN before it');
+      blocks.push({ type: 'act', act: m[1], arg });
     } else if (line.startsWith('- ')) {
       flush();
       if (last()?.type !== 'ul') blocks.push({ type: 'ul', items: [] });
@@ -92,10 +105,23 @@ export function defs() {
     ${sym}</defs></svg>`;
 }
 
+// A game of games.js with its moves as UCI and as SAN (English letters), read once.
+const played = {};
+export function playedGame(id) {
+  if (played[id]) return played[id];
+  const g = GAMES[id], pg = g && parsePgn(g.moves).games[0];
+  if (!pg || pg.error) throw new Error(`book: game ${id}: ${pg ? pg.error.move : 'unknown'}`);
+  const p = new Position(START_FEN);
+  const sans = pg.ucis.map((u) => { const m = p.moveFromUci(u), san = p.san(m); p.make(m); return san; });
+  return (played[id] = { ...g, id, ucis: pg.ucis, sans });
+}
+
 const xy = (name) => [name.charCodeAt(0) - 97, 8 - +name[1]];
-// A board: a FEN board, or moves (UCI) from the start, whose last move is shaded.
+// A board: a FEN board, moves (UCI) from the start or a game after n plies; the last move is shaded.
 export function boardOf(pos) {
   if (pos.includes('/')) return { board: pos.split(' ')[0], last: null };
+  const at = /^([a-z]\w*) (\d+)$/.exec(pos);
+  if (at) pos = playedGame(at[1]).ucis.slice(0, +at[2]).join(' ');
   const p = new Position(START_FEN);
   let last = null;
   for (const u of pos.split(/\s+/)) {

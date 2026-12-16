@@ -71,3 +71,8 @@ export function deleteEntries(ids) {
 const TRAINING_KEY = 'marblechess.training.v1';
 export const loadSolved = () => read(TRAINING_KEY, {});
 export const saveSolved = (solved) => localStorage.setItem(TRAINING_KEY, JSON.stringify(solved));
+
+// The library: where each book's ribbon lies ({ 'id:lang': spread }) and which book was read last (last: id).
+const READING_KEY = 'marblechess.reading.v1';
+export const loadReading = () => read(READING_KEY, {});
+export const saveReading = (r) => localStorage.setItem(READING_KEY, JSON.stringify(r));

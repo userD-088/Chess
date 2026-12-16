@@ -1,26 +1,34 @@
-// The chess book: an open book in front of the table. Its pages turn like paper; the contents and the index link to
-// their pages, and a ribbon leads back to the contents. The text (src/book/de.js, en.js; other languages read the
-// English one) is a light markup, see parse(). Pages are laid out once per language at a fixed size, so the book only
-// scales with the window and the page numbers never change.
+// The books in the library (three/library.js). Each one's text (src/book/de.js, en.js; other languages read the
+// English one) is a light markup, see parse(). Pages are laid out once per book and language at a fixed size, so they
+// only scale with the camera and the page numbers never change. A BookView is the open book's two pages: they turn
+// like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
-import { esc, words, parse, diagram, defs } from './book/markup.js';
+import { esc, words, parse, diagram, defs, playedGame } from './book/markup.js';
 import { t, getLang } from './i18n.js';
+import { loadReading, saveReading } from './storage.js';
 import FAMILIES from './book/families.json';
+import { BOOKS } from './book/shelf.js';
+
+export { BOOKS };
 
 const TEXTS = { de: () => import('./book/de.js'), en: () => import('./book/en.js') };
-const TITLES = { de: 'Vom Spiel der Könige', en: 'The Royal Game' };
 const bookLang = () => (TEXTS[getLang()] ? getLang() : 'en');
-// the title on the title page, in the running heads and on the closed book on the table
-export const bookTitle = () => TITLES[bookLang()];
+const loaded = {};
+const texts = async (lang = bookLang()) => (loaded[lang] ??= (await TEXTS[lang]()).default);
+// each book's title and subtitle in the language it is read in (spines, covers, the shelf's bar, the book on the table)
+export async function bookInfo() {
+  const lang = bookLang(), x = await texts(lang);
+  return Object.fromEntries(BOOKS.map((b) => [b.id, { title: x.books[b.id].title, subtitle: x.books[b.id].subtitle, lang }]));
+}
 const FONTS = ['500 18px "Cormorant Garamond"', 'italic 500 18px "Cormorant Garamond"', '600 18px "Cormorant Garamond"', '400 13px Jost', '500 13px Jost'];
-const cache = {}, lastSpread = {};
+const cache = {};
 
-export async function openBook({ onTurn, onClose } = {}) {
-  const lang = bookLang();
-  const text = (await TEXTS[lang]()).default;
+// The book `id` laid out (once) and opened where its ribbon lies. cb: { onTurn, onChange }
+export async function openBook(id, cb = {}) {
+  const lang = bookLang(), all = await texts(lang), spec = BOOKS.find((b) => b.id === id);
   if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
-  cache[lang] ??= await layout(text, lang);
-  return new BookView(cache[lang], text, lang, { onTurn, onClose });
+  cache[`${id}:${lang}`] ??= await layout({ ...all, ...all.books[id], glyph: spec.glyph }, lang);
+  return new BookView(cache[`${id}:${lang}`], spec, lang, cb);
 }
 
 // ---------- layout ----------
@@ -42,7 +50,8 @@ async function layout(text, lang) {
   await Promise.all(FONTS.map((f) => document.fonts.load(f).catch(() => {})));
   const ragged = !hyphenates(lang);
   // the outline first: the contents need it before any page exists
-  const preface = parse(text.preface), main = parse(text.text), eco = parse(`# ${text.ecoTitle}\n\n${text.ecoIntro.replace('{n}', FAMILIES.length)}`);
+  // the opening lexicon ends with all the openings Marble Chess knows
+  const preface = parse(text.preface ?? ''), main = parse(text.text), eco = text.ecoTitle ? parse(`# ${text.ecoTitle}\n\n${text.ecoIntro.replace('{n}', FAMILIES.length)}`) : [];
   const outline = [];
   let no = 0;
   for (const [blocks, numbered] of [[preface, null], [main, true], [eco, false]]) {
@@ -156,6 +165,18 @@ async function layout(text, lang) {
     else if (b.type === 'ul') b.items.forEach((it) => place(h('ul', {}, h('li', { html: it }))));
     else if (b.type === 'note') place(h('aside', { class: 'bk-note', html: b.words.join(' ') }));
     else if (b.type === 'board') place(figure(b));
+    else if (b.type === 'moves') {
+      // a game's moves, as a chess book prints them between the notes; its result where it ends
+      const g = playedGame(b.game), ws = [];
+      for (let i = b.from; i < b.to; i++) {
+        const no = (i >> 1) + 1, san = esc(localMoves(g.sans[i], text.pieces));
+        ws.push(i % 2 ? (i === b.from ? `${no}…${san}` : san) : `${no}.${san}`);
+      }
+      if (b.to === g.ucis.length) ws.push(g.result);
+      placeText(ws, 'bk-moves');
+    } else if (b.type === 'act') {
+      place(h('p', { class: 'bk-act' }, h('a', { [`data-${b.act}`]: b.arg }, `▸ ${text[b.act]}`)));
+    }
     else if (b.type === 'boards') place(h('div', { class: 'bk-figs' }, b.list.map((x) => figure(x, true))));
     else if (b.type === 'table') {
       const cols = b.rows[0].map((_, c) => Math.min(24, Math.max(3, ...b.rows.map((r) => (r[c] ?? '').replace(/<[^>]+>/g, '').length))));
@@ -185,13 +206,15 @@ async function layout(text, lang) {
   contents(() => '000');
   const tocPages = pages.length - tocStart + 1;
   flow(main);
-  flow(eco);
-  const add = columns();
-  let vol = '';
-  for (const [eco1, eco2, name, line, n] of FAMILIES) {
-    if (eco1[0] !== vol) { vol = eco1[0]; add(h('div', { class: 'bk-letter keep' }, vol)); }
-    add(h('div', { class: 'bk-entry' }, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}-${eco2}`), ' ', h('b', {}, name),
-      h('span', { class: 'sub' }, [line && localMoves(line, text.pieces), text.lines.replace('{n}', n)].filter(Boolean).join(' · '))));
+  if (eco.length) {
+    flow(eco);
+    const add = columns();
+    let vol = '';
+    for (const [eco1, eco2, name, line, n] of FAMILIES) {
+      if (eco1[0] !== vol) { vol = eco1[0]; add(h('div', { class: 'bk-letter keep' }, vol)); }
+      add(h('div', { class: 'bk-entry' }, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}-${eco2}`), ' ', h('b', {}, name),
+        h('span', { class: 'sub' }, [line && localMoves(line, text.pieces), text.lines.replace('{n}', n)].filter(Boolean).join(' · '))));
+    }
   }
   // the index: its terms in the language's alphabetical order, under their initial letters
   newPage('index');
@@ -211,52 +234,27 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: TITLES[lang], subtitle: text.subtitle, ragged };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged };
 }
 
 // ---------- the open book ----------
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The two open pages (`el`, laid on the book in the library). The bar beside them reads status().
 class BookView {
-  constructor(doc, text, lang, cb) {
-    this.doc = doc; this.cb = cb; this.lang = lang;
+  constructor(doc, spec, lang, cb) {
+    this.doc = doc; this.cb = cb; this.mark = `${spec.id}:${lang}`; // where the ribbon is kept
     this.last = Math.floor(doc.pages.length / 2);
-    this.cur = Math.min(lastSpread[lang] ?? 0, this.last);
+    this.cur = Math.min(loadReading()[this.mark] ?? 0, this.last);
     this.busy = false;
     this.left = h('div', { class: 'bk-side left' });
     this.right = h('div', { class: 'bk-side right' });
-    this.spread = h('div', { class: 'bk-spread', onclick: (e) => this.click(e) }, this.left, this.right);
-    const stage = this.stage = h('div', { class: 'bk-stage' },
-      h('div', { class: 'bk-cover' }), h('div', { class: 'bk-block' }), this.spread,
-      h('button', { class: 'bk-ribbon', onclick: () => this.goPage(doc.toc), 'aria-label': t('bookContents'), title: t('bookContents') }, h('span', {}, t('bookContents'))));
-    const btn = (cls, label, fn, html) => h('button', { class: cls, onclick: fn, 'aria-label': label, title: label, html });
-    this.prevBtn = btn('hud-btn', t('bookPrev'), () => this.flip(this.cur - 1), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16 6l-8 6 8 6z"/></svg>');
-    this.nextBtn = btn('hud-btn', t('bookNext'), () => this.flip(this.cur + 1), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 6l8 6-8 6z"/></svg>');
-    this.pos = h('span', { class: 'bk-pos' });
-    const link = (label, fn) => h('button', { class: 'link', onclick: fn }, label);
-    this.el = h('div', { class: 'book' + (doc.ragged ? ' ragged' : ''), lang, role: 'dialog', 'aria-modal': 'true', 'aria-label': doc.title, tabindex: '-1' }, stage,
-      h('div', { class: 'bk-bar' }, this.prevBtn, this.pos, this.nextBtn,
-        link(t('bookContents'), () => this.goPage(doc.toc)), link(t('bookIndex'), () => this.goPage(doc.index)), link(t('close'), () => this.close())));
-    this.onKey = (e) => this.key(e);
-    this.onResize = () => this.fit();
-    let lastWheel = 0;
-    this.el.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      if (e.timeStamp - lastWheel > 350 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; this.flip(this.cur + Math.sign(e.deltaY)); }
-    }, { passive: false });
-    window.addEventListener('keydown', this.onKey, true);
-    window.addEventListener('resize', this.onResize);
-    this.focus = document.activeElement;
-    (document.getElementById('ui') ?? document.body).append(this.el);
-    this.fit();
+    // the ribbon lies in the fold where the reading stopped
+    // the endpapers take the cover's colour
+    const hex = (c) => '#' + c.toString(16).padStart(6, '0'), dark = (c) => hex(((c >> 16 & 255) * 0.6) << 16 | ((c >> 8 & 255) * 0.6) << 8 | (c & 255) * 0.6);
+    this.el = h('div', { class: 'bk-spread' + (doc.ragged ? ' ragged' : ''), lang, style: `--ep1:${hex(spec.color)};--ep2:${dark(spec.color)}`, onclick: (e) => this.click(e) },
+      this.left, this.right, h('div', { class: 'bk-band', 'aria-hidden': 'true' }));
     this.render();
-    this.el.focus({ preventScroll: true });
-    requestAnimationFrame(() => this.el.classList.add('open'));
-  }
-
-  fit() {
-    const s = Math.min((innerWidth - 40) / 1140, (innerHeight - 96) / 800, 1.7);
-    this.stage.style.setProperty('--s', s.toFixed(4));
   }
 
   page(n, side) {
@@ -264,7 +262,7 @@ class BookView {
     if (!p) return h('div', { class: `bk-page ${side} endpaper` });
     if (p.kind === 'title') {
       return h('div', { class: `bk-page ${side} title` }, h('div', { class: 'bk-titlepage' },
-        h('div', { class: 'crest', 'aria-hidden': 'true', html: '<svg viewBox="0 0 100 100"><use href="#bk-bK"/></svg>' }),
+        h('div', { class: 'crest', 'aria-hidden': 'true', html: `<svg viewBox="0 0 100 100"><use href="#bk-b${this.doc.glyph}"/></svg>` }),
         h('h1', {}, this.doc.title), h('div', { class: 'rule' }), h('p', { class: 'sub' }, this.doc.subtitle), h('p', { class: 'imprint' }, 'Marble Chess')));
     }
     return h('div', { class: `bk-page ${side} ${p.kind}` },
@@ -277,17 +275,20 @@ class BookView {
     const s = this.cur;
     this.left.replaceChildren(this.page(2 * s, 'left'));
     this.right.replaceChildren(this.page(2 * s + 1, 'right'));
-    this.bar();
   }
 
-  bar() {
+  // what the bar shows: where the book is open, and whether it can turn on
+  status() {
     const s = this.cur, n = this.doc.pages.length;
-    this.pos.textContent = s === 0 ? this.doc.title : 2 * s + 1 > n ? t('bookPage', { a: 2 * s, n }) : t('bookPages', { a: 2 * s, b: 2 * s + 1, n });
-    this.prevBtn.disabled = s === 0;
-    this.nextBtn.disabled = s === this.last;
+    return {
+      title: this.doc.title, first: s === 0, last: s === this.last,
+      pos: s === 0 ? this.doc.title : 2 * s + 1 > n ? t('bookPage', { a: 2 * s, n }) : t('bookPages', { a: 2 * s, b: 2 * s + 1, n }),
+    };
   }
 
   click(e) {
+    const act = e.target.closest('[data-play], [data-replay]');
+    if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);
     const go = e.target.closest('[data-goto]');
     if (go) return this.goPage(+go.dataset.goto);
     if (e.target.closest('.bk-side.left')) this.flip(this.cur - 1);
@@ -295,14 +296,17 @@ class BookView {
   }
 
   goPage(n) { this.flip(Math.floor(n / 2)); }
+  contents() { this.goPage(this.doc.toc); }
+  index() { this.goPage(this.doc.index); }
 
   // The page turns over the spine; a longer jump riffles through a few leaves of the pages on the way.
   flip(to) {
     to = Math.max(0, Math.min(this.last, to));
     if (this.busy || to === this.cur) return;
     const from = this.cur, fwd = to > from, n = Math.min(4, Math.abs(to - from));
-    this.cur = lastSpread[this.lang] = to;
-    this.bar();
+    this.cur = to;
+    saveReading({ ...loadReading(), [this.mark]: to });
+    this.cb.onChange?.();
     this.cb.onTurn?.();
     if (reducedMotion()) return this.render();
     this.busy = true;
@@ -321,32 +325,18 @@ class BookView {
         leaf.remove();
         if (lastLeaf) { this.busy = false; this.render(); }
       });
-      this.spread.append(leaf);
+      this.el.append(leaf);
     }
   }
 
+  // Page keys; true when the key was the book's.
   key(e) {
-    if (e.key === 'F11') return;
-    e.stopPropagation();
     const k = e.key;
-    if (k === 'Escape') this.close();
-    else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') this.flip(this.cur + 1);
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') this.flip(this.cur + 1);
     else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') this.flip(this.cur - 1);
-    else if (k === 'Home') this.goPage(this.doc.toc);
-    else if (k === 'End') this.goPage(this.doc.index);
-    else if (k === 'Tab') return; // the buttons stay reachable
-    else return;
-    e.preventDefault();
-  }
-
-  close() {
-    if (this.closed) return;
-    this.closed = true;
-    window.removeEventListener('keydown', this.onKey, true);
-    window.removeEventListener('resize', this.onResize);
-    this.el.classList.remove('open');
-    setTimeout(() => this.el.remove(), reducedMotion() ? 0 : 320);
-    this.focus?.focus?.({ preventScroll: true });
-    this.cb.onClose?.();
+    else if (k === 'Home') this.contents();
+    else if (k === 'End') this.index();
+    else return false;
+    return true;
   }
 }

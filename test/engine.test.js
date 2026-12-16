@@ -8,10 +8,12 @@ import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
-import { parse, diagram } from '../src/book/markup.js';
+import { parse, diagram, playedGame } from '../src/book/markup.js';
+import { GAMES } from '../src/book/games.js';
 import { sanMove } from '../src/pgn.js';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
+import { BOOKS } from '../src/book/shelf.js';
 import { readFileSync } from 'node:fs';
 
 function perft(pos, depth) {
@@ -391,23 +393,41 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   console.log('training ok');
 }
 
-// The chess book: both texts parse, every diagram can be drawn, the two books have the same chapters, sections and
-// diagrams, and every opening they cite with a code and moves ("**Name** (C60): 1.e4 e5 …") has that code in the table
+// The library: every book parses in both languages, every diagram can be drawn, each book has the same chapters,
+// sections and diagrams in both, and every opening cited with a code and moves ("**Name** (C60): 1.e4 e5 …") has that
+// code in the table
 {
   const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
-  const shape = (book) => {
-    const blocks = [book.preface, book.text, book.ecoIntro].flatMap((src) => parse(src));
+  assert.deepEqual(Object.keys(bookDe.books), BOOKS.map((b) => b.id), 'the German books are the shelf');
+  assert.deepEqual(Object.keys(bookEn.books), BOOKS.map((b) => b.id), 'the English books are the shelf');
+  const shape = (lang) => {
+    const blocks = Object.values(lang.books).flatMap((book) => [book.preface ?? '', book.text, book.ecoIntro ?? '']).flatMap((src) => parse(src));
     const boards = blocks.flatMap((b) => (b.type === 'board' ? [b] : b.type === 'boards' ? b.list : []));
     boards.forEach((b) => assert.ok(diagram(b).startsWith('<svg'), b.pos));
-    return { heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows]) };
+    const moves = blocks.filter((b) => b.type === 'moves'), acts = blocks.filter((b) => b.type === 'act');
+    moves.forEach((b) => assert.ok(b.from < b.to, `${b.game} ${b.from}-${b.to}`));
+    // a position to play out is legal, and its side to move has a move
+    acts.filter((a) => a.act === 'play').forEach((a) => assert.ok(!fenProblem(a.arg) && new Position(a.arg).legalMoves().length, a.arg));
+    return {
+      heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows]),
+      moves: moves.map((b) => [b.game, b.from, b.to]), acts: acts.map((a) => [a.act, a.arg]),
+    };
   };
   const de = shape(bookDe), en = shape(bookEn);
   assert.equal(de.heads, en.heads, 'the same chapters and sections');
   assert.deepEqual(de.boards, en.boards, 'the same diagrams');
+  assert.deepEqual(de.moves, en.moves, 'the same moves printed');
+  assert.deepEqual(de.acts, en.acts, 'the same positions to play out and games to replay');
+  // every game is legal to its end, and one that ends in mate is won by the side that gave it
+  for (const id of Object.keys(GAMES)) {
+    const g = playedGame(id);
+    if (g.sans.at(-1).endsWith('#')) assert.equal(g.result, g.ucis.length % 2 ? '1-0' : '0-1', id);
+    assert.ok(de.acts.some(([act, arg]) => act === 'replay' && arg === id), `${id} is replayed somewhere`);
+  }
   let cited = 0;
   const MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8])([.,]?)$/;
-  for (const [book, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
-    for (const [, eco, rest] of book.text.matchAll(/\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/g)) {
+  for (const [lang, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
+    for (const [, eco, rest] of Object.values(lang.books).map((b) => b.text).join('\n').matchAll(/\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/g)) {
       const pos = new Position(START_FEN), ucis = [];
       for (const tok of rest.split(' ')) {
         const m = MOVE.exec(tok);
@@ -423,7 +443,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     }
   }
   assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
-  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams');
+  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', de.acts.filter((a) => a[0] === 'play').length, 'positions to play');
 }
 
 console.log('ALL TESTS PASSED');

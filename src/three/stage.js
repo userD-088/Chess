@@ -313,7 +313,7 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     // keep the board framed when the window shape changes
     const fit = this.fitFactor();
-    if (this.fit && this.controls) {
+    if (this.fit && this.controls && !this.held) { // held: the library places the camera itself
       const off = new THREE.Vector3().subVectors(this.camera.position, this.controls.target).multiplyScalar(fit / this.fit);
       this.camera.position.copy(this.controls.target).add(off);
     }
@@ -838,6 +838,7 @@ export class Stage {
     const t0 = performance.now();
     // no bloom pass: at low angles the varnish mirrors the studio light and a bloom spread it over the whole view
     this.renderer.render(this.scene, this.camera);
+    this.post?.(); // the library's pages follow the camera (library.js)
     this.stats = { ms: performance.now() - t0, calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles };
     this.frames = (this.frames || 0) + 1;
   }

@@ -66,7 +66,8 @@ function milestones(games, side, rating) {
 // opening(entry): its opening as { eco, name } or null · side(entry): the review of the player's side
 // ({ report, counts, acc }) for an analysed game, else null
 export function gameStats(entries, opening = () => null, side = () => null) {
-  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed).sort((a, b) => a.created - b.created);
+  // a position played out from a book is practice: it counts for no rating and wins no trophy
+  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book).sort((a, b) => a.created - b.created);
   const rating = ratingCurve(games);
   const colors = [WHITE, BLACK].map((color) => {
     const x = tally(games.filter((e) => e.human === color));

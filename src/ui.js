@@ -1281,6 +1281,25 @@ export class UI {
     this.root.append(this.barEl);
   }
 
+  // The library's bar. o: at the shelf { title, sub, onBack }; with a book open { pos, first, last, zoomed, onPrev,
+  // onNext, onContents, onIndex, onZoom, onShelf }; null: none
+  libraryBar(o) {
+    this.barEl?.remove();
+    this.barEl = null;
+    if (!o) return;
+    const b = (icon, fn, label, off) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: off });
+    const link = (label, fn) => h('button', { class: 'link', onclick: fn }, label);
+    this.barEl = o.onShelf
+      ? h('div', { class: 'sheet-bar book-bar' },
+        b(ICON.left, o.onPrev, t('bookPrev'), o.first), h('span', { class: 'replay-pos' }, o.pos), b(ICON.right, o.onNext, t('bookNext'), o.last),
+        link(t('bookContents'), o.onContents), link(t('bookIndex'), o.onIndex), link(t(o.zoomed ? 'bookTable' : 'bookNear'), o.onZoom),
+        h('button', { class: 'link replay-close', onclick: o.onShelf }, t('bookShelve')))
+      : h('div', { class: 'sheet-bar shelf-bar' },
+        h('span', { class: 'shelf-label' }, h('b', {}, o.title), o.sub && h('small', {}, o.sub)),
+        h('button', { class: 'link replay-close', onclick: o.onBack }, t('back')));
+    this.root.append(this.barEl);
+  }
+
   // Arranging the table. o: { items: [{ key, label, on }], onToggle(key), onReset, onDone } or null
   arrangeBar(o) {
     this.barEl?.remove();

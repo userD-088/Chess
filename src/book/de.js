@@ -1,27 +1,118 @@
-// Das Schachbuch, deutsch. Auszeichnung: siehe parse() in markup.js. Die ECO-Codes prüft test/engine.test.js.
+// Die Bücher der Bibliothek, deutsch. Auszeichnung: siehe parse() in markup.js. Die ECO-Codes prüft test/engine.test.js.
 export default {
-  subtitle: 'Regeln · Eröffnungen · Strategie · Taktik · Geschichte',
   contents: 'Inhalt',
   index: 'Register',
   appendix: 'Anhang',
   diagram: 'Diagramm',
-  ecoTitle: 'Alle Eröffnungen',
   lines: 'Varianten: {n}',
   pieces: 'KDTLS',
+  play: 'Gegen den Computer ausspielen',
+  replay: 'Auf dem Brett nachspielen',
 
-  preface: `
+  books: {
+    rules: {
+      title: 'Die Schachregeln',
+      subtitle: 'Das kleine Regelheft',
+      preface: `
 # Vorwort
 
-Dieses Buch begleitet dich vom ersten Zug bis zur Meisterpartie. Es beginnt mit dem Brett und den Figuren, erklärt die besonderen Züge, Schach, Matt und Remis, die Notation und das Verhalten am Turnierbrett. Danach geht es um Eröffnungen, Strategie und Taktik und zuletzt um die lange Geschichte des Spiels, von seinen Anfängen in Indien bis heute.
-
-Zum Blättern klickst du auf die rechte oder die linke Seite oder benutzt die Pfeiltasten und das Mausrad. Ein Klick auf einen Eintrag im Inhaltsverzeichnis oder im Register schlägt die Seite auf. Das rote Lesebändchen unten am Buchrücken bringt dich jederzeit zum Inhalt zurück, ebenso die Taste Pos1; mit Ende gelangst du zum Register.
-
-Im Anhang stehen alle Eröffnungen, die Marble Chess kennt, mit ihren Codes aus der *Encyclopaedia of Chess Openings*.
-
-Viel Freude beim Lesen und beim Spielen.
+Dieses Heft fasst die Regeln des Schachspiels auf wenigen Seiten zusammen, so wie sie der Weltschachbund FIDE festlegt. Es ist zum schnellen Nachschlagen gedacht; ausführlich und mit vielen Beispielen erklärt sie das Buch *Grundlagen des Schachs*.
 `,
+      text: `
+# Das Spiel {Schachregeln}
 
-  text: `
+## Brett und Steine {Grundstellung}
+
+@s rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR | | | Die Grundstellung.
+
+Gespielt wird auf einem Brett aus 64 hellen und dunklen Feldern, das so liegt, dass jeder Spieler rechts unten ein helles Feld hat. Jeder Spieler hat 16 Steine: einen König, eine Dame, zwei Türme, zwei Läufer, zwei Springer und acht Bauern. Die Dame steht zu Beginn auf dem Feld ihrer eigenen Farbe.
+
+## Der Ablauf {Zug}
+
+Weiß beginnt, danach ziehen die Spieler abwechselnd. Jeder Zug bewegt genau einen Stein, nur die Rochade bewegt zwei. Wer am Zug ist, muss ziehen, auch wenn ihm jeder Zug schadet.
+
+## Das Ziel {Ziel des Spiels}
+
+Ziel ist es, den gegnerischen König mattzusetzen: Er wird angegriffen und kann dem Angriff auf keine Weise entgehen. Eine Partie endet außerdem durch Aufgabe, durch Zeitüberschreitung oder unentschieden, also remis.
+
+# Die Gangarten {Gangart}
+
+| Stein | Zug |
+| König | ein Feld in jede Richtung |
+| Dame | beliebig weit gerade oder schräg |
+| Turm | beliebig weit gerade |
+| Läufer | beliebig weit schräg |
+| Springer | zwei Felder gerade und eins zur Seite |
+| Bauer | ein Feld vorwärts, beim ersten Zug auch zwei |
+
+Nur der Springer darf über andere Steine springen; alle anderen brauchen freie Bahn. Geschlagen wird, indem ein Stein auf das Feld eines gegnerischen zieht, der dann vom Brett kommt. Der Bauer schlägt anders, als er zieht: ein Feld schräg nach vorn. Eigene Steine kann man nicht schlagen, den gegnerischen König auch nicht: Er wird mattgesetzt.
+
+# Besondere Züge
+
+## Die Rochade {Rochade}
+
+@s 4k3/8/8/8/8/8/8/R3K2R | g1 c1 | | Der König zieht zwei Felder, der Turm springt über ihn.
+
+Einmal in der Partie ziehen König und Turm gemeinsam: Der König geht zwei Felder auf den Turm zu, und der Turm stellt sich auf das Feld, das der König überquert hat. Erlaubt ist das nur, wenn
+
+- König und Turm noch nicht gezogen haben,
+- zwischen ihnen kein Stein steht,
+- der König nicht im Schach steht und kein angegriffenes Feld überquert oder betritt.
+
+## Schlagen im Vorbeigehen {en passant}
+
+Zieht ein Bauer aus der Grundstellung zwei Felder vor und landet direkt neben einem gegnerischen Bauern, darf dieser ihn im unmittelbar folgenden Zug so schlagen, als wäre er nur ein Feld gezogen.
+
+## Die Umwandlung {Umwandlung}
+
+Erreicht ein Bauer die letzte Reihe, wird er im selben Zug zu einer Dame, einem Turm, einem Läufer oder einem Springer seiner Farbe, ganz nach Wahl des Spielers.
+
+# Schach und Matt
+
+## Schach {Schach}
+
+Wird der König angegriffen, steht er im Schach. Das Schach muss sofort aufgehoben werden: durch einen Königszug, durch Schlagen des Angreifers oder durch Dazwischenziehen. Kein Zug darf den eigenen König im Schach lassen oder ins Schach stellen.
+
+## Matt {Schachmatt}
+
+@s f2f3 e7e5 g2g4 d8h4 | | | Das Narrenmatt: 1.f3 e5 2.g4 Dh4#.
+
+Lässt sich das Schach nicht aufheben, ist der König matt. Die Partie ist zu Ende, und wer mattgesetzt hat, gewinnt.
+
+# Remis {Remis; Patt; Stellungswiederholung; Fünfzig-Züge-Regel}
+
+Die Partie endet unentschieden, wenn
+
+- der Spieler am Zug keinen erlaubten Zug hat, aber nicht im Schach steht (*Patt*),
+- sich beide Spieler darauf einigen,
+- dieselbe Stellung zum dritten Mal mit demselben Spieler am Zug entsteht,
+- fünfzig Züge lang auf keiner Seite ein Bauer gezogen oder etwas geschlagen wurde,
+- keine Seite mehr mattsetzen kann, etwa bei König gegen König.
+
+@s k7/8/1Q6/8/8/8/8/7K | | | Schwarz am Zug ist patt.
+
+# Die Uhr {Schachuhr; Zeitüberschreitung}
+
+Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die Uhr, und die Zeit des Gegners läuft. Wessen Zeit zuerst abläuft, der verliert, es sei denn, der Gegner könnte auf keine Weise mehr mattsetzen: Dann ist die Partie remis. Bei einem *Inkrement* kommen nach jedem Zug einige Sekunden hinzu.
+
+# Am Brett {berührt, geführt}
+
+- Wer einen eigenen Stein absichtlich berührt, muss mit ihm ziehen; wer einen gegnerischen berührt, muss ihn schlagen, wenn es geht. Will man einen Stein nur zurechtrücken, sagt man es vorher an: *j'adoube*.
+- Ein unmöglicher Zug wird zurückgenommen. Im Turnier kostet er Zeit und beim zweiten Mal die Partie; Marble Chess lässt nur erlaubte Züge zu.
+- Man stört den Gegner nicht, benutzt keine Hilfsmittel und gibt sich vor und nach der Partie die Hand.
+`,
+    },
+    basics: {
+      title: 'Grundlagen des Schachs',
+      subtitle: 'Brett · Figuren · Regeln · Notation',
+      preface: `
+# Vorwort
+
+Dieses Buch erklärt das Schachspiel von Grund auf: das Brett und die Figuren, die besonderen Züge, Schach, Matt und Remis, die Notation und wie man sich am Turnierbrett verhält. Wer nur schnell eine Regel nachschlagen will, greift zum kleinen Regelheft daneben; wer weiterlernen will, zu *Taktik und Strategie*.
+
+Zum Blättern klickst du auf die rechte oder die linke Seite oder benutzt die Pfeiltasten. Mit dem Mausrad holst du das Buch nah heran und schiebst es wieder zurück. Ein Klick auf einen Eintrag im Inhaltsverzeichnis oder im Register schlägt die Seite auf; Pos1 führt zum Inhalt, Ende zum Register. Das rote Lesebändchen merkt sich, wo du aufgehört hast.
+`,
+      text: `
 # Das Spiel
 
 Schach ist ein Spiel für zwei Personen, die abwechselnd ziehen. Es kennt keinen Zufall: Wer besser plant und genauer rechnet, gewinnt. Gerade deshalb fasziniert es die Menschen seit weit über tausend Jahren.
@@ -252,7 +343,242 @@ Im Turnier hat jeder Spieler eine eigene Bedenkzeit. Nach dem Zug drückt man mi
 - Ein Remisangebot macht man, nachdem man gezogen und bevor man die Uhr gedrückt hat.
 - Wer aufgeben will, sagt es oder legt den eigenen König um.
 - Ein regelwidriger Zug wird zurückgenommen; im Turnier gibt es dafür Zeitstrafen, und beim zweiten Mal ist die Partie verloren.
+`,
+    },
+    tactics: {
+      title: 'Taktik und Strategie',
+      subtitle: 'Motive · Kombinationen · Pläne',
+      preface: `
+# Vorwort
 
+Taktik ist die Kunst, Gelegenheiten zu ergreifen, Strategie die Kunst, sie zu schaffen. Der erste Teil dieses Buches zeigt die taktischen Motive, von der Gabel bis zum Opfer, der zweite die Grundsätze der Strategie: das Zentrum, die Sicherheit des Königs, die Bauernstruktur, die Figuren und den Plan. Wie man einen Vorteil im Endspiel verwertet, steht in der *Endspiel-Fibel*.
+`,
+      text: `
+# Taktik {Taktik}
+
+Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen und nach jedem Zug des Gegners nach ihnen Ausschau halten.
+
+## Die Gabel {Gabel; Doppelangriff}
+
+@ r3k3/2N5/8/8/8/8/8/4K3 | | c7e8 c7a8 | Der Springer auf c7 greift König und Turm zugleich an. Nach dem Königszug fällt der Turm.
+
+Ein Stein greift zwei gegnerische gleichzeitig an; der Gegner kann nur einen retten. Besonders gefürchtet ist die Springergabel, aber auch Bauern, Damen und Könige gabeln.
+
+## Die Fesselung {Fesselung}
+
+@ 4k3/8/2n5/1B6/8/8/8/4K3 | | b5e8 | Der Läufer b5 fesselt den Springer c6 an den König.
+
+Ein Stein kann nicht ziehen, ohne einen wertvolleren Stein hinter sich preiszugeben. Steht dahinter der König, ist die Fesselung absolut: Der gefesselte Stein darf überhaupt nicht ziehen.
+
+## Der Spieß {Spieß}
+
+@ 7q/8/8/4k3/8/8/1B6/4K3 | | b2h8 | Nach Lb2+ muss der König die Diagonale verlassen, und der Läufer schlägt die Dame auf h8.
+
+Das Gegenstück zur Fesselung: Der wertvollere Stein steht vorn, muss ausweichen, und der Stein dahinter geht verloren.
+
+## Abzug und Doppelschach {Abzugsangriff; Abzugsschach; Doppelschach}
+
+@ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Sf6+ ist ein Doppelschach: Springer und Turm geben zugleich Schach, der König muss ziehen.
+
+Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff*: zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug.
+
+## Ablenkung und Hinlenkung {Ablenkung; Hinlenkung; Überlastung}
+
+Eine *Ablenkung* lockt einen Verteidiger von seiner Aufgabe weg, etwa mit einem Opfer, das er annehmen muss. Eine *Hinlenkung* zwingt einen gegnerischen Stein auf ein ungünstiges Feld, oft den König in ein Mattnetz. Muss ein Stein zwei Aufgaben zugleich erfüllen, ist er *überlastet* und kann meist nur eine davon erfüllen.
+
+## Der Zwischenzug {Zwischenzug}
+
+Statt die erwartete Antwort sofort zu spielen, etwa das Zurückschlagen, schiebt man einen stärkeren Zug dazwischen: meist ein Schach oder eine Drohung, die der Gegner beachten muss. Wer nach Zwischenzügen sucht, findet oft Wendungen, die der Gegner übersehen hat.
+
+## Typische Mattbilder {Grundreihenmatt; ersticktes Matt}
+
+@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Grundreihenmatt: Td8#
+@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Ersticktes Matt: Sf7#
+
+Manche Mattbilder kehren immer wieder:
+
+- *Grundreihenmatt*: Der König ist hinter seinen eigenen Bauern eingesperrt, ein Turm oder die Dame setzt auf der Grundreihe matt.
+- *Ersticktes Matt*: Ein Springer setzt einen König matt, den seine eigenen Steine umstellen.
+
+## Das Opfer {Opfer; Kombination; Opernpartie}
+
+@ e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8 | | | Die Opernpartie endete mit 16.Db8+ Sxb8 17.Td8#.
+
+Eine *Kombination* verbindet mehrere Motive, oft mit einem *Opfer*: Man gibt Material bewusst her, um mehr zurückzubekommen oder mattzusetzen. Das berühmteste Beispiel spielte Paul Morphy 1858 in einer Loge der Pariser Oper gegen den Herzog Karl von Braunschweig und den Grafen Isouard: Nach einem Damenopfer setzte er mit seinem letzten Turm matt.
+
+# Strategie {Strategie}
+
+Strategie heißt: einen Plan haben. Ein Bonmot, das Savielly Tartakower zugeschrieben wird, sagt es so: Taktik bedeutet zu wissen, was zu tun ist, wenn es etwas zu tun gibt; Strategie bedeutet zu wissen, was zu tun ist, wenn es nichts zu tun gibt.
+
+## Das Zentrum {Zentrum; Raumvorteil}
+
+Wer das Zentrum beherrscht, hat mehr Raum und bringt seine Figuren schneller auf beide Flügel. Figuren in der Mitte sind beweglicher: Ein Springer auf e5 erreicht acht Felder, einer auf a1 nur zwei. Mehr Raum heißt auch, dass der Gegner seine Figuren schlechter umgruppieren kann.
+
+## Königssicherheit {Königssicherheit}
+
+In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach der Rochade schützen ihn seine Bauern. Ziehe sie nicht ohne Grund vor, denn jeder Bauernzug schafft Löcher, in die feindliche Figuren eindringen können. Erst im Endspiel, wenn die Damen getauscht sind, wird der König zu einer starken, aktiven Figur.
+
+## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer}
+
+@ 8/5ppp/3p4/P7/4P3/2P5/2P3PP/8 | a5 c2 c3 e4 | | Weiß hat einen Freibauern auf a5, Doppelbauern auf c2 und c3 und einen isolierten Bauern auf e4.
+
+»Die Bauern sind die Seele des Schachspiels«, schrieb François-André Danican Philidor 1749. Weil Bauern nicht zurückziehen können, bleibt jede Bauernstruktur lange bestehen und bestimmt die Pläne beider Seiten.
+
+- *Doppelbauern* stehen auf derselben Linie hintereinander und können sich nicht gegenseitig decken.
+- Ein *isolierter Bauer* hat keine eigenen Bauern auf den Nachbarlinien; er muss von Figuren geschützt werden.
+- Ein *rückständiger Bauer* ist hinter seinen Nachbarn zurückgeblieben; das Feld vor ihm wird oft zum Stützpunkt des Gegners.
+- Ein *Freibauer* hat keine gegnerischen Bauern mehr vor sich, weder auf seiner Linie noch auf den Nachbarlinien. Freibauern müssen laufen!
+
+## Gute und schlechte Läufer {schlechter Läufer; Läuferpaar}
+
+Ein Läufer, dessen eigene Bauern auf seiner Feldfarbe festgelegt sind, ist *schlecht*: Er beißt auf Granit. Stelle deine Bauern deshalb eher auf die Farbe, die dein Läufer nicht beherrscht. Beide Läufer zusammen, das *Läuferpaar*, sind in offenen Stellungen oft stärker als Läufer und Springer.
+
+## Springer und Vorposten {Vorposten}
+
+@ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | Der Springer auf d5 steht auf einem Vorposten: Der Bauer e4 deckt ihn, und kein schwarzer Bauer kann ihn vertreiben.
+
+Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann. Für einen Springer ist das der ideale Platz.
+
+## Türme und offene Linien {offene Linie; siebte Reihe}
+
+Türme brauchen offene Linien, also Linien ohne Bauern. Von dort dringen sie oft auf die siebte Reihe ein, wo sie Bauern angreifen und den gegnerischen König auf der Grundreihe einsperren. Zwei Türme auf der siebten Reihe entscheiden die Partie häufig.
+
+## Tausch und Plan {Abtausch; Plan}
+
+Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das Brett, desto deutlicher zählt der Vorteil. Wer im Nachteil ist, vermeidet den Tausch und sucht Verwicklungen. Jeder Zug sollte einem Plan dienen: eine Schwäche schaffen und angreifen, eine Linie öffnen, die eigenen Figuren verbessern. Die Frage »Welche ist meine schlechteste Figur?« führt oft zum besten Zug.
+`,
+    },
+    endgame: {
+      title: 'Endspiel-Fibel',
+      subtitle: 'Grundmatts · Bauern · Türme',
+      preface: `
+# Vorwort
+
+Im Endspiel zeigt sich, was ein Vorteil wert ist. Diese Fibel erklärt die Stellungen und Regeln, die jeder Schachspieler kennen sollte: wie man mit Dame oder Turm mattsetzt, wann ein Bauer allein durchläuft, was es mit der Opposition auf sich hat und wie man Turmendspiele gewinnt oder hält.
+
+Unter manchen Diagrammen steht *Gegen den Computer ausspielen*. Damit kommt die Stellung auf das Brett, und du spielst sie gegen den stärksten Computergegner aus, der sich zäh verteidigt und genau angreift. Solche Übungspartien zählen nicht für deine Statistik.
+`,
+      text: `
+# Der König im Endspiel {Endspiel}
+
+Sind die Damen und die meisten Figuren getauscht, beginnt das Endspiel. Nun gelten andere Gesetze als im Mittelspiel:
+
+- Der König wird zur Kampffigur. Führe ihn ins Zentrum und zu den Bauern.
+- Freibauern müssen laufen: Ein Bauer, den kein gegnerischer Bauer mehr aufhalten kann, ist oft so viel wert wie eine Figur.
+- Wer Material mehr hat, tauscht Figuren, aber keine Bauern; wer weniger hat, tauscht Bauern.
+- Das Patt ist die letzte Rettung des Unterlegenen. Wer gewinnt, behält die Fluchtfelder des gegnerischen Königs im Auge.
+
+# Die Grundmatts {Grundmatt}
+
+König und Dame oder König und Turm setzen einen einzelnen König immer matt, aber nur am Rand des Brettes. Die Kunst besteht darin, ihn dorthin zu drängen.
+
+## Matt mit der Dame {Damenmatt}
+
+@ 8/8/8/4k3/8/8/8/3QK3 w - - 0 1 | | | Weiß am Zug setzt in höchstens zehn Zügen matt.
+
+Die Dame engt den König ein: Sie steht einen Springerzug von ihm entfernt und folgt ihm, sodass sein Käfig mit jedem Zug kleiner wird. Steht er am Rand, kommt der eigene König heran, bis die Dame mattsetzen kann, gedeckt vom König oder auf der Randreihe.
+
+! play
+
+@s 4k3/4Q3/4K3/8/8/8/8/8 | | | Matt am Rand.
+@s k7/8/1Q6/8/8/8/8/K7 | | | Vorsicht: Schwarz am Zug ist patt.
+
+Hat der König nur noch ein oder zwei Felder, droht das Patt. Lass ihm immer einen Zug, bis dein eigener König zur Stelle ist.
+
+## Matt mit dem Turm {Turmmatt}
+
+@ 8/8/8/4k3/8/8/8/R3K3 w - - 0 1 | | | Weiß am Zug: Der Turm schneidet ab, der König drängt.
+
+Der Turm allein kann den König nur abschneiden, nicht zurückdrängen; das besorgt der eigene König. Er stellt sich dem gegnerischen mit einem Feld Abstand gegenüber, und der Turm gibt Schach: Der König muss eine Reihe zurück. Hat er gerade keinen Zug, macht der Turm einen Wartezug. Am Rand angekommen, setzt das Schach auf der Randreihe matt.
+
+! play
+
+@ R3k3/8/4K3/8/8/8/8/8 | | | Turmmatt: Der Turm beherrscht die achte Reihe, der König die Fluchtfelder.
+
+## Läufer und Springer {Läuferpaar; Läufer und Springer; zwei Springer}
+
+@s 7k/8/4BBK1/8/8/8/8/8 | | | Matt mit zwei Läufern.
+
+Auch zwei Läufer setzen gemeinsam mit dem König matt: Nebeneinander bilden sie eine Mauer, die den König in eine Ecke treibt. Läufer und Springer schaffen es ebenfalls, aber nur in einer Ecke von der Farbe des Läufers und nach bis zu 33 Zügen genauer Arbeit. Zwei Springer allein können kein Matt erzwingen, ein einzelner Läufer oder Springer erst recht nicht.
+
+# Bauernendspiele {Bauernendspiel}
+
+Stehen nur noch Könige und Bauern auf dem Brett, entscheidet oft ein einziges Tempo. Zwei Regeln helfen beim Rechnen.
+
+## Die Quadratregel {Quadratregel; Freibauer}
+
+@ 8/8/8/5k2/P7/8/8/7K w - - 0 1 | a4 e4 e8 a8 | a4a8 | Weiß am Zug: Der König steht außerhalb des Quadrats, der Bauer läuft durch.
+
+Kann ein König einen Freibauern noch einholen? Man denkt sich ein Quadrat, dessen eine Seite vom Bauern bis zu seinem Umwandlungsfeld reicht. Kann der König mit seinem Zug in dieses Quadrat treten, holt er den Bauern ein, sonst läuft der Bauer durch. Ist die Seite mit dem Bauern am Zug, muss der König schon darin stehen. Ein Bauer auf seiner Grundreihe zählt wegen des Doppelschritts, als stünde er ein Feld weiter.
+
+Im Diagramm reicht das Quadrat von a4 bis e8. Mit Schwarz am Zug träte der König mit Ke5 hinein; mit Weiß am Zug ist es dafür zu spät.
+
+! play
+
+## Die Opposition {Opposition; Schlüsselfeld}
+
+@ 4k3/8/4K3/4P3/8/8/8/8 w - - 0 1 | d6 f6 | | Weiß am Zug gewinnt mit Kd6 oder Kf6.
+
+Stehen sich die Könige auf einer Linie mit einem Feld Abstand gegenüber, hat derjenige die *Opposition*, der nicht am Zug ist: Der andere muss zur Seite ausweichen und den Weg freigeben.
+
+Mit König und Bauer gegen König gewinnt, wessen König vor den Bauern kommt. Die entscheidenden Felder, die *Schlüsselfelder*, liegen zwei Reihen vor dem Bauern; steht der Bauer schon auf der fünften oder sechsten Reihe, gehören auch die Felder direkt vor ihm dazu. Erreicht der König eines davon, ist die Partie gewonnen. Im Diagramm steht er schon darauf: Nach 1.Kd6 Kd8 2.e6 Ke8 3.e7 Kf7 4.Kd7 wird der Bauer zur Dame.
+
+! play
+
+## Der Randbauer {Randbauer}
+
+@ k7/8/K7/P7/8/8/8/8 | | | Remis: Der schwarze König verlässt die Ecke nicht.
+
+Mit einem Bauern auf der a- oder h-Linie helfen diese Regeln nicht weiter: Erreicht der verteidigende König die Ecke vor dem Bauern, ist er nicht mehr zu vertreiben, ohne dass er patt wird. Das Endspiel ist remis.
+
+# Turmendspiele {Turmendspiel}
+
+Turmendspiele sind die häufigsten Endspiele überhaupt. Zwei Stellungen muss man kennen: die eine zum Gewinnen, die andere zum Halten.
+
+## Die Lucena-Stellung {Lucena-Stellung; Brückenbau}
+
+@ 1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1 | | | Weiß am Zug gewinnt mit dem Brückenbau.
+
+Der weiße König steht vor seinem Bauern auf der siebten Reihe, sein Turm schneidet den schwarzen König ab, und der schwarze Turm hält den weißen König mit Schachs fest. Weiß gewinnt, indem er eine *Brücke* baut: 1.Td1+ Ke7 2.Td4! Der Turm geht auf die vierte Reihe. Nun tritt der König heraus, und gegen die Schachs von der Seite stellt sich der Turm dazwischen: 2…Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+ 5.Kc6 Tc1+ 6.Kb5 Tb1+ 7.Tb4.
+
+! play
+
+## Die Philidor-Stellung {Philidor-Stellung}
+
+@ 3k4/8/r7/3PK3/8/8/8/7R b - - 0 1 | | | Schwarz am Zug hält remis.
+
+Der verteidigende König steht vor dem Bauern, sein Turm auf der dritten Reihe von ihm aus gesehen. Dort hält er den weißen König auf: Solange der Bauer nicht vorrückt, wartet der Turm auf dieser Reihe. Zieht der Bauer auf die sechste Reihe, geht der Turm sofort ganz nach hinten und gibt Schach um Schach, denn jetzt findet der weiße König vor ihm keinen Schutz mehr. Hier spielst du Schwarz.
+
+! play
+
+## Türme gehören hinter Freibauern {Tarrasch-Regel}
+
+Ein Turm hinter einem Freibauern wird mit jedem Schritt des Bauern stärker, ein Turm vor ihm immer schwächer. Das gilt für die eigenen Freibauern wie für die gegnerischen; nach dem Lehrmeister Siegbert Tarrasch heißt es die *Tarrasch-Regel*. Außerdem gilt: Ein aktiver Turm, der angreift und Schach gibt, ist im Endspiel oft einen Bauern wert.
+
+# Kleine Festungen {Festung}
+
+Manchmal hält die schwächere Seite trotz weniger Material remis, weil der Gegner nicht mehr in ihre Stellung eindringen kann. Man spricht dann von einer *Festung*.
+
+## Der falsche Läufer {falscher Läufer}
+
+@ 7k/8/8/7P/2B5/8/8/6K1 | h8 | | Der Läufer beherrscht das Umwandlungsfeld h8 nicht: remis.
+
+Mit Läufer und Randbauer gewinnt man nur, wenn der Läufer das Umwandlungsfeld beherrscht. Hat es die andere Farbe, verschanzt sich der gegnerische König in der Ecke, und es ist remis, selbst mit mehreren Bauern auf derselben Randlinie.
+
+## Zu wenig zum Mattsetzen {ungenügendes Material}
+
+König und Springer oder König und Läufer können nicht mattsetzen, und auch zwei Springer erzwingen kein Matt. Wer in ein solches Endspiel abtauscht, rettet sich ins Remis. Kann keine Seite mehr mattsetzen, beendet Marble Chess die Partie von selbst.
+`,
+    },
+    openings: {
+      title: 'Eröffnungslexikon',
+      subtitle: 'Von A00 bis E99',
+      preface: `
+# Vorwort
+
+Dieses Lexikon stellt die wichtigsten Eröffnungen vor, von den offenen Spielen bis zu den Flankeneröffnungen, mit ihren Grundideen und typischen Zugfolgen. Im Anhang stehen alle Eröffnungsfamilien, die Marble Chess erkennt, mit ihren Codes aus der *Encyclopaedia of Chess Openings*.
+`,
+      text: `
 # Eröffnungen {Eröffnung}
 
 Die Eröffnung ist die Phase, in der beide Seiten ihre Figuren ins Spiel bringen. Wichtiger als auswendig gelernte Zugfolgen sind ihre Grundsätze; wer sie versteht, findet sich auch in unbekannten Stellungen zurecht.
@@ -347,117 +673,222 @@ Nicht jede Eröffnung beginnt mit einem Zentrumsbauern.
 ## Gambits {Gambit}
 
 Ein *Gambit* ist eine Eröffnung, in der man Material opfert, meist einen Bauern, um schneller zu entwickeln oder anzugreifen. Berühmt sind das Königsgambit, das Evans-Gambit und das Schottische Gambit. Das Damengambit ist dagegen kein echtes Opfer, weil Weiß den Bauern fast immer zurückgewinnt.
+`,
+      ecoTitle: 'Alle Eröffnungen',
+      ecoIntro: `
+Die *Encyclopaedia of Chess Openings* ordnet alle Eröffnungen in fünf Bände mit Codes von A00 bis E99:
 
-# Strategie {Strategie}
+| Band | Inhalt |
+| A | Flankeneröffnungen, seltene Antworten auf 1.d4, Benoni und Holländisch |
+| B | Halboffene Spiele außer der Französischen |
+| C | Offene Spiele und die Französische Verteidigung |
+| D | Geschlossene Spiele und Grünfeld-Indisch |
+| E | Indische Verteidigungen |
 
-Strategie heißt: einen Plan haben. Ein Bonmot, das Savielly Tartakower zugeschrieben wird, sagt es so: Taktik bedeutet zu wissen, was zu tun ist, wenn es etwas zu tun gibt; Strategie bedeutet zu wissen, was zu tun ist, wenn es nichts zu tun gibt.
+Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess erkennt, mit ihren Codes, der Zugfolge ihrer Grundform und der Zahl ihrer benannten Varianten. Die Namen folgen, wie international üblich, dem Englischen.
+`,
+    },
+    classics: {
+      title: 'Unsterbliche Partien',
+      subtitle: 'Meisterwerke zum Nachspielen',
+      preface: `
+# Vorwort
 
-## Das Zentrum {Zentrum; Raumvorteil}
+Zehn Partien, die Schachgeschichte geschrieben haben, von der *Unsterblichen Partie* 1851 bis zu Kasparows Meisterwerk 1999. Jede steht hier mit allen Zügen und kurzen Anmerkungen; Diagramme zeigen die entscheidenden Augenblicke.
 
-Wer das Zentrum beherrscht, hat mehr Raum und bringt seine Figuren schneller auf beide Flügel. Figuren in der Mitte sind beweglicher: Ein Springer auf e5 erreicht acht Felder, einer auf a1 nur zwei. Mehr Raum heißt auch, dass der Gegner seine Figuren schlechter umgruppieren kann.
+*Auf dem Brett nachspielen* stellt die Partie auf das Brett. Dort gehst du sie Zug um Zug durch, siehst die Bewertung des Computers und probierst eigene Züge aus. Schließt du die Partie, liegt das Buch wieder aufgeschlagen auf dem Tisch.
+`,
+      text: `
+# Das romantische Zeitalter {Romantik}
 
-## Königssicherheit {Königssicherheit}
+Im 19. Jahrhundert galt Schach als Kampf mit offenem Visier. Man spielte Gambits, opferte Material für den Angriff und nahm jedes Opfer an. Die schönsten Partien dieser Zeit werden bis heute nachgespielt.
 
-In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach der Rochade schützen ihn seine Bauern. Ziehe sie nicht ohne Grund vor, denn jeder Bauernzug schafft Löcher, in die feindliche Figuren eindringen können. Erst im Endspiel, wenn die Damen getauscht sind, wird der König zu einer starken, aktiven Figur.
+## Die Unsterbliche Partie {Unsterbliche Partie; Anderssen; Kieseritzky; Königsgambit}
 
-## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer}
+*Adolf Anderssen – Lionel Kieseritzky, London 1851*
 
-@ 8/5ppp/3p4/P7/4P3/2P5/2P3PP/8 | a5 c2 c3 e4 | | Weiß hat einen Freibauern auf a5, Doppelbauern auf c2 und c3 und einen isolierten Bauern auf e4.
+Gespielt wurde diese Partie zum Zeitvertreib, während des ersten internationalen Turniers der Geschichte. Kieseritzky selbst gab die Züge an seinen Pariser Schachclub weiter; den Namen gab ihr später der Wiener Meister Ernst Falkbeer.
 
-»Die Bauern sind die Seele des Schachspiels«, schrieb François-André Danican Philidor 1749. Weil Bauern nicht zurückziehen können, bleibt jede Bauernstruktur lange bestehen und bestimmt die Pläne beider Seiten.
+= immortal 0-34
 
-- *Doppelbauern* stehen auf derselben Linie hintereinander und können sich nicht gegenseitig decken.
-- Ein *isolierter Bauer* hat keine eigenen Bauern auf den Nachbarlinien; er muss von Figuren geschützt werden.
-- Ein *rückständiger Bauer* ist hinter seinen Nachbarn zurückgeblieben; das Feld vor ihm wird oft zum Stützpunkt des Gegners.
-- Ein *Freibauer* hat keine gegnerischen Bauern mehr vor sich, weder auf seiner Linie noch auf den Nachbarlinien. Freibauern müssen laufen!
+Nach dem Königsgambit hat Schwarz Material gewonnen, Weiß aber einen gewaltigen Vorsprung in der Entwicklung. Jetzt gibt Anderssen beide Türme her.
 
-## Gute und schlechte Läufer {schlechter Läufer; Läuferpaar}
+@ immortal 34 | | f4d6 | Nach 17…Dxb2 droht Schwarz, beide Türme zu schlagen. Anderssen antwortet mit 18.Ld6!! und lässt es geschehen.
 
-Ein Läufer, dessen eigene Bauern auf seiner Feldfarbe festgelegt sind, ist *schlecht*: Er beißt auf Granit. Stelle deine Bauern deshalb eher auf die Farbe, die dein Läufer nicht beherrscht. Beide Läufer zusammen, das *Läuferpaar*, sind in offenen Stellungen oft stärker als Läufer und Springer.
+= immortal 34-45
 
-## Springer und Vorposten {Vorposten}
+Mit 22.Df6+ opfert Weiß zuletzt auch die Dame. Mit den drei Leichtfiguren, die ihm geblieben sind, setzt er matt.
 
-@ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | Der Springer auf d5 steht auf einem Vorposten: Der Bauer e4 deckt ihn, und kein schwarzer Bauer kann ihn vertreiben.
+@ immortal 45 | | | Die Schlussstellung nach 23.Le7#.
 
-Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann. Für einen Springer ist das der ideale Platz.
+! replay immortal
 
-## Türme und offene Linien {offene Linie; siebte Reihe}
+## Die Immergrüne Partie {Immergrüne Partie; Dufresne; Evansgambit}
 
-Türme brauchen offene Linien, also Linien ohne Bauern. Von dort dringen sie oft auf die siebte Reihe ein, wo sie Bauern angreifen und den gegnerischen König auf der Grundreihe einsperren. Zwei Türme auf der siebten Reihe entscheiden die Partie häufig.
+*Adolf Anderssen – Jean Dufresne, Berlin 1852*
 
-## Tausch und Plan {Abtausch; Plan}
+Ein Jahr später gelang Anderssen eine Partie, die Wilhelm Steinitz den immergrünen Zweig in Anderssens Lorbeerkranz nannte.
 
-Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das Brett, desto deutlicher zählt der Vorteil. Wer im Nachteil ist, vermeidet den Tausch und sucht Verwicklungen. Jeder Zug sollte einem Plan dienen: eine Schwäche schaffen und angreifen, eine Linie öffnen, die eigenen Figuren verbessern. Die Frage »Welche ist meine schlechteste Figur?« führt oft zum besten Zug.
+= evergreen 0-36
 
-## Das Endspiel {Endspiel; Opposition; Quadratregel}
+Beide Könige stehen in Gefahr, und Schwarz droht auf der g-Linie. Anderssen kümmert sich nicht darum.
 
-@ 8/8/4k3/8/4K3/8/8/8 | e5 | | Opposition: Wer hier am Zug ist, muss den anderen König vorbeilassen.
+@ evergreen 36 | | a1d1 | Mit 19.Tad1!! lässt Weiß den Springer f3 hängen und stellt den Turm auf die d-Linie.
 
-Im Endspiel gelten eigene Gesetze:
+= evergreen 36-47
 
-- Der König wird zur Kampffigur: Führe ihn ins Zentrum.
-- *Opposition*: Stehen sich die Könige mit einem Feld Abstand gegenüber, muss der Spieler am Zug ausweichen; der andere hat die Opposition. Sie entscheidet viele Bauernendspiele.
-- *Quadratregel*: Ein Freibauer läuft ungehindert zur Dame, wenn der gegnerische König das Quadrat zwischen dem Bauern und seinem Umwandlungsfeld nicht mehr betreten kann.
-- Türme gehören hinter Freibauern, hinter die eigenen wie hinter die gegnerischen.
+Das Damenopfer 21.Dxd7+!! öffnet die d-Linie, das Doppelschach 22.Lf5+ treibt den König zurück, und der Läufer setzt matt.
 
-## Die Grundmatts {Grundmatt; Turmmatt}
+! replay evergreen
 
-@ R3k3/8/4K3/8/8/8/8/8 | | | Turmmatt: Der Turm beherrscht die achte Reihe, der weiße König nimmt die Fluchtfelder.
+## Die Opernpartie {Opernpartie; Morphy}
 
-Mit König und Dame oder König und Turm gegen den einzelnen König muss man mattsetzen können: den gegnerischen König Schritt für Schritt an den Rand drängen, den eigenen König heranführen und dann zuschlagen. Mit zwei Läufern oder mit Läufer und Springer geht es auch, ist aber schwieriger; zwei Springer allein können kein Matt erzwingen.
+*Paul Morphy – Herzog Karl von Braunschweig und Graf Isouard, Paris 1858*
 
-# Taktik {Taktik}
+Morphy spielte diese Partie in der Loge des Herzogs, während auf der Bühne Bellinis *Norma* gegeben wurde. Seine beiden Gegner berieten sich gemeinsam, gegen den Amerikaner hatten sie dennoch keine Chance.
 
-Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen und nach jedem Zug des Gegners nach ihnen Ausschau halten.
+= opera 0-18
 
-## Die Gabel {Gabel; Doppelangriff}
+Weiß ist in der Entwicklung weit voraus, Schwarz hat seine Figuren kaum bewegt. Morphy öffnet das Spiel mit Opfern.
 
-@ r3k3/2N5/8/8/8/8/8/4K3 | | c7e8 c7a8 | Der Springer auf c7 greift König und Turm zugleich an. Nach dem Königszug fällt der Turm.
+= opera 18-33
 
-Ein Stein greift zwei gegnerische gleichzeitig an; der Gegner kann nur einen retten. Besonders gefürchtet ist die Springergabel, aber auch Bauern, Damen und Könige gabeln.
+@ opera 33 | | | Nach 17.Td8# hat Weiß nur noch Turm und Läufer, aber sie genügen.
 
-## Die Fesselung {Fesselung}
+Die Partie gilt als Lehrstück: Schnelle Entwicklung, offene Linien und Figuren, die zusammenarbeiten, schlagen Material.
 
-@ 4k3/8/2n5/1B6/8/8/8/4K3 | | b5e8 | Der Läufer b5 fesselt den Springer c6 an den König.
+! replay opera
 
-Ein Stein kann nicht ziehen, ohne einen wertvolleren Stein hinter sich preiszugeben. Steht dahinter der König, ist die Fesselung absolut: Der gefesselte Stein darf überhaupt nicht ziehen.
+# Die großen Meister {Meister}
 
-## Der Spieß {Spieß}
+Um die Wende zum 20. Jahrhundert wurde aus dem Spiel eine Wissenschaft. Steinitz lehrte die Grundsätze der Stellung, Lasker den Kampf. Kombinationen gab es weiterhin, aber sie wuchsen aus der Stellung heraus.
 
-@ 7q/8/8/4k3/8/8/1B6/4K3 | | b2h8 | Nach Lb2+ muss der König die Diagonale verlassen, und der Läufer schlägt die Dame auf h8.
+## Das doppelte Läuferopfer {Läuferopfer; Emanuel Lasker; Johann Hermann Bauer}
 
-Das Gegenstück zur Fesselung: Der wertvollere Stein steht vorn, muss ausweichen, und der Stein dahinter geht verloren.
+*Emanuel Lasker – Johann Hermann Bauer, Amsterdam 1889*
 
-## Abzug und Doppelschach {Abzugsangriff; Abzugsschach; Doppelschach}
+Der spätere Weltmeister Emanuel Lasker war damals zwanzig Jahre alt. In dieser Partie gelang ihm ein Opfer, das seitdem seinen Namen trägt.
 
-@ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Sf6+ ist ein Doppelschach: Springer und Turm geben zugleich Schach, der König muss ziehen.
+= lasker 0-28
 
-Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff*: zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug.
+@ lasker 28 | | d3h7 | Nach 14…Sxh5 opfert Weiß beide Läufer: 15.Lxh7+ und 17.Lxg7.
 
-## Ablenkung und Hinlenkung {Ablenkung; Hinlenkung; Überlastung}
+= lasker 28-43
 
-Eine *Ablenkung* lockt einen Verteidiger von seiner Aufgabe weg, etwa mit einem Opfer, das er annehmen muss. Eine *Hinlenkung* zwingt einen gegnerischen Stein auf ein ungünstiges Feld, oft den König in ein Mattnetz. Muss ein Stein zwei Aufgaben zugleich erfüllen, ist er *überlastet* und kann meist nur eine davon erfüllen.
+Die Läufer haben die Königsstellung zertrümmert. Mit 22.Dd7 greift die Dame beide schwarzen Läufer an und gewinnt einen davon zurück; der Rest ist Technik.
 
-## Der Zwischenzug {Zwischenzug}
+= lasker 43-75
 
-Statt die erwartete Antwort sofort zu spielen, etwa das Zurückschlagen, schiebt man einen stärkeren Zug dazwischen: meist ein Schach oder eine Drohung, die der Gegner beachten muss. Wer nach Zwischenzügen sucht, findet oft Wendungen, die der Gegner übersehen hat.
+! replay lasker
 
-## Typische Mattbilder {Grundreihenmatt; ersticktes Matt}
+## Steinitz' Meisterstück {Steinitz; Bardeleben}
 
-@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Grundreihenmatt: Td8#
-@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Ersticktes Matt: Sf7#
+*Wilhelm Steinitz – Curt von Bardeleben, Hastings 1895*
 
-Manche Mattbilder kehren immer wieder:
+Der frühere Weltmeister Steinitz war fast sechzig, als er in Hastings diese Partie spielte. Sie erhielt den Schönheitspreis des Turniers.
 
-- *Grundreihenmatt*: Der König ist hinter seinen eigenen Bauern eingesperrt, ein Turm oder die Dame setzt auf der Grundreihe matt.
-- *Ersticktes Matt*: Ein Springer setzt einen König matt, den seine eigenen Steine umstellen.
+= hastings 0-42
 
-## Das Opfer {Opfer; Kombination; Opernpartie}
+@ hastings 42 | | e1e7 | Nach 21…Ke8 opfert Weiß den Turm: 22.Txe7+!
 
-@ e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8 | | | Die Opernpartie endete mit 16.Db8+ Sxb8 17.Td8#.
+Schwarz kann den Turm nicht nehmen, ohne dass seine Stellung zusammenbricht. Der Turm gibt Schach um Schach auf der siebten Reihe, und dabei stehen die weiße Dame und der Turm c1 die ganze Zeit angegriffen.
 
-Eine *Kombination* verbindet mehrere Motive, oft mit einem *Opfer*: Man gibt Material bewusst her, um mehr zurückzubekommen oder mattzusetzen. Das berühmteste Beispiel spielte Paul Morphy 1858 in einer Loge der Pariser Oper gegen den Herzog Karl von Braunschweig und den Grafen Isouard: Nach einem Damenopfer setzte er mit seinem letzten Turm matt.
+= hastings 42-49
 
+Nach 25.Txh7+ verließ Bardeleben wortlos den Saal und kam nicht zurück; er verlor durch Zeitüberschreitung. Steinitz zeigte den Zuschauern danach das Matt in zehn Zügen, das ihn erwartet hätte.
+
+! replay hastings
+
+## Matt in elf Zügen {Réti; Tartakower; Caro-Kann-Verteidigung}
+
+*Richard Réti – Savielly Tartakower, Wien 1910*
+
+Eine der kürzesten Meisterpartien: Tartakower schlägt einen Springer zu viel, und Réti setzt nach einem Damenopfer matt.
+
+= reti 0-16
+
+@ reti 16 | | d3d8 | Nach 8…Sxe4 folgt 9.Dd8+!! Kxd8.
+
+= reti 16-21
+
+Nach dem Doppelschach 10.Lg5+ kann der König nicht nach e8 zurück, sonst folgt 11.Td8#.
+
+! replay reti
+
+## Die Königsjagd {Königsjagd; Edward Lasker; George Alan Thomas}
+
+*Edward Lasker – George Alan Thomas, London 1912*
+
+= kinghunt 0-20
+
+@ kinghunt 20 | | h5h7 | Nach 10…De7 opfert Weiß die Dame: 11.Dxh7+!!
+
+= kinghunt 20-35
+
+Nach dem Damenopfer jagen die weißen Figuren den schwarzen König von h8 quer über das Brett bis nach g1. Dort setzt ihn ein bescheidener Königszug matt; die lange Rochade hätte es ebenso getan.
+
+@ kinghunt 35 | | | Nach 18.Kd2# steht der schwarze König auf g1, mitten im weißen Lager.
+
+! replay kinghunt
+
+# Das 20. Jahrhundert und danach {Moderne}
+
+## Die Partie des Jahrhunderts {Partie des Jahrhunderts; Bobby Fischer; Donald Byrne}
+
+*Donald Byrne – Robert James Fischer, New York 1956*
+
+Bobby Fischer war dreizehn Jahre alt, als er diese Partie spielte. Der Schachjournalist Hans Kmoch nannte sie die Partie des Jahrhunderts.
+
+= century 0-33
+
+@ century 33 | | g4e6 | Nach 17.Kf1 opfert Fischer die Dame: 17…Le6!!
+
+= century 33-82
+
+Für die Dame bekommt Schwarz einen Turm, zwei Läufer und einen Bauern. Seine Figuren arbeiten zusammen, die weißen nicht, und am Ende treiben sie den weißen König mit Schachs ins Matt.
+
+! replay century
+
+## Die Maschine siegt {Deep Blue; Kasparow; Computerschach}
+
+*Deep Blue – Garri Kasparow, New York 1997*
+
+Die sechste und letzte Partie des Rückkampfs gegen den Schachcomputer von IBM. Kasparow wählte die Caro-Kann-Verteidigung und spielte mit 7…h6 einen Zug, der als schwach bekannt war.
+
+= deepblue 0-14
+
+@ deepblue 15 | | | Nach 8.Sxe6: Weiß opfert einen Springer, um den schwarzen König in der Mitte festzuhalten.
+
+= deepblue 14-37
+
+Kasparow gab nach dem 19. Zug auf. Deep Blue gewann den Wettkampf mit 3½ zu 2½; zum ersten Mal hatte ein Computer einen amtierenden Weltmeister in einem Wettkampf besiegt.
+
+! replay deepblue
+
+## Kasparows Unsterbliche {Kasparow; Topalow}
+
+*Garri Kasparow – Wesselin Topalow, Wijk aan Zee 1999*
+
+= topalov 0-46
+
+@ topalov 46 | | d1d4 | Nach 23…Dd6 opfert Kasparow den Turm: 24.Txd4!!
+
+= topalov 46-87
+
+Nach dem Turmopfer wandert der schwarze König, gejagt von Dame und Turm, von a7 bis nach e1. Kasparow musste das Opfer viele Züge tief berechnen; es gilt als eine der schönsten Kombinationen der Schachgeschichte.
+
+! replay topalov
+`,
+    },
+    history: {
+      title: 'Kleine Geschichte des Schachs',
+      subtitle: 'Von Indien bis heute',
+      preface: `
+# Vorwort
+
+Von Indien über Persien und die arabische Welt nach Europa, aus den Kaffeehäusern in die Weltmeisterschaften und schließlich in den Computer: ein kurzer Gang durch anderthalb Jahrtausende Schach.
+`,
+      text: `
 # Geschichte des Schachs {Geschichte des Schachs}
 
 ## Ursprünge {Chaturanga; Schatrandsch}
@@ -521,17 +952,6 @@ Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spie
 
 1996 stellte Bobby Fischer eine Variante mit 960 möglichen Grundstellungen vor, in der auswendig gelernte Eröffnungen nichts nützen: das *Schach960*, das du auch in Marble Chess wählen kannst. Seit der Pandemie 2020 und der Fernsehserie »Das Damengambit« spielen so viele Menschen Schach wie nie zuvor, die meisten online. Magnus Carlsen erreichte 2014 eine Elo-Zahl von 2882, mehr als je ein Spieler vor ihm; Judit Polgár stieß als bislang einzige Frau unter die besten zehn der Welt vor. 2024 wurde der Inder Gukesh Dommaraju mit 18 Jahren der jüngste Weltmeister der Geschichte.
 `,
-
-  ecoIntro: `
-Die *Encyclopaedia of Chess Openings* ordnet alle Eröffnungen in fünf Bände mit Codes von A00 bis E99:
-
-| Band | Inhalt |
-| A | Flankeneröffnungen, seltene Antworten auf 1.d4, Benoni und Holländisch |
-| B | Halboffene Spiele außer der Französischen |
-| C | Offene Spiele und die Französische Verteidigung |
-| D | Geschlossene Spiele und Grünfeld-Indisch |
-| E | Indische Verteidigungen |
-
-Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess erkennt, mit ihren Codes, der Zugfolge ihrer Grundform und der Zahl ihrer benannten Varianten. Die Namen folgen, wie international üblich, dem Englischen.
-`,
+    },
+  },
 };
