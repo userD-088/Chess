@@ -8,4 +8,5 @@ export const BOOKS = [
   { id: 'openings', height: 3.9, thick: 0.62, color: 0x4a2f1d, glyph: 'B' },
   { id: 'classics', height: 3.6, thick: 0.36, color: 0x3e1f33, glyph: 'Q' },
   { id: 'history', height: 3.0, thick: 0.16, color: 0xd8c49a, soft: true, glyph: 'K' },
+  { id: 'register', height: 3.3, thick: 0.22, color: 0x2e3a2c, glyph: 'B', register: true }, // every book's terms (book.js)
 ];

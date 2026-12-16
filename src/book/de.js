@@ -11,10 +11,24 @@ export default {
   solve: 'Lösen',
   mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', white: 'Weiß', black: 'Schwarz' },
 
+  // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related
+  // ones ("siehe auch"); each target is a term of some book (test/engine.test.js)
+  see: 'siehe', seeAlso: 'siehe auch',
+  aliases: {
+    'Matt': 'Schachmatt', 'Unentschieden': 'Remis', 'Uhr': 'Schachuhr', 'Wiederholung': 'Stellungswiederholung', 'Isolani': 'isolierter Bauer',
+    'gefesselte Figur': 'Fesselung', 'Damenopfer': 'Opfer', 'Abzug': 'Abzugsangriff; Abzugsschach', 'Mittelspiel': 'Taktik; Strategie',
+    'Mattbilder': 'Grundmatt; Grundreihenmatt; ersticktes Matt', 'Rochade': 'kurze Rochade; lange Rochade', 'Doppelangriff': 'Gabel',
+    'Schachgebot': 'Schach', 'Schlagen im Vorbeigehen': 'en passant', 'König': 'Königssicherheit; Königsjagd', 'Dame': 'Damenmatt',
+    'Turm': 'Turmendspiel; Turmmatt', 'Läufer': 'Läuferpaar; schlechter Läufer; falscher Läufer', 'Springer': 'Gabel; Vorposten',
+    'Bauer': 'Freibauer; Doppelbauer; isolierter Bauer; rückständiger Bauer; Randbauer', 'Luis Ramírez de Lucena': 'Lucena-Stellung',
+    'Philidor': 'Philidor-Stellung', 'Ruy López de Segura': 'Spanische Partie',
+  },
+
   books: {
     rules: {
       title: 'Die Schachregeln',
       subtitle: 'Das kleine Regelheft',
+      short: 'Regeln',
       preface: `
 # Vorwort
 
@@ -107,6 +121,7 @@ Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die 
     basics: {
       title: 'Grundlagen des Schachs',
       subtitle: 'Brett · Figuren · Regeln · Notation',
+      short: 'Grundlagen',
       preface: `
 # Vorwort
 
@@ -357,6 +372,7 @@ Im Turnier hat jeder Spieler eine eigene Bedenkzeit. Nach dem Zug drückt man mi
     tactics: {
       title: 'Taktik und Strategie',
       subtitle: 'Motive · Kombinationen · Pläne',
+      short: 'Taktik',
       preface: `
 # Vorwort
 
@@ -469,6 +485,7 @@ Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das
     endgame: {
       title: 'Endspiel-Fibel',
       subtitle: 'Grundmatts · Bauern · Türme',
+      short: 'Endspiel',
       preface: `
 # Vorwort
 
@@ -598,6 +615,7 @@ König und Springer oder König und Läufer können nicht mattsetzen, und auch z
     openings: {
       title: 'Eröffnungslexikon',
       subtitle: 'Von A00 bis E99',
+      short: 'Eröffnungen',
       preface: `
 # Vorwort
 
@@ -716,6 +734,7 @@ Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess e
     classics: {
       title: 'Unsterbliche Partien',
       subtitle: 'Meisterwerke zum Nachspielen',
+      short: 'Partien',
       preface: `
 # Vorwort
 
@@ -908,6 +927,7 @@ Nach dem Turmopfer wandert der schwarze König, gejagt von Dame und Turm, von a7
     history: {
       title: 'Kleine Geschichte des Schachs',
       subtitle: 'Von Indien bis heute',
+      short: 'Geschichte',
       preface: `
 # Vorwort
 
@@ -924,7 +944,7 @@ Die ältesten sicheren Spuren des Schachspiels führen ins Indien des 6. Jahrhun
 
 Um das Jahr 1000 war das Spiel über das maurische Spanien und über Italien nach Europa gelangt; bald spielte man es an Fürstenhöfen und in Klöstern. Die Figuren waren noch schwach: Der Vorgänger der Dame, der Wesir, zog nur ein Feld schräg, und der Läufer, damals ein Elefant, sprang genau zwei Felder diagonal. Eine Partie konnte sich deshalb über Stunden hinziehen.
 
-## Die neue Dame {Lucena; Ruy López}
+## Die neue Dame {Luis Ramírez de Lucena; Ruy López de Segura}
 
 Gegen Ende des 15. Jahrhunderts änderten sich in Spanien und Italien die Regeln: Dame und Läufer erhielten ihre heutige weite Gangart. Das Spiel wurde schneller und angriffslustiger; in Italien sprach man vom Schach *alla rabiosa*, mit der »rasenden« Dame. 1497 erschien in Salamanca das Lehrbuch von Luis Ramírez de Lucena, 1561 das des Priesters Ruy López de Segura, nach dem die Spanische Partie benannt ist. Rochade und Schlagen im Vorbeigehen setzten sich in den folgenden Jahrhunderten durch.
 
@@ -936,7 +956,7 @@ Im 18. Jahrhundert wurde das Café de la Régence in Paris zum Mittelpunkt der S
 
 1851 fand in London das erste internationale Turnier statt; es gewann Adolf Anderssen aus Breslau. Im selben Jahr spielte er die »Unsterbliche Partie« gegen Lionel Kieseritzky, in der er einen Läufer, beide Türme und die Dame opferte. 1858 reiste der junge Amerikaner Paul Morphy nach Europa und besiegte die führenden Meister. Seit 1849 werden Schachfiguren nach dem Muster gefertigt, das Nathaniel Cooke entwarf und der englische Meister Howard Staunton bekannt machte; diese *Staunton-Figuren* sind bis heute der Standard.
 
-## Die Weltmeister {Weltmeister; Steinitz; Lasker}
+## Die Weltmeister {Weltmeister; Steinitz; Emanuel Lasker}
 
 1886 gewann Wilhelm Steinitz gegen Johannes Zukertort den ersten offiziellen Wettkampf um die Weltmeisterschaft. Steinitz begründete das positionelle Denken: Ein Angriff muss auf Vorteilen in der Stellung beruhen. Sein Nachfolger Emanuel Lasker hielt den Titel 27 Jahre lang, länger als jeder andere.
 
@@ -977,6 +997,19 @@ Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spie
 
 1996 stellte Bobby Fischer eine Variante mit 960 möglichen Grundstellungen vor, in der auswendig gelernte Eröffnungen nichts nützen: das *Schach960*, das du auch in Marble Chess wählen kannst. Seit der Pandemie 2020 und der Fernsehserie »Das Damengambit« spielen so viele Menschen Schach wie nie zuvor, die meisten online. Magnus Carlsen erreichte 2014 eine Elo-Zahl von 2882, mehr als je ein Spieler vor ihm; Judit Polgár stieß als bislang einzige Frau unter die besten zehn der Welt vor. 2024 wurde der Inder Gukesh Dommaraju mit 18 Jahren der jüngste Weltmeister der Geschichte.
 `,
+    },
+    register: {
+      title: 'Gesamtregister',
+      subtitle: 'Alle Bücher von A bis Z',
+      short: 'Register',
+      preface: `
+# Vorwort
+
+Dieses Register verzeichnet die Stichwörter aller Bücher der Bibliothek. Hinter jedem Stichwort stehen die Bücher, in denen es vorkommt, und die Seiten dort; ein Klick auf eine Seitenzahl holt das Buch aus dem Regal und schlägt es an dieser Stelle auf.
+
+Verweise führen von einem Wort zu dem Stichwort, unter dem es steht: Gefesselte Figur, *siehe* Fesselung. Wo ein verwandtes Stichwort weiterhilft, steht *siehe auch*.
+`,
+      text: '',
     },
   },
 };

@@ -434,6 +434,12 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     if (g.sans.at(-1).endsWith('#')) assert.equal(g.result, g.ucis.length % 2 ? '1-0' : '0-1', id);
     assert.ok(de.acts.some(([act, arg]) => act === 'replay' && arg === id), `${id} is replayed somewhere`);
   }
+  // the index's cross references point to terms of the books; every book has a short title for the register
+  for (const lang of [bookDe, bookEn]) {
+    const terms = new Set(Object.values(lang.books).flatMap((b) => parse(`${b.preface ?? ''}\n\n${b.text}`)).flatMap((b) => b.terms ?? []));
+    for (const [w, to] of Object.entries(lang.aliases)) to.split(';').forEach((x) => assert.ok(terms.has(x.trim()) && x.trim() !== w, `${w} → ${x}`));
+    Object.values(lang.books).forEach((b) => assert.ok(b.short, b.title));
+  }
   let cited = 0;
   for (const [lang, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
     for (const para of Object.values(lang.books).flatMap((b) => parse(b.text)).filter((b) => b.type === 'p')) {

@@ -695,7 +695,7 @@ function playerSide(e) {
   return sides.get(key);
 }
 // the library's books, each with when it was read through (bookInfo: their titles), for the reading certificates
-const shelfBooks = (info) => { const read = loadReading().read ?? {}; return BOOKS.map((b) => ({ id: b.id, title: info[b.id].title, read: read[b.id] ?? null })); };
+const shelfBooks = (info) => { const read = loadReading().read ?? {}; return BOOKS.filter((b) => !b.register).map((b) => ({ id: b.id, title: info[b.id].title, read: read[b.id] ?? null })); };
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
   Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info)), {
@@ -882,7 +882,18 @@ const showBookBar = () => {
 const bookActions = {
   onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id),
   onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(), onQuizSeen: (tasks) => collectQuiz(tasks), onQuiz: (tasks, i) => quizFromBook(tasks, i),
+  onBookPage: (id, page) => switchBook(id, page),
 };
+// From the register into a book: the register back on the shelf, that book out and open at the page (its ribbon there).
+async function switchBook(id, page) {
+  const b = library.books.find((x) => x.spec.id === id);
+  if (!lib?.view || lib.busy || !b) return;
+  const zoomed = lib.zoomed;
+  saveReading({ ...loadReading(), [`${id}:${lib.view.mark.split(':')[1]}`]: Math.floor(page / 2) });
+  await putBookBack();
+  if (lib) await takeBook(b);
+  if (zoomed && lib?.view) zoomBook(true);
+}
 // A book's quiz joins the training the first time it lies open on the table.
 // shortcut: the question is kept in the language it was read in; look it up in the book instead if that ever matters.
 const quizKey = (fen) => `quiz:${fen}`;

@@ -12,10 +12,23 @@ export default {
   solve: 'Solve',
   mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', white: 'White', black: 'Black' },
 
+  // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones
+  // ("see also"); each target is a term of some book (test/engine.test.js)
+  see: 'see', seeAlso: 'see also',
+  aliases: {
+    'mate': 'checkmate', 'clock': 'chess clock', 'isolani': 'isolated pawn', 'pinned piece': 'pin', 'queen sacrifice': 'sacrifice',
+    'middlegame': 'tactics; strategy', 'mating patterns': 'basic mates; back-rank mate; smothered mate', 'Spanish Game': 'Ruy Lopez',
+    'castling': 'castling kingside; castling queenside', 'repetition': 'threefold repetition', 'double attack': 'fork', 'king': 'king safety; king hunt',
+    'queen': 'queen mate', 'rook': 'rook ending; rook mate', 'bishop': 'bishop pair; bad bishop; wrong bishop', 'knight': 'fork; outpost',
+    'pawn': "passed pawn; doubled pawns; isolated pawn; backward pawn; rook's pawn", 'Luis Ramírez de Lucena': 'Lucena position',
+    'Philidor': 'Philidor position', 'Ruy López de Segura': 'Ruy Lopez',
+  },
+
   books: {
     rules: {
       title: 'The Rules of Chess',
       subtitle: 'A pocket guide',
+      short: 'Rules',
       preface: `
 # Preface
 
@@ -108,6 +121,7 @@ With a clock each player has a fixed amount of thinking time. After moving, a pl
     basics: {
       title: 'The Basics of Chess',
       subtitle: 'Board · Pieces · Rules · Notation',
+      short: 'Basics',
       preface: `
 # Preface
 
@@ -358,6 +372,7 @@ In tournaments each player has their own thinking time. After your move you pres
     tactics: {
       title: 'Tactics and Strategy',
       subtitle: 'Motifs · Combinations · Plans',
+      short: 'Tactics',
       preface: `
 # Preface
 
@@ -470,6 +485,7 @@ Whoever has more material should trade pieces, but not pawns: the emptier the bo
     endgame: {
       title: 'The Endgame Primer',
       subtitle: 'Basic Mates · Pawns · Rooks',
+      short: 'Endgame',
       preface: `
 # Preface
 
@@ -599,6 +615,7 @@ King and knight or king and bishop cannot mate, and two knights cannot force mat
     openings: {
       title: 'The Opening Lexicon',
       subtitle: 'From A00 to E99',
+      short: 'Openings',
       preface: `
 # Preface
 
@@ -717,6 +734,7 @@ The following pages list all {n} opening families that Marble Chess recognizes, 
     classics: {
       title: 'Immortal Games',
       subtitle: 'Masterpieces to Replay',
+      short: 'Classics',
       preface: `
 # Preface
 
@@ -909,6 +927,7 @@ After the rook sacrifice the black king, hunted by queen and rook, wanders from 
     history: {
       title: 'A Short History of Chess',
       subtitle: 'From India to the present day',
+      short: 'History',
       preface: `
 # Preface
 
@@ -925,7 +944,7 @@ The oldest certain traces of chess lead to India in the 6th century. *Chaturanga
 
 By around the year 1000 the game had reached Europe through Moorish Spain and through Italy; soon it was played at royal courts and in monasteries. The pieces were still weak: the forerunner of the queen, the vizier, moved only one square diagonally, and the bishop, then an elephant, jumped exactly two squares diagonally. A game could therefore drag on for hours.
 
-## The New Queen {Lucena; Ruy López}
+## The New Queen {Luis Ramírez de Lucena; Ruy López de Segura}
 
 Towards the end of the 15th century the rules changed in Spain and Italy: queen and bishop gained their present long-range moves. The game became faster and more aggressive; in Italy people spoke of chess *alla rabiosa*, with the “mad” queen. In 1497 the textbook of Luis Ramírez de Lucena appeared in Salamanca, and in 1561 that of the priest Ruy López de Segura, after whom the Ruy Lopez is named. Castling and capturing en passant took hold over the following centuries.
 
@@ -937,7 +956,7 @@ In the 18th century the Café de la Régence in Paris became the center of the c
 
 In 1851 the first international tournament was held in London; it was won by Adolf Anderssen from Breslau. In the same year he played the “Immortal Game” against Lionel Kieseritzky, in which he gave up a bishop, both rooks and his queen. In 1858 the young American Paul Morphy traveled to Europe and beat the leading masters. Since 1849 chess pieces have been made to the pattern that Nathaniel Cooke designed and the English master Howard Staunton made known; these *Staunton pieces* are still the standard today.
 
-## The World Champions {world champion; Steinitz; Lasker}
+## The World Champions {world champion; Steinitz; Emanuel Lasker}
 
 In 1886 Wilhelm Steinitz beat Johannes Zukertort in the first official match for the world championship. Steinitz founded positional thinking: an attack must rest on advantages in the position. His successor Emanuel Lasker held the title for 27 years, longer than anyone else.
 
@@ -978,6 +997,19 @@ Around 1950 Claude Shannon and Alan Turing described how a computer could play c
 
 In 1996 Bobby Fischer presented a variant with 960 possible starting positions in which memorized openings are of no use: *Chess960*, which you can also choose in Marble Chess. Since the pandemic of 2020 and the TV series “The Queen's Gambit”, more people play chess than ever before, most of them online. In 2014 Magnus Carlsen reached an Elo rating of 2882, higher than any player before him; Judit Polgár is so far the only woman to have reached the world's top ten. In 2024 India's Gukesh Dommaraju became the youngest world champion in history, at 18.
 `,
+    },
+    register: {
+      title: 'General Index',
+      subtitle: 'All the Books from A to Z',
+      short: 'Index',
+      preface: `
+# Preface
+
+This index lists the terms of every book in the library. After each term come the books it appears in and the pages there; a click on a page number takes that book off the shelf and opens it at that place.
+
+Cross references lead from a word to the term it is listed under: pinned piece, *see* pin. Where a related term helps, it says *see also*.
+`,
+      text: '',
     },
   },
 };
