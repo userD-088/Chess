@@ -1,15 +1,26 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, Schachbuch, Schach960 und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, einer Bibliothek mit acht Schachbüchern, Schach960 und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.9.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.10.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.10
+
+- **Bibliothek** statt Schachbuch: ein Bücherregal in 3D mit acht Büchern, Rücken in verschiedenen Farben und Höhen. Ein Klick zieht ein Buch heraus und legt es aufgeschlagen auf den Lesetisch. Mausrad oder **Nahansicht** holt die Seiten zum Lesen heran, **Zurück ins Regal** stellt es wieder hin. Jedes Buch hat ein Lesebändchen, das sich die Seite merkt. Die Bibliothek öffnet sich aus dem Hauptmenü, dem Pausenmenü und über das Buch auf dem Tisch.
+- Die Bücher: Regelheft, Grundlagen, Taktik und Strategie, Endspiel-Fibel, Eröffnungslexikon, Unsterbliche Partien, Kleine Geschichte des Schachs und ein Gesamtregister.
+- Endspiel-Fibel: Grundmatts, Opposition, Quadratregel, Lucena und Philidor. Bei sechs Stellungen steht **Gegen den Computer ausspielen**: Die Stellung kommt gegen die stärkste Stufe aufs Brett. Solche Übungspartien zählen nicht für Wertung und Pokale.
+- Eröffnungslexikon: Unter jeder Eröffnung mit Zügen stehen deine eigenen Zahlen („Deine Partien: 12 · 58 %“), und **Spielen mit Weiß · Schwarz** startet eine Partie mit diesen Zügen.
+- Unsterbliche Partien: zehn kommentierte Klassiker von Anderssen bis Kasparow. **Auf dem Brett nachspielen** öffnet sie mit Analyse, Esc führt zurück zur Buchseite.
+- Kleines Quiz am Ende einiger Kapitel: **Lösen** stellt die Aufgabe aufs Brett, und sie wandert ins Training.
+- Urkunden fürs Lesen: Wer jede Doppelseite eines Buches aufgeschlagen hat, bekommt eine Urkunde wie „Grundlagen des Schachs“ gelesen. Ein Klick auf sie schlägt das Buch auf.
+- Gesamtregister: alle Stichwörter aller Bücher mit Querverweisen („gefesselte Figur, siehe Fesselung“). Ein Klick auf eine Seitenzahl holt das Buch aus dem Regal und schlägt es dort auf. Auch die Register der einzelnen Bücher haben jetzt Verweise.
 
 ## Neu in 1.9
 
