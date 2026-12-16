@@ -73,23 +73,28 @@ export function gameStats(entries, opening = () => null, side = () => null) {
     return { color, ...x, score: x.n ? (x.w + x.d / 2) / x.n : null };
   });
   const days = {};
-  for (const e of games) (days[dayKey(e.created)] ??= []).push(outcome(e));
+  for (const e of games) (days[dayKey(e.created)] ??= []).push(e);
+  // the trophy shelves: which strengths have been beaten with which colour, Chess960 on a shelf of its own
+  const shelf = (list) => Object.fromEntries(LEVEL_ELO.slice(1).map((_, i) => {
+    const won = list.filter((e) => e.level === i + 1 && outcome(e) === 'w');
+    return [i + 1, { white: won.some((e) => e.human === WHITE), black: won.some((e) => e.human === BLACK) }];
+  }));
+  const is960 = (e) => e.setup?.start === '960';
+  const ms = milestones(games, side, rating);
   return {
     total: tally(games),
     pvp: entries.filter((e) => e.mode === 'pvp' && e.result && !e.trashed).length,
-    best: Math.max(0, ...games.filter((e) => outcome(e) === 'w').map((e) => e.level)) || null, // strongest level beaten
     rating,
-    // the cross table: every game against a level in the order played, and which colours have beaten it
-    levels: groups(games, (e) => e.level).sort((a, b) => a[0] - b[0]).map(([level, list]) => ({
-      level, ...tally(list), games: list.map(outcome),
-      beat: { white: list.some((e) => e.human === WHITE && outcome(e) === 'w'), black: list.some((e) => e.human === BLACK && outcome(e) === 'w') },
-    })),
+    // the cross table: every game against a level in the order played
+    levels: groups(games, (e) => e.level).sort((a, b) => a[0] - b[0]).map(([level, list]) => ({ level, ...tally(list), games: list.map(outcome) })),
+    trophies: { classic: shelf(games.filter((e) => !is960(e))), c960: shelf(games.filter(is960)) }, // { level: { white, black } }
     colors,
-    days, // { 'YYYY-MM-DD': ['w', 'l', …] }
+    days, // { 'YYYY-MM-DD': [entry, …] }
     openings: groups(games, (e) => opening(e)?.name.split(':')[0]).map(([name, list]) => ({ name, eco: opening(list[0]).eco, ...tally(list) }))
       .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 10),
     reports: reportCards(games, side),
-    milestones: milestones(games, side, rating),
+    milestones: ms,
+    cert: ms.filter((m) => m.entry).sort((a, b) => b.entry.created - a.entry.created)[0] ?? null, // the newest certificate
     unanalysed: games.filter((e) => !e.analysis?.acc && e.moves.length).length, // a game without moves has nothing to analyse
   };
 }

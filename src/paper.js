@@ -112,7 +112,7 @@ function struckMoves(ctx, c, list = [], seed = 0, draw = true) {
   const at = [];
   let x = c.x;
   fitting(ctx, c, list).forEach((san, i) => {
-    const text = localSan(san), w = Math.min(ctx.measureText(text).width, c.maxW * 0.4);
+    const text = localSan(san), w = strikeW(ctx, c, san) - c.size * 0.4;
     at.push({ x, w, text });
     if (draw) strikeWord(ctx, text, x, c.y, c.size, seed + i * 7, w);
     if (!pencil) x += w + c.size * 0.4;

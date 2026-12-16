@@ -328,15 +328,16 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const st = gameStats(entries, (e) => (e.id === '1' || e.id === '3' ? { eco: 'B90', name: 'Sicilian Defense: Najdorf Variation' } : null));
   assert.deepEqual(st.total, { n: 5, w: 2, d: 1, l: 2 });
   assert.equal(st.pvp, 1);
-  assert.equal(st.best, 4);
   assert.deepEqual(st.levels.map((x) => [x.level, x.w, x.d, x.l]), [[2, 1, 0, 1], [4, 1, 1, 0], [6, 0, 0, 1]]);
   assert.deepEqual(st.colors.map((x) => [x.color, x.n, x.w]), [[0, 3, 1], [8, 2, 1]]);
   assert.deepEqual(st.openings, [{ name: 'Sicilian Defense', eco: 'B90', n: 2, w: 2, d: 0, l: 0 }]);
   assert.equal(st.unanalysed, 1);
-  assert.deepEqual(st.levels.map((x) => [x.games.join(''), x.beat.white, x.beat.black]), [['wl', true, false], ['wd', false, true], ['l', false, false]]);
+  assert.deepEqual(st.levels.map((x) => x.games.join('')), ['wl', 'wd', 'l']);
+  assert.deepEqual([2, 4, 6].map((l) => st.trophies.classic[l]), [{ white: true, black: false }, { white: false, black: true }, { white: false, black: false }]);
+  assert.equal(Object.values(st.trophies.c960).some((x) => x.white || x.black), false);
+  assert.equal(gameStats([g('10', 3, 0, '1-0', null, { setup: { start: '960' } })]).trophies.c960[3].white, true); // Chess960 on its own shelf
   assert.deepEqual(st.colors.map((x) => x.score), [1.5 / 3, 0.5]);
-  assert.deepEqual(Object.values(st.days).flat().length, 5);
-  assert.equal(gameStats([]).best, null);
+  assert.deepEqual(Object.values(st.days).flat().map((e) => e.id), ['1', '2', '3', '4', '5']);
   // the rating: starts at the first opponent's, rises with a win, a stamp for a new best from the fifth game on
   const curve = ratingCurve([1, 1, 1, 1, 1, 1].map((level, i) => ({ level, human: 0, result: i === 3 ? '0-1' : '1-0' })));
   assert.equal(curve[0].elo, 420); // 400 + 40 * (1 - 0.5)

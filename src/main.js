@@ -10,7 +10,7 @@ import './style.css';
 import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet, makeCup, makeBook, CLOCK_TYPES, PENS } from './three/props.js';
+import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, CLOCK_TYPES, PENS } from './three/props.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
@@ -117,6 +117,7 @@ function lookFromSeat(animate = true) {
   const c = seatColor();
   stage.setView(c, animate);
   sheet.face(c, animate);
+  decor.cert.face(c === BLACK);
 }
 
 function applyCameraMode() {
@@ -271,7 +272,7 @@ function resultTitle() {
 
 // ---------- clock ----------
 function chargeClock() {
-  if (!S.clock || !S.running) return;
+  if (!S.clock || !S.running || S.paused) return; // paused: pause() has charged up to then, the rest is not play
   const now = performance.now(), c = S.game.turn ? 1 : 0;
   S.times[c] -= now - S.lastTick;
   S.lastTick = now;
@@ -607,7 +608,7 @@ function showMainMenu() {
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
-    onStats: () => showStats(showMainMenu),
+    onStats: () => { ui.statsView = null; showStats(showMainMenu); },
     onTraining: () => showTraining(showMainMenu),
     onBook: () => showBook(),
     onSettings: () => showSettings(showMainMenu),
@@ -634,7 +635,7 @@ function showSettings(back) {
     if (key === 'fullscreen') return toggleFullscreen(value);
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'lang') { setLang(value); ui.refresh(); decor.books.setTitle(bookTitle()); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
+    if (key === 'lang') { setLang(value); ui.refresh(); decor.books.setTitle(bookTitle()); showDecor(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
@@ -679,16 +680,20 @@ function showArchive(back) {
 
 // ---------- statistics ----------
 let batch = null; // games being analysed from the statistics or training page (it stops when the page closes)
+// the player's side of an analysed game's review: its ratings for the report card and certificates (kept per analysis)
+const sides = new Map();
+function playerSide(e) {
+  if (!e.analysis?.acc) return null;
+  const key = e.id + ':' + e.analysis.acc;
+  if (!sides.has(key)) {
+    const i = e.human === WHITE ? 0 : 1, rv = review(e.analysis.evals, e.analysis.best, e.moves, e.startFen, openingOf(e.startFen, e.moves)?.ply);
+    sides.set(key, rv.acc[i] == null ? null : { report: rv.report[i], counts: rv.counts[i], acc: rv.acc[i] });
+  }
+  return sides.get(key);
+}
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
-  // the player's side of an analysed game's review: its ratings for the report card and certificates
-  const side = (e) => {
-    if (!e.analysis?.acc) return null;
-    const i = e.human === WHITE ? 0 : 1, rv = review(e.analysis.evals, e.analysis.best, e.moves, e.startFen, openingOf(e.startFen, e.moves)?.ply);
-    return rv.acc[i] == null ? null : { report: rv.report[i], counts: rv.counts[i], acc: rv.acc[i] };
-  };
-  const memo = new Map(), sideOnce = (e) => (memo.has(e) ? memo.get(e) : (memo.set(e, side(e)), memo.get(e)));
-  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), sideOnce), {
+  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide), {
     progress: batch && [batch.done, batch.total],
     onAnalyse: () => {
       batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
@@ -1184,10 +1189,12 @@ function closeReplay() { stopAutoplay(); goMainMenu(); }
 // six to a worksheet; a puzzle opens with the others of its sheet to go on to. A first try the review calls best or
 // good solves the puzzle (unless the solution was shown first).
 const SHEET = 6;
+const DUE_AFTER = 3 * 864e5; // a puzzle solved with help comes back three days later, to be solved alone
 let sheetAt = null; // the sheet last looked at; at first the earliest with an open puzzle
 function showTraining(back) {
   const all = puzzles(loadArchive()), solved = loadSolved(), pages = Math.ceil(all.length / SHEET);
-  const open = (p) => !solved[p.key], sheetOf = (k) => all.slice(k * SHEET, k * SHEET + SHEET);
+  const due = (p) => !!solved[p.key]?.help && Date.now() - solved[p.key].at >= DUE_AFTER;
+  const open = (p) => !solved[p.key] || due(p), sheetOf = (k) => all.slice(k * SHEET, k * SHEET + SHEET);
   all.forEach((p, i) => { p.no = i + 1; });
   if (sheetAt == null || sheetAt >= pages) sheetAt = Math.max(0, Math.floor(all.findIndex(open) / SHEET));
   const sheet = sheetOf(sheetAt), days = sheet.map((p) => p.created);
@@ -1195,8 +1202,8 @@ function showTraining(back) {
   const stop = () => { batch?.cancel(); batch = null; };
   const play = (k, i) => { stop(); sheetAt = k; openPuzzle(sheetOf(k), i); };
   ui.showTraining({
-    page: sheetAt, pages, total: all.length, solved: all.filter((p) => !open(p)).length, helped: all.filter((p) => solved[p.key]?.help).length,
-    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, onOpen: () => play(sheetAt, i) })),
+    page: sheetAt, pages, total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
+    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(sheetAt, i) })),
     dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
     unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
     onPage: (k) => { sheetAt = k; sound.page(); showTraining(back); },
@@ -1259,8 +1266,9 @@ async function showSolution() {
   const tr = s.training;
   tr.peeked = true;
   // looking up the solution ends the puzzle: it counts as solved with help (a puzzle solved alone before stays so)
-  tr.solved = true; tr.help = true;
-  if (!loadSolved()[p.key]) saveSolved({ ...loadSolved(), [p.key]: { at: Date.now(), help: true } });
+  const was = loadSolved()[p.key];
+  tr.solved = true; tr.help = !was || !!was.help;
+  if (tr.help) saveSolved({ ...loadSolved(), [p.key]: { at: Date.now(), help: true } });
   await replayJump(p.ply); // the walk back has to end before the solution is played
   if (S !== s || s.game.moves.length !== p.ply) return; // the player went elsewhere meanwhile
   s.retry = p.ply;
@@ -1282,11 +1290,11 @@ function trainingView(s) {
 
 // ---------- the table: where the clock, the sheet and the extras stand ----------
 // layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
-const decor = { cup: makeCup(stage), books: makeBook(stage) };
+const decor = { cup: makeCup(stage), books: makeBook(stage), cert: makeFrame(stage) };
 decor.books.setTitle(bookTitle());
 const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
-const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false] };
-const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8] }; // footprint half sizes (one: round)
+const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false], cert: [8.6, -4.9, -0.3, false] };
+const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8], cert: [1.3, 0.75] }; // footprint half sizes (one: round)
 // the quill's inkwell stands beyond the clipboard's top edge: the sheet takes more room, and must still fit where it is
 function fitSheet() {
   HALF.sheet[1] = settings.pen === 'quill' ? 2.62 : 1.95;
@@ -1304,11 +1312,17 @@ function applyLayout() {
     if (k === 'sheet') sheet.baseRot = r; else g.rotation.y = r;
   }
   sheet.face(arranging ? WHITE : seatColor(), false);
+  decor.cert.face(!arranging && seatColor() === BLACK);
   showDecor();
 }
 // the extras stand on the table in games and reviews (the menu shows only the board)
 function showDecor() {
   for (const k in decor) decor[k].visible = (!!S || !!arranging) && layoutOf(k)[3];
+  if (decor.cert.visible) loadOpenings().then(() => { // the reviews behind some certificates mark the opening's moves
+    const m = gameStats(loadArchive(), undefined, playerSide).cert;
+    decor.cert.setCert({ head: t('st_cert'), title: t(m ? 'ms_' + m.key : 'st_certOpen'), awarded: t('st_awarded'),
+      date: m && new Date(m.entry.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) });
+  });
   stage.invalidate();
 }
 function setLayout(k, patch) {

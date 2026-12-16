@@ -5,11 +5,21 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.8.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.9.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.9
+
+- Die Statistik ist jetzt ein Arbeitszimmer. An der Wand hängen das Pokalregal, die neueste Urkunde im Goldrahmen und der Wandkalender. Auf dem Schreibtisch liegen Spielerpass, Kreuztabelle auf dem Klemmbrett, Monatszeugnis und Eröffnungsheft, daneben stehen Waage und Bankerlampe. Ein Klick nimmt etwas in die Hand und zeigt es groß, **Zurücklegen** oder Esc legt es wieder hin.
+- Wandkalender: Ein Klick auf einen Tag mit Aufklebern listet die Partien dieses Tages, ein Klick auf eine Partie spielt sie nach.
+- Schach960 hat ein eigenes Pokalregal.
+- Training: Mit Hilfe gelöste Aufgaben sind nach drei Tagen wieder fällig. Sie tragen ein rotes „nochmal!“ und kommen bei **Nächste offene Aufgabe** wieder dran. Wer sie dann allein löst, bekommt den roten Haken.
+- Die neueste Urkunde kann im Goldrahmen auf dem Tisch stehen, wie Buch und Kaffeetasse (Einstellungen → Brett & Tisch → Einrichten …).
+- Alle neuen Texte aus 1.8 und 1.9 gibt es jetzt in allen 10 Sprachen.
+- Strg + Z im Pausenmenü zieht die Pausenzeit nicht mehr von der Uhr ab.
 
 ## Neu in 1.8
 
@@ -20,7 +30,7 @@ Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
 - Beim Zurückblättern in der Partie (← →) markiert das Formular den Zug, der gerade auf dem Brett steht.
 - Analyse: Die Karte zum Zug hat eine feste Höhe. Graph und Zugliste springen nicht mehr.
 - Training: **Lösung** beendet die Aufgabe, sie zählt als „mit Hilfe gelöst“ (grauer Haken, Stempel „Mit Hilfe“) und es geht mit **Nächste Aufgabe** weiter. Selbst gelöste Aufgaben behalten den roten Haken.
-- Neue Statistik als Schreibtisch: Spielerpass mit Wertungskurve auf Millimeterpapier und Stempeln für Bestmarken, Kreuztabelle nach Spielstärke, Pokalregal mit Sternen für beide Farben, Wandkalender mit Aufklebern, Eröffnungsheft mit Strichlisten, Monatszeugnis mit Noten und Bemerkung vom Trainer, Balkenwaage Weiß gegen Schwarz und Urkunden für Meilensteine. Die neuen Texte gibt es auf Deutsch und Englisch.
+- Neue Statistik als Schreibtisch: Spielerpass mit Wertungskurve auf Millimeterpapier und Stempeln für Bestmarken, Kreuztabelle nach Spielstärke, Pokalregal mit Sternen für beide Farben, Wandkalender mit Aufklebern, Eröffnungsheft mit Strichlisten, Monatszeugnis mit Noten und Bemerkung vom Trainer, Balkenwaage Weiß gegen Schwarz und Urkunden für Meilensteine.
 
 ## Neu in 1.7
 

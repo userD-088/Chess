@@ -882,6 +882,90 @@ export function makeBook(stage) {
   return g;
 }
 
+// A gilt frame on a stand, leaning back a little, with the player's newest certificate in it. setCert({ head, title,
+// awarded, date }) draws it (date missing: none earned yet); face(flip) turns it to a player on the other side.
+export function makeFrame(stage) {
+  const g = new THREE.Group(), turn = new THREE.Group(), lean = new THREE.Group(), w = 2.5, h = 1.92, d = 0.1, b = 0.17, a = 0.24;
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 0.75, roughness: 0.3, emissive: 0x4a3510 });
+  const bar = (bw, bh, x, y) => { const m = new THREE.Mesh(new RoundedBoxGeometry(bw, bh, d, 2, 0.03), gold); m.position.set(x, y, 0); return m; };
+  const bars = [bar(w, b, 0, b / 2), bar(w, b, 0, h - b / 2), bar(b, h, -w / 2 + b / 2, h / 2), bar(b, h, w / 2 - b / 2, h / 2)];
+  const wood = new THREE.MeshStandardMaterial({ color: 0x3a2516, roughness: 0.8 });
+  const back = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h - 0.06, 0.03), wood);
+  back.position.set(0, h / 2, -d / 2 + 0.015);
+  const paper = texCanvas(640, 480);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w - 2 * b + 0.02, h - 2 * b + 0.02), new THREE.MeshStandardMaterial({ map: paper.tex, roughness: 0.9 }));
+  pic.position.set(0, h / 2, -d / 2 + 0.035);
+  lean.add(...bars, back, pic);
+  lean.rotation.x = -a; // the bottom edge stands on the table, the top leans back onto the stand
+  // the stand: from the middle of the back down to the table behind
+  const py = 0.6 * h, top = [py * Math.cos(a), -py * Math.sin(a) - (d / 2) * Math.cos(a)], foot = top[1] - 0.6;
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, Math.hypot(top[0], top[1] - foot)), wood);
+  stand.position.set(0, top[0] / 2, (top[1] + foot) / 2);
+  stand.rotation.x = -Math.atan2(top[0], top[1] - foot);
+  const parts = [...bars, back, stand];
+  for (const m of parts) m.castShadow = m.receiveShadow = true;
+  const shadow = stage.blobShadow(3, 1.6);
+  shadow.position.set(0, 0.003, -0.35);
+  turn.add(lean, stand, shadow);
+  g.add(turn);
+  g.face = (flip) => { turn.rotation.y = flip ? Math.PI : 0; stage.invalidate(); };
+  let shown = '';
+  g.setCert = (c) => {
+    const key = JSON.stringify(c);
+    if (key === shown) return;
+    shown = key;
+    Promise.all(['600 46px "Cormorant Garamond"', '700 30px Caveat', '500 20px Jost'].map((f) => document.fonts.load(f).catch(() => {}))).then(() => {
+      if (shown !== key) return;
+      drawCert(paper.ctx, 640, 480, c);
+      paper.tex.needsUpdate = true;
+      stage.invalidate();
+    });
+  };
+  return g;
+}
+
+// A certificate as on the statistics wall: printed head, the milestone, the date by hand, a signature and a red seal.
+function drawCert(ctx, W, H, c) {
+  ctx.fillStyle = '#fbf6e8';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#b48a3c';
+  ctx.lineWidth = 7; ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.lineWidth = 2; ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8a6418';
+  ctx.font = '500 22px Jost, sans-serif';
+  ctx.letterSpacing = '6px';
+  ctx.fillText(c.head.toUpperCase(), W / 2, 128);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#2b2219';
+  ctx.font = '600 46px "Cormorant Garamond", Georgia, serif';
+  const lines = [];
+  for (const word of c.title.split(' ')) {
+    const l = lines.length ? `${lines.at(-1)} ${word}` : word;
+    if (lines.length && ctx.measureText(l).width <= W - 150) lines[lines.length - 1] = l; else lines.push(word);
+  }
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, 205 + (i - (lines.length - 1) / 2) * 50));
+  if (!c.date) return;
+  ctx.font = '500 20px Jost, sans-serif';
+  ctx.fillStyle = '#6b6155';
+  const lead = c.awarded + '  ', lw = ctx.measureText(lead).width;
+  ctx.font = '700 32px Caveat, cursive';
+  const x0 = W / 2 - (lw + ctx.measureText(c.date).width) / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1d2c5c';
+  ctx.fillText(c.date, x0 + lw, 300);
+  ctx.font = '500 20px Jost, sans-serif';
+  ctx.fillStyle = '#6b6155';
+  ctx.fillText(lead, x0, 300);
+  ctx.font = '700 38px Caveat, cursive';
+  ctx.fillStyle = '#1d2c5c';
+  ctx.fillText('M. Chess', 84, H - 76);
+  const seal = ctx.createRadialGradient(W - 112, H - 104, 4, W - 104, H - 96, 40);
+  seal.addColorStop(0, '#d9584e'); seal.addColorStop(1, '#9b1f1a');
+  ctx.fillStyle = seal;
+  ctx.beginPath(); ctx.arc(W - 104, H - 96, 38, 0, Math.PI * 2); ctx.fill();
+}
+
 // The cover's gilding: a double frame, the book's king and the title, each with a darker edge as if stamped in.
 function drawCover(ctx, W, H, title) {
   const stamp = (draw) => {
