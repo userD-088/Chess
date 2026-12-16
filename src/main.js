@@ -11,7 +11,7 @@ import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet, makeCup, makeBook, CLOCK_TYPES, PENS } from './three/props.js';
-import { loadFonts, localSan, TRY_ROWS } from './paper.js';
+import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
@@ -141,6 +141,7 @@ function sheetData(entry, game, current = -1) {
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
   const op = openingOf(game.startFen, game.ucis());
   return {
+    id: entry.id, sheets: entry.sheets ?? 1,
     white: name(WHITE), black: name(BLACK), date: imported ? pgnDate(tag('Date')) : new Date(entry.created).toLocaleDateString(getLang()), info,
     opening: op ? `${op.eco} ${op.name}` : '',
     sans: [...(off ? ['…'] : []), ...sans(game)], current: current >= 0 ? current + off : -1,
@@ -157,7 +158,8 @@ const gameOf = (e) => { const g = new Game(e.startFen, e.moves); if (e.result) g
 function sheetNow() {
   if (!S) return { white: '', black: '', date: '', info: '', opening: '', sans: [], current: -1, result: '', stamp: '' };
   if (S.training) return puzzleSheet(S);
-  return S.mode === 'replay' ? sheetData(S.entry, S.full, S.game.moves.length - 1) : sheetData(S.entry, S.game);
+  if (S.mode === 'replay') return sheetData(S.entry, S.full, S.game.moves.length - 1);
+  return sheetData(S.entry, S.game, S.past ? S.past.moves.length - 1 : -1); // looking back: the move on the board is marked
 }
 const drawSheet = (animate = true) => {
   sheet.draw(sheetNow(), animate);
@@ -505,6 +507,7 @@ async function undo() {
   backToGame();
   ai.cancel();
   const s = S, recs = [];
+  chargeClock(); // the time spent so far stays spent: a take-back gives no time back
   s.thinking = false; s.hint = null; s.selected = -1;
   if (s.mode === 'ai') {
     do { const r = s.game.undo(); if (!r) break; recs.push(r); } while (s.game.turn !== s.human && s.game.moves.length);
@@ -512,10 +515,16 @@ async function undo() {
   const n = recs.length;
   // the sheet keeps what was taken back, crossed out (or rubbed out, in pencil)
   s.entry.struck ??= {};
-  recs.forEach((r, i) => { const ply = s.game.moves.length + n - 1 - i; (s.entry.struck[ply] ??= []).push(r.san); });
+  const plies = recs.map((r, i) => { const ply = s.game.moves.length + n - 1 - i; (s.entry.struck[ply] ??= []).push(r.san); return ply; });
+  // a cell too full of crossings-out to take another move: the page is crumpled up and copied out fresh
+  if (plies.some((p) => crowded(s.entry.struck[p]))) {
+    const off = s.game.startFen.split(' ')[1] === 'b' ? 1 : 0, page = pageOfPly(Math.min(...plies) + off);
+    for (const p of Object.keys(s.entry.struck)) if (pageOfPly(+p + off) >= page) delete s.entry.struck[p];
+    s.entry.sheets = (s.entry.sheets ?? 1) + 1;
+  }
   if (S.clock) {
     S.timeLog.length = Math.max(1, S.timeLog.length - n);
-    S.times = [...S.timeLog.at(-1)];
+    S.timeLog[S.timeLog.length - 1] = [...S.times];
     S.lastTick = performance.now();
     S.running = S.game.moves.length > 0;
   }
@@ -672,7 +681,14 @@ function showArchive(back) {
 let batch = null; // games being analysed from the statistics or training page (it stops when the page closes)
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
-  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves)), {
+  // the player's side of an analysed game's review: its ratings for the report card and certificates
+  const side = (e) => {
+    if (!e.analysis?.acc) return null;
+    const i = e.human === WHITE ? 0 : 1, rv = review(e.analysis.evals, e.analysis.best, e.moves, e.startFen, openingOf(e.startFen, e.moves)?.ply);
+    return rv.acc[i] == null ? null : { report: rv.report[i], counts: rv.counts[i], acc: rv.acc[i] };
+  };
+  const memo = new Map(), sideOnce = (e) => (memo.has(e) ? memo.get(e) : (memo.set(e, side(e)), memo.get(e)));
+  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), sideOnce), {
     progress: batch && [batch.done, batch.total],
     onAnalyse: () => {
       batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
@@ -777,6 +793,7 @@ async function browseTo(at) {
   if (S !== s || !s.past) return;
   if (s.past.moves.length === s.game.moves.length) return backToGame();
   if (s.anaOpen) showGameHud();
+  drawSheet();
   refresh();
 }
 
@@ -789,6 +806,7 @@ function backToGame(animate = false) {
   s.past = null;
   stage.setPosition(s.game.pos.board, capturedOf(s.game));
   if (s.anaOpen) showGameHud();
+  drawSheet();
   refresh();
 }
 
@@ -1177,8 +1195,8 @@ function showTraining(back) {
   const stop = () => { batch?.cancel(); batch = null; };
   const play = (k, i) => { stop(); sheetAt = k; openPuzzle(sheetOf(k), i); };
   ui.showTraining({
-    page: sheetAt, pages, total: all.length, solved: all.filter((p) => !open(p)).length,
-    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), onOpen: () => play(sheetAt, i) })),
+    page: sheetAt, pages, total: all.length, solved: all.filter((p) => !open(p)).length, helped: all.filter((p) => solved[p.key]?.help).length,
+    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, onOpen: () => play(sheetAt, i) })),
     dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
     unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
     onPage: (k) => { sheetAt = k; sound.page(); showTraining(back); },
@@ -1224,7 +1242,7 @@ function puzzleSheet(s) {
   }
   return {
     puzzle: true, key: p.key, no: p.no, white: p.white, board: tr.board, sheet: tr.sheet, played: v.played, info: v.info,
-    stamp: tr.solved ? t('solved') : '',
+    stamp: tr.solved ? t(tr.help ? 'withHelp' : 'solved') : '',
     rows: rows.slice(tr.row0, tr.row0 + TRY_ROWS).map((r) => ({
       entries: r.entries.map((e, i) => {
         const num = moveLabel(p.ply + e.j); // white's moves are numbered, black's only at the start of a line
@@ -1238,17 +1256,22 @@ function puzzleSheet(s) {
 async function showSolution() {
   const s = S, p = s.training.list[s.training.i], best = s.ana.best[p.ply];
   if (!best || s.busy) return;
-  s.training.peeked = true;
+  const tr = s.training;
+  tr.peeked = true;
+  // looking up the solution ends the puzzle: it counts as solved with help (a puzzle solved alone before stays so)
+  tr.solved = true; tr.help = true;
+  if (!loadSolved()[p.key]) saveSolved({ ...loadSolved(), [p.key]: { at: Date.now(), help: true } });
   await replayJump(p.ply); // the walk back has to end before the solution is played
   if (S !== s || s.game.moves.length !== p.ply) return; // the player went elsewhere meanwhile
   s.retry = p.ply;
-  explore(best);
+  await explore(best);
+  if (S === s) drawSheet(); // the stamp
 }
 
 function trainingView(s) {
   const tr = s.training, p = tr.list[tr.i], e = s.entry;
   return {
-    n: tr.i + 1, m: tr.list.length, no: p.no, sheet: Math.ceil(p.no / SHEET), solved: tr.solved,
+    n: tr.i + 1, m: tr.list.length, no: p.no, sheet: Math.ceil(p.no / SHEET), solved: tr.solved, help: tr.help,
     info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
     played: `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`,
     onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,

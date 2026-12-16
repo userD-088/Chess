@@ -111,13 +111,32 @@ function struckMoves(ctx, c, list = [], seed = 0, draw = true) {
   ctx.font = `700 ${c.size}px ${HAND}`;
   const at = [];
   let x = c.x;
-  list.forEach((san, i) => {
+  fitting(ctx, c, list).forEach((san, i) => {
     const text = localSan(san), w = Math.min(ctx.measureText(text).width, c.maxW * 0.4);
     at.push({ x, w, text });
     if (draw) strikeWord(ctx, text, x, c.y, c.size, seed + i * 7, w);
     if (!pencil) x += w + c.size * 0.4;
   });
   return { at, x };
+}
+
+// The newest taken-back moves that fit in a cell and still leave room for the move that counts (in pencil they all go
+// over one another). An older score sheet may hold more: those are left out.
+const strikeW = (ctx, c, san) => Math.min(ctx.measureText(localSan(san)).width, c.maxW * 0.4) + c.size * 0.4;
+function fitting(ctx, c, list) {
+  if (pencil) return list;
+  const room = c.maxW - ctx.measureText(localSan('Nxe4+')).width;
+  let used = 0, k = list.length;
+  while (k > 0 && used + strikeW(ctx, c, list[k - 1]) <= room) used += strikeW(ctx, c, list[--k]);
+  return list.slice(k);
+}
+
+// Whether a cell's taken-back moves no longer fit beside a move: the sheet is then crumpled and a fresh one taken.
+let measure;
+export function crowded(list = []) {
+  const w = 1000, ctx = (measure ??= document.createElement('canvas').getContext('2d')), c = cellOf(1, w, w * PAPER_RATIO);
+  ctx.font = `700 ${c.size}px ${HAND}`;
+  return fitting(ctx, c, list).length < list.length;
 }
 
 // One word taken back: crossed out with a curved stroke, or in pencil rubbed out to a grey smudge and a ghost.
@@ -267,7 +286,11 @@ export function drawPaper(ctx, w, h, s) {
   ctx.strokeStyle = PRINT; ctx.lineWidth = 0.22 * u;
   ctx.strokeRect(bx, ly - 1.4 * u, R - bx, 7.4 * u);
   if (s.result) hand(ctx, s.result === '1/2-1/2' ? '½-½' : s.result, bx + 2 * u, vy, 5 * u, 7, R - bx - 3 * u);
-  if (s.stamp) stamp(ctx, s.stamp, w * 0.64, h * 0.8, 9 * u);
+  // the stamp goes on the last page, in the free rows under the last move (on a full page, over the footer)
+  if (s.stamp && s.page === pages - 1) {
+    const r = Math.floor(Math.max(0, sans.length - 1) / 2) % ROWS;
+    stamp(ctx, s.stamp, w * 0.6, r < ROWS - 3 ? t0 + (r + 2.6) * rh : h - 7 * u, 9 * u);
+  }
   ctx.restore();
 }
 

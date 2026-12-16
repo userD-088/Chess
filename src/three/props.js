@@ -538,32 +538,52 @@ export class ScoreSheet {
     this.stage.invalidate();
   }
 
-  // data: { white, black, date, info, opening, sans, current, result, stamp, struck }. Away from reading mode the open
-  // page follows the newest (or replayed) move, turning pages over as the game goes on. In a game in progress the pen
-  // writes a new move (and the opening's name when it changes) and crosses out a move taken back; until then the
-  // page shows what was there before.
+  // data: { id, sheets, white, black, date, info, opening, sans, current, result, stamp, struck }. Away from reading
+  // mode the open page follows the newest (or replayed) move, turning pages over as the game goes on. In a game in
+  // progress the pen brings the paper up to date: it crosses out (or rubs out) moves taken back, newest first, writes
+  // the new moves and the opening's name when it changed. The diff is taken against what the paper shows, so a write
+  // cut short by the next move is finished by the next one. A new sheet (sheets) crumples the old one up first.
   draw(data, animate = true) {
     if (data.puzzle) return this.drawPuzzle(data, animate);
-    const prev = this.latest?.puzzle ? null : this.latest, ply = data.sans.length - 1;
-    const live = animate && this.group.visible && !!prev && data.current < 0 && prev.current < 0;
-    const write = live && ply === prev.sans.length && data.sans.slice(0, -1).join() === prev.sans.join();
-    const back = live && data.sans.length < prev.sans.length && prev.sans.slice(0, data.sans.length).join() === data.sans.join();
-    const jobs = write ? [{ ply }] : back ? prev.sans.map((_, p) => ({ ply: p, strike: true })).slice(data.sans.length).reverse() : [];
-    if (jobs.length && data.opening !== prev.opening) jobs.push({ opening: prev.opening || '' });
+    if (this.writing && JSON.stringify(data) === JSON.stringify(this.latest)) return; // nothing new: the pen goes on
+    const shown = this.latest?.puzzle ? null : this.data, ply = data.sans.length - 1;
+    const live = animate && this.group.visible && !!shown && shown.id === data.id && data.current < 0 && shown.current < 0;
+    const fresh = live && (shown.sheets ?? 1) !== (data.sheets ?? 1);
+    let jobs = [];
+    if (live && !fresh) {
+      const len = (d, p) => d.struck?.[p]?.length ?? 0;
+      const plies = Array.from({ length: Math.max(data.sans.length, shown.sans.length) }, (_, p) => p);
+      const strikes = plies.filter((p) => len(data, p) > len(shown, p)).reverse().map((p) => ({ ply: p, strike: true }));
+      const first = plies.find((p) => p < data.sans.length && data.sans[p] !== shown.sans[p]);
+      const writes = first == null ? [] : plies.slice(first, data.sans.length).map((p) => ({ ply: p }));
+      jobs = strikes.length > 6 || writes.length > 2 ? [] : [...strikes, ...writes];
+      if (jobs.length && data.opening !== shown.opening) jobs.push({ opening: shown.opening || '' });
+    }
     this.latest = data;
     this.wgen++;
-    this.data = write ? { ...data, sans: data.sans.slice(0, -1), opening: prev.opening, result: '', stamp: '', pages: pageCount(data.sans.length) }
-      : back ? { ...data, sans: prev.sans, struck: prev.struck, opening: prev.opening, pages: pageCount(data.sans.length) } : data;
+    this.writing = jobs.length > 0;
+    if (fresh) this.crumple(); // the ball takes the old page's print along
+    // until the pen gets there the paper shows what it showed (as far as the moves still stand)
+    if (jobs.length) this.data = { ...shown, result: '', stamp: '', current: -1, pages: pageCount(data.sans.length) };
+    else this.data = data;
     const n = pageCount(data.sans.length);
     if (n !== this.pages.length) {
       while (this.pages.length < n) this.addPage();
       while (this.pages.length > n) { const p = this.pages.pop(); this.hinge.remove(p.front, p.back); p.geo.dispose(); }
       this.settle(Math.min(this.shown, n - 1));
     }
-    const focus = data.current >= 0 ? data.current : data.sans.length - 1;
+    const focus = data.current >= 0 ? data.current : ply;
     this.assign();
     if (!this.reading) this.go(pageOfPly(Math.max(0, focus)), animate && this.group.visible);
     if (jobs.length) this.write(data, jobs);
+  }
+
+  // What the paper shows once a job of write() is done: the move written, crossed out or the opening renamed.
+  inked(data, j) {
+    const d = this.data;
+    if (j.opening != null) return { ...d, opening: data.opening };
+    if (j.strike) return { ...d, sans: d.sans.slice(0, j.ply), struck: { ...d.struck, [j.ply]: data.struck[j.ply] } };
+    return { ...d, sans: [...d.sans.slice(0, j.ply), data.sans[j.ply]] };
   }
 
   // The training sheet (see drawPuzzle in paper.js): one page. The pen writes each new move of the tries and crosses
@@ -657,6 +677,7 @@ export class ScoreSheet {
     const t = this.pool.find((x) => x.page === page);
     const finish = () => {
       if (gen !== this.wgen) return;
+      this.writing = false;
       // the texture now shows the page with the move: only a result (and its stamp) is left to draw
       if (t?.page === page) t.drawn = pageKey(data.puzzle ? data : { ...data, result: '', stamp: '' }, page);
       this.data = data;
@@ -670,15 +691,17 @@ export class ScoreSheet {
     ink.width = W; ink.height = H;
     const ictx = ink.getContext('2d');
     drawPaper(ictx, W, H, data.puzzle ? data : { ...data, result: '', stamp: '', page });
-    const spans = jobs.map((j) => (j.stamp ? { stamp: stampRect(W, H), x0: 0, x1: 2 } : j.id != null ? trySpan(ictx, data, j.id, W)
+    const spans = jobs.map((j) => ({ j, ...(j.stamp ? { stamp: stampRect(W, H), x0: 0, x1: 2 } : j.id != null ? trySpan(ictx, data, j.id, W)
       : j.opening != null ? openingSpan(ictx, data.opening || '', j.opening, W)
-      : pageOfPly(j.ply) !== page ? null : j.strike ? struckSpan(ictx, j.ply, W, H, data.struck) : inkSpan(ictx, j.ply, data.sans[j.ply], W, H, data.struck)))
-      .filter((sp) => sp && sp.x1 - sp.x0 > 1);
+      : pageOfPly(j.ply) !== page ? null : j.strike ? struckSpan(ictx, j.ply, W, H, data.struck) : inkSpan(ictx, j.ply, data.sans[j.ply], W, H, data.struck)) }));
+    // a game's sheet: what is done is on the paper (a draw meanwhile goes on from there); a job off this page is done at once
+    const done = (j) => { if (!data.puzzle && !j.stamp) this.data = this.inked(data, j); };
     t.drawn = ''; // half written: any redraw meanwhile starts over from what was there before
     const X = (px) => -PAPER_W / 2 + (px / W) * PAPER_W, Z = (py) => 0.02 - PAPER_H / 2 + (py / H) * PAPER_H;
     const y = 0.062 + (this.pages.length - 1 - page) * SHEET + 0.004;
     const box = (sp) => { const sx = sp.x0 - sp.size * 0.25; return [sx, sp.y - sp.size * 0.95, sp.x1 + sp.size * 0.4 - sx, sp.size * 1.45]; };
     for (const sp of spans) {
+      if (!(sp.x1 - sp.x0 > 1)) { done(sp.j); continue; }
       if (sp.stamp) {
         // pressed on at once, with a thud that shakes the clipboard a little
         await this.penTo(this.penRest, 500, 0.35);
@@ -703,6 +726,7 @@ export class ScoreSheet {
           tex.needsUpdate = true;
         });
         if (gen !== this.wgen) return;
+        done(sp.j);
         continue;
       }
       await this.penTo({ pos: new THREE.Vector3(X(sp.x0), y, Z(zMid)), quat: PEN_HELD }, 320, 0.3);
@@ -719,6 +743,7 @@ export class ScoreSheet {
       });
       if (gen !== this.wgen) return;
       if (t.page === page) { ctx.drawImage(ink, sx, sy, sw, sh, sx, sy, sw, sh); tex.needsUpdate = true; } // the last stroke
+      done(sp.j);
       await this.penTo({ pos: new THREE.Vector3(X(sp.x1) + 0.05, y + 0.2, Z(zMid) + 0.05), quat: PEN_HELD }, 220);
       if (gen !== this.wgen) return;
     }

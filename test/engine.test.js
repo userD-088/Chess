@@ -6,7 +6,7 @@ import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, phaseOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn } from '../src/pgn.js';
-import { gameStats, trailing } from '../src/stats.js';
+import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram } from '../src/book/markup.js';
 import { sanMove } from '../src/pgn.js';
@@ -331,11 +331,22 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(st.best, 4);
   assert.deepEqual(st.levels.map((x) => [x.level, x.w, x.d, x.l]), [[2, 1, 0, 1], [4, 1, 1, 0], [6, 0, 0, 1]]);
   assert.deepEqual(st.colors.map((x) => [x.color, x.n, x.w]), [[0, 3, 1], [8, 2, 1]]);
-  assert.deepEqual(st.openings, [{ name: 'Sicilian Defense', n: 2, w: 2, d: 0, l: 0 }]);
-  assert.deepEqual(st.acc.map((x) => [x.entry.id, x.value, x.outcome]), [['1', 80, 'w'], ['2', 55, 'l'], ['3', 70.5, 'w']]); // game 5: no value for the player's side
+  assert.deepEqual(st.openings, [{ name: 'Sicilian Defense', eco: 'B90', n: 2, w: 2, d: 0, l: 0 }]);
   assert.equal(st.unanalysed, 1);
-  assert.deepEqual(trailing([10, 20, 30, 40], 2), [10, 15, 25, 35]);
+  assert.deepEqual(st.levels.map((x) => [x.games.join(''), x.beat.white, x.beat.black]), [['wl', true, false], ['wd', false, true], ['l', false, false]]);
+  assert.deepEqual(st.colors.map((x) => x.score), [1.5 / 3, 0.5]);
+  assert.deepEqual(Object.values(st.days).flat().length, 5);
   assert.equal(gameStats([]).best, null);
+  // the rating: starts at the first opponent's, rises with a win, a stamp for a new best from the fifth game on
+  const curve = ratingCurve([1, 1, 1, 1, 1, 1].map((level, i) => ({ level, human: 0, result: i === 3 ? '0-1' : '1-0' })));
+  assert.equal(curve[0].elo, 420); // 400 + 40 * (1 - 0.5)
+  assert.deepEqual(curve.map((x) => x.peak), [false, false, false, false, false, true]);
+  // the report card: marks per month from the player's side of the review; the certificates as they were reached
+  const side = (e) => e.analysis && { acc: e.analysis.acc[e.human ? 1 : 0], counts: { blunder: 0 }, report: { parts: ['book', 'excellent', null], tactics: { rating: 'good' }, strategy: 'best' } };
+  const st2 = gameStats(entries, () => null, side);
+  assert.deepEqual(st2.reports[0].grades, { opening: 1, middlegame: 2, endgame: null, tactics: 3, strategy: 1 });
+  const got = Object.fromEntries(st2.milestones.map((m) => [m.key, m.entry?.id ?? null]));
+  assert.deepEqual([got.first, got.firstWin, got.clean, got.win1000, got.games10], ['1', '1', '1', '3', null]); // game 3: black beat the 1000 level
   console.log('stats ok');
 }
 

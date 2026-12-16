@@ -1,32 +1,95 @@
-// The numbers on the statistics page: the player's finished games against the computer (thrown-away and imported
-// games left out), by level, by colour and by opening, and the accuracy of every analysed one.
+// The numbers behind the statistics desk: the player's finished games against the computer (thrown-away and imported
+// games left out), as a rating over time, a cross table by level, trophies, a calendar, an opening book, a monthly
+// report card, the balance of white against black and certificates for milestones.
 import { WHITE, BLACK } from './engine/chess.js';
+import { LEVEL_ELO } from './engine/search.js';
 
-const outcome = (e) => (e.result === '1/2-1/2' ? 'd' : (e.result === '1-0') === (e.human === WHITE) ? 'w' : 'l');
+export const outcome = (e) => (e.result === '1/2-1/2' ? 'd' : (e.result === '1-0') === (e.human === WHITE) ? 'w' : 'l');
+const POINTS = { w: 1, d: 0.5, l: 0 };
 const tally = (list) => { const t = { n: list.length, w: 0, d: 0, l: 0 }; for (const e of list) t[outcome(e)]++; return t; };
 const groups = (list, key) => {
   const m = new Map();
   for (const e of list) { const k = key(e); if (k != null) m.set(k, [...(m.get(k) || []), e]); }
   return [...m];
 };
+const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-// opening(entry): its opening as { eco, name } or null
-export function gameStats(entries, opening = () => null) {
+// A rating that follows the results (Elo against the computer's strength): it starts at the first opponent's, moves
+// fast for the first 20 games (K 40) and steadier after (K 20). A new best from the fifth game on earns a stamp.
+export function ratingCurve(games) {
+  let r = null, top = -Infinity;
+  return games.map((e, i) => {
+    const opp = LEVEL_ELO[e.level];
+    r ??= opp;
+    r += (i < 20 ? 40 : 20) * (POINTS[outcome(e)] - 1 / (1 + 10 ** ((opp - r) / 400)));
+    const peak = i >= 4 && r > top;
+    top = Math.max(top, r);
+    return { entry: e, elo: Math.round(r), peak };
+  });
+}
+
+// School grades from the report's ratings (see review in engine/analysis.js): 1 is the best. Book moves count as 1.
+const GRADE = { book: 1, best: 1, excellent: 2, good: 3, inaccuracy: 4, mistake: 5, blunder: 6 };
+const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+export const AREAS = ['opening', 'middlegame', 'endgame', 'tactics', 'strategy'];
+
+// A report card per month with analysed games, newest first: { month: 'YYYY-MM', n, grades: { area: 1 to 6 or null } }.
+// side(e) gives the review of the player's side: { report, counts } (or null).
+function reportCards(games, side) {
+  return groups(games, (e) => (side(e) ? dayKey(e.created).slice(0, 7) : null)).map(([month, list]) => {
+    const marks = Object.fromEntries(AREAS.map((a) => [a, []]));
+    for (const e of list) {
+      const r = side(e).report, add = (a, k) => k in GRADE && marks[a].push(GRADE[k]);
+      r.parts.forEach((k, i) => add(AREAS[i], k));
+      add('tactics', r.tactics.rating);
+      add('strategy', r.strategy);
+    }
+    return { month, n: list.length, grades: Object.fromEntries(AREAS.map((a) => [a, mean(marks[a])])) };
+  }).sort((a, b) => b.month.localeCompare(a.month));
+}
+
+// The milestones a certificate is given for, each with the game it was reached in (or null): in the order they are
+// usually reached.
+function milestones(games, side, rating) {
+  const won = games.filter((e) => outcome(e) === 'w');
+  const firstWin = (elo) => won.find((e) => LEVEL_ELO[e.level] >= elo) ?? null;
+  let run = 0;
+  const streak = games.find((e) => (run = outcome(e) === 'w' ? run + 1 : 0) === 5) ?? null;
+  const reviewed = games.filter(side);
+  return [
+    ['first', games[0]], ['firstWin', won[0]], ['games10', games[9]], ['clean', reviewed.find((e) => !side(e).counts.blunder)],
+    ['win1000', firstWin(1000)], ['acc90', reviewed.find((e) => side(e).acc >= 90)], ['games50', games[49]], ['streak5', streak],
+    ['rating1200', rating.find((x) => x.elo >= 1200)?.entry], ['win1600', firstWin(1600)], ['games100', games[99]], ['win2000', firstWin(2000)],
+  ].map(([key, e]) => ({ key, entry: e ?? null }));
+}
+
+// opening(entry): its opening as { eco, name } or null · side(entry): the review of the player's side
+// ({ report, counts, acc }) for an analysed game, else null
+export function gameStats(entries, opening = () => null, side = () => null) {
   const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed).sort((a, b) => a.created - b.created);
-  const analysed = games.filter((e) => e.analysis?.acc);
+  const rating = ratingCurve(games);
+  const colors = [WHITE, BLACK].map((color) => {
+    const x = tally(games.filter((e) => e.human === color));
+    return { color, ...x, score: x.n ? (x.w + x.d / 2) / x.n : null };
+  });
+  const days = {};
+  for (const e of games) (days[dayKey(e.created)] ??= []).push(outcome(e));
   return {
     total: tally(games),
     pvp: entries.filter((e) => e.mode === 'pvp' && e.result && !e.trashed).length,
     best: Math.max(0, ...games.filter((e) => outcome(e) === 'w').map((e) => e.level)) || null, // strongest level beaten
-    levels: groups(games, (e) => e.level).sort((a, b) => a[0] - b[0]).map(([level, list]) => ({ level, ...tally(list) })),
-    colors: [WHITE, BLACK].map((color) => ({ color, ...tally(games.filter((e) => e.human === color)) })).filter((c) => c.n),
-    openings: groups(games, (e) => opening(e)?.name.split(':')[0]).map(([name, list]) => ({ name, ...tally(list) }))
-      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 6),
-    // the player's accuracy in each analysed game, oldest first
-    acc: analysed.flatMap((e) => { const v = e.analysis.acc[e.human === WHITE ? 0 : 1]; return v == null ? [] : [{ entry: e, value: v, outcome: outcome(e) }]; }),
+    rating,
+    // the cross table: every game against a level in the order played, and which colours have beaten it
+    levels: groups(games, (e) => e.level).sort((a, b) => a[0] - b[0]).map(([level, list]) => ({
+      level, ...tally(list), games: list.map(outcome),
+      beat: { white: list.some((e) => e.human === WHITE && outcome(e) === 'w'), black: list.some((e) => e.human === BLACK && outcome(e) === 'w') },
+    })),
+    colors,
+    days, // { 'YYYY-MM-DD': ['w', 'l', …] }
+    openings: groups(games, (e) => opening(e)?.name.split(':')[0]).map(([name, list]) => ({ name, eco: opening(list[0]).eco, ...tally(list) }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 10),
+    reports: reportCards(games, side),
+    milestones: milestones(games, side, rating),
     unanalysed: games.filter((e) => !e.analysis?.acc && e.moves.length).length, // a game without moves has nothing to analyse
   };
 }
-
-// The mean of each value and the k - 1 before it (fewer at the start).
-export const trailing = (values, k) => values.map((_, i) => { const s = values.slice(Math.max(0, i - k + 1), i + 1); return s.reduce((a, b) => a + b, 0) / s.length; });

@@ -5,11 +5,22 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.7.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.8.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.8
+
+- Partieformular aufgeräumt: Der Stift vergleicht mit dem, was wirklich auf dem Papier steht. Züge, Durchstreichungen und die Eröffnung gehen nicht mehr verloren, wenn schnell hintereinander gezogen oder zurückgenommen wird.
+- In ein Feld passen nur so viele durchgestrichene Züge, wie Platz ist. Ist ein Feld voll, wird das Blatt zerknüllt und sauber neu geschrieben. Ältere, überfüllte Formulare zeigen nur noch die neuesten Streichungen.
+- Der Ergebnisstempel kommt auf die letzte Seite unter den letzten Zug statt über die Züge.
+- Zurücknehmen gibt keine Bedenkzeit mehr zurück: Beide Uhren behalten ihre Zeit.
+- Beim Zurückblättern in der Partie (← →) markiert das Formular den Zug, der gerade auf dem Brett steht.
+- Analyse: Die Karte zum Zug hat eine feste Höhe. Graph und Zugliste springen nicht mehr.
+- Training: **Lösung** beendet die Aufgabe, sie zählt als „mit Hilfe gelöst“ (grauer Haken, Stempel „Mit Hilfe“) und es geht mit **Nächste Aufgabe** weiter. Selbst gelöste Aufgaben behalten den roten Haken.
+- Neue Statistik als Schreibtisch: Spielerpass mit Wertungskurve auf Millimeterpapier und Stempeln für Bestmarken, Kreuztabelle nach Spielstärke, Pokalregal mit Sternen für beide Farben, Wandkalender mit Aufklebern, Eröffnungsheft mit Strichlisten, Monatszeugnis mit Noten und Bemerkung vom Trainer, Balkenwaage Weiß gegen Schwarz und Urkunden für Meilensteine. Die neuen Texte gibt es auf Deutsch und Englisch.
 
 ## Neu in 1.7
 
