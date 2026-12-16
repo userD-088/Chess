@@ -153,7 +153,8 @@ async function layout(text, lang) {
     };
   };
   const figure = (b, small) => h('figure', { class: 'bk-fig' + (small ? ' small' : ''), html: diagram(b) },
-    h('figcaption', {}, h('span', { class: 'no' }, `${text.diagram} ${++figNo}`), b.caption && [' · ', h('span', { html: words(b.caption).join(' ') })]));
+    h('figcaption', {}, h('span', { class: 'no' }, `${text.diagram} ${++figNo}`), b.caption && [' · ', h('span', { html: words(b.caption).join(' ') })]),
+    b.sol && h('a', { class: 'bk-solve', 'data-quiz': b.pos, 'data-sol': b.sol.join(' '), 'data-ask': b.caption }, `▸ ${text.solve}`));
   const flow = (blocks) => blocks.forEach((b, i) => {
     if (b.type === 'h1') {
       newPage('text');
@@ -248,7 +249,7 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 // The two open pages (`el`, laid on the book in the library). The bar beside them reads status().
 class BookView {
   constructor(doc, spec, lang, cb) {
-    this.doc = doc; this.cb = cb; this.mark = `${spec.id}:${lang}`; // where the ribbon is kept
+    this.doc = doc; this.cb = cb; this.id = spec.id; this.mark = `${spec.id}:${lang}`; // where the ribbon is kept
     this.last = Math.floor(doc.pages.length / 2);
     this.cur = Math.min(loadReading()[this.mark] ?? 0, this.last);
     this.busy = false;
@@ -293,6 +294,23 @@ class BookView {
     const s = this.cur;
     this.left.replaceChildren(this.page(2 * s, 'left'));
     this.right.replaceChildren(this.page(2 * s + 1, 'right'));
+    this.seen(s);
+    const quiz = this.quiz();
+    if (quiz.length) this.cb.onQuizSeen?.(quiz); // a quiz once open on the table goes into training
+  }
+
+  // Every spread once open on the table: the book is read through, a certificate in the statistics (stats.js).
+  seen(s) {
+    const r = loadReading(), seen = r.seen?.[this.mark] ?? [];
+    if (seen.includes(s)) return;
+    seen.push(s);
+    const read = seen.length > this.last && !r.read?.[this.id] ? { ...r.read, [this.id]: Date.now() } : r.read;
+    saveReading({ ...r, seen: { ...r.seen, [this.mark]: seen }, read });
+  }
+
+  // the quiz tasks on the open pages: { fen, sol, ask, from (the book) }
+  quiz() {
+    return [...this.el.querySelectorAll('.bk-side [data-quiz]')].map((a) => ({ fen: a.dataset.quiz, sol: a.dataset.sol.split(' '), ask: a.dataset.ask, from: this.doc.title }));
   }
 
   // what the bar shows: where the book is open, and whether it can turn on
@@ -305,6 +323,8 @@ class BookView {
   }
 
   click(e) {
+    const quiz = e.target.closest('[data-quiz]'), all = quiz && this.quiz(), i = all ? all.findIndex((x) => x.fen === quiz.dataset.quiz) : -1;
+    if (quiz) return i >= 0 && this.cb.onQuiz?.(all, i); // not on a leaf turning over
     const act = e.target.closest('[data-play], [data-replay], [data-start]');
     if (act?.dataset.start) return this.cb.onOpening?.(act.dataset.start.split(' '), act.dataset.color);
     if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);

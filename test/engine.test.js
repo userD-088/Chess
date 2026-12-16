@@ -349,6 +349,10 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual(st2.reports[0].grades, { opening: 1, middlegame: 2, endgame: null, tactics: 3, strategy: 1 });
   const got = Object.fromEntries(st2.milestones.map((m) => [m.key, m.entry?.id ?? null]));
   assert.deepEqual([got.first, got.firstWin, got.clean, got.win1000, got.games10], ['1', '1', '1', '3', null]); // game 3: black beat the 1000 level
+  // a book read through earns its certificate, the newest of all here
+  const st3 = gameStats(entries, () => null, side, [{ id: 'rules', title: 'Rules', read: 9e12 }, { id: 'basics', title: 'Basics', read: null }]);
+  assert.deepEqual(st3.milestones.filter((m) => m.key === 'read').map((m) => [m.book, m.entry?.book ?? null]), [['Rules', 'rules'], ['Basics', null]]);
+  assert.equal(st3.cert.entry.book, 'rules');
   console.log('stats ok');
 }
 
@@ -375,6 +379,11 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual([400, 150, 0, -150, -400].map(resultSign), ['+−', '±', '=', '∓', '−+']);
   const best2 = best.map((u, i) => (i === 4 ? moves[4] : u));
   assert.deepEqual(puzzles([{ ...e('g', 'pvp', null, evals, 1), analysis: { evals, best: best2, acc: [50, 50] } }]).map((p) => p.ply), [5]); // the engine's own move is never an error
+  // a book's quiz tasks join in when they were first read, black's to move too
+  const quiz = { 'quiz:x': { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', sol: ['a1a8'], ask: 'Mate in one', from: 'Basics', at: 2.5 },
+    'quiz:y': { fen: 'r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1', sol: ['a8a1'], ask: 'Mate in one', from: 'Basics', at: 0 } };
+  assert.deepEqual(puzzles([e('a', 'ai', 8, evals, 1), e('c', 'ai', 0, evals, 3)], quiz).map((p) => [p.key, p.white]),
+    [['quiz:y', false], ['a:5', false], ['quiz:x', true], ['c:4', true]]);
   // the tries on the training sheet: what leaves the board is crossed out, a new first move starts a line
   const tries = [], show = () => tries.map((l) => l.map((e) => (e.struck ? '~' : '') + e.san).join(' '));
   logTries(tries, ['Nxe5']);
@@ -407,8 +416,10 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     moves.forEach((b) => assert.ok(b.from < b.to, `${b.game} ${b.from}-${b.to}`));
     // a position to play out is legal, and its side to move has a move
     acts.filter((a) => a.act === 'play').forEach((a) => assert.ok(!fenProblem(a.arg) && new Position(a.arg).legalMoves().length, a.arg));
+    // a quiz task: a legal position, every solution a legal move there
+    boards.filter((b) => b.sol).forEach((b) => assert.ok(!fenProblem(b.pos) && b.sol.every((u) => new Position(b.pos).moveFromUci(u)), b.pos));
     return {
-      heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows]),
+      heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows, b.sol]),
       moves: moves.map((b) => [b.game, b.from, b.to]), acts: acts.map((a) => [a.act, a.arg]),
     };
   };
@@ -433,7 +444,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     }
   }
   assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
-  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', de.acts.filter((a) => a[0] === 'play').length, 'positions to play');
+  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', de.acts.filter((a) => a[0] === 'play').length, 'positions to play,', de.boards.filter((b) => b[3]).length, 'quiz tasks');
 }
 
 console.log('ALL TESTS PASSED');

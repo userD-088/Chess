@@ -8,6 +8,7 @@ export default {
   pieces: 'KDTLS',
   play: 'Gegen den Computer ausspielen',
   replay: 'Auf dem Brett nachspielen',
+  solve: 'Lösen',
   mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', white: 'Weiß', black: 'Schwarz' },
 
   books: {
@@ -266,6 +267,13 @@ Im Turnier muss man Wiederholung und Fünfzig-Züge-Regel beim Schiedsrichter be
 
 Wird mit Uhr gespielt, verliert, wessen Bedenkzeit zuerst abläuft. Es gibt eine Ausnahme: Kann der Gegner mit seinen verbliebenen Steinen auf keine Weise mehr mattsetzen, endet die Partie remis.
 
+## Kleines Quiz
+
+Zwei Stellungen zum Selberlösen. „Lösen“ stellt die Aufgabe aufs Brett; danach liegt sie auch in deinem Training.
+
+? 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1 | a1a8 | Weiß setzt in einem Zug matt.
+? k7/2K5/8/1Q6/8/8/8/8 w - - 0 1 | b5a6 b5a5 b5a4 b5b7 b5b8 | Weiß setzt matt. Vorsicht, Patt!
+
 # Die Notation {Notation}
 
 Mit der Notation lassen sich Partien aufschreiben, nachspielen und weitergeben. Heute ist überall die *algebraische Notation* üblich.
@@ -407,6 +415,15 @@ Manche Mattbilder kehren immer wieder:
 
 Eine *Kombination* verbindet mehrere Motive, oft mit einem *Opfer*: Man gibt Material bewusst her, um mehr zurückzubekommen oder mattzusetzen. Das berühmteste Beispiel spielte Paul Morphy 1858 in einer Loge der Pariser Oper gegen den Herzog Karl von Braunschweig und den Grafen Isouard: Nach einem Damenopfer setzte er mit seinem letzten Turm matt.
 
+## Kleines Quiz
+
+Vier Stellungen, in denen ein Motiv dieses Kapitels entscheidet. Welches, verrät die Aufgabe nicht.
+
+? r2q3k/pp4pp/8/6N1/8/8/PP3PPP/R5K1 w - - 0 1 | g5f7 | Weiß gewinnt Material.
+? r5k1/pp4pp/8/3q4/8/1P6/P3BPPP/R5K1 w - - 0 1 | e2c4 | Weiß gewinnt Material.
+? 4q3/8/8/4k3/8/8/5PPP/R5K1 w - - 0 1 | a1e1 | Weiß gewinnt Material.
+? r6k/pp4pp/7N/3Q4/8/8/5PPP/6K1 w - - 0 1 | d5g8 | Weiß setzt in zwei Zügen matt.
+
 # Strategie {Strategie}
 
 Strategie heißt: einen Plan haben. Ein Bonmot, das Savielly Tartakower zugeschrieben wird, sagt es so: Taktik bedeutet zu wissen, was zu tun ist, wenn es etwas zu tun gibt; Strategie bedeutet zu wissen, was zu tun ist, wenn es nichts zu tun gibt.
@@ -531,6 +548,13 @@ Mit König und Bauer gegen König gewinnt, wessen König vor den Bauern kommt. D
 @ k7/8/K7/P7/8/8/8/8 | | | Remis: Der schwarze König verlässt die Ecke nicht.
 
 Mit einem Bauern auf der a- oder h-Linie helfen diese Regeln nicht weiter: Erreicht der verteidigende König die Ecke vor dem Bauern, ist er nicht mehr zu vertreiben, ohne dass er patt wird. Das Endspiel ist remis.
+
+## Kleines Quiz
+
+Zwei Bauernendspiele, in denen genau ein Zug gewinnt.
+
+? 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1 | d3e3 | Weiß zieht und gewinnt.
+? 8/8/8/7k/8/1P6/8/7K w - - 0 1 | b3b4 | Weiß zieht und gewinnt.
 
 # Turmendspiele {Turmendspiel}
 

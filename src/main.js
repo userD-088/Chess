@@ -27,7 +27,7 @@ import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, BOOKS } from './book.js';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -694,9 +694,11 @@ function playerSide(e) {
   }
   return sides.get(key);
 }
+// the library's books, each with when it was read through (bookInfo: their titles), for the reading certificates
+const shelfBooks = (info) => { const read = loadReading().read ?? {}; return BOOKS.map((b) => ({ id: b.id, title: info[b.id].title, read: read[b.id] ?? null })); };
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
-  loadOpenings().then(() => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide), {
+  Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info)), {
     progress: batch && [batch.done, batch.total],
     onAnalyse: () => {
       batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
@@ -704,7 +706,7 @@ function showStats(back) {
       showStats(back);
     },
     onStop: () => { stop(); showStats(back); },
-    onOpen: (e) => { stop(); openReplay(e); },
+    onOpen: (e) => { stop(); if (e.book) openLibrary(e.book); else openReplay(e); },
     onBack: () => { stop(); back(); },
   }));
 }
@@ -879,8 +881,24 @@ const showBookBar = () => {
 
 const bookActions = {
   onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id),
-  onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(),
+  onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(), onQuizSeen: (tasks) => collectQuiz(tasks), onQuiz: (tasks, i) => quizFromBook(tasks, i),
 };
+// A book's quiz joins the training the first time it lies open on the table.
+// shortcut: the question is kept in the language it was read in; look it up in the book instead if that ever matters.
+const quizKey = (fen) => `quiz:${fen}`;
+function collectQuiz(tasks) {
+  const q = loadQuiz(), add = tasks.filter((x) => !q[quizKey(x.fen)]);
+  for (const x of add) q[quizKey(x.fen)] = { ...x, at: Date.now() };
+  if (add.length) saveQuiz(q);
+}
+// The quiz tasks of the open pages as training puzzles, from task i on; done, the board goes back to the book.
+function quizFromBook(tasks, i) {
+  if (!lib?.view || lib.busy) return;
+  collectQuiz(tasks);
+  const book = lib.view.mark.split(':')[0], all = trainingList();
+  const list = tasks.map((x) => all.find((p) => p.key === quizKey(x.fen))).filter(Boolean).map((p) => ({ ...p, book }));
+  if (list[i]) bookToBoard(() => openPuzzle(list, i));
+}
 // The player's finished games against the computer that went through an opening's moves: how many, the share of points.
 function openingRecords() {
   const games = loadArchive().filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book && e.startFen === START_FEN);
@@ -1234,7 +1252,7 @@ function analysisView() {
     if (coach.better) better = arrowAt(vu.slice(0, -1), best, 'better');
     if (kind !== 'pending') badge = { sq: last.to, kind };
   } else if (s.retry === p && !live) {
-    coach = { kind: 'retry', white: whiteMove(p) };
+    coach = { kind: 'retry', white: whiteMove(p), quiz: s.entry.mode === 'quiz' };
     evalNow = a.evals[p];
   } else {
     const rv = a.review, known = p > 0 && !!rv && p - 1 < rv.classes.length, kind = known ? rv.classes[p - 1] : 'pending';
@@ -1400,11 +1418,16 @@ function closeReplay() {
 const SHEET = 6;
 const DUE_AFTER = 3 * 864e5; // a puzzle solved with help comes back three days later, to be solved alone
 let sheetAt = null; // the sheet last looked at; at first the earliest with an open puzzle
+// every puzzle, numbered as on the sheets
+function trainingList() {
+  const all = puzzles(loadArchive(), loadQuiz());
+  all.forEach((p, i) => { p.no = i + 1; });
+  return all;
+}
 function showTraining(back) {
-  const all = puzzles(loadArchive()), solved = loadSolved(), pages = Math.ceil(all.length / SHEET);
+  const all = trainingList(), solved = loadSolved(), pages = Math.ceil(all.length / SHEET);
   const due = (p) => !!solved[p.key]?.help && Date.now() - solved[p.key].at >= DUE_AFTER;
   const open = (p) => !solved[p.key] || due(p), sheetOf = (k) => all.slice(k * SHEET, k * SHEET + SHEET);
-  all.forEach((p, i) => { p.no = i + 1; });
   if (sheetAt == null || sheetAt >= pages) sheetAt = Math.max(0, Math.floor(all.findIndex(open) / SHEET));
   const sheet = sheetOf(sheetAt), days = sheet.map((p) => p.created);
   const next = [...all.slice(sheetAt * SHEET), ...all.slice(0, sheetAt * SHEET)].find(open); // from this sheet on
@@ -1413,7 +1436,7 @@ function showTraining(back) {
   ui.showTraining({
     page: sheetAt, pages, total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
     items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(sheetAt, i) })),
-    dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
+    quiz: sheet.some((p) => p.sol), dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
     unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
     onPage: (k) => { sheetAt = k; sound.page(); showTraining(back); },
     onNext: next ? () => play(Math.floor((next.no - 1) / SHEET), (next.no - 1) % SHEET) : null,
@@ -1424,18 +1447,20 @@ function showTraining(back) {
 }
 const TRAIN_MODES = ['ai', 'pvp'];
 
+// a quiz task (sol) is set up as a game of its own, opened from the book (book) or the sheet
 function openPuzzle(list, i) {
-  const p = list[i], entry = p && loadArchive().find((e) => e.id === p.id);
+  const p = list[i], entry = p?.sol ? { id: p.key, mode: 'quiz', startFen: p.fen, moves: [], result: null, created: p.created, book: p.book } : p && loadArchive().find((e) => e.id === p.id);
   if (!entry) return list.length > 1 && p ? openPuzzle(list.filter((x) => x !== p), Math.min(i, list.length - 2)) : endTraining();
   openReplay(entry, { list, i, color: p.white ? WHITE : BLACK, solved: false, peeked: false });
 }
-function endTraining() { stopAutoplay(); goMainMenu(); showTraining(showMainMenu); }
+function endTraining() { const book = S?.entry.book; closeReplay(); if (!book) showTraining(showMainMenu); }
 
 function checkPuzzle(s) {
   const tr = s.training, p = tr.list[tr.i], v = s.vari;
   if (tr.peeked || tr.solved || v.base !== p.ply) return;
   const uci = s.game.moves[v.base].uci;
-  if (uci !== s.ana.best[v.base] && judge(s.ana.evals[v.base], v.evals[1], p.white)) return;
+  // a quiz wants its own solutions: up a rook, any move keeps the win, but the question asks for the mate
+  if (p.sol ? !p.sol.includes(uci) : uci !== s.ana.best[v.base] && judge(s.ana.evals[v.base], v.evals[1], p.white)) return;
   tr.solved = true;
   saveSolved({ ...loadSolved(), [p.key]: Date.now() });
   const first = tr.tries.at(-1)?.find((e) => !e.struck && e.j === 0);
@@ -1457,7 +1482,7 @@ function puzzleSheet(s) {
     tr.sheet++;
   }
   return {
-    puzzle: true, key: p.key, no: p.no, white: p.white, board: tr.board, sheet: tr.sheet, played: v.played, info: v.info,
+    puzzle: true, key: p.key, no: p.no, white: p.white, board: tr.board, sheet: tr.sheet, played: v.played, ask: v.ask, info: v.info,
     stamp: tr.solved ? t(tr.help ? 'withHelp' : 'solved') : '',
     rows: rows.slice(tr.row0, tr.row0 + TRY_ROWS).map((r) => ({
       entries: r.entries.map((e, i) => {
@@ -1470,7 +1495,7 @@ function puzzleSheet(s) {
 
 // The engine's move at the puzzle, played as a try that no longer counts.
 async function showSolution() {
-  const s = S, p = s.training.list[s.training.i], best = s.ana.best[p.ply];
+  const s = S, p = s.training.list[s.training.i], best = p.sol?.[0] ?? s.ana.best[p.ply];
   if (!best || s.busy) return;
   const tr = s.training;
   tr.peeked = true;
@@ -1489,8 +1514,10 @@ function trainingView(s) {
   const tr = s.training, p = tr.list[tr.i], e = s.entry;
   return {
     n: tr.i + 1, m: tr.list.length, no: p.no, sheet: Math.ceil(p.no / SHEET), solved: tr.solved, help: tr.help,
-    info: [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
-    played: `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`,
+    // a quiz: its question and its book in place of the game and what was played in it
+    info: p.sol ? p.from : [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
+    played: !p.sol && `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`, ask: p.ask,
+    back: t(p.book ? 'toBook' : 'toSheet'),
     onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,
     onNext: tr.i + 1 < tr.list.length ? () => openPuzzle(tr.list, tr.i + 1) : null,
     onEnd: endTraining,
@@ -1527,9 +1554,9 @@ function applyLayout() {
 // the extras stand on the table in games and reviews (the menu shows only the board)
 function showDecor() {
   for (const k in decor) decor[k].visible = (!!S || !!arranging) && layoutOf(k)[3];
-  if (decor.cert.visible) loadOpenings().then(() => { // the reviews behind some certificates mark the opening's moves
-    const m = gameStats(loadArchive(), undefined, playerSide).cert;
-    decor.cert.setCert({ head: t('st_cert'), title: t(m ? 'ms_' + m.key : 'st_certOpen'), awarded: t('st_awarded'),
+  if (decor.cert.visible) Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => { // the reviews behind some certificates mark the opening's moves
+    const m = gameStats(loadArchive(), undefined, playerSide, shelfBooks(info)).cert;
+    decor.cert.setCert({ head: t('st_cert'), title: t(m ? 'ms_' + m.key : 'st_certOpen', { book: m?.book }), awarded: t('st_awarded'),
       date: m && new Date(m.entry.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) });
   });
   stage.invalidate();
@@ -1792,4 +1819,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { library, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
+window.__mc = { library, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

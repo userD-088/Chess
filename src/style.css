@@ -943,12 +943,14 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .nb-note.good { color: #2f6b3a; } .nb-note.bad { color: #a3201b; }
 
 /* the certificates, spread out */
-.ce-grid { display: grid; grid-template-columns: repeat(4, 27cqh); gap: 2.6cqh; }
-.ce-grid .ce { min-height: 20cqh; padding: 1.4cqh 1.6cqh 1.2cqh; font-size: 1.75cqh; color: #8c8577; border: 0.15cqh dashed rgba(236, 230, 218, 0.22); background: rgba(255, 255, 255, 0.025); }
-#ui .ce-grid .ce.got { padding: 1.4cqh 1.6cqh 1.2cqh; text-align: center; color: #2b2219; background: radial-gradient(ellipse at 50% 40%, #fffaf0, #f3e9d3); border: 0.6cqh double #b48a3c;
+/* five across: the milestones and a certificate for each book read */
+.ce-grid { display: grid; grid-template-columns: repeat(5, 24cqh); gap: 2cqh; }
+.ce-grid .ce { min-height: 17.5cqh; padding: 1.4cqh 1.6cqh 1.2cqh; font-size: 1.6cqh; color: #8c8577; border: 0.15cqh dashed rgba(236, 230, 218, 0.22); background: rgba(255, 255, 255, 0.025); }
+#ui .ce-grid .ce.got { padding: 1.4cqh 1.6cqh 1.2cqh; font-size: 1.6cqh; text-align: center; color: #2b2219; background: radial-gradient(ellipse at 50% 40%, #fffaf0, #f3e9d3); border: 0.6cqh double #b48a3c;
   box-shadow: 0 1.6cqh 3cqh rgba(0, 0, 0, 0.6); cursor: url(./cursors/point.svg) 4 3, pointer; transition: transform 0.25s var(--ease); }
 #ui .ce-grid .ce.got:hover { transform: translateY(-0.8cqh) rotate(-0.8deg); }
 .ce-grid .ce:not(.got) small { color: #6b6155; }
+.ce-grid .ce-date .hand { display: block; } /* the date under "awarded on": five across leave no room beside it */
 
 /* what is in hand, and the games of a calendar day beside it */
 .sx-hand { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -1130,8 +1132,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .bk-term a { font: 500 11px/1 var(--sans); color: #8e2b21; }
 .bk-body p.bk-moves { margin: 6px 0; text-indent: 0; text-align: left; font-weight: 600; word-spacing: 0.12em; }
 .bk-body p.bk-act { margin: 4px 0 12px; text-indent: 0; text-align: center; }
-.bk-act a { font: 500 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
-.bk-act a:hover { text-decoration: underline; }
+.bk-act a, .bk-solve { font: 500 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
+.bk-act a:hover, .bk-solve:hover { text-decoration: underline; }
+.bk-solve { display: inline-block; margin-top: 3px; }
 .bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 18px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
   font: 500 10px/14px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6d5c49; white-space: nowrap; overflow: hidden; }
 .bk-mine a { color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }

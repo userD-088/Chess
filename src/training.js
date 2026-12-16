@@ -4,8 +4,9 @@ import { review, materialAfter } from './engine/analysis.js';
 import { Position, WHITE, mFlags, mPromo, F_CAPTURE, F_EP } from './engine/chess.js';
 
 // [{ id: game, ply: the move that went wrong (the puzzle is the position before it), white, kind, key, fen, stars,
-// sign }], oldest game first, so a worksheet keeps its puzzles as new games come in
-export function puzzles(entries) {
+// sign }], oldest game first, so a worksheet keeps its puzzles as new games come in. The books' quiz tasks (storage.js
+// loadQuiz) join them from the day they were first read, with their solutions (sol), question (ask) and book (from).
+export function puzzles(entries, quiz = {}) {
   const list = [];
   for (const e of entries) {
     if (e.trashed || !(e.mode === 'ai' || e.mode === 'pvp') || !e.analysis?.acc) continue; // a complete review only
@@ -20,6 +21,10 @@ export function puzzles(entries) {
       }
       pos.make(pos.moveFromUci(e.moves[ply]));
     });
+  }
+  for (const [key, q] of Object.entries(quiz)) {
+    const pos = new Position(q.fen);
+    list.push({ id: null, ply: 0, white: q.fen.split(' ')[1] === 'w', kind: 'quiz', key, created: q.at, fen: q.fen, sol: q.sol, ask: q.ask, from: q.from, stars: difficulty(pos, q.sol[0], 500), sign: '' });
   }
   return list.sort((a, b) => a.created - b.created || a.ply - b.ply);
 }

@@ -787,7 +787,7 @@ export class UI {
   // ---------- training: a worksheet ----------
   // The puzzles from the player's own games, six to a sheet as diagrams on paper, the way a chess trainer hands them
   // out; a click plays one on the board. o: { page, pages, items: [{ no, fen, white, stars, sign, solved, onOpen }],
-  // dates, total, solved, unanalysed, progress: [done, total] while games are analysed, onPage(i), onNext, onAnalyse,
+  // dates, quiz (a book's quiz among them), total, solved, unanalysed, progress: [done, total] while games are analysed, onPage(i), onNext, onAnalyse,
   // onStop, onBack }
   showTraining(o) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
@@ -822,7 +822,7 @@ export class UI {
         h('header', { class: 'ws-head' },
           h('div', { class: 'ws-kicker' }, 'Marble Chess · ' + t('training')),
           h('h2', {}, t('sheetN', { n: o.page + 1 })),
-          o.dates && h('p', { class: 'ws-sub' }, t('sheetFrom', { d: o.dates })),
+          o.dates && h('p', { class: 'ws-sub' }, t(o.quiz ? 'sheetOf' : 'sheetFrom', { d: o.dates })), // a book's quiz on it: not just the player's games
           done > 0 && h('span', { class: 'ws-score', 'aria-label': t('trainingCount', { n: done, m: o.items.length }) }, `${done}/${o.items.length}`)),
         // an empty sheet: the frames still blank, and a note stuck on it saying where the puzzles come from
         o.items.length ? h('div', { class: 'ws-grid' }, o.items.map(cell))
@@ -1035,12 +1035,13 @@ export class UI {
 
     // certificates for milestones; those still to come are blank, saying what earns them
     const got = st.milestones.filter((m) => m.entry), newest = st.cert;
+    // a book's certificate opens the book
     const cert = (m, big) => m.entry
-      ? h(big ? 'button' : 'div', { class: 'ce got', onclick: big ? () => cb.onOpen(m.entry) : null, title: big ? t('st_openGame') : null },
-        h('small', {}, t('st_cert')), h('b', {}, t('ms_' + m.key)),
+      ? h(big ? 'button' : 'div', { class: 'ce got', onclick: big ? () => cb.onOpen(m.entry) : null, title: big ? m.book ?? t('st_openGame') : null },
+        h('small', {}, t('st_cert')), h('b', {}, t('ms_' + m.key, { book: m.book })),
         h('span', { class: 'ce-date' }, t('st_awarded'), ' ', h('span', { class: 'hand' }, date(m.entry, { day: 'numeric', month: 'long', year: 'numeric' }))),
         h('span', { class: 'ce-foot' }, h('span', { class: 'ce-sign hand' }, 'M. Chess'), h('i', { class: 'ce-seal' })))
-      : h('div', { class: 'ce' }, h('small', {}, t('st_certOpen')), h('b', {}, t('ms_' + m.key)));
+      : h('div', { class: 'ce' }, h('small', {}, t('st_certOpen')), h('b', {}, t('ms_' + m.key, { book: m.book })));
 
     // ---------- the room, and the thing in hand ----------
     const cap = h('p', { class: 'sx-cap' });
@@ -1386,7 +1387,7 @@ export class UI {
     // the coach
     const words = e == null ? null : evalWords(e);
     const err = ERRORS.includes(c.kind), judged = c.kind in MARK && !['start', 'pending', 'retry'].includes(c.kind);
-    const title = c.kind === 'start' ? t('startPos') : c.kind === 'retry' ? t('findBetter', { side: side(c.white) }) : [
+    const title = c.kind === 'start' ? t('startPos') : c.kind === 'retry' ? t(c.quiz ? 'findMove' : 'findBetter', { side: side(c.white) }) : [
       c.retry && c.kind !== 'pending' && h('span', { class: 'coach-verdict' }, t(c.kind === 'best' ? 'right' : err ? 'notYet' : 'alsoGood') + ' '),
       c.shown && h('span', { class: 'coach-verdict' }, t('solutionIs') + ' '),
       h('b', {}, c.move), ' · ', c.kind === 'pending' ? t('coachPending') : classLabel(c.kind)];
@@ -1415,8 +1416,8 @@ export class UI {
       return h('aside', { class: 'analysis training' },
         h('div', { class: 'ana-head' },
           h('div', { class: 'overline' }, t('training')),
-          h('button', { class: 'ana-close', onclick: tr.onEnd, html: ICON.close, 'aria-label': t('toSheet'), title: t('toSheet') })),
-        h('p', { class: 'train-info' }, tr.info, h('br'), t('playedInGame'), ' ', h('b', {}, tr.played)),
+          h('button', { class: 'ana-close', onclick: tr.onEnd, html: ICON.close, 'aria-label': tr.back, title: tr.back })),
+        h('p', { class: 'train-info' }, tr.info, h('br'), tr.ask ? h('b', {}, tr.ask) : [t('playedInGame'), ' ', h('b', {}, tr.played)]),
         score, coach,
         tr.solved && h('div', { class: 'train-next' }, h('span', { class: 'train-solved' + (tr.help ? ' help' : '') }, '✓ ' + t(tr.help ? 'solvedWithHelp' : 'solved')),
           h('button', { class: 'primary', onclick: tr.onNext ?? tr.onEnd }, tr.onNext ? t('nextPuzzle') : t('trainingDone'))));
@@ -1436,7 +1437,7 @@ export class UI {
       h('div', { class: 'ana-moves' }, rows));
   }
 
-  // training: { n, m (of the sheet), no, sheet, onPrev, onNext, onEnd }
+  // training: { n, m (of the sheet), no, sheet, back (label), onPrev, onNext, onEnd }
   trainingBar(r) {
     const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: !fn });
     return h('div', { class: 'replay' },
@@ -1445,7 +1446,7 @@ export class UI {
         b(ICON.prev, r.onPrev, t('prevPuzzle')),
         h('span', { class: 'replay-pos' }, t('puzzleOnSheet', { n: r.no, s: r.sheet })),
         b(ICON.next, r.onNext, t('nextPuzzle')),
-        h('button', { class: 'link replay-close', onclick: r.onEnd }, t('toSheet'))));
+        h('button', { class: 'link replay-close', onclick: r.onEnd }, r.back)));
   }
 
   // replay: { ply, total, playing, onFirst, onPrev, onNext, onLast, onToggle, onClose }

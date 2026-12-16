@@ -8,7 +8,9 @@ import { GAMES } from './games.js';
 // | table | row |  (the first row is the header)   > note   @ board | dots | arrows | caption   (@s: a small board; two
 // in a row stand side by side; board: a FEN board, moves from the start, e.g. "e2e4 e7e5", or a game of games.js after
 // n plies, e.g. "opera 31")   = game a-b: its moves a to b (plies) printed   ! play: the board before it played out
-// against the computer   ! replay game: that game on the board   anything else: text, with *italics*, **bold** and `code`.
+// against the computer   ! replay game: that game on the board   ? FEN | solutions (UCI) | question: a quiz task, solved
+// on the board and kept for training (two in a row stand side by side)   anything else: text, with *italics*, **bold**
+// and `code`.
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // text → words as HTML, each wrapped in the tags around it, so a paragraph can break between any two of them
@@ -40,11 +42,13 @@ export function parse(src) {
     else if ((m = /^(#{1,2}) (.+?)(?: \{(.+)\})?$/.exec(line))) {
       flush();
       blocks.push({ type: m[1].length === 1 ? 'h1' : 'h2', text: m[2], terms: m[3] ? m[3].split(';').map((s) => s.trim()) : [] });
-    } else if ((m = /^@(s?) (.+)$/.exec(line))) {
+    } else if ((m = /^(@s?|\?) (.+)$/.exec(line))) {
       flush();
-      const [pos, dots = '', arrows = '', caption = ''] = m[2].split('|').map((s) => s.trim());
+      const f = m[2].split('|').map((s) => s.trim()), quiz = m[1] === '?';
+      const [pos, dots = '', arrows = '', caption = ''] = quiz ? [f[0], '', '', f[2]] : f;
       const b = { type: 'board', pos, dots: dots.split(/\s+/).filter(Boolean), arrows: arrows.split(/\s+/).filter(Boolean), caption };
-      if (!m[1]) blocks.push(b);
+      if (quiz) b.sol = f[1].split(/\s+/);
+      if (m[1] === '@') blocks.push(b);
       else if (last()?.type === 'boards' && last().list.length < 2 && !para) last().list.push(b);
       else blocks.push({ type: 'boards', list: [b] });
     } else if ((m = /^= (\w+)(?: (\d+)-(\d+))?$/.exec(line))) {

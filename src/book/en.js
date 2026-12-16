@@ -9,6 +9,7 @@ export default {
   pieces: 'KQRBN',
   play: 'Play it out against the computer',
   replay: 'Replay it on the board',
+  solve: 'Solve',
   mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', white: 'White', black: 'Black' },
 
   books: {
@@ -267,6 +268,13 @@ In tournaments, a repetition or the fifty-move rule has to be claimed from the a
 
 When playing with a clock, whoever runs out of time first loses. There is one exception: if the opponent can no longer mate by any series of moves with the pieces left, the game is drawn.
 
+## A Little Quiz
+
+Two positions to solve yourself. “Solve” sets the puzzle up on the board; after that it is in your training as well.
+
+? 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1 | a1a8 | White mates in one.
+? k7/2K5/8/1Q6/8/8/8/8 w - - 0 1 | b5a6 b5a5 b5a4 b5b7 b5b8 | White mates. Beware of stalemate!
+
 # Notation {notation}
 
 Notation lets you write games down, replay them and pass them on. Today *algebraic notation* is used everywhere.
@@ -408,6 +416,15 @@ Some mating patterns come up again and again:
 
 A *combination* joins several motifs, often with a *sacrifice*: you give up material on purpose to get more back or to give mate. The most famous example was played by Paul Morphy in 1858 in a box at the Paris Opera, against the Duke Karl of Brunswick and Count Isouard: after a queen sacrifice he mated with his last rook.
 
+## A Little Quiz
+
+Four positions decided by a motif from this chapter. Which one, the puzzle does not say.
+
+? r2q3k/pp4pp/8/6N1/8/8/PP3PPP/R5K1 w - - 0 1 | g5f7 | White wins material.
+? r5k1/pp4pp/8/3q4/8/1P6/P3BPPP/R5K1 w - - 0 1 | e2c4 | White wins material.
+? 4q3/8/8/4k3/8/8/5PPP/R5K1 w - - 0 1 | a1e1 | White wins material.
+? r6k/pp4pp/7N/3Q4/8/8/5PPP/6K1 w - - 0 1 | d5g8 | White mates in two.
+
 # Strategy {strategy}
 
 Strategy means having a plan. A saying attributed to Savielly Tartakower puts it like this: tactics is knowing what to do when there is something to do; strategy is knowing what to do when there is nothing to do.
@@ -532,6 +549,13 @@ With king and pawn against king, the side whose king gets in front of the pawn w
 @ k7/8/K7/P7/8/8/8/8 | | | A draw: the black king does not leave the corner.
 
 With a pawn on the a- or h-file these rules are no help: once the defending king reaches the corner in front of the pawn, it cannot be driven out without being stalemated. The ending is a draw.
+
+## A Little Quiz
+
+Two pawn endings in which exactly one move wins.
+
+? 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1 | d3e3 | White to play and win.
+? 8/8/8/7k/8/1P6/8/7K w - - 0 1 | b3b4 | White to play and win.
 
 # Rook Endings {rook ending}
 

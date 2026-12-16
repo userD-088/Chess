@@ -318,7 +318,7 @@ function tryWords(ctx, s, w) {
 
 /**
  * The training sheet: the puzzle's position printed at the top, the player's tries written below.
- * s: { puzzle: true, no, white (white to move), board, played, info, sheet, stamp,
+ * s: { puzzle: true, no, white (white to move), board, played (or a quiz's question: ask), info, sheet, stamp,
  *   rows: [{ entries: [{ id, num, san, struck, hidden }] }] }: hidden moves are about to be written
  */
 function drawPuzzle(ctx, w, h, s) {
@@ -362,7 +362,7 @@ function drawPuzzle(ctx, w, h, s) {
   // what was played in the game, in print
   ctx.font = `italic 500 ${2.9 * u}px ${SERIF}`;
   ctx.fillStyle = '#5e574e'; ctx.textAlign = 'left';
-  ctx.fillText(`${t('playedInGame')} ${s.played}`, L, 86.5 * u);
+  ctx.fillText(s.ask ?? `${t('playedInGame')} ${s.played}`, L, 86.5 * u, R - L); // a quiz: its question
   // the lines for the tries
   label(ctx, t('wsTries'), L, 90.6 * u, 1.8 * u);
   ctx.fillStyle = RULE;
