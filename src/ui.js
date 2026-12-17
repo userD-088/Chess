@@ -7,7 +7,7 @@ import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/design
 import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { winPercent, formatEval, evalWords, eloFor, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO } from './engine/search.js';
-import { diagram, defs, GLYPHS, PLINTH } from './book/markup.js';
+import { diagram, defs } from './book/markup.js';
 import { outcome } from './stats.js';
 
 export function h(tag, props = {}, ...kids) {
@@ -56,21 +56,6 @@ const CLASS_LABEL = { best: 'bestMove', good: 'coachGood', book: 'bookMove' };
 const classLabel = (k) => t(CLASS_LABEL[k] || k);
 // the worksheet's own marks: a printed star for the difficulty, and the trainer's pencil tick on a solved puzzle
 const STAR = '<svg viewBox="0 0 10 10"><path d="M5 .7l1.25 2.75 3 .33-2.24 2.03.62 2.96L5 7.27 2.37 8.77l.62-2.96L.75 3.78l3-.33z"/></svg>';
-// a cup on its plinth, for the trophy shelf
-const TROPHY = '<svg viewBox="0 0 40 56" aria-hidden="true"><path class="cup-handle" d="M9 10H3.5v4.5c0 4.5 3 7.5 7 8M31 10h5.5v4.5c0 4.5-3 7.5-7 8"/><path class="cup" d="M8 5h24v11c0 9.5-5 15.5-12 15.5S8 25.5 8 16z"/><path class="cup" d="M17.5 31h5v8h-5zM11 39h18v4H11zM8 43h24v8H8z"/></svg>';
-// the gold and brass of the study, and a king for the passport's cover, once per document
-const SX_DEFS = `<svg id="sx-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="sx-gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5614"/><stop offset="0.32" stop-color="#f6d985"/><stop offset="0.55" stop-color="#d6a93a"/><stop offset="1" stop-color="#6e4c10"/></linearGradient>
-  <linearGradient id="sx-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d48a"/><stop offset="0.5" stop-color="#b48a3c"/><stop offset="1" stop-color="#6e5019"/></linearGradient>
-  <linearGradient id="sx-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fae7b"/><stop offset="0.45" stop-color="#1d6b44"/><stop offset="1" stop-color="#0a2e1d"/></linearGradient>
-  <symbol id="sx-king" viewBox="0 0 100 100"><g fill="currentColor">${[...GLYPHS.K.parts, PLINTH].map((p) => (p.startsWith('<') ? p : `<path d="${p}"/>`)).join('')}</g></symbol>
-</defs></svg>`;
-const LAMP = `<svg viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="100" cy="214" rx="74" ry="6" fill="rgba(0,0,0,0.5)"/>
-  <path d="M36 214c0-10 8-16 18-16h92c10 0 18 6 18 16z" fill="url(#sx-brass)"/><path d="M100 198V88" stroke="#b48a3c" stroke-width="7" stroke-linecap="round"/>
-  <path d="M150 92v30" stroke="#d9b05a" stroke-width="1.3"/><circle cx="150" cy="124" r="3.4" fill="#e2c06a"/>
-  <path d="M22 90C26 58 58 40 100 40s74 18 78 50z" fill="url(#sx-glass)"/><path d="M40 70C52 54 74 46 100 46" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="4" stroke-linecap="round"/>
-  <path d="M100 40v-7" stroke="#d9b05a" stroke-width="5" stroke-linecap="round"/><rect x="18" y="87" width="164" height="6" rx="2" fill="#d9b05a"/>
-  <ellipse cx="100" cy="95" rx="72" ry="4.5" fill="#ffe7ae"/></svg>`;
 // a little jitter for marks drawn by hand
 const jit = (i) => (Math.sin(i * 12.9898 + 4.1) * 43758.5453 % 1) * 1.4;
 // a school mark from a mean of 1 to 6: a third above or below reads 2+ or 2-
@@ -862,18 +847,17 @@ export class UI {
   }
 
   // ---------- statistics: the player's study ----------
-  // A study with the player's things. On the wall the trophy shelves (Chess960 on a shelf of its own), the newest
-  // certificate in a frame and the calendar; on the desk the player's passport, the cross table on a clipboard, the
-  // report card, the opening notebook and a balance of white against black. A click picks a thing up and shows it
-  // large, the side column says what it is. st: gameStats(); cb: { progress: [done, total] while games are being
-  // analysed, onAnalyse, onStop, onOpen(entry), onBack }. this.statsView keeps what is in hand (and the month shown)
-  // while the page is drawn again; the caller clears it when the page opens.
-  showStats(st, cb) {
+  // The study (three/study.js) has the player's things: on the wall the trophies, the newest certificate in a frame,
+  // the calendar and a balance of white against black; on the desk the passport, the cross table on a clipboard, the
+  // report card, the opening notebook and the certificate folder. Here is the paper on them, as HTML: a function for
+  // each thing that draws it (anew after a month turned or a day picked: cb.onRedraw), the data the trophies and the
+  // balance show, and what the bar says about each thing. st: gameStats(); cb: { progress: [done, total] while games
+  // are being analysed, onAnalyse, onStop, onOpen(entry), onRedraw }. this.statsView keeps the month shown and the day
+  // picked; the caller clears it when the study opens.
+  statsThings(st, cb) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
-    if (!document.getElementById('sx-defs')) document.body.insertAdjacentHTML('beforeend', SX_DEFS);
-    const v = (this.statsView ??= { item: null, cal: null, rep: 0, day: null });
-    const lang = getLang(), T = st.total, redraw = () => this.showStats(st, cb);
-    const pick = (item) => { v.fresh = item !== v.item; v.item = item; v.day = null; redraw(); };
+    const v = (this.statsView ??= { cal: null, rep: 0, day: null });
+    const lang = getLang(), T = st.total, redraw = () => cb.onRedraw();
     const pct = (x) => (x == null ? '·' : x.toLocaleString(lang, { style: 'percent' }));
     const date = (e, o = { day: 'numeric', month: 'numeric', year: '2-digit' }) => new Date(e.created).toLocaleDateString(lang, o);
     const monthName = (key) => { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' }); };
@@ -884,7 +868,7 @@ export class UI {
     const ABOUT = {
       passport: ['st_passport', 'st_ratingHint'], cross: ['st_cross', 'st_crossSub'], trophies: ['st_trophies', 'st_trophySub'],
       calendar: ['st_calendar', 'st_calSub'], openings: ['st_openBook', 'st_openSub'], report: ['st_report', 'st_reportSub'],
-      balance: ['st_balance', 'st_balanceSub'], certs: ['st_certs', 'st_certsSub'],
+      balance: ['st_balance', 'st_balanceSub'], certs: ['st_certs', 'st_certsSub'], cert: ['st_cert', 'st_certsSub'],
     };
 
     // the player's passport: figures and a stamp for every new best on the left, the rating on graph paper on the right
@@ -924,21 +908,10 @@ export class UI {
             h('td', { class: 'hand sum' }, `${pts(p)}/${x.n}`), h('td', { class: 'hand sum' }, pct(p / x.n)));
         }));
     };
-    const clipboard = (big) => h('div', { class: 'cb' + (big ? ' big' : '') }, h('i', { class: 'cb-metal' }),
-      h('div', { class: 'cb-paper' },
-        h('div', { class: 'cb-head' }, h('b', {}, 'Marble Chess'), h('span', {}, t('st_cross'))),
-        st.levels.length ? cross(big ? 12 : 6) : h('p', { class: 'sd-note' }, t('st_empty')),
-        big && st.levels.some((x) => x.games.length > 12) && h('p', { class: 'sd-note' }, t('st_crossLast', { n: 12 }))));
-
-    // the trophy shelves: a cup for every strength beaten, a star for each colour it was beaten with
-    const shelf = (kind, label) => h('div', { class: 'tr-shelf' },
-      h('div', { class: 'tr-cups' }, LEVEL_ELO.slice(1).map((elo, i) => {
-        const b = st.trophies[kind][i + 1], won = b.white || b.black, stars = +b.white + +b.black;
-        const tip = won ? `${elo}: ${[b.white && t('white'), b.black && t('black')].filter(Boolean).join(' · ')}` : `${elo}: ${t('st_trophyOpen')}`;
-        return h('span', { class: 'tr-cup' + (won ? ' won' : ''), style: `--s:${0.7 + i * 0.035}`, title: tip },
-          h('i', { html: TROPHY }), h('em', {}, won ? '★'.repeat(stars) + '☆'.repeat(2 - stars) : ''), h('small', {}, elo));
-      })),
-      h('div', { class: 'tr-plank' }), h('span', { class: 'tr-label' }, label));
+    const crossPaper = () => h('div', { class: 'cb-paper' },
+      h('div', { class: 'cb-head' }, h('b', {}, 'Marble Chess'), h('span', {}, t('st_cross'))),
+      st.levels.length ? cross(12) : h('p', { class: 'sd-note' }, t('st_empty')),
+      st.levels.some((x) => x.games.length > 12) && h('p', { class: 'sd-note' }, t('st_crossLast', { n: 12 })));
 
     // the wall calendar: a sticker for every game in its result's colour; in hand a day with games can be clicked
     const keys = Object.keys(st.days).sort(), lastKey = keys.at(-1);
@@ -1020,18 +993,7 @@ export class UI {
     const [cw, cbk] = [WHITE, BLACK].map((c) => st.colors.find((x) => x.color === c) ?? { n: 0, w: 0, d: 0, l: 0, score: null });
     const lean = (cw.score ?? 0.5) - (cbk.score ?? 0.5);
     const verdict = Math.abs(lean) < 0.05 ? t('st_balanceEven') : t('st_balanceLean', { side: t(lean > 0 ? 'white' : 'black') });
-    const balance = () => {
-      const rad = (Math.max(-16, Math.min(16, -lean * 45)) * Math.PI) / 180;
-      const L = [150 - 112 * Math.cos(rad), 52 - 112 * Math.sin(rad)], R = [150 + 112 * Math.cos(rad), 52 + 112 * Math.sin(rad)];
-      const pan = ([px, py], k) => `<path class="bl-chain" d="M${px} ${py}L${px - 34} ${py + 66}M${px} ${py}L${px + 34} ${py + 66}M${px} ${py}L${px} ${py + 70}"/>
-        <use href="#bk-${k}K" x="${px - 24}" y="${py + 22}" width="48" height="48"/>
-        <path class="bl-pan" d="M${px - 44} ${py + 66}Q${px} ${py + 100} ${px + 44} ${py + 66}Z"/><circle class="bl-hook" cx="${px}" cy="${py}" r="4"/>`;
-      return h('div', { class: 'bl', role: 'img', 'aria-label': verdict, html: `<svg viewBox="0 0 300 232">
-        <ellipse class="bl-shadow" cx="150" cy="226" rx="64" ry="5"/><path class="bl-foot" d="M104 226Q150 196 196 226Z"/><path class="bl-post" d="M150 52V212"/>
-        <path class="bl-beam" d="M${L[0]} ${L[1]}L${R[0]} ${R[1]}"/><path class="bl-needle" d="M150 52L${150 + 30 * Math.sin(-rad)} ${52 - 30 * Math.cos(-rad)}"/>
-        <circle class="bl-hook" cx="150" cy="52" r="7"/>${pan(L, 'w')}${pan(R, 'b')}</svg>` });
-    };
-    const side2 = (x, k) => h('div', { class: 'bl-side' }, h('b', {}, t(k)), h('span', { class: 'bl-pct' }, pct(x.score)), h('small', {}, x.n ? wdl(x) : t('st_noGames')));
+    const side2 = (x, k) => `${t(k)} ${pct(x.score)}${x.n ? ` (${wdl(x)})` : ''}`;
 
     // certificates for milestones; those still to come are blank, saying what earns them
     const got = st.milestones.filter((m) => m.entry), newest = st.cert;
@@ -1043,83 +1005,62 @@ export class UI {
         h('span', { class: 'ce-foot' }, h('span', { class: 'ce-sign hand' }, 'M. Chess'), h('i', { class: 'ce-seal' })))
       : h('div', { class: 'ce' }, h('small', {}, t('st_certOpen')), h('b', {}, t('ms_' + m.key, { book: m.book })));
 
-    // ---------- the room, and the thing in hand ----------
-    const cap = h('p', { class: 'sx-cap' });
-    const hint = (key) => cap.replaceChildren(key ? h('b', {}, t(ABOUT[key][0])) : t('sx_pick'));
-    hint(null);
-    const obj = (key, cls, ...kids) => h('button', {
-      class: 'sx-obj ' + cls, 'aria-label': t(ABOUT[key][0]), onclick: () => pick(key),
-      onpointerenter: () => hint(key), onpointerleave: () => hint(null), onfocus: () => hint(key), onblur: () => hint(null),
-    }, kids);
-    const room = () => h('div', { class: 'sx-room' + (v.item ? ' away' : '') },
-      h('div', { class: 'sx-wall' },
-        h('div', { class: 'sx-rail' }),
-        obj('trophies', 'sx-shelves', shelf('classic', t('st_classic')), shelf('c960', t('chess960'))),
-        obj('certs', 'sx-frame', h('div', { class: 'sx-mat' }, newest ? cert(newest) : h('div', { class: 'ce' }, h('small', {}, t('st_cert')), h('b', {}, t('sx_noCert'))))),
-        obj('calendar', 'sx-wallcal', h('i', { class: 'sx-nail' }), calendar(false))),
-      h('div', { class: 'sx-desk' },
-        h('div', { class: 'sx-top' },
-          h('div', { class: 'sx-blotter' }),
-          obj('passport', 'sx-passport', h('span', { class: 'pp-crest', html: '<svg viewBox="0 0 100 100"><use href="#sx-king"/></svg>' }),
-            h('b', {}, t('st_passport')), h('small', {}, 'Marble Chess')),
-          obj('cross', 'sx-clip', clipboard(false)),
-          obj('report', 'sx-report', report(false)),
-          obj('openings', 'sx-notebook', h('span', { class: 'nb-label' }, h('small', {}, 'Marble Chess'), h('b', { class: 'hand' }, t('st_openBook')))),
-          h('i', { class: 'sx-pencil' })),
-        h('div', { class: 'sx-edge' })),
-      h('div', { class: 'sx-lamp', html: LAMP }),
-      obj('balance', 'sx-balance', balance()),
-      h('div', { class: 'sx-light' }));
-    const IN_HAND = {
-      passport: () => h('div', { class: 'pp-book' }, passport()),
-      cross: () => clipboard(true),
-      trophies: () => h('div', { class: 'tr-wall' }, shelf('classic', t('st_classic')), shelf('c960', t('chess960'))),
-      calendar: () => calendar(true),
-      openings: notebook,
-      report: () => h('div', { class: 'rc-sheet' }, report(true)),
-      balance: () => h('div', { class: 'bl-big' }, balance(), h('div', { class: 'bl-sides' }, side2(cw, 'white'), side2(cbk, 'black')), h('p', { class: 'bl-verdict' }, verdict)),
-      certs: () => h('div', { class: 'ce-grid' }, st.milestones.map((m) => cert(m, true))),
+    // the folder: the certificates on two pages, the earned ones first
+    const folder = () => {
+      const all = [...got, ...st.milestones.filter((m) => !m.entry)], half = Math.ceil(all.length / 2);
+      return h('div', { class: 'ce-folder' }, [all.slice(0, half), all.slice(half)].map((list) => h('div', { class: 'ce-page' }, h('div', { class: 'ce-grid' }, list.map((m) => cert(m, true))))));
     };
-    // beside it: what it is, and for the calendar the games of the day picked
-    const dayGames = () => v.day && h('div', { class: 'sx-day' },
+
+    // the games of the day picked, on a note beside the calendar
+    const dayNote = () => v.day && h('div', { class: 'sx-day' },
       h('div', { class: 'overline' }, new Date(st.days[v.day][0].created).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })),
       st.days[v.day].map((e) => h('button', { class: 'sx-game', onclick: () => cb.onOpen(e) },
         h('span', { class: 'hand' }, new Date(e.created).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })),
         h('span', {}, t('level', { n: LEVEL_ELO[e.level] }), ' · ', t(e.human === WHITE ? 'white' : 'black')),
         h('b', { class: 'stk-t ' + outcome(e) }, t('st_' + outcome(e))))));
+    // the analysis of games not yet analysed (the report card and the notebook need it)
     const coverage = () => {
-      if (cb.progress) return h('p', { class: 'ws-note' }, t('st_analysing', { n: cb.progress[0], m: cb.progress[1] }), h('button', { class: 'link', onclick: cb.onStop }, t('st_stop')));
+      if (cb.progress) return [t('st_analysing', { n: cb.progress[0], m: cb.progress[1] }), [t('st_stop'), cb.onStop]];
       if (!st.unanalysed) return null;
-      return h('p', { class: 'ws-note' }, t('st_analysed', { n: T.n - st.unanalysed, m: T.n }), h('button', { class: 'link', onclick: cb.onAnalyse }, t('st_analyseRest')));
+      return [t('st_analysed', { n: T.n - st.unanalysed, m: T.n }), [t('st_analyseRest'), cb.onAnalyse]];
     };
-    const side = () => h('div', { class: 'sx-side' }, v.item ? [
-      h('div', { class: 'overline' }, t('statistics')),
-      h('h1', { class: 'title' }, t(ABOUT[v.item][0])),
-      h('p', { class: 'ed-hint' }, t(ABOUT[v.item][1])),
-      v.item === 'calendar' && (dayGames() || h('p', { class: 'ed-hint' }, t('sx_dayHint'))),
-      v.item === 'certs' && h('p', { class: 'ws-count' }, t('sx_certCount', { n: got.length, m: st.milestones.length })),
-      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: () => pick(null) }, t('sx_toDesk'))),
-    ] : [
-      h('div', { class: 'overline' }, 'Marble Chess'),
-      h('h1', { class: 'title' }, t('statistics')),
-      h('p', { class: 'ed-hint' }, T.n ? t('sx_intro') : t('st_empty')),
-      T.n > 0 && h('p', { class: 'ws-count' }, t('sx_games', { n: T.n }), h('span', { class: 'sx-wdl' }, wdl(T))),
-      st.pvp > 0 && h('p', { class: 'ed-hint' }, t('st_pvp', { n: st.pvp })),
-      coverage(), cap,
-      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: cb.onBack }, t('back'))),
-    ]);
-    const fresh = v.fresh;
-    v.fresh = false; // only the pick itself is animated, not a drawing again
-    this.panel(() => h('div', { class: 'sx' }, side(),
-      h('div', { class: 'sx-stage' }, room(),
-        v.item && h('div', { class: 'sx-hand' + (fresh ? ' fresh' : ''), onclick: (ev) => ev.target === ev.currentTarget && pick(null) }, IN_HAND[v.item]()))),
-    'desk', (ev) => {
-      if (ev.key === 'Escape') { if (v.item) pick(null); else cb.onBack(); return true; }
-      const d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
-      if (d && v.item === 'calendar' && canMonth(d)) { turnMonth(d); return true; }
-      if (d && v.item === 'report' && st.reports[v.rep - d]) { turnReport(d); return true; }
-      return false;
-    });
+    return {
+      passport, cross: crossPaper, openings: notebook, report: () => report(true), certs: folder,
+      calendar: () => h('div', { class: 'cal-wall' }, calendar(true), dayNote()),
+      cert: () => (newest ? cert(newest, true) : h('div', { class: 'ce' }, h('small', {}, t('st_cert')), h('b', {}, t('sx_noCert')))),
+      trophies: st.trophies, elo: LEVEL_ELO, shelf: { classic: t('st_classic'), c960: t('chess960') }, balance: { lean },
+      titles: { passport: t('st_passport'), openings: t('st_openBook'), certs: t('st_certs') }, dayPicked: () => !!v.day,
+      // the bar: the whole study, or the thing in hand
+      bar: (key) => {
+        if (!key) {
+          const cov = coverage();
+          return { title: t('statistics'), sub: [T.n ? `${t('sx_games', { n: T.n })} · ${wdl(T)}` : t('st_empty'), st.pvp > 0 && t('st_pvp', { n: st.pvp }), cov?.[0]].filter(Boolean).join(' · '), links: cov ? [cov[1]] : [] };
+        }
+        const sub = key === 'balance' ? `${side2(cw, 'white')} · ${side2(cbk, 'black')} · ${verdict}`
+          : key === 'certs' || key === 'cert' ? `${t(ABOUT[key][1])} · ${t('sx_certCount', { n: got.length, m: st.milestones.length })}`
+            : key === 'calendar' && !v.day ? `${t(ABOUT[key][1])} ${t('sx_dayHint')}` : t(ABOUT[key][1]);
+        return { title: t(ABOUT[key][0]), sub, links: key === 'cert' ? [[t('st_certs'), () => cb.onPick('certs')]] : [] };
+      },
+      // the arrow keys turn the month in hand
+      key: (ev, key) => {
+        const d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+        if (d && key === 'calendar' && canMonth(d)) { turnMonth(d); return true; }
+        if (d && key === 'report' && st.reports[v.rep - d]) { turnReport(d); return true; }
+        return false;
+      },
+    };
+  }
+
+  // The study's bar: what is looked at, links, and the way back. o: { title, sub, links: [[label, fn]], back: [label, fn] }
+  studyBar(o) {
+    this.barEl?.remove();
+    this.barEl = null;
+    if (!o) return;
+    this.barEl = h('div', { class: 'sheet-bar shelf-bar study-bar' },
+      h('span', { class: 'shelf-label' }, h('b', {}, o.title), o.sub && h('small', {}, o.sub)),
+      o.links.map(([label, fn]) => h('button', { class: 'link', onclick: fn }, label)),
+      h('button', { class: 'link replay-close', onclick: o.back[1] }, o.back[0]));
+    this.root.append(this.barEl);
   }
 
   // ---------- dialogs ----------

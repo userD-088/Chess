@@ -124,14 +124,14 @@ function drawCover(ctx, W, H, spec, title) {
 let silk;
 // One book. Its frame: the binding along z at x = 0, the closed book lying on x > 0 with its top towards -z; the
 // front half turns over the binding (open() and close()). Sizes in table units: page height `height`, all the
-// leaves together `thick`.
-class Book {
+// leaves together `thick`; a page's width : height `aspect` (the study's booklets have their own).
+export class Book {
   constructor(stage, spec) {
     this.stage = stage;
     this.spec = spec;
     const { height: Hp, thick: T, soft } = spec;
     const g = 0.015, o = soft ? 0.006 : 0.055, b = soft ? 0.01 : 0.045;
-    const Wp = Hp * PAGE - g, W = g + Wp + o, L = Hp + 2 * o, tp = T / 2, h0 = b + tp;
+    const Wp = Hp * (spec.aspect ?? PAGE) - g, W = g + Wp + o, L = Hp + 2 * o, tp = T / 2, h0 = b + tp;
     Object.assign(this, { Wp, W, L, b, h0, g, pull: 0, angle: -Math.PI });
     this.root = new THREE.Group();
     this.root.userData.book = this;
@@ -235,6 +235,20 @@ function filler(spec, w, h, d) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(d, h, w), [face, side, stained, stained, leather, leather]);
   m.castShadow = m.receiveShadow = true;
   return m;
+}
+
+// The camera to `pos`, looking at `target` with `up` (the library's and the study's moves); a newer flight takes over.
+let flight = 0;
+export function fly(stage, { pos, target, up = UP }, dur = 1000) {
+  const cam = stage.camera, p0 = cam.position.clone(), t0 = stage.controls.target.clone(), u0 = cam.up.clone(), id = ++flight;
+  return stage.tween(dur, (k) => {
+    if (id !== flight) return;
+    const e = ease(k);
+    cam.position.lerpVectors(p0, pos, e);
+    stage.controls.target.lerpVectors(t0, target, e);
+    cam.up.lerpVectors(u0, up, e).normalize();
+    cam.lookAt(stage.controls.target);
+  });
 }
 
 export class Library {
@@ -391,18 +405,7 @@ export class Library {
     return { pos: top.clone().add(new THREE.Vector3(shift, d, 0)), target: top.clone().add(new THREE.Vector3(shift, 0, 0)), up: DOWN_UP };
   }
 
-  fly({ pos, target, up = UP }, dur = 1000) {
-    const st = this.stage, cam = st.camera, p0 = cam.position.clone(), t0 = st.controls.target.clone(), u0 = cam.up.clone();
-    const id = (this.flight = (this.flight || 0) + 1);
-    return st.tween(dur, (k) => {
-      if (id !== this.flight) return;
-      const e = ease(k);
-      cam.position.lerpVectors(p0, pos, e);
-      st.controls.target.lerpVectors(t0, target, e);
-      cam.up.lerpVectors(u0, up, e).normalize();
-      cam.lookAt(st.controls.target);
-    });
-  }
+  fly(pose, dur) { return fly(this.stage, pose, dur); }
 
   // ---------- the books ----------
   bookAt(x, y) {

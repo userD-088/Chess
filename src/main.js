@@ -12,6 +12,7 @@ import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, CLOCK_TYPES, PENS } from './three/props.js';
 import { Library } from './three/library.js';
+import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
@@ -52,6 +53,7 @@ await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const library = new Library(stage, BOOKS);
+const study = new Study(stage);
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
@@ -696,20 +698,144 @@ function playerSide(e) {
 }
 // the library's books, each with when it was read through (bookInfo: their titles), for the reading certificates
 const shelfBooks = (info) => { const read = loadReading().read ?? {}; return BOOKS.filter((b) => !b.register).map((b) => ({ id: b.id, title: info[b.id].title, read: read[b.id] ?? null })); };
+// ---------- the study ----------
+// The statistics as things on a desk and a wall unit across the table from the library (three/study.js; the paper on
+// them: ui.statsThings). A thing on the desk is picked up and looked at in front of the chair, the camera walks up to
+// one on the wall; Esc puts it back, then leaves. A game opened from there is replayed on the board.
+let den = null; // { back, things, pos, target, fit, orbit, busy, item, hovered }
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
-  Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => ui.showStats(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info)), {
-    progress: batch && [batch.done, batch.total],
-    onAnalyse: () => {
-      batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
-      if (!batch.total) batch = null;
-      showStats(back);
-    },
-    onStop: () => { stop(); showStats(back); },
-    onOpen: (e) => { stop(); if (e.book) openLibrary(e.book); else openReplay(e); },
-    onBack: () => { stop(); back(); },
-  }));
+  Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => {
+    const things = ui.statsThings(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info)), {
+      progress: batch && [batch.done, batch.total],
+      onAnalyse: () => {
+        batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
+        if (!batch.total) batch = null;
+        showStats(back);
+      },
+      onStop: () => { stop(); showStats(back); },
+      // a book's certificate opens the book in the library (from the menu, where the library goes back to)
+      onOpen: (e) => studyToBoard(() => { if (e.book) { back(); openLibrary(e.book); } else openReplay(e); }),
+      onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.things.calendar.pose(), 700); },
+      onPick: (key) => pickThing(key),
+    });
+    if (den) { den.things = things; study.set(things); studyBar(); } else openStudy(back, things);
+  });
 }
+
+function openStudy(back, things) {
+  if (den || lib || reading || arranging) return;
+  den = { back, things, pos: stage.camera.position.clone(), target: stage.controls.target.clone(), fit: stage.fit, orbit: stage.orbiting, busy: true, item: null, hovered: null };
+  ui.closePanel();
+  ui.hideHud();
+  stage.orbiting = false;
+  stage.controls.enabled = false;
+  stage.setInset(0);
+  stage.held = true; // a new window size must not move the camera off the study
+  canvas.dataset.cursor = '';
+  study.set(things);
+  study.show(true);
+  study.fly(study.overview(), 1500).then(() => { if (!den) return; den.busy = false; study.fade(true); studyBar(); });
+}
+
+// Esc: a thing in hand goes back first, then the camera returns to the board and the menu comes back.
+function leaveStudy() {
+  if (!den || den.busy) return;
+  if (den.item) { putThingBack(); return; }
+  const d = den;
+  den = null;
+  batch?.cancel();
+  batch = null;
+  ui.studyBar(null);
+  study.hover(null);
+  canvas.dataset.cursor = '';
+  study.fade(false);
+  study.fly({ pos: d.pos, target: d.target }, 1400).then(() => {
+    if (den) return;
+    study.show(false);
+    stage.held = false;
+    if (stage.fit !== d.fit) { stage.camera.position.sub(d.target).multiplyScalar(stage.fit / d.fit).add(d.target); stage.invalidate(); }
+    if (!lib && !reading && !arranging) applyControls();
+    stage.orbiting = d.orbit && !S;
+  });
+  d.back();
+}
+
+// From the study to the board, where start() then opens what was asked for.
+function studyToBoard(start) {
+  const d = den;
+  if (!d || d.busy) return;
+  d.busy = true;
+  batch?.cancel();
+  batch = null;
+  ui.studyBar(null);
+  study.fade(false);
+  study.fly({ pos: d.pos, target: d.target }, 1400).then(() => {
+    den = null;
+    study.show(false);
+    stage.held = false;
+    applyControls();
+    start();
+  });
+}
+
+async function pickThing(key) {
+  if (!den || den.busy || den.item === key) return;
+  den.busy = true;
+  if (den.item) { ui.statsView.day = null; await study.putBack(); study.refresh(); }
+  if (!den) return;
+  den.item = key;
+  den.hovered = null;
+  study.hover(null);
+  studyBar();
+  await study.take(key);
+  if (den) den.busy = false;
+}
+async function putThingBack() {
+  if (!den?.item || den.busy) return;
+  den.busy = true;
+  den.item = null;
+  ui.statsView.day = null;
+  studyBar();
+  await study.putBack();
+  study.refresh();
+  if (!den) return;
+  den.busy = false;
+  studyBar();
+}
+
+// the bar: the whole study (or the thing pointed at), or the thing in hand
+function studyBar() {
+  if (!den) return;
+  const o = !den.item && den.hovered ? { ...den.things.bar(den.hovered.key), links: [] } : den.things.bar(den.item);
+  ui.studyBar({ ...o, back: den.item ? [t('sx_toDesk'), putThingBack] : [t('back'), leaveStudy] });
+}
+
+function studyPointer(e, down) {
+  if (den.busy) { canvas.dataset.cursor = ''; return; }
+  const th = study.thingAt(e.clientX, e.clientY);
+  if (down) {
+    if (e.button === 2) leaveStudy();
+    else if (e.button === 0 && th && th.key !== den.item) pickThing(th.key);
+    else if (e.button === 0 && !th && den.item) putThingBack();
+    return;
+  }
+  const over = th && th.key !== den.item ? th : null;
+  canvas.dataset.cursor = over ? 'pointer' : '';
+  if (over === den.hovered) return;
+  den.hovered = over;
+  study.hover(over);
+  studyBar();
+}
+
+function studyKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); leaveStudy(); return; }
+  if (den.item && !den.busy && den.things.key(e, den.item)) e.preventDefault();
+}
+window.addEventListener('resize', () => {
+  if (!den || den.busy) return;
+  study.fly(den.item ? study.things[den.item].pose() : study.overview(), 1);
+});
 
 // ---------- PGN import ----------
 // Other people's games: a section of the archive of their own, kept with their tags, replayed and analysed only.
@@ -772,7 +898,7 @@ function titleBooks() {
 }
 
 function openLibrary(bookId) {
-  if (lib || reading || arranging || drag || S?.promo) return;
+  if (lib || den || reading || arranging || drag || S?.promo) return;
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
   if (waits) pause();
   if (autoplay) stopAutoplay();
@@ -1679,6 +1805,7 @@ canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
   if (arranging) return arrangeDown(e);
   if (lib) return libraryPointer(e, true);
+  if (den) return studyPointer(e, true);
   if (reading) {
     // click the open page to turn it, the turned pile to turn back; anywhere off the clipboard (or right-click) goes back
     const part = e.button === 0 ? sheet.partAt(e.clientX, e.clientY) : null;
@@ -1717,6 +1844,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
   if (lib) return libraryPointer(e, false);
+  if (den) return studyPointer(e, false);
   if (drag) {
     if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.dataset.cursor = 'grabbing'; }
     if (drag.active) {
@@ -1783,6 +1911,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return; // typing a FEN or number: Ctrl+Z, A, arrows stay in the field
   if (arranging) { if (e.key === 'Escape') endArrange(); return; }
   if (lib) return libraryKey(e);
+  if (den) return studyKey(e);
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
   if (reading) {
     const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];
@@ -1830,4 +1959,4 @@ stage.orbiting = true;
 showMainMenu();
 
 // test/debug hook (used by automated UI tests)
-window.__mc = { library, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
+window.__mc = { library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
