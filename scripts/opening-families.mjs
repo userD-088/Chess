@@ -66,6 +66,10 @@ fs.writeFileSync(out, JSON.stringify(rows));
 console.log(rows.length, 'families;', rows.filter((r) => !r[3]).length, 'without a line;', [...nodes.keys()].filter((k) => k in table).length, 'table positions reached');
 if (linesOut) {
   const lines = Object.entries(table).filter(([k]) => nodes.has(k)).map(([k, [eco, name]]) => [eco, name, pathOf(k).join(' ')]);
+  // shortcut: 84 lines this walk cannot reach (found by a proof-game search, kept only where natural) live only in the old
+  // file and are carried over; port that search here before regenerating from a new table
+  const have = new Set(lines.map(([eco, name]) => eco + name));
+  if (fs.existsSync(linesOut)) lines.push(...JSON.parse(fs.readFileSync(linesOut, 'utf8')).filter(([eco, name]) => !have.has(eco + name)));
   fs.writeFileSync(linesOut, JSON.stringify(lines));
   console.log(lines.length, 'lines;', Object.keys(table).length - lines.length, 'without moves:', Object.entries(table).filter(([k]) => !nodes.has(k)).map(([, r]) => r.join(' ')).slice(0, 20));
 }

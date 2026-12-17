@@ -78,11 +78,15 @@ Einmal in der Partie ziehen König und Turm gemeinsam: Der König geht zwei Feld
 
 ## Schlagen im Vorbeigehen {en passant}
 
-Zieht ein Bauer aus der Grundstellung zwei Felder vor und landet direkt neben einem gegnerischen Bauern, darf dieser ihn im unmittelbar folgenden Zug so schlagen, als wäre er nur ein Feld gezogen.
+@s 4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1 | d6 | e5d6 | Schwarz hat d7-d5 gezogen; Weiß schlägt exd6 im Vorbeigehen.
+
+Zieht ein Bauer aus der Grundstellung zwei Felder vor und landet direkt neben einem gegnerischen Bauern, darf dieser ihn im unmittelbar folgenden Zug so schlagen, als wäre er nur ein Feld gezogen. Der schlagende Bauer landet auf dem übersprungenen Feld, der geschlagene verschwindet vom Brett. Wer die Gelegenheit nicht sofort nutzt, verliert sie.
 
 ## Die Umwandlung {Umwandlung}
 
-Erreicht ein Bauer die letzte Reihe, wird er im selben Zug zu einer Dame, einem Turm, einem Läufer oder einem Springer seiner Farbe, ganz nach Wahl des Spielers.
+@s 4k3/1P6/8/8/8/8/8/4K3 w - - 0 1 | b8 | b7b8 | Mit b7-b8 wird der Bauer zur Dame, zum Turm, zum Läufer oder zum Springer.
+
+Erreicht ein Bauer die letzte Reihe, wird er im selben Zug zu einer Dame, einem Turm, einem Läufer oder einem Springer seiner Farbe, ganz nach Wahl des Spielers. Es können also mehrere Damen zugleich auf dem Brett stehen. Fast immer wählt man die Dame; eine schwächere Figur zu wählen heißt *Unterverwandlung*.
 
 # Schach und Matt
 
@@ -102,21 +106,40 @@ Die Partie endet unentschieden, wenn
 
 - der Spieler am Zug keinen erlaubten Zug hat, aber nicht im Schach steht (*Patt*),
 - sich beide Spieler darauf einigen,
-- dieselbe Stellung zum dritten Mal mit demselben Spieler am Zug entsteht,
-- fünfzig Züge lang auf keiner Seite ein Bauer gezogen oder etwas geschlagen wurde,
-- keine Seite mehr mattsetzen kann, etwa bei König gegen König.
+- dieselbe Stellung zum dritten Mal mit demselben Spieler am Zug und denselben Zugmöglichkeiten entsteht und ein Spieler das beansprucht; beim fünften Mal endet die Partie von selbst,
+- fünfzig Züge lang auf keiner Seite ein Bauer gezogen oder etwas geschlagen wurde und ein Spieler das beansprucht; nach 75 solchen Zügen endet die Partie von selbst,
+- keine Seite mehr mattsetzen kann, auch nicht mit den ungeschicktesten Zügen des Gegners (*tote Stellung*), etwa bei König gegen König, König und Läufer gegen König oder König und Springer gegen König.
+
+In Marble Chess endet die Partie schon bei der dritten Wiederholung und nach fünfzig Zügen von selbst.
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Schwarz am Zug ist patt.
 
 # Die Uhr {Schachuhr; Zeitüberschreitung}
 
-Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die Uhr, und die Zeit des Gegners läuft. Wessen Zeit zuerst abläuft, der verliert, es sei denn, der Gegner könnte auf keine Weise mehr mattsetzen: Dann ist die Partie remis. Bei einem *Inkrement* kommen nach jedem Zug einige Sekunden hinzu.
+Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die Uhr, und die Zeit des Gegners läuft. Wessen Zeit zuerst abläuft, der verliert, es sei denn, der Gegner könnte auf keine Weise mehr mattsetzen: Dann ist die Partie remis. Bei einem *Inkrement* kommen nach jedem Zug einige Sekunden hinzu. Erfunden hat es Bobby Fischer: Es bewahrt einen Spieler davor, eine gewonnene Stellung nur wegen der Zeit zu verlieren.
+
+| Art | Bedenkzeit je Spieler |
+| Klassisch | eine Stunde und mehr, bei großen Turnieren oft 90 Minuten für 40 Züge, dann 30 Minuten, dazu 30 Sekunden je Zug |
+| Schnellschach | mehr als 10 und weniger als 60 Minuten |
+| Blitz | 10 Minuten oder weniger |
+| Bullet | weniger als drei Minuten, beliebt im Internet |
 
 # Am Brett {berührt, geführt}
 
 - Wer einen eigenen Stein absichtlich berührt, muss mit ihm ziehen; wer einen gegnerischen berührt, muss ihn schlagen, wenn es geht. Will man einen Stein nur zurechtrücken, sagt man es vorher an: *j'adoube*.
-- Ein unmöglicher Zug wird zurückgenommen. Im Turnier kostet er Zeit und beim zweiten Mal die Partie; Marble Chess lässt nur erlaubte Züge zu.
+- Ein unmöglicher Zug wird zurückgenommen. Im Turnier erhält der Gegner beim ersten Mal zwei Minuten zusätzliche Bedenkzeit, beim zweiten Mal ist die Partie verloren; Marble Chess lässt nur erlaubte Züge zu.
+- Remis bietet man an, nachdem man gezogen und bevor man die Uhr gedrückt hat.
+- In Partien mit langer Bedenkzeit schreibt jeder Spieler alle Züge auf einem Partieformular mit.
+- Mobiltelefone und andere elektronische Geräte sind im Turniersaal verboten; wer eines bei sich trägt, verliert in der Regel die Partie.
 - Man stört den Gegner nicht, benutzt keine Hilfsmittel und gibt sich vor und nach der Partie die Hand.
+
+# Schach960 {Schach960}
+
+Beim Schach960, auch Fischer-Random-Schach genannt, werden die Figuren der Grundreihe vor jeder Partie ausgelost; die Bauern stehen wie gewohnt. Dabei gelten zwei Bedingungen: Die Läufer stehen auf Feldern verschiedener Farbe, und der König steht irgendwo zwischen den beiden Türmen. Die schwarzen Figuren stehen spiegelbildlich gegenüber. So entstehen 960 mögliche Grundstellungen, eine davon die gewohnte.
+
+@s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Eine der 960 Grundstellungen.
+
+Alle Regeln bleiben gleich, nur die Rochade wird verallgemeinert: Nach der kurzen Rochade stehen König und Turm wie im gewöhnlichen Schach auf g1 und f1, nach der langen auf c1 und d1. Alle Felder zwischen König und Turm und ihren Zielfeldern müssen frei sein, abgesehen von König und Turm selbst, und der König darf weder im Schach stehen noch über ein angegriffenes Feld ziehen.
 `,
     },
     basics: {
@@ -368,6 +391,55 @@ Im Turnier hat jeder Spieler eine eigene Bedenkzeit. Nach dem Zug drückt man mi
 - Ein Remisangebot macht man, nachdem man gezogen und bevor man die Uhr gedrückt hat.
 - Wer aufgeben will, sagt es oder legt den eigenen König um.
 - Ein regelwidriger Zug wird zurückgenommen; im Turnier gibt es dafür Zeitstrafen, und beim zweiten Mal ist die Partie verloren.
+
+# Gut spielen lernen
+
+Wer die Regeln kennt, kann Schach spielen; gut spielen ist eine andere Sache. Dieses Kapitel gibt dir einige Wegweiser mit, die dir vom ersten Tag an helfen.
+
+## Die drei Phasen einer Partie {Partiephasen}
+
+Eine Partie hat drei Abschnitte, die ineinander übergehen. In der *Eröffnung* bringen beide Seiten ihre Figuren ins Spiel, bringen den König in Sicherheit und kämpfen um das Zentrum. Im *Mittelspiel* stehen die meisten Figuren noch auf dem Brett; hier entscheiden Pläne, Angriffe und Kombinationen. Im *Endspiel* sind nur noch wenige Steine übrig, der König wird zur kämpfenden Figur, und die Bauern laufen zur Umwandlung. Das *Eröffnungslexikon*, *Taktik und Strategie* und die *Endspiel-Fibel* widmen sich je einem dieser Abschnitte.
+
+## Grundsätze der Eröffnung {Eröffnungsgrundsätze; Entwicklung}
+
+- Besetze oder beherrsche das Zentrum mit Bauern, etwa mit e4 oder d4.
+- Entwickle die Springer und Läufer, meist die Springer zuerst.
+- Ziehe in der Eröffnung möglichst keine Figur zweimal.
+- Bringe die Dame nicht zu früh heraus, sonst wird sie von kleineren Figuren gejagt, und du verlierst Zeit.
+- Rochiere früh, damit dein König sicher steht und sich die Türme verbinden.
+- Stelle die Türme auf offene oder halboffene Linien.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | | Italienische Partie nach 5.d4: Die Leichtfiguren sind entwickelt, und Weiß baut mit c3 und d4 ein Bauernzentrum auf.
+
+## Das Schäfermatt abwehren {Schäfermatt}
+
+Viele Anfänger fallen auf das Schäfermatt herein, bei dem Dame und Läufer gemeinsam auf f7 zielen. Die Abwehr ist einfach, wenn man die Drohung sieht: Nach 1.e4 e5 2.Lc4 Sc6 3.Dh5 sperrt 3…g6 die Diagonale zu f7 und greift zugleich die Dame an. Ein Fehler wäre 3…Sf6?? wegen 4.Dxf7#.
+
+@ e2e4 e7e5 f1c4 b8c6 d1h5 g7g6 | f7 | | Nach 3…g6 muss die Dame weichen; auf 4.Df3 deckt 4…Sf6 den Punkt f7.
+
+## Wie man einen Zug findet {Denkschema; Kandidatenzüge}
+
+Vor jedem Zug lohnt sich ein kurzer Blick nach festem Schema:
+
+- Was will mein Gegner mit seinem letzten Zug? Was greift er an, was kann er schlagen, wo kann er Schach geben?
+- Welche Schachgebote, Schlagzüge und Drohungen habe ich selbst?
+- Welche zwei oder drei Züge kommen ernsthaft in Frage? Diese *Kandidatenzüge* vergleicht man, statt sich in den ersten zu verlieben.
+- Bevor ich ziehe: Lässt mein Zug etwas ungedeckt stehen, oder erlaubt er dem Gegner ein Schach, eine Gabel, einen Schlag?
+
+## Typische Anfängerfehler {Anfängerfehler; hängende Figur}
+
+- Figuren *hängen lassen*: Eine angegriffene Figur, die nicht gedeckt ist, geht verloren.
+- Zu früh mit der Dame angreifen und darüber die Entwicklung vergessen.
+- Den eigenen König in der Mitte lassen, wenn sich die Linien öffnen.
+- Nur an die eigenen Pläne denken und die Drohungen des Gegners übersehen.
+- Mit großem Materialvorteil patt setzen: Achte darauf, dass der gegnerische König noch einen Zug hat.
+- Zu schnell spielen, obwohl genug Zeit auf der Uhr ist.
+
+## Wie man besser wird {Training}
+
+Am schnellsten wird besser, wer regelmäßig Taktikaufgaben löst, denn die meisten Partien unter Amateuren entscheidet ein taktischer Fehler. Ebenso wichtig ist es, die eigenen Partien nachzuspielen: Wo habe ich etwas übersehen, wo hätte ich einen besseren Plan gehabt? Die Analyse in Marble Chess zeigt dir die wichtigsten Momente, und im *Training* findest du Stellungen aus deinen eigenen Partien.
+
+Spiele lieber längere Partien als nur Blitz, lerne die Grundmatts und die wichtigsten Endspiele, und spiele die Meisterpartien aus den *Unsterblichen Partien* nach. Man lernt besonders viel, wenn man vor jedem Zug zu erraten versucht, was der Meister gespielt hat.
 `,
     },
     tactics: {
@@ -377,7 +449,7 @@ Im Turnier hat jeder Spieler eine eigene Bedenkzeit. Nach dem Zug drückt man mi
       preface: `
 # Vorwort
 
-Taktik ist die Kunst, Gelegenheiten zu ergreifen, Strategie die Kunst, sie zu schaffen. Der erste Teil dieses Buches zeigt die taktischen Motive, von der Gabel bis zum Opfer, der zweite die Grundsätze der Strategie: das Zentrum, die Sicherheit des Königs, die Bauernstruktur, die Figuren und den Plan. Wie man einen Vorteil im Endspiel verwertet, steht in der *Endspiel-Fibel*.
+Taktik ist die Kunst, Gelegenheiten zu ergreifen, Strategie die Kunst, sie zu schaffen. Der erste Teil dieses Buches zeigt die taktischen Motive, von der Gabel bis zum Opfer, der zweite die Grundsätze der Strategie: das Zentrum, die Sicherheit des Königs, die Bauernstruktur, die Figuren und den Plan. Die Beispiele reichen von einfachen Motiven bis zu Stellungen, wie sie Meister am Brett lösen müssen, und stammen oft aus berühmten Partien. Wie man einen Vorteil im Endspiel verwertet, steht in der *Endspiel-Fibel*.
 `,
       text: `
 # Taktik {Taktik}
@@ -687,7 +759,7 @@ Wer einen Vorteil hat, wickelt in ein Endspiel ab, das er sicher kennt. Deshalb 
       preface: `
 # Vorwort
 
-Im Endspiel zeigt sich, was ein Vorteil wert ist. Diese Fibel erklärt die Stellungen und Regeln, die jeder Schachspieler kennen sollte: wie man mit Dame oder Turm mattsetzt, wann ein Bauer allein durchläuft, was es mit der Opposition auf sich hat und wie man Turmendspiele gewinnt oder hält.
+Im Endspiel zeigt sich, was ein Vorteil wert ist. Diese Fibel erklärt die Stellungen und Regeln, die jeder Schachspieler kennen sollte: wie man mit Dame oder Turm mattsetzt, wann ein Bauer allein durchläuft, was es mit der Opposition auf sich hat und wie man Turmendspiele gewinnt oder hält. Dazu kommen die Endspiele der Leichtfiguren, Dame gegen Turm, Festungen, in denen sich die schwächere Seite rettet, und berühmte Studien, die Kunstwerke des Endspiels.
 
 Unter manchen Diagrammen steht *Gegen den Computer ausspielen*. Damit kommt die Stellung auf das Brett, und du spielst sie gegen den stärksten Computergegner aus, der sich zäh verteidigt und genau angreift. Solche Übungspartien zählen nicht für deine Statistik.
 `,
@@ -1429,31 +1501,57 @@ Nach dem Turmopfer wandert der schwarze König, gejagt von Dame und Turm, von a7
 Von Indien über Persien und die arabische Welt nach Europa, aus den Kaffeehäusern in die Weltmeisterschaften und schließlich in den Computer: ein kurzer Gang durch anderthalb Jahrtausende Schach.
 `,
       text: `
-# Geschichte des Schachs {Geschichte des Schachs}
+# Die Anfänge {Geschichte des Schachs}
+
+Schach ist eines der ältesten Spiele, die heute noch gespielt werden. Auf seinem Weg um die Welt hat es seine Regeln mehrmals geändert, doch die Idee blieb dieselbe: zwei Heere, ein König, und wer ihn fängt, gewinnt.
 
 ## Ursprünge {Chaturanga; Schatrandsch}
 
 Die ältesten sicheren Spuren des Schachspiels führen ins Indien des 6. Jahrhunderts. Das *Chaturanga* bildete die vier Truppenteile eines Heeres nach: Fußsoldaten, Reiterei, Elefanten und Streitwagen. In Persien hieß das Spiel *Schatrandsch*, und nach der arabischen Eroberung Persiens verbreitete es sich in der ganzen islamischen Welt. Aus dem persischen *Schah*, dem König, wurde unser Wort Schach, aus *Schah mat*, »der König ist hilflos«, das Schachmatt.
 
-## Das Mittelalter {Mittelalter}
+Wo genau das Spiel entstand, ist nicht völlig sicher. Verwandte Spiele wie das chinesische *Xiangqi* und das japanische *Shōgi* gehen wohl auf denselben Vorfahren zurück. Zu den ältesten erhaltenen Schachfiguren gehören kleine Elfenbeinfiguren aus Afrasiab bei Samarkand, die aus der Zeit um 700 stammen.
+
+Eine bekannte Legende erzählt vom Erfinder des Spiels, der sich vom König als Lohn Weizenkörner wünschte: eines auf das erste Feld des Brettes, zwei auf das zweite, vier auf das dritte und so fort, auf jedes Feld doppelt so viele wie auf das vorige. Was bescheiden klang, war unerfüllbar: Allein auf das 64. Feld kämen mehr als neun Trillionen Körner, so viel Weizen wie in mehreren hundert Jahresernten der ganzen Welt.
+
+## Das Schach der Araber {arabisches Schach; Mansube}
+
+In Bagdad blühte das Schach unter den Kalifen des 9. und 10. Jahrhunderts. Meister wie al-Adli und as-Suli schrieben die ersten Bücher über das Spiel, teilten die Spieler in Stärkeklassen ein und sammelten *Mansuben*: kunstvolle Stellungen mit überraschender Lösung, die Vorläufer der heutigen Schachaufgaben. As-Suli besiegte um 900 vor dem Kalifen den bisherigen Hofmeister, und noch Jahrhunderte später sagte man von einem glänzenden Spieler, er spiele wie as-Suli.
+
+Die Figuren des Schatrandsch waren schwächer als unsere. Der *Firzan*, der Ratgeber des Königs, zog nur ein Feld schräg, der *Fil*, der Elefant, sprang genau zwei Felder diagonal. Gewinnen konnte man auch, indem man dem Gegner alle Figuren außer dem König nahm; ein Patt galt teils als Sieg.
+
+## Das Mittelalter {Mittelalter; Lewis-Schachfiguren}
 
 Um das Jahr 1000 war das Spiel über das maurische Spanien und über Italien nach Europa gelangt; bald spielte man es an Fürstenhöfen und in Klöstern. Die Figuren waren noch schwach: Der Vorgänger der Dame, der Wesir, zog nur ein Feld schräg, und der Läufer, damals ein Elefant, sprang genau zwei Felder diagonal. Eine Partie konnte sich deshalb über Stunden hinziehen.
 
+Schach gehörte zu den Fertigkeiten, die ein Ritter beherrschen sollte. König Alfons X. von Kastilien ließ 1283 das *Buch der Spiele* anfertigen, eine prächtig bebilderte Handschrift mit über hundert Schachaufgaben. Die berühmtesten Figuren jener Zeit sind die *Lewis-Schachfiguren* aus Walrosselfenbein, im 12. Jahrhundert vermutlich in Norwegen geschnitzt und 1831 auf der schottischen Insel Lewis gefunden; einige von ihnen beißen grimmig in ihre Schilde.
+
+Um 1300 deutete der Dominikaner Jacobus de Cessolis in einem viel gelesenen Buch die Schachfiguren als Stände der Gesellschaft: der König, die Ritter, die Bauern. Die englische Übersetzung druckte William Caxton 1474 als eines der ersten Bücher in englischer Sprache.
+
+# Das moderne Schach entsteht
+
 ## Die neue Dame {Luis Ramírez de Lucena; Ruy López de Segura}
 
-Gegen Ende des 15. Jahrhunderts änderten sich in Spanien und Italien die Regeln: Dame und Läufer erhielten ihre heutige weite Gangart. Das Spiel wurde schneller und angriffslustiger; in Italien sprach man vom Schach *alla rabiosa*, mit der »rasenden« Dame. 1497 erschien in Salamanca das Lehrbuch von Luis Ramírez de Lucena, 1561 das des Priesters Ruy López de Segura, nach dem die Spanische Partie benannt ist. Rochade und Schlagen im Vorbeigehen setzten sich in den folgenden Jahrhunderten durch.
+Gegen Ende des 15. Jahrhunderts änderten sich in Spanien und Italien die Regeln: Dame und Läufer erhielten ihre heutige weite Gangart. Das Spiel wurde schneller und angriffslustiger; in Italien sprach man vom Schach *alla rabiosa*, mit der »rasenden« Dame. 1497 erschien in Salamanca das Lehrbuch von Luis Ramírez de Lucena, 1561 das des Priesters Ruy López de Segura, nach dem die Spanische Partie benannt ist. Ruy López soll auch geraten haben, sich so zu setzen, dass dem Gegner die Sonne ins Gesicht scheint.
+
+Im 17. Jahrhundert schrieb der Italiener Gioachino Greco Partien auf, die er wohl zum größten Teil selbst erfand, um seine Leser zu belehren; seine kurzen, eleganten Angriffe werden bis heute nachgespielt. Rochade und Schlagen im Vorbeigehen setzten sich erst in den folgenden Jahrhunderten überall durch.
 
 ## Kaffeehäuser und Meister {Philidor; Café de la Régence}
 
-Im 18. Jahrhundert wurde das Café de la Régence in Paris zum Mittelpunkt der Schachwelt. Dort spielte François-André Danican Philidor, Opernkomponist und stärkster Spieler seiner Zeit. Sein Buch *L'Analyze des échecs* von 1749 erkannte als erstes die strategische Bedeutung der Bauern.
+Im 18. Jahrhundert wurde das Café de la Régence in Paris zum Mittelpunkt der Schachwelt. Dort spielte François-André Danican Philidor, Opernkomponist und stärkster Spieler seiner Zeit. Sein Buch *L'Analyze des échecs* von 1749 erkannte als erstes die strategische Bedeutung der Bauern; von ihm stammt der Satz, die Bauern seien die Seele des Schachspiels. Philidor spielte auch blind gegen mehrere Gegner zugleich, was seine Zeitgenossen für ein Wunder hielten.
+
+## Der Schachtürke {Schachtürke; Kempelen}
+
+1770 stellte Wolfgang von Kempelen am Wiener Hof der Kaiserin Maria Theresia einen Automaten vor: eine Figur in türkischer Kleidung, die hinter einem großen Kasten saß und Schach spielte, und zwar gut. Jahrzehntelang reiste der *Schachtürke* durch Europa und Amerika; er soll gegen Napoleon und Benjamin Franklin gespielt haben. Sein Geheimnis: Im Kasten verbarg sich ein starker Spieler, der die Figur von innen lenkte. 1854 verbrannte der Automat in einem Museum in Philadelphia.
 
 ## Das romantische Zeitalter {Anderssen; Morphy; Staunton-Figuren}
 
-1851 fand in London das erste internationale Turnier statt; es gewann Adolf Anderssen aus Breslau. Im selben Jahr spielte er die »Unsterbliche Partie« gegen Lionel Kieseritzky, in der er einen Läufer, beide Türme und die Dame opferte. 1858 reiste der junge Amerikaner Paul Morphy nach Europa und besiegte die führenden Meister. Seit 1849 werden Schachfiguren nach dem Muster gefertigt, das Nathaniel Cooke entwarf und der englische Meister Howard Staunton bekannt machte; diese *Staunton-Figuren* sind bis heute der Standard.
+1851 fand in London das erste internationale Turnier statt; es gewann Adolf Anderssen aus Breslau. Im selben Jahr spielte er die »Unsterbliche Partie« gegen Lionel Kieseritzky, in der er einen Läufer, beide Türme und die Dame opferte. 1858 reiste der junge Amerikaner Paul Morphy nach Europa und besiegte die führenden Meister; nur der Engländer Howard Staunton ging einem Wettkampf mit ihm aus dem Weg. Bald darauf zog sich Morphy mit kaum mehr als zwanzig Jahren vom Schach zurück. Seit 1849 werden Schachfiguren nach dem Muster gefertigt, das Nathaniel Cooke entwarf und Staunton bekannt machte; diese *Staunton-Figuren* sind bis heute der Standard.
 
-## Die Weltmeister {Weltmeister; Steinitz; Emanuel Lasker}
+# Die Weltmeister
 
-1886 gewann Wilhelm Steinitz gegen Johannes Zukertort den ersten offiziellen Wettkampf um die Weltmeisterschaft. Steinitz begründete das positionelle Denken: Ein Angriff muss auf Vorteilen in der Stellung beruhen. Sein Nachfolger Emanuel Lasker hielt den Titel 27 Jahre lang, länger als jeder andere.
+## Die ersten Weltmeister {Weltmeister; Steinitz; Emanuel Lasker}
+
+1886 gewann Wilhelm Steinitz gegen Johannes Zukertort den ersten offiziellen Wettkampf um die Weltmeisterschaft. Steinitz begründete das positionelle Denken: Ein Angriff muss auf Vorteilen in der Stellung beruhen. Sein Nachfolger Emanuel Lasker, ein promovierter Mathematiker, hielt den Titel 27 Jahre lang, länger als jeder andere. Er verstand Schach vor allem als Kampf.
 
 | Jahr | Weltmeister |
 | 1886 | Wilhelm Steinitz |
@@ -1480,17 +1578,84 @@ Im 18. Jahrhundert wurde das Café de la Régence in Paris zum Mittelpunkt der S
 
 Die Tabelle nennt das Jahr, in dem der Titel gewonnen wurde. Von 1993 bis 2006 war der Titel gespalten; sie folgt bis zur Wiedervereinigung der klassischen Linie.
 
-## Das 20. Jahrhundert {FIDE; Schacholympiade; Hypermoderne; Elo-Zahl}
+## Zwischen den Weltkriegen {FIDE; Schacholympiade; Hypermoderne; Capablanca; Aljechin}
 
-1924 wurde in Paris der Weltschachbund FIDE gegründet. 1927 fand in London die erste offizielle Schacholympiade statt, und Vera Menchik wurde die erste Weltmeisterin. Die »Hypermodernen« um Aron Nimzowitsch und Richard Réti zeigten, dass man das Zentrum auch aus der Ferne beherrschen kann. Nach dem Zweiten Weltkrieg prägte die sowjetische Schachschule das Spiel über Jahrzehnte; 1972 durchbrach Bobby Fischer ihre Vorherrschaft in einem Wettkampf in Reykjavík, den die ganze Welt verfolgte. Seit 1970 misst die FIDE die Spielstärke mit der *Elo-Zahl*, benannt nach dem Physiker Arpad Elo.
+1921 nahm der Kubaner José Raúl Capablanca Lasker den Titel ab. Sein Spiel wirkte so mühelos und fehlerfrei, dass man ihn die menschliche Schachmaschine nannte. 1927 verlor er überraschend gegen Alexander Aljechin, einen Angriffsspieler von ungeheurer Energie und gründlicher Vorbereitung. Aljechin blieb Weltmeister bis zu seinem Tod 1946, unterbrochen nur von 1935 bis 1937 durch den Niederländer Max Euwe, einen Mathematiklehrer.
+
+1924 wurde in Paris der Weltschachbund FIDE gegründet, und 1927 fand in London die erste offizielle Schacholympiade statt. Die »Hypermodernen« um Aron Nimzowitsch und Richard Réti zeigten, dass man das Zentrum auch aus der Ferne beherrschen kann, und stellten viele Lehrsätze der klassischen Schule infrage.
+
+## Die sowjetische Schule {sowjetische Schachschule; Botwinnik; Petrosjan}
+
+Nach Aljechins Tod veranstaltete die FIDE 1948 ein Turnier um den Titel; es gewann Michail Botwinnik, der Begründer der sowjetischen Schachschule. In der Sowjetunion förderte der Staat das Schach mit Schulen, Trainern und Vereinen, und über Jahrzehnte kamen fast alle Weltmeister von dort: Botwinnik, Smyslow, Tal, Petrosjan und Spasski. Botwinnik verlor den Titel zweimal und holte ihn beide Male im Rückkampf zurück. Er arbeitete wie ein Wissenschaftler, bereitete seine Eröffnungen gründlich vor und analysierte seine Partien schonungslos; das wurde zum Vorbild für Generationen.
+
+Seine Nachfolger hätten verschiedener kaum sein können: Smyslow mit seinem klaren, harmonischen Stil, der kühne Opferspieler Tal, Tigran Petrosjan, der Meister der Vorbeugung, dem man kaum je eine Partie abgewann, und der vielseitige Boris Spasski.
+
+## Fischer und der Kalte Krieg {Bobby Fischer; Elo-Zahl}
+
+1972 forderte der Amerikaner Bobby Fischer in Reykjavík den Weltmeister Boris Spasski heraus. Mitten im Kalten Krieg wurde der Wettkampf zum Duell der Systeme, das die ganze Welt verfolgte. Fischer verlor die erste Partie, trat zur zweiten nicht an und gewann dann doch überlegen mit 12½ zu 8½. Drei Jahre später verzichtete er auf die Verteidigung des Titels, weil die FIDE nicht alle seine Bedingungen erfüllte, und Anatoli Karpow wurde kampflos Weltmeister.
+
+Seit 1970 misst die FIDE die Spielstärke mit der *Elo-Zahl*, benannt nach dem Physiker Arpad Elo. Wer gewinnt, gewinnt Punkte, wer verliert, gibt welche ab, und zwar umso mehr, je größer die Überraschung war. Fischer erreichte 1972 eine Elo-Zahl von 2785, damals ein Rekord.
+
+## Karpow und Kasparow {Karpow; Kasparow; Kramnik}
+
+Karpow bewies in den folgenden Jahren, dass er den Titel verdiente; kaum ein Spieler hat so viele Turniere gewonnen wie er. Von 1984 bis 1990 spielte er fünf Wettkämpfe gegen Garri Kasparow, zusammen 144 Partien. Der erste wurde 1985 nach 48 Partien ohne Sieger abgebrochen; im zweiten wurde Kasparow mit 22 Jahren Weltmeister. Er blieb über zwanzig Jahre die Nummer eins der Weltrangliste.
+
+1993 trennte sich Kasparow von der FIDE, und bis 2006 gab es zwei Weltmeister. Wladimir Kramnik besiegte Kasparow im Jahr 2000 in London, ohne eine einzige Partie zu verlieren, und vereinigte die beiden Titel 2006 in einem Wettkampf gegen Wesselin Topalow.
+
+## Die Weltmeister des 21. Jahrhunderts {Anand; Magnus Carlsen; Ding Liren; Gukesh Dommaraju}
+
+2007 gewann der Inder Viswanathan Anand ein Weltmeisterschaftsturnier in Mexiko-Stadt; er verteidigte den Titel mehrmals in Wettkämpfen und löste in seiner Heimat eine Schachbegeisterung aus, die bis heute anhält. 2013 besiegte ihn der Norweger Magnus Carlsen in Chennai. Carlsen verteidigte den Titel viermal und verzichtete 2023 auf eine weitere Verteidigung. Im Wettkampf um seine Nachfolge siegte Ding Liren gegen Jan Nepomnjaschtschi und wurde der erste Weltmeister aus China. 2024 gewann Gukesh Dommaraju in Singapur gegen Ding und wurde mit 18 Jahren der jüngste Weltmeister der Geschichte.
+
+# Schach in unserer Welt
+
+## Frauen im Schach {Weltmeisterin; Vera Menchik; Judit Polgár}
+
+Vera Menchik wurde 1927 die erste Weltmeisterin und behielt den Titel bis zu ihrem Tod 1944; sie spielte auch in Turnieren gegen die besten Männer und besiegte unter anderen den späteren Weltmeister Max Euwe. Nona Gaprindaschwili aus Georgien war von 1962 bis 1978 Weltmeisterin und 1978 die erste Frau, der die FIDE den Großmeistertitel verlieh.
+
+Die Ungarin Judit Polgár wurde 1991 mit 15 Jahren Großmeisterin, jünger als einst Bobby Fischer. Um die Weltmeisterschaft der Frauen spielte sie nie; sie maß sich lieber mit der Weltspitze, besiegte mehrere Weltmeister, darunter Kasparow, und stand 2005 auf Platz acht der Weltrangliste. Ihre Schwester Susan Polgár wurde 1996 Weltmeisterin.
+
+| Jahr | Weltmeisterin |
+| 1927 | Vera Menchik |
+| 1950 | Ljudmila Rudenko |
+| 1953 | Jelisaweta Bykowa |
+| 1956 | Olga Rubzowa |
+| 1958 | Jelisaweta Bykowa |
+| 1962 | Nona Gaprindaschwili |
+| 1978 | Maia Tschiburdanidse |
+| 1991 | Xie Jun |
+| 1996 | Susan Polgár |
+| 1999 | Xie Jun |
+| 2001 | Zhu Chen |
+| 2004 | Antoaneta Stefanowa |
+| 2006 | Xu Yuhua |
+| 2008 | Alexandra Kostenjuk |
+| 2010 | Hou Yifan |
+| 2012 | Anna Uschenina |
+| 2013 | Hou Yifan |
+| 2015 | Marija Mussytschuk |
+| 2016 | Hou Yifan |
+| 2017 | Tan Zhongyi |
+| 2018 | Ju Wenjun |
+
+Auch diese Tabelle nennt das Jahr, in dem der Titel gewonnen wurde.
 
 ## Mensch und Maschine {Computerschach; Deep Blue; AlphaZero}
 
-Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spielen könnte; Turing rechnete sein Programm noch von Hand auf Papier durch. 1997 besiegte der IBM-Rechner Deep Blue den Weltmeister Garri Kasparow in einem Wettkampf über sechs Partien. Heute spielen Schachprogramme weit stärker als jeder Mensch; seit AlphaZero (2017) lernen sie mit neuronalen Netzen. Für Spieler aller Stärken sind sie unentbehrliche Trainingspartner geworden, so wie die Analyse in Marble Chess.
+Schon 1912 baute der spanische Ingenieur Leonardo Torres Quevedo eine Maschine, die das Endspiel König und Turm gegen König selbstständig gewann. Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spielen könnte; Turing rechnete sein Programm noch von Hand auf Papier durch. 1996 verlor der IBM-Rechner Deep Blue noch gegen Garri Kasparow, 1997 gewann er den Rückkampf über sechs Partien mit 3½ zu 2½.
+
+Heute spielen Schachprogramme weit stärker als jeder Mensch. Seit AlphaZero (2017) lernen sie mit neuronalen Netzen, und das frei verfügbare Programm Stockfish verbindet seit 2020 die klassische Suche mit einem kleinen neuronalen Netz. Endspiele mit bis zu sieben Steinen sind vollständig durchgerechnet: Für jede dieser Stellungen weiß man, ob sie gewonnen, verloren oder remis ist. Für Spieler aller Stärken sind Programme unentbehrliche Trainingspartner geworden, so wie die Analyse in Marble Chess.
+
+## Fernschach und Problemschach {Fernschach; Schachproblem}
+
+Schach lässt sich auch über große Entfernungen spielen. Beim *Fernschach* schickten sich die Spieler früher ihre Züge per Post, heute über das Internet. Eine Partie dauert Monate, Bücher und sogar Computer dürfen zu Rate gezogen werden, und gewonnen wird durch tiefe Planung. Seit 1951 organisiert der Weltfernschachbund ICCF die Wettbewerbe.
+
+Eine eigene Kunst ist das *Problemschach*: Aufgaben wie »Weiß setzt in zwei Zügen matt« werden komponiert, nicht gespielt, und belohnen überraschende, schöne Lösungen. Verwandt damit sind die *Studien*, kunstvolle Endspiele mit nur einer Lösung, wie die Réti-Studie oder die Saavedra-Stellung aus der Endspiel-Fibel.
 
 ## Schach heute {Schach960; Online-Schach}
 
-1996 stellte Bobby Fischer eine Variante mit 960 möglichen Grundstellungen vor, in der auswendig gelernte Eröffnungen nichts nützen: das *Schach960*, das du auch in Marble Chess wählen kannst. Seit der Pandemie 2020 und der Fernsehserie »Das Damengambit« spielen so viele Menschen Schach wie nie zuvor, die meisten online. Magnus Carlsen erreichte 2014 eine Elo-Zahl von 2882, mehr als je ein Spieler vor ihm; Judit Polgár stieß als bislang einzige Frau unter die besten zehn der Welt vor. 2024 wurde der Inder Gukesh Dommaraju mit 18 Jahren der jüngste Weltmeister der Geschichte.
+1996 stellte Bobby Fischer eine Variante mit 960 möglichen Grundstellungen vor, in der auswendig gelernte Eröffnungen nichts nützen: das *Schach960*, das du auch in Marble Chess wählen kannst. Seit 2019 trägt die FIDE darin eine eigene Weltmeisterschaft aus.
+
+Schon in den 1990er-Jahren spielte man im Internet; seit der Pandemie 2020 und der Fernsehserie »Das Damengambit« spielen so viele Menschen Schach wie nie zuvor, die meisten online, oft in schnellen Partien mit wenigen Minuten Bedenkzeit. Magnus Carlsen erreichte 2014 eine Elo-Zahl von 2882, mehr als je ein Spieler vor ihm. Schach wird in vielen Ländern in Schulen unterrichtet, und Spielerinnen und Spieler aus Indien, China, den USA und Europa prägen heute gemeinsam die Weltspitze.
 `,
     },
     register: {

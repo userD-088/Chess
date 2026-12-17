@@ -42,7 +42,7 @@ This booklet sums up the rules of chess on a few pages, as laid down by FIDE, th
 
 @s rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR | | | The starting position.
 
-Chess is played on a board of 64 light and dark squares, placed so that each player has a light square in the right-hand corner. Each player has 16 men: a king, a queen, two rooks, two bishops, two knights and eight pawns. At the start the queen stands on a square of her own colour.
+Chess is played on a board of 64 light and dark squares, placed so that each player has a light square in the right-hand corner. Each player has 16 men: a king, a queen, two rooks, two bishops, two knights and eight pawns. At the start the queen stands on a square of her own color.
 
 ## Taking Turns {move}
 
@@ -78,11 +78,15 @@ Once in a game the king and a rook move together: the king goes two squares towa
 
 ## En Passant {en passant}
 
-When a pawn advances two squares from its starting square and lands right beside an enemy pawn, that pawn may capture it on the very next move as if it had advanced only one square.
+@s 4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1 | d6 | e5d6 | Black has just played d7-d5; White captures exd6 en passant.
+
+When a pawn advances two squares from its starting square and lands right beside an enemy pawn, that pawn may capture it on the very next move as if it had advanced only one square. The capturing pawn lands on the square that was skipped, and the captured pawn disappears from the board. Whoever does not use the chance at once loses it.
 
 ## Promotion {promotion}
 
-When a pawn reaches the last rank, it becomes a queen, a rook, a bishop or a knight of its own colour in the same move, whichever the player chooses.
+@s 4k3/1P6/8/8/8/8/8/4K3 w - - 0 1 | b8 | b7b8 | With b7-b8 the pawn becomes a queen, rook, bishop or knight.
+
+When a pawn reaches the last rank, it becomes a queen, a rook, a bishop or a knight of its own color in the same move, whichever the player chooses. So there may be several queens on the board at once. Nearly always one chooses the queen; choosing a weaker piece is called *underpromotion*.
 
 # Check and Mate
 
@@ -102,21 +106,40 @@ The game is drawn when
 
 - the player to move has no legal move but is not in check (*stalemate*),
 - both players agree to a draw,
-- the same position arises for the third time with the same player to move,
-- for fifty moves neither side has moved a pawn or captured anything,
-- neither side can checkmate any more, for example king against king.
+- the same position arises for the third time with the same player to move and the same possible moves, and a player claims the draw; at the fifth time the game ends by itself,
+- for fifty moves neither side has moved a pawn or captured anything, and a player claims the draw; after 75 such moves the game ends by itself,
+- neither side can checkmate any more, not even with the clumsiest moves of the opponent (a *dead position*), for example king against king, king and bishop against king, or king and knight against king.
+
+In Marble Chess the game ends by itself already at the third repetition and after fifty moves.
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Black to move is stalemated.
 
 # The Clock {chess clock; time forfeit}
 
-With a clock each player has a fixed amount of thinking time. After moving, a player presses the clock and the opponent's time runs. Whoever runs out of time first loses, unless the opponent could not possibly checkmate any more: then the game is drawn. With an *increment* a few seconds are added after every move.
+With a clock each player has a fixed amount of thinking time. After moving, a player presses the clock and the opponent's time runs. Whoever runs out of time first loses, unless the opponent could not possibly checkmate any more: then the game is drawn. With an *increment* a few seconds are added after every move. It was invented by Bobby Fischer: it keeps a player from losing a won position only because the time runs out.
+
+| Kind | Thinking time per player |
+| Classical | an hour or more, at big events often 90 minutes for 40 moves, then 30 minutes, plus 30 seconds per move |
+| Rapid | more than 10 and less than 60 minutes |
+| Blitz | 10 minutes or less |
+| Bullet | less than three minutes, popular online |
 
 # At the Board {touch-move}
 
 - If you deliberately touch one of your own men, you must move it; if you touch an enemy man, you must capture it if you can. To straighten a man on its square, say so first: *j'adoube*.
-- An illegal move is taken back. In a tournament it costs time, and a second one costs the game; Marble Chess only allows legal moves.
+- An illegal move is taken back. In a tournament the opponent gets two extra minutes the first time, and a second illegal move loses the game; Marble Chess only allows legal moves.
+- A draw is offered after making your move and before pressing the clock.
+- In games with a long time limit each player writes down all the moves on a scoresheet.
+- Mobile phones and other electronic devices are forbidden in the playing hall; a player found carrying one usually loses the game.
 - Do not disturb your opponent, use no outside help, and shake hands before and after the game.
+
+# Chess960 {Chess960}
+
+In Chess960, also called Fischer Random Chess, the pieces on the back rank are drawn by lot before each game; the pawns stand as usual. Two conditions apply: the bishops stand on squares of opposite colors, and the king stands somewhere between the two rooks. Black's pieces mirror White's. This gives 960 possible starting positions, one of them the usual one.
+
+@s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | One of the 960 starting positions.
+
+All rules stay the same; only castling is generalized: after castling short, king and rook stand on g1 and f1 as in ordinary chess, after castling long on c1 and d1. All squares between the king and rook and their destination squares must be empty, apart from the king and rook themselves, and the king may not be in check or pass over an attacked square.
 `,
     },
     basics: {
@@ -368,6 +391,55 @@ In tournaments each player has their own thinking time. After your move you pres
 - You offer a draw after making your move and before pressing the clock.
 - To resign, say so or tip over your own king.
 - An illegal move is taken back; in tournaments it costs time, and the second one loses the game.
+
+# Learning to Play Well
+
+Whoever knows the rules can play chess; playing it well is another matter. This chapter gives you a few signposts that help from the very first day.
+
+## The Three Phases of a Game {phases of the game}
+
+A game has three stages that merge into one another. In the *opening* both sides bring their pieces into play, put the king in safety and fight for the center. In the *middlegame* most of the pieces are still on the board; here plans, attacks and combinations decide. In the *endgame* only a few men are left, the king becomes a fighting piece, and the pawns race to promote. *The Opening Lexicon*, *Tactics and Strategy* and *The Endgame Primer* are each devoted to one of these stages.
+
+## Opening Principles {opening principles; development}
+
+- Occupy or control the center with pawns, for example with e4 or d4.
+- Develop the knights and bishops, usually the knights first.
+- If possible, do not move the same piece twice in the opening.
+- Do not bring the queen out too early, or smaller pieces will chase her and you lose time.
+- Castle early, so that your king is safe and the rooks are connected.
+- Put the rooks on open or half-open files.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | | Italian Game after 5.d4: the minor pieces are developed, and White builds a pawn center with c3 and d4.
+
+## Stopping Scholar's Mate {Scholar's Mate}
+
+Many beginners fall for Scholar's Mate, in which queen and bishop aim at f7 together. The defense is simple once you see the threat: after 1.e4 e5 2.Bc4 Nc6 3.Qh5, 3…g6 blocks the diagonal to f7 and attacks the queen at the same time. A mistake would be 3…Nf6?? because of 4.Qxf7#.
+
+@ e2e4 e7e5 f1c4 b8c6 d1h5 g7g6 | f7 | | After 3…g6 the queen must move; after 4.Qf3, 4…Nf6 covers f7.
+
+## How to Find a Move {thinking method; candidate moves}
+
+Before every move a quick look by a fixed routine pays off:
+
+- What does my opponent want with the last move? What does it attack, what can it capture, where can it give check?
+- What checks, captures and threats do I have myself?
+- Which two or three moves are serious options? Compare these *candidate moves* instead of falling in love with the first one.
+- Before I move: does my move leave something unprotected, or allow my opponent a check, a fork, a capture?
+
+## Typical Beginner's Mistakes {beginner's mistakes; hanging piece}
+
+- Leaving pieces *hanging*: an attacked piece that is not protected is lost.
+- Attacking too early with the queen and forgetting development.
+- Leaving your own king in the center when the lines open.
+- Thinking only about your own plans and overlooking the opponent's threats.
+- Stalemating with a big material advantage: make sure the enemy king still has a move.
+- Playing too fast although there is enough time on the clock.
+
+## How to Improve {training}
+
+You improve fastest by solving tactics puzzles regularly, for most games between amateurs are decided by a tactical mistake. Just as important is replaying your own games: where did I overlook something, where would a better plan have been possible? The analysis in Marble Chess shows you the most important moments, and *Training* has positions from your own games.
+
+Play longer games rather than only blitz, learn the basic mates and the most important endgames, and replay the master games from *Immortal Games*. You learn a great deal by trying to guess before every move what the master played.
 `,
     },
     tactics: {
@@ -377,7 +449,7 @@ In tournaments each player has their own thinking time. After your move you pres
       preface: `
 # Preface
 
-Tactics is the art of seizing chances, strategy the art of making them. The first part of this book shows the tactical motifs, from the fork to the sacrifice, the second the principles of strategy: the centre, the king's safety, the pawn structure, the pieces and the plan. How to turn an advantage into a win in the endgame is the subject of *The Endgame Primer*.
+Tactics is the art of seizing chances, strategy the art of making them. The first part of this book shows the tactical motifs, from the fork to the sacrifice, the second the principles of strategy: the center, the king's safety, the pawn structure, the pieces and the plan. The examples range from simple motifs to positions such as masters have to solve at the board, and many of them come from famous games. How to turn an advantage into a win in the endgame is the subject of *The Endgame Primer*.
 `,
       text: `
 # Tactics {tactics}
@@ -687,7 +759,7 @@ Whoever has an advantage simplifies into an endgame he knows for sure. That is w
       preface: `
 # Preface
 
-The endgame shows what an advantage is worth. This primer explains the positions and rules every chess player should know: how to mate with a queen or a rook, when a pawn can run home on its own, what the opposition is about, and how to win or hold rook endings.
+The endgame shows what an advantage is worth. This primer explains the positions and rules every chess player should know: how to mate with a queen or a rook, when a pawn can run home on its own, what the opposition is about, and how to win or hold rook endings. Then come the endings with minor pieces, queen against rook, fortresses in which the weaker side saves itself, and famous studies, the works of art of the endgame.
 
 Under some diagrams you will find *Play it out against the computer*. It puts the position on the board, and you play it out against the strongest computer opponent, who defends stubbornly and attacks precisely. These practice games do not count in your statistics.
 `,
@@ -1396,7 +1468,7 @@ The sixth and last game of the rematch against IBM's chess computer. Kasparov ch
 
 = deepblue 0-14
 
-@ deepblue 15 | | | After 8.Nxe6: White sacrifices a knight to keep the black king stuck in the centre.
+@ deepblue 15 | | | After 8.Nxe6: White sacrifices a knight to keep the black king stuck in the center.
 
 = deepblue 14-37
 
@@ -1429,31 +1501,57 @@ After the rook sacrifice the black king, hunted by queen and rook, wanders from 
 From India by way of Persia and the Arab world to Europe, out of the coffee houses into the world championships and finally into the computer: a short walk through fifteen centuries of chess.
 `,
       text: `
-# The History of Chess {history of chess}
+# The Beginnings {history of chess}
+
+Chess is one of the oldest games still played today. On its way around the world it changed its rules several times, but the idea stayed the same: two armies, one king each, and whoever traps the enemy king wins.
 
 ## Origins {chaturanga; shatranj}
 
 The oldest certain traces of chess lead to India in the 6th century. *Chaturanga* copied the four branches of an army: foot soldiers, horsemen, elephants and chariots. In Persia the game was called *shatranj*, and after the Arab conquest of Persia it spread across the whole Islamic world. The Persian *shah*, the king, gave the game its name in many languages, and *shah mat*, “the king is helpless”, became checkmate.
 
-## The Middle Ages {Middle Ages}
+Where exactly the game arose is not entirely certain. Related games such as Chinese *xiangqi* and Japanese *shogi* probably go back to the same ancestor. Among the oldest surviving chess pieces are small ivory figures from Afrasiab near Samarkand, dating from around the year 700.
+
+A well-known legend tells of the inventor of the game, who asked the king for grains of wheat as his reward: one on the first square of the board, two on the second, four on the third and so on, each square getting twice as many as the one before. What sounded modest was impossible to pay: the 64th square alone would hold more than nine quintillion grains, as much wheat as several hundred years of the whole world's harvests.
+
+## Chess in the Arab World {Arabic chess; mansuba}
+
+In Baghdad chess flourished under the caliphs of the 9th and 10th centuries. Masters such as al-Adli and as-Suli wrote the first books about the game, sorted players into classes of strength and collected *mansubat*: artful positions with surprising solutions, the forerunners of today's chess problems. Around 900 as-Suli defeated the reigning court master in front of the caliph, and centuries later a brilliant player was still said to play like as-Suli.
+
+The pieces of shatranj were weaker than ours. The *firzan*, the king's counselor, moved only one square diagonally, and the *fil*, the elephant, jumped exactly two squares diagonally. A game could also be won by taking all of the opponent's pieces except the king, and a stalemate sometimes counted as a win.
+
+## The Middle Ages {Middle Ages; Lewis chessmen}
 
 By around the year 1000 the game had reached Europe through Moorish Spain and through Italy; soon it was played at royal courts and in monasteries. The pieces were still weak: the forerunner of the queen, the vizier, moved only one square diagonally, and the bishop, then an elephant, jumped exactly two squares diagonally. A game could therefore drag on for hours.
 
+Chess was one of the skills a knight was expected to master. In 1283 King Alfonso X of Castile had the *Book of Games* made, a splendidly illustrated manuscript with more than a hundred chess problems. The most famous pieces of the age are the *Lewis chessmen* of walrus ivory, probably carved in Norway in the 12th century and found in 1831 on the Scottish island of Lewis; some of them grimly bite their shields.
+
+Around 1300 the Dominican friar Jacobus de Cessolis explained the chess pieces in a widely read book as the estates of society: the king, the knights, the common people. William Caxton printed the English translation in 1474 as one of the first books in the English language.
+
+# Modern Chess Takes Shape
+
 ## The New Queen {Luis Ramírez de Lucena; Ruy López de Segura}
 
-Towards the end of the 15th century the rules changed in Spain and Italy: queen and bishop gained their present long-range moves. The game became faster and more aggressive; in Italy people spoke of chess *alla rabiosa*, with the “mad” queen. In 1497 the textbook of Luis Ramírez de Lucena appeared in Salamanca, and in 1561 that of the priest Ruy López de Segura, after whom the Ruy Lopez is named. Castling and capturing en passant took hold over the following centuries.
+Towards the end of the 15th century the rules changed in Spain and Italy: queen and bishop gained their present long-range moves. The game became faster and more aggressive; in Italy people spoke of chess *alla rabiosa*, with the “mad” queen. In 1497 the textbook of Luis Ramírez de Lucena appeared in Salamanca, and in 1561 that of the priest Ruy López de Segura, after whom the Ruy Lopez is named. Ruy López is also said to have advised sitting so that the sun shines in the opponent's eyes.
+
+In the 17th century the Italian Gioachino Greco wrote down games that he probably invented for the most part to teach his readers; his short, elegant attacks are still replayed today. Castling and capturing en passant took hold everywhere only over the following centuries.
 
 ## Coffee Houses and Masters {Philidor; Café de la Régence}
 
-In the 18th century the Café de la Régence in Paris became the center of the chess world. Here played François-André Danican Philidor, a composer of operas and the strongest player of his time. His book *L'Analyze des échecs* of 1749 was the first to recognize the strategic importance of the pawns.
+In the 18th century the Café de la Régence in Paris became the center of the chess world. Here played François-André Danican Philidor, a composer of operas and the strongest player of his time. His book *L'Analyze des échecs* of 1749 was the first to recognize the strategic importance of the pawns; from him comes the saying that the pawns are the soul of chess. Philidor also played blindfold against several opponents at once, which his contemporaries thought a miracle.
+
+## The Turk {Mechanical Turk; Kempelen}
+
+In 1770 Wolfgang von Kempelen presented an automaton to Empress Maria Theresa at the court in Vienna: a figure in Turkish dress that sat behind a large cabinet and played chess, and played it well. For decades the *Turk* toured Europe and America; it is said to have played against Napoleon and Benjamin Franklin. Its secret: a strong player hid inside the cabinet and worked the figure from within. In 1854 the automaton burned in a museum in Philadelphia.
 
 ## The Romantic Era {Anderssen; Morphy; Staunton pieces}
 
-In 1851 the first international tournament was held in London; it was won by Adolf Anderssen from Breslau. In the same year he played the “Immortal Game” against Lionel Kieseritzky, in which he gave up a bishop, both rooks and his queen. In 1858 the young American Paul Morphy traveled to Europe and beat the leading masters. Since 1849 chess pieces have been made to the pattern that Nathaniel Cooke designed and the English master Howard Staunton made known; these *Staunton pieces* are still the standard today.
+In 1851 the first international tournament was held in London; it was won by Adolf Anderssen from Breslau. In the same year he played the “Immortal Game” against Lionel Kieseritzky, in which he gave up a bishop, both rooks and his queen. In 1858 the young American Paul Morphy traveled to Europe and beat the leading masters; only the Englishman Howard Staunton avoided a match with him. Soon afterwards Morphy, barely more than twenty years old, withdrew from chess. Since 1849 chess pieces have been made to the pattern that Nathaniel Cooke designed and Staunton made known; these *Staunton pieces* are still the standard today.
 
-## The World Champions {world champion; Steinitz; Emanuel Lasker}
+# The World Champions
 
-In 1886 Wilhelm Steinitz beat Johannes Zukertort in the first official match for the world championship. Steinitz founded positional thinking: an attack must rest on advantages in the position. His successor Emanuel Lasker held the title for 27 years, longer than anyone else.
+## The First World Champions {world champion; Steinitz; Emanuel Lasker}
+
+In 1886 Wilhelm Steinitz beat Johannes Zukertort in the first official match for the world championship. Steinitz founded positional thinking: an attack must rest on advantages in the position. His successor Emanuel Lasker, a doctor of mathematics, held the title for 27 years, longer than anyone else. He understood chess above all as a fight.
 
 | Year | World Champion |
 | 1886 | Wilhelm Steinitz |
@@ -1480,17 +1578,84 @@ In 1886 Wilhelm Steinitz beat Johannes Zukertort in the first official match for
 
 The table gives the year in which the title was won. From 1993 to 2006 the title was split; until it was reunited, the table follows the classical line.
 
-## The 20th Century {FIDE; Chess Olympiad; hypermodern school; Elo rating}
+## Between the World Wars {FIDE; Chess Olympiad; hypermodern school; Capablanca; Alekhine}
 
-In 1924 the World Chess Federation, FIDE, was founded in Paris. In 1927 the first official Chess Olympiad was held in London, and Vera Menchik became the first women's world champion. The “hypermoderns” around Aron Nimzowitsch and Richard Réti showed that the center can also be controlled from a distance. After the Second World War the Soviet school of chess shaped the game for decades; in 1972 Bobby Fischer broke its rule in a match in Reykjavík that the whole world followed. Since 1970 FIDE has measured playing strength with the *Elo rating*, named after the physicist Arpad Elo.
+In 1921 the Cuban José Raúl Capablanca took the title from Lasker. His play seemed so effortless and free of mistakes that he was called the human chess machine. In 1927 he lost, to general surprise, to Alexander Alekhine, an attacking player of tremendous energy and thorough preparation. Alekhine remained world champion until his death in 1946, interrupted only from 1935 to 1937 by the Dutchman Max Euwe, a mathematics teacher.
+
+In 1924 the World Chess Federation, FIDE, was founded in Paris, and in 1927 the first official Chess Olympiad was held in London. The “hypermoderns” around Aron Nimzowitsch and Richard Réti showed that the center can also be controlled from a distance, and they questioned many principles of the classical school.
+
+## The Soviet School {Soviet school of chess; Botvinnik; Petrosian}
+
+After Alekhine's death FIDE held a tournament for the title in 1948; it was won by Mikhail Botvinnik, the founder of the Soviet school of chess. In the Soviet Union the state supported chess with schools, coaches and clubs, and for decades almost every world champion came from there: Botvinnik, Smyslov, Tal, Petrosian and Spassky. Botvinnik lost the title twice and both times won it back in a return match. He worked like a scientist, prepared his openings thoroughly and analyzed his games without mercy; this became the model for generations.
+
+His successors could hardly have been more different: Smyslov with his clear, harmonious style, the bold sacrificer Tal, Tigran Petrosian, the master of prevention, who almost never lost a game, and the versatile Boris Spassky.
+
+## Fischer and the Cold War {Bobby Fischer; Elo rating}
+
+In 1972 the American Bobby Fischer challenged world champion Boris Spassky in Reykjavík. In the middle of the Cold War the match became a duel of political systems that the whole world followed. Fischer lost the first game, did not turn up for the second and still won convincingly, 12½ to 8½. Three years later he gave up his title without defending it, because FIDE did not meet all his conditions, and Anatoly Karpov became world champion without playing a match.
+
+Since 1970 FIDE has measured playing strength with the *Elo rating*, named after the physicist Arpad Elo. Whoever wins gains points and whoever loses gives some up, the more so the bigger the surprise. In 1972 Fischer reached an Elo rating of 2785, a record at the time.
+
+## Karpov and Kasparov {Karpov; Kasparov; Kramnik}
+
+In the following years Karpov proved that he deserved the title; hardly any player has won as many tournaments. From 1984 to 1990 he played five matches against Garry Kasparov, 144 games in all. The first was stopped in 1985 after 48 games without a winner; in the second Kasparov became world champion at 22. He remained number one in the world rankings for over twenty years.
+
+In 1993 Kasparov broke away from FIDE, and until 2006 there were two world champions. Vladimir Kramnik beat Kasparov in London in 2000 without losing a single game, and in 2006 he reunited the two titles in a match against Veselin Topalov.
+
+## The World Champions of the 21st Century {Anand; Magnus Carlsen; Ding Liren; Gukesh Dommaraju}
+
+In 2007 India's Viswanathan Anand won a world championship tournament in Mexico City; he defended the title several times in matches and set off an enthusiasm for chess in his home country that continues to this day. In 2013 the Norwegian Magnus Carlsen beat him in Chennai. Carlsen defended the title four times and in 2023 chose not to defend it again. In the match for his succession Ding Liren beat Ian Nepomniachtchi and became the first world champion from China. In 2024 Gukesh Dommaraju beat Ding in Singapore and, at 18, became the youngest world champion in history.
+
+# Chess in Our World
+
+## Women in Chess {women's world champion; Vera Menchik; Judit Polgár}
+
+Vera Menchik became the first women's world champion in 1927 and kept the title until her death in 1944; she also played in tournaments against the best men and beat, among others, the future world champion Max Euwe. Nona Gaprindashvili of Georgia was women's world champion from 1962 to 1978 and in 1978 became the first woman to be awarded the grandmaster title by FIDE.
+
+The Hungarian Judit Polgár became a grandmaster in 1991 at the age of 15, younger than Bobby Fischer had been. She never played for the women's world championship; she preferred to measure herself against the world's best, beat several world champions, Kasparov among them, and in 2005 stood eighth in the world rankings. Her sister Susan Polgar became women's world champion in 1996.
+
+| Year | Women's World Champion |
+| 1927 | Vera Menchik |
+| 1950 | Lyudmila Rudenko |
+| 1953 | Elisaveta Bykova |
+| 1956 | Olga Rubtsova |
+| 1958 | Elisaveta Bykova |
+| 1962 | Nona Gaprindashvili |
+| 1978 | Maia Chiburdanidze |
+| 1991 | Xie Jun |
+| 1996 | Susan Polgar |
+| 1999 | Xie Jun |
+| 2001 | Zhu Chen |
+| 2004 | Antoaneta Stefanova |
+| 2006 | Xu Yuhua |
+| 2008 | Alexandra Kosteniuk |
+| 2010 | Hou Yifan |
+| 2012 | Anna Ushenina |
+| 2013 | Hou Yifan |
+| 2015 | Mariya Muzychuk |
+| 2016 | Hou Yifan |
+| 2017 | Tan Zhongyi |
+| 2018 | Ju Wenjun |
+
+This table, too, gives the year in which the title was won.
 
 ## Humans and Machines {computer chess; Deep Blue; AlphaZero}
 
-Around 1950 Claude Shannon and Alan Turing described how a computer could play chess; Turing still worked through his program by hand, on paper. In 1997 IBM's Deep Blue beat world champion Garry Kasparov in a six-game match. Today chess programs play far better than any human; since AlphaZero (2017) they have learned with neural networks. They have become indispensable training partners for players of every level, just like the analysis in Marble Chess.
+As early as 1912 the Spanish engineer Leonardo Torres Quevedo built a machine that won the endgame of king and rook against king on its own. Around 1950 Claude Shannon and Alan Turing described how a computer could play chess; Turing still worked through his program by hand, on paper. In 1996 IBM's Deep Blue still lost to Garry Kasparov, but in 1997 it won the six-game return match 3½ to 2½.
+
+Today chess programs play far better than any human. Since AlphaZero (2017) they have learned with neural networks, and since 2020 the freely available program Stockfish has combined classical search with a small neural network. Endgames with up to seven pieces have been solved completely: for every such position it is known whether it is won, lost or drawn. Programs have become indispensable training partners for players of every level, just like the analysis in Marble Chess.
+
+## Correspondence Chess and Problems {correspondence chess; chess problem}
+
+Chess can also be played over great distances. In *correspondence chess* the players used to send each other their moves by post, and today they do so over the internet. A game lasts months, books and even computers may be consulted, and games are won by deep planning. Since 1951 the International Correspondence Chess Federation, ICCF, has organized the competitions.
+
+*Problem chess* is an art of its own: tasks such as “White mates in two moves” are composed, not played, and reward surprising, beautiful solutions. Related to them are *studies*, artful endgames with only one solution, such as the Réti study or the Saavedra position from the endgame primer.
 
 ## Chess Today {Chess960; online chess}
 
-In 1996 Bobby Fischer presented a variant with 960 possible starting positions in which memorized openings are of no use: *Chess960*, which you can also choose in Marble Chess. Since the pandemic of 2020 and the TV series “The Queen's Gambit”, more people play chess than ever before, most of them online. In 2014 Magnus Carlsen reached an Elo rating of 2882, higher than any player before him; Judit Polgár is so far the only woman to have reached the world's top ten. In 2024 India's Gukesh Dommaraju became the youngest world champion in history, at 18.
+In 1996 Bobby Fischer presented a variant with 960 possible starting positions in which memorized openings are of no use: *Chess960*, which you can also choose in Marble Chess. Since 2019 FIDE has held a world championship of its own in it.
+
+People were already playing on the internet in the 1990s; since the pandemic of 2020 and the TV series “The Queen's Gambit”, more people play chess than ever before, most of them online, often in fast games with only a few minutes each. In 2014 Magnus Carlsen reached an Elo rating of 2882, higher than any player before him. Chess is taught in schools in many countries, and players from India, China, the United States and Europe now shape the world's elite together.
 `,
     },
     register: {

@@ -5,7 +5,7 @@ import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, phaseOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
-import { parsePgn } from '../src/pgn.js';
+import { parsePgn, sanMove } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine } from '../src/book/markup.js';
@@ -456,6 +456,12 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     }
   }
   assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
+  // every line in the lexicon's appendix is legal and ends in the opening it is listed under
+  for (const [eco, name, line] of JSON.parse(readFileSync(new URL('../src/book/lines.json', import.meta.url), 'utf8'))) {
+    const p = new Position(START_FEN), ucis = line.split(' ').map((san) => { const m = sanMove(p, san); assert.ok(m, `${name}: ${san}`); p.make(m); return toUci(m); });
+    const o = openingOf(START_FEN, ucis, table);
+    assert.ok(o?.eco === eco && o.name === name, `${eco} ${name}: ${line}`);
+  }
   console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', de.acts.filter((a) => a[0] === 'play').length, 'positions to play,', de.boards.filter((b) => b[3]).length, 'quiz tasks');
 }
 
