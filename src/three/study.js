@@ -432,15 +432,18 @@ export class Study {
   }
   clampZoom(base) {
     const z = this.zoom;
-    if (z.k < 1.02) { z.k = 1; z.off.set(0, 0, 0); return; }
+    if (z.k <= 1) { z.k = 1; z.off.set(0, 0, 0); return; }
     const f = this.frameOf(base), hy = f.d * f.tan * (1 - 1 / z.k), hx = hy * this.stage.camera.aspect;
     const a = THREE.MathUtils.clamp(z.off.dot(f.right), -hx, hx), b = THREE.MathUtils.clamp(z.off.dot(f.up), -hy, hy);
     z.off.copy(f.right).multiplyScalar(a).addScaledVector(f.up, b);
   }
-  // to k (1 to 4), the point under the pointer (x, y) staying where it is; without a pointer, the middle
+  // to k (1 to 4), the point under the pointer (x, y) staying where it is; without a pointer, the middle. Nearly back
+  // out it snaps to 1, but only on the way out: a touchpad zooms in by many small steps.
   zoomTo(k, x, y) {
     if (!this.held) return null;
-    const base = this.held.pose(), z = this.zoom, k1 = THREE.MathUtils.clamp(k, 1, 4), T = base.target.clone().add(z.off);
+    const base = this.held.pose(), z = this.zoom, T = base.target.clone().add(z.off);
+    let k1 = THREE.MathUtils.clamp(k, 1, 4);
+    if (k1 < z.k && k1 < 1.03) k1 = 1;
     let P = T;
     if (x != null) {
       const ray = new THREE.Raycaster();

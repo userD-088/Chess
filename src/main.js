@@ -814,22 +814,24 @@ async function putThingBack() {
 function studyBar() {
   if (!den) return;
   const o = !den.item && den.hovered ? { ...den.things.bar(den.hovered.key), links: [] } : den.things.bar(den.item);
-  if (den.item) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
+  if (den.item && !study.things[den.item].book) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
   ui.studyBar({ ...o, back: den.item ? [t('sx_toDesk'), putThingBack] : [t('back'), leaveStudy] });
 }
 
 // The thing in hand nearer: the close-up from the bar (towards the middle), the wheel (towards the pointer, up to four
-// times); zoomed in, a drag moves the view (studyPan below) and Esc steps back out.
+// times); zoomed in, a drag moves the view (studyPan below) and Esc steps back out. Not the booklets: open in front of
+// the chair they are read as they are, and up close only their fold would show.
 function studyZoom(k = study.zoomed ? 1 : 2.2, x, y) {
-  if (!den?.item || den.busy) return;
+  if (!den?.item || den.busy || study.things[den.item].book) return;
   const was = study.zoomed;
   study.zoomTo(k, x, y);
   if (study.zoomed !== was) studyBar();
 }
 function studyWheel(e) {
   e.preventDefault();
-  if (Math.abs(e.deltaY) < 1) return;
-  studyZoom(study.zoom.k * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * 0.003), e.clientX, e.clientY);
+  if (!e.deltaY) return;
+  // a touchpad's pinch comes as the wheel with Ctrl, in steps of a pixel or less
+  studyZoom(study.zoom.k * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 0.01 : 0.003)), e.clientX, e.clientY);
 }
 study.css.domElement.addEventListener('wheel', (e) => { if (den) studyWheel(e); }, { passive: false });
 let pan = null, panned = false; // a drag that moved the view is no click on what it began on
