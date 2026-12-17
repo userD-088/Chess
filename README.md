@@ -5,11 +5,22 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.11.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.12.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.12
+
+- **Zurück zum Buch:** Eine Stellung, die du aus einem Buch gegen den Computer ausspielst, und eine Eröffnung, die du aus dem Lexikon spielst, führen jederzeit zurück zur Seite, von der sie kamen: im Pausenmenü während der Partie, nach Sieg, Niederlage oder Remis und nach der Analyse.
+- **Jedes Diagramm aufs Brett:** Ein Klick auf ein Diagramm in den Büchern stellt die Stellung auf das 3D-Brett, mit Analyse und den Zügen dorthin. Schließen führt zurück zur Seite.
+- **Eröffnungslexikon:** Ein Klick auf eine Variante im Anhang zeigt ihr Diagramm, **Auf dem Brett ansehen** spielt die Züge auf dem Brett nach.
+- **Weiterlesen** im Hauptmenü öffnet das zuletzt gelesene Buch am Lesebändchen.
+- **Suchen in der Bibliothek:** Unter dem Regal durchsucht **Suchen** alle Bücher. Jeder Treffer zeigt Buch, Kapitel, Seite und die Textstelle. Ein Klick schlägt die Seite auf und markiert das Wort.
+- **Zeugnis mit Schachnoten:** statt Schulnoten !! brillant, ! stark, !? gut, ?! wackelig, ? schwach und ?? Patzer. Ein Pfeil zeigt, ob ein Fach besser oder schwächer ist als im Zeugnis davor.
+- **Arbeitszimmer:** Kalender, Kreuztabelle, Urkunden und alle anderen Dinge lassen sich mit dem Mausrad oder **Nahansicht** heranholen und mit gedrückter Maustaste verschieben. Esc oder **Ganz zeigen** geht zurück. Der Spielerpass liegt nicht mehr unter der Urkundenmappe, und das Zimmer läuft deutlich flüssiger (ein Drittel der Zeichenaufrufe, Schatten nur noch neu berechnet, wenn sich etwas bewegt).
+- **Update-Hinweis:** Beim Start schaut das Spiel nach, ob es auf GitHub eine neuere Version gibt, und zeigt sie im Hauptmenü mit Link zum Download. Abschalten lässt sich das in den Einstellungen unter **Nach Updates suchen**.
 
 ## Neu in 1.11
 

@@ -8,7 +8,7 @@ import { openingOf } from '../src/openings.js';
 import { parsePgn, sanMove } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
-import { parse, diagram, playedGame, citedLine } from '../src/book/markup.js';
+import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
@@ -424,6 +424,8 @@ console.log(`perft ok (${Date.now() - t} ms)`);
       assert.ok((side ? [b.pos] : [`${board} w - - 0 1`, `${board} b - - 0 1`]).some((f) => [null, 'fenOver'].includes(fenProblem(f))), b.pos);
     });
     boards.filter((b) => b.sol).forEach((b) => assert.ok(!fenProblem(b.pos) && b.sol.every((u) => new Position(b.pos).moveFromUci(u)), b.pos));
+    // a diagram on the board: the moves to it are legal (Game throws on one that is not), a FEN of it one the board takes
+    boards.forEach((b) => { const at = boardPos(b.pos); if (at) assert.ok(new Game(at.start, at.ucis).pos, b.pos); });
     return {
       heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows, b.sol]),
       moves: moves.map((b) => [b.game, b.from, b.to]), acts: acts.map((a) => [a.act, a.arg]),

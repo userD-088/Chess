@@ -391,6 +391,8 @@ const S = {
     searchHits: 'Pages found: {n}',
     searchNone: 'Nothing found',
     pageN: 'p. {n}',
+    updates: 'Look for updates',
+    updateNote: 'Marble Chess {v} is out · Download ↗',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -783,6 +785,8 @@ const S = {
     searchHits: 'Gefundene Seiten: {n}',
     searchNone: 'Nichts gefunden',
     pageN: 'S. {n}',
+    updates: 'Nach Updates suchen',
+    updateNote: 'Marble Chess {v} ist da · Herunterladen ↗',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
@@ -1175,6 +1179,8 @@ const S = {
     searchHits: 'Pages trouvées : {n}',
     searchNone: 'Aucun résultat',
     pageN: 'p. {n}',
+    updates: 'Rechercher les mises à jour',
+    updateNote: 'Marble Chess {v} est disponible · Télécharger ↗',
   },
   es: {
     name: 'Español', tagline: 'Ajedrez 3D de alto brillo', playComputer: 'Contra el ordenador', twoPlayers: 'Dos jugadores', continueGame: 'Continuar',
@@ -1567,6 +1573,8 @@ const S = {
     searchHits: 'Páginas encontradas: {n}',
     searchNone: 'No se encontró nada',
     pageN: 'p. {n}',
+    updates: 'Buscar actualizaciones',
+    updateNote: 'Ya está Marble Chess {v} · Descargar ↗',
   },
   it: {
     name: 'Italiano', tagline: 'Scacchi 3D ad alta lucentezza', playComputer: 'Contro il computer', twoPlayers: 'Due giocatori', continueGame: 'Continua',
@@ -1959,6 +1967,8 @@ const S = {
     searchHits: 'Pagine trovate: {n}',
     searchNone: 'Nessun risultato',
     pageN: 'p. {n}',
+    updates: 'Cerca aggiornamenti',
+    updateNote: 'È uscito Marble Chess {v} · Scarica ↗',
   },
   pt: {
     name: 'Português', tagline: 'Xadrez 3D de alto brilho', playComputer: 'Contra o computador', twoPlayers: 'Dois jogadores', continueGame: 'Continuar',
@@ -2351,6 +2361,8 @@ const S = {
     searchHits: 'Páginas encontradas: {n}',
     searchNone: 'Nada encontrado',
     pageN: 'p. {n}',
+    updates: 'Procurar atualizações',
+    updateNote: 'Marble Chess {v} já saiu · Baixar ↗',
   },
   pl: {
     name: 'Polski', tagline: 'Szachy 3D w wysokim połysku', playComputer: 'Gra z komputerem', twoPlayers: 'Dwóch graczy', continueGame: 'Kontynuuj',
@@ -2743,6 +2755,8 @@ const S = {
     searchHits: 'Znalezione strony: {n}',
     searchNone: 'Nic nie znaleziono',
     pageN: 's. {n}',
+    updates: 'Szukaj aktualizacji',
+    updateNote: 'Marble Chess {v} już jest · Pobierz ↗',
   },
   tr: {
     name: 'Türkçe', tagline: 'Parlak cilalı 3D satranç', playComputer: 'Bilgisayara karşı', twoPlayers: 'İki oyuncu', continueGame: 'Devam et',
@@ -3135,6 +3149,8 @@ const S = {
     searchHits: 'Bulunan sayfa: {n}',
     searchNone: 'Hiçbir şey bulunamadı',
     pageN: 's. {n}',
+    updates: 'Güncellemeleri denetle',
+    updateNote: 'Marble Chess {v} çıktı · İndir ↗',
   },
   ru: {
     name: 'Русский', tagline: 'Глянцевые 3D-шахматы', playComputer: 'Игра с компьютером', twoPlayers: 'Два игрока', continueGame: 'Продолжить',
@@ -3527,6 +3543,8 @@ const S = {
     searchHits: 'Найдено страниц: {n}',
     searchNone: 'Ничего не найдено',
     pageN: 'с. {n}',
+    updates: 'Проверять обновления',
+    updateNote: 'Вышла Marble Chess {v} · Скачать ↗',
   },
   nl: {
     name: 'Nederlands', tagline: 'Hoogglans 3D-schaak', playComputer: 'Tegen de computer', twoPlayers: 'Twee spelers', continueGame: 'Doorgaan',
@@ -3919,6 +3937,8 @@ const S = {
     searchHits: 'Gevonden pagina\'s: {n}',
     searchNone: 'Niets gevonden',
     pageN: 'p. {n}',
+    updates: 'Zoeken naar updates',
+    updateNote: 'Marble Chess {v} is uit · Downloaden ↗',
   },
 };
 

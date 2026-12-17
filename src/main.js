@@ -26,6 +26,7 @@ import { gameStats, outcome } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, searchBooks, BOOKS } from './book.js';
+import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz } from './storage.js';
@@ -501,7 +502,7 @@ function finishGame() {
       title: resultTitle(), subtitle: t('r_' + r.reason), outcome, stamp: t('s_' + r.reason),
       onRematch: () => openSession(newEntry(s.mode, { ...s.entry.setup })),
       onToBook: bookOf(s) && (() => backToBook(bookOf(s))),
-      onReview: () => openReplay(s.entry),
+      onReview: () => openReplay(bookOf(s) ? { ...s.entry, book: bookOf(s) } : s.entry), // its analysis closes back to the book
       onMainMenu: goMainMenu,
       onClose: () => ui.closePanel(),
     });
@@ -613,6 +614,7 @@ function showMainMenu() {
     onContinue: () => openSession(latestOngoing()),
     onRead: last && (() => openLibrary(last)),
     readInfo: () => { const b = titles?.[last], at = b && loadReading()[`${last}:${b.lang}`]; return b && (at > 0 ? t('readAt', { book: b.title, n: 2 * at }) : b.title); },
+    update: () => update,
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
@@ -651,6 +653,7 @@ function showSettings(back) {
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
+    if (key === 'updates') { update = null; if (value) checkUpdate(); }
   }, back, () => arrangeTable(() => showSettings(back)));
 }
 
@@ -1002,8 +1005,8 @@ function playFromBook(fen) {
   const book = lib.view.id;
   bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: LEVEL_ELO.length - 1, time: 'none', start: 'custom', fen, book })));
 }
-// the book a game was played out from (before 1.12 only `true`: none to go back to)
-const bookOf = (s) => (typeof s?.entry.setup?.book === 'string' ? s.entry.setup.book : null);
+// the book a game was played out from (before 1.12 only `true`: none to go back to), or whose opening it started with
+const bookOf = (s) => (typeof s?.entry.setup?.book === 'string' ? s.entry.setup.book : s?.entry.fromBook ?? null);
 // back to that book, open where its ribbon lies; the menu waits behind the library
 function backToBook(book) {
   goMainMenu(false);
@@ -1024,10 +1027,10 @@ function replayFromBook(id) {
 // a diagram of a book on the board, with the analysis and the moves that led there; closing goes back to the page
 function boardFromBook(pos, name) {
   if (!pos || !lib?.view || lib.busy) return;
-  const book = lib.view.id, game = new Game(pos.start, pos.ucis), now = Date.now();
+  const book = lib.view.id, event = name || lib.view.doc.title, game = new Game(pos.start, pos.ucis), now = Date.now();
   bookToBoard(() => openReplay({
     id: `book-${book}-board`, mode: 'import', level: null, human: null, startFen: pos.start, moves: pos.ucis, result: null, reason: null,
-    clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(), tags: { Event: name || lib.view.doc.title },
+    clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(), tags: { Event: event },
     setup: { start: pos.start === START_FEN ? 'standard' : 'custom' }, book,
   }, null, pos.ucis.length));
 }
@@ -1132,9 +1135,11 @@ function openingRecords() {
 // A game against the computer (as set up last) that starts with an opening's moves already played and written down.
 function playOpening(ucis, color) {
   if (!lib?.view || lib.busy) return;
+  const book = lib.view.id;
   bookToBoard(() => {
     const e = newEntry('ai', { ...settings.setup, color, start: 'standard' });
     e.moves = ucis;
+    e.fromBook = book; // a real game (it counts), with the way back to the lexicon
     if (e.clock) e.timeLog = ucis.concat('').map(() => [e.clock.base, e.clock.base]); // one entry per ply, as if played at once
     openSession(e);
   });
@@ -1630,7 +1635,7 @@ function retry() {
 // a game replayed from a book goes back to that book, open on the reading table (the menu waits behind the library)
 function closeReplay() {
   stopAutoplay();
-  const book = S?.entry.book ?? bookOf(S);
+  const book = S?.entry.book;
   if (book) backToBook(book); else goMainMenu();
 }
 
@@ -2035,6 +2040,22 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging && !lib) openPause();
 });
 
+// ---------- a newer version ----------
+// Once per start the latest release on GitHub is looked up (unless turned off in the settings); a newer one shows in the menu.
+const RELEASES = 'https://github.com/userD-088/Chess/releases/';
+let update = null; // { version, url }
+const newer = (a, b) => { const d = a.findIndex((x, i) => x !== b[i]); return d >= 0 && a[d] > b[d]; };
+async function checkUpdate() {
+  try {
+    const r = await fetch('https://api.github.com/repos/userD-088/Chess/releases/latest', { signal: AbortSignal.timeout(10000) });
+    const { tag_name: tag, html_url: url } = r.ok ? await r.json() : {};
+    const v = /^v(\d+)\.(\d+)\.(\d+)/.exec(tag ?? '')?.slice(1).map(Number);
+    if (!v || !newer(v, version.split('.').map(Number)) || typeof url !== 'string' || !url.startsWith(RELEASES) || !settings.updates) return;
+    update = { version: v.join('.'), url };
+    ui.refresh();
+  } catch { /* offline: no note */ }
+}
+
 // ---------- start ----------
 fitSheet();
 applyLayout();
@@ -2044,6 +2065,7 @@ stage.setPosition(new Position().board);
 drawSheet();
 stage.orbiting = true;
 showMainMenu();
+if (settings.updates) checkUpdate();
 
 // test/debug hook (used by automated UI tests)
 window.__mc = { library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

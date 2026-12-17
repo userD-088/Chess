@@ -155,7 +155,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, update, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -171,6 +171,8 @@ export class UI {
           item(n(), t('archive'), onArchive),
           item(n(), t('statistics'), onStats),
           item(n(), t('settings'), onSettings)),
+        // a newer release: its page opens in the browser (electron/main.cjs lets only that out)
+        update() && h('a', { class: 'update-note', href: update().url, target: '_blank', rel: 'noopener' }, t('updateNote', { v: update().version })),
         onQuit && h('button', { class: 'link quit', onclick: onQuit }, t('quit')));
     });
   }
@@ -322,6 +324,7 @@ export class UI {
         row(t('penSound'), check(t('penSound'), settings.penSound, set('penSound'))),
         row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
         row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, set('fullscreen'))),
+        row(t('updates'), check(t('updates'), settings.updates, set('updates'))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
         ...['better', 'next'].map((kind) => row(t(kind === 'better' ? 'arrowBetter' : 'arrowNext'), choice(ARROW_STYLES.map((v) => [v, v === 'off' ? t('arr_off') : '']),

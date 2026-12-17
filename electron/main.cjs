@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, protocol, net } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -21,7 +21,11 @@ function createWindow() {
   // native fullscreen: unlike the HTML fullscreen API, Esc does not leave it (F11 does, via the renderer)
   win.on('enter-full-screen', () => win.webContents.send('fullscreen', true));
   win.on('leave-full-screen', () => win.webContents.send('fullscreen', false));
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // the menu's note on a newer version opens the release page in the browser; nothing else leaves the game
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://github.com/userD-088/Chess/releases/')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   win.loadURL('app://game/index.html');
 }
 

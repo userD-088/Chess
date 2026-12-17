@@ -7,7 +7,7 @@ const ARCHIVE_KEY = 'marblechess.archive.v1';
 // what a game helps with: chosen for each game in the new-game dialog, the last choice is kept for the next
 const ASSIST = { showMoves: true, showLast: true, allowUndo: false, allowHints: false, liveAnalysis: true };
 export const DEFAULT_SETTINGS = {
-  lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false,
+  lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed' }, // how the analysis draws the better and the next move
   setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },

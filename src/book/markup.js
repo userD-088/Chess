@@ -1,5 +1,5 @@
 // The book's markup and its diagrams, without the DOM (so the tests can read every page): see parse().
-import { Position, START_FEN, toUci } from '../engine/chess.js';
+import { Position, START_FEN, toUci, fenProblem } from '../engine/chess.js';
 import { parsePgn, sanMove } from '../pgn.js';
 import { GAMES } from './games.js';
 
@@ -85,6 +85,18 @@ export function parse(src) {
 // An opening cited as "**Name** (C60): 1.e4 e5 2.Sf3 …" in a book with these piece letters: its code and its moves as
 // UCI (they end where the words begin, or at a full stop or comma); null for any other paragraph.
 const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8]|[O0]-[O0](?:-[O0])?)[+#]?([.,]?)$/;
+// A diagram's position to look at on the board: from the start with the moves to it (a game's after n plies), or a
+// FEN. The book's FEN diagrams name no side to move: white's, unless that cannot be. null: nothing to play there
+// (no kings, a game already over).
+export function boardPos(pos) {
+  if (!pos.includes('/')) {
+    const at = /^([a-z]\w*) (\d+)$/.exec(pos);
+    return { start: START_FEN, ucis: at ? playedGame(at[1]).ucis.slice(0, +at[2]) : pos.split(/\s+/) };
+  }
+  const fen = pos.trim().includes(' ') ? pos.trim() : [' w - - 0 1', ' b - - 0 1'].map((x) => pos.trim() + x).find((f) => !fenProblem(f));
+  return fen && !fenProblem(fen) ? { start: fen, ucis: [] } : null;
+}
+
 export function citedLine(src, letters = 'KQRBN') {
   const m = CITE.exec(src);
   if (!m) return null;
