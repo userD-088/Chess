@@ -5,11 +5,19 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.12.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.13.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.13
+
+- **Eröffnungstrainer:** Im Eröffnungslexikon steht unter jeder Eröffnung **Lernen mit Weiß · Schwarz**. So stellst du dein Repertoire zusammen, zum Beispiel Italienisch mit Weiß und Caro-Kann mit Schwarz. Im **Training** fragt der Eröffnungstrainer die Züge ab, das Buch spielt die Gegenseite. Eine neue Linie wird zuerst gezeigt, mit markierten Zügen. Ein falscher Zug geht zurück aufs Feld, und das Spiel zeigt den richtigen. Wie beim Training mit Wiedervorlage kommt eine fehlerfreie Linie immer später wieder dran (nach 1, 3, 7, 14, 30 und 60 Tagen), eine mit Fehler oder Hinweis schon am nächsten Tag.
+- **Analyse mit Buchverweis:** Bei Fehlern nennt der Coach das Motiv und die Buchseite, die es erklärt, etwa „Gabel auf f7 übersehen → Taktik und Strategie, S. 6“ oder „Dame auf c3 eingestellt → Grundlagen des Schachs, S. 34“. Erkannt werden übersehene und zugelassene Matts und Gabeln, hängen gelassene Figuren und nicht geschlagene freie Figuren. Ein Klick schlägt das Buch auf dieser Seite auf.
+- **Computer mit Charakter:** Unter **Spielstil** gibt es neben **Ausgewogen** den **Angreifer**, der seine Figuren gegen deinen König zieht, den **Verteidiger**, der seinen König dicht hält, und den **Endspieler**, der gern abtauscht und Freibauern schiebt. Dazu kommen zwei Expertenstufen, **2400** und **2600**, die länger nachdenken. Mit Uhr denkt der Computer höchstens ein Dreißigstel seiner Restzeit, so verliert er nicht auf Zeit.
+- **Spielerpass:** Das Elo-Diagramm hat jetzt eine Datumsachse und eine Elo-Achse. Über dem Diagramm wählst du den Zeitraum (30 Tage, 3 Monate, 1 Jahr, alles), daneben stehen die Zahl der Partien und die Veränderung in diesem Zeitraum.
+- **Arbeitszimmer:** Kreuztabelle, Kalender und Zeugnis lassen sich jetzt auch mit dem Touchpad heranzoomen (Zwei-Finger-Geste). Die verbuggte Nahansicht der Hefte (Spielerpass, Eröffnungsheft, Urkundenmappe) ist weg.
 
 ## Neu in 1.12
 
