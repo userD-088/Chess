@@ -417,6 +417,12 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     // a position to play out is legal, and its side to move has a move
     acts.filter((a) => a.act === 'play').forEach((a) => assert.ok(!fenProblem(a.arg) && new Position(a.arg).legalMoves().length, a.arg));
     // a quiz task: a legal position, every solution a legal move there
+    // a position drawn from a FEN can occur: no pawn on the edge ranks, the side not to move not in check (a mate drawn is fine);
+    // a drawing without both kings shows how pieces move
+    boards.filter((b) => b.pos.includes('/') && /K/.test(b.pos) && /k/.test(b.pos)).forEach((b) => {
+      const [board, side] = b.pos.trim().split(/\s+/);
+      assert.ok((side ? [b.pos] : [`${board} w - - 0 1`, `${board} b - - 0 1`]).some((f) => [null, 'fenOver'].includes(fenProblem(f))), b.pos);
+    });
     boards.filter((b) => b.sol).forEach((b) => assert.ok(!fenProblem(b.pos) && b.sol.every((u) => new Position(b.pos).moveFromUci(u)), b.pos));
     return {
       heads: blocks.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => b.type).join(''), boards: boards.map((b) => [b.pos, b.dots, b.arrows, b.sol]),

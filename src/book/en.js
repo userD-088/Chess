@@ -5,6 +5,7 @@ export default {
   index: 'Index',
   appendix: 'Appendix',
   diagram: 'Diagram',
+  volume: 'Volume',
   lines: 'Variations: {n}',
   pieces: 'KQRBN',
   play: 'Play it out against the computer',
@@ -381,105 +382,302 @@ Tactics is the art of seizing chances, strategy the art of making them. The firs
       text: `
 # Tactics {tactics}
 
-Most games are decided by tactics: short, forcing sequences that win material or give mate. You should know the following motifs and look out for them after every move your opponent makes.
+Most games are decided by tactics: short, forcing sequences that win material or give mate. You should know the following motifs and look out for them after every move your opponent makes. Behind almost every combination lies one of them, often several at once.
+
+## The Value of the Pieces {piece values; exchange}
+
+To count material, the pieces are given values in pawns:
+
+| Piece | Value | Remark |
+| Pawn | 1 | gains value with every step |
+| Knight | 3 | strong in closed positions |
+| Bishop | 3 | a little stronger in open positions |
+| Rook | 5 | needs open files |
+| Queen | 9 | about as much as two rooks |
+
+Whoever trades a rook for a bishop or knight wins the *exchange*. The bishop pair is worth about half a pawn more than two single minor pieces. The values are only a guide: a knight on a strong square can do more than a rook shut in, and a pawn on the seventh rank is often worth as much as a piece. What counts is what the pieces can do in the position.
+
+## How to Find Tactics {candidate moves; loose piece}
+
+Tactics grow out of weaknesses: an unprotected piece, a king shut in, an overloaded defender. In every position, look at the *forcing* moves first, because they leave the opponent the fewest replies:
+
+- **Checks**: every check deserves a look, even the unlikely one.
+- **Captures**: what is hanging? What is defended once but attacked twice?
+- **Threats**: which moves attack something or threaten mate?
+
+The English grandmaster John Nunn coined a rule of thumb: *loose pieces drop off.* Unprotected pieces are the target of nearly every fork, skewer and discovered attack. Keep your own pieces protected, and among your opponent's pieces count which one only seems to be safe.
+
+A look at your own position matters just as much. Before you move, ask yourself: what does my opponent threaten after my move? Many games are lost not to a brilliant combination but to an overlooked capture. This last look is called the *blunder check*.
 
 ## The Fork {fork; double attack}
 
 @ r3k3/2N5/8/8/8/8/8/4K3 | | c7e8 c7a8 | The knight on c7 attacks king and rook at once. After the king moves, the rook falls.
 
-One piece attacks two enemy pieces at once; the opponent can only save one of them. The knight fork is especially feared, but pawns, queens and kings fork too.
+One piece attacks two of the opponent's at the same time; only one can be saved. The knight fork is especially feared, because the knight attacks pieces that cannot attack it back. But pawns, queens and kings fork too. The queen finds double attacks most often, frequently a check that hits a loose piece at the same time.
+
+A knight fork of king and queen is called a *royal fork*, one of king, queen and rook a *family fork*. To find forks, look for the squares from which a knight hits two valuable pieces, then ask how to get there, if need be with a sacrifice that lures a piece onto the right square.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3 f6e4 c3e4 d7d5 | | d5c4 d5e4 | The fork trick: after 4…Nxe4 5.Nxe4 d5 the pawn forks bishop and knight, and Black regains the piece.
+
+The *fork trick* is a typical opening motif: you seem to give a piece away and win it back with a pawn fork, often gaining the center as well.
 
 ## The Pin {pin}
 
 @ 4k3/8/2n5/1B6/8/8/8/4K3 | | b5e8 | The bishop on b5 pins the knight on c6 to the king.
 
-A piece cannot move without exposing a more valuable piece behind it. If the king stands behind it, the pin is absolute: the pinned piece may not move at all.
+A piece cannot move without exposing a more valuable piece behind it. If the king stands behind, the pin is *absolute*: the pinned piece may not move at all. If only the queen or a rook stands behind, it is *relative*: moving is allowed but costs material.
 
-## The Skewer {skewer}
+You exploit a pin by attacking the pinned piece again, best of all with a pawn, because the pinned piece cannot step aside. The pinned side in turn tries to break the pin: it puts a piece in between, moves the king or queen off the line, or drives the pinning piece away with a pawn.
 
-@ 7q/8/8/4k3/8/8/1B6/4K3 | | b2h8 | After Bb2+ the king has to leave the diagonal, and the bishop takes the queen on h8.
+@ e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5 | | | Légal's mate: 5.Nxe5! Bxd1? 6.Bxf7+ Ke7 7.Nd5#.
 
-The counterpart of the pin: the more valuable piece stands in front and has to move away, and the piece behind it is lost.
+That a relative pin is no absolute one is shown by *Légal's mate*, named after the French master Legall de Kermeur, who is said to have played it around 1750 in the Café de la Régence in Paris. After 1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6? White simply moves the pinned knight away: 5.Nxe5! If Black takes the queen, the three white minor pieces give mate. 5…dxe5 is better, but after 6.Qxg4 White has won a pawn.
 
-## Discovered Attack and Double Check {discovered attack; discovered check; double check}
+## The Skewer {skewer; X-ray}
 
-@ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Nf6+ is a double check: knight and rook give check at the same time, and the king has to move.
+@ 7q/8/8/4k3/8/8/1B6/4K3 | | b2h8 | After Bb2+ the king must leave the diagonal, and the bishop takes the queen on h8.
 
-If a piece moves away and opens the line of another piece of its side, the result is a *discovered attack*: two threats with one move. If the piece that is uncovered attacks the king, it is a *discovered check*. If both pieces give check, it is a *double check*: only a king move helps against it.
+The counterpart of the pin: the more valuable piece stands in front, must step aside, and the piece behind it is lost. Skewers arise above all on long files and diagonals, often with a check against the king.
+
+Related is the *x-ray*: a piece acts through another. If two white rooks stand one behind the other on a file, the rear one defends a square the front one attacks, even if the front one is captured there.
+
+## Discovered Attack and Double Check {discovered attack; discovered check; double check; windmill}
+
+@ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Nf6+ is a double check: knight and rook give check at once, the king must move.
+
+If a piece moves away and opens the line of another piece of its own, a *discovered attack* arises: two threats with one move. If the unmasked piece attacks the king, it is a *discovered check*. The moving piece may then do almost anything, even take the queen or sacrifice itself, because the opponent must first meet the check. If both pieces give check, it is a *double check*: only a king move helps, neither capturing nor interposing will do.
+
+@ 5n1k/pq3pR1/5B1p/8/8/8/5PPP/6K1 w - - 0 1 | | g7f7 g7b7 | The windmill: 1.Rxf7+ Kg8 2.Rg7+ Kh8 3.Rxb7+ and so on.
+
+Its strongest form is the *windmill*: a rook swings between two squares, giving direct check and discovered check in turn, while it sweeps up piece after piece. The most famous example was played by Carlos Torre in Moscow in 1925 against the former world champion Emanuel Lasker: after a queen sacrifice his rook cleared half the seventh rank with nothing but checks.
 
 ## Deflection and Decoy {deflection; decoy; overloading}
 
-A *deflection* lures a defender away from its task, for example with a sacrifice it has to accept. A *decoy* forces an enemy piece onto a bad square, often the king into a mating net. If a piece has to do two jobs at once, it is *overloaded* and can usually do only one of them.
+A *deflection* lures a defender away from its task, for instance with a sacrifice it must accept. A *decoy* forces an enemy piece onto an unfavorable square, often the king into a mating net. If a piece must fulfill two tasks at once, it is *overloaded* and can usually fulfill only one of them.
 
-## The Zwischenzug {zwischenzug; intermediate move}
+@ 2r1r1k1/1p3ppp/3p1b2/pq1P4/6Q1/5N2/PP2RPPP/4R1K1 w - - 2 19 | e8 | | White to play: the black queen must guard e8. After 19.Qc4! Qd7 20.Qc7! Qb5 21.a4! Qxa4 22.Re4! Qb5 23.Qxb7! Black resigned.
 
-Instead of playing the expected reply at once, such as taking back, you first slip in a stronger move: usually a check or a threat that the opponent has to answer. This *intermediate move* is known everywhere by its German name, the *Zwischenzug*. Players who look for one often find twists their opponent has missed.
+The most famous example of overloading is the game Adams against Torre, New Orleans 1920, though its authenticity is doubted. The black queen and the rook on c8 must both guard the rook on e8, for otherwise White mates on the back rank with Rxe8+ and Rxe8. White offers his queen four times in a row: each time it may not be taken, because the capturing piece would leave the back rank. In the end the black queen can no longer guard e8.
 
-## Typical Mating Patterns {back-rank mate; smothered mate}
+> A sacrifice that may not be accepted is often stronger than one that must be: it works as a threat as long as it stays on the board.
 
-@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Back-rank mate: Rd8#
-@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Smothered mate: Nf7#
+## The In-between Move {zwischenzug; intermediate move; Elephant trap}
 
-Some mating patterns come up again and again:
+Instead of playing the expected reply at once, such as recapturing, you insert a stronger move first: usually a check or a threat that the opponent must answer. This is known by its German name, *Zwischenzug*. Whoever looks for in-between moves often finds turns the opponent has overlooked.
 
-- *Back-rank mate*: the king is shut in behind its own pawns, and a rook or the queen mates on the back rank.
-- *Smothered mate*: a knight mates a king that is hemmed in by its own pieces.
+@ d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 c4d5 e6d5 c3d5 f6d5 g5d8 | | f8b4 | The Elephant trap: Black does not recapture at once but first plays 7…Bb4+!
+
+A textbook example is the *Elephant trap* in the Queen's Gambit: 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Nbd7 5.cxd5 exd5 6.Nxd5? White believes the knight on f6 is pinned. But after 6…Nxd5! 7.Bxd8 Black does not take back the queen; he gives check first with 7…Bb4+! After 8.Qd2 Bxd2+ 9.Kxd2 Kxd8 Black is a piece up.
+
+## Clearance and Interference {clearance; interference; desperado}
+
+In a *clearance*, a piece moves away, often with check or as a sacrifice, to free a square or a line for another piece of its own. Typical is a knight sacrificing itself on h6 so that the queen can come in on g7, or a pawn rushing forward to open a diagonal for the bishop.
+
+*Interference* is the counterpart: you put a piece between two enemy pieces that protect each other, or between a defender and the square it must guard. Often a pawn move blocking a diagonal is enough.
+
+A *desperado*, finally, is a piece that is lost anyway and sells itself as dearly as possible first: it takes whatever it can before it is taken itself.
+
+## Typical Mating Patterns {mating pattern; back-rank mate; smothered mate; Arabian mate; Anastasia's mate; Boden's mate; epaulette mate}
+
+Some mating patterns recur so often that a strong player recognizes them at a glance. They are the goal of many combinations: whoever knows the picture looks for the way to it.
+
+@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Back-rank mate
+@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Smothered mate
+
+- *Back-rank mate*: the king is shut in behind its own pawns, and a rook or the queen mates on the back rank. A flight square, such as h3 or h6 at the right moment, prevents it.
+- *Smothered mate*: a knight mates a king surrounded by its own pieces.
+
+@s 7k/7R/5N2/8/8/8/8/6K1 | | | Arabian mate
+@s 8/4N1pk/8/7R/8/8/8/6K1 | | | Anastasia's mate
+
+- *Arabian mate*: rook and knight work together; the knight protects the rook and the flight square. It is described already in Arabic manuscripts of the Middle Ages.
+- *Anastasia's mate*: a knight on e7 takes the squares g6 and g8 from the king, and a rook mates on the h-file. The name comes from a novel by Wilhelm Heinse from 1803.
+
+@s 2kr4/p2n4/B1p5/8/5B2/8/8/6K1 | | | Boden's mate
+@s 3rkr2/8/4Q3/8/8/8/8/4K3 | | | Epaulette mate
+
+- *Boden's mate*: two bishops on crossing diagonals mate a king that has castled long. Named after Samuel Boden, who played it in 1853.
+- *Epaulette mate*: the king's own rooks stand to its left and right like epaulettes and take away its flight squares.
+
+@s 6k1/5pQp/5P2/8/8/8/8/6K1 | | | Mate with a pawn's support
+@s 5rk1/5pp1/4p3/6NQ/8/8/5PPP/6K1 b - - 0 1 | h7 | | After the bishop sacrifice, Qh7# is threatened.
+
+- *Mate with a pawn's support*: a pawn on f6 protects the queen on g7. Whoever has a pawn on f6 or f3 in front of the enemy king should always think of this picture.
+- *The classic bishop sacrifice*: White takes on h7 with the bishop (Bxh7+ Kxh7), jumps to g5 with check and brings the queen to h5. It is also called the *Greek gift* and works only if the knight on f6 is missing, no defender safely controls g5, and the queen reaches h5 quickly.
 
 ## The Sacrifice {sacrifice; combination; Opera Game}
 
 @ e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8 | | | The Opera Game ended with 16.Qb8+ Nxb8 17.Rd8#.
 
-A *combination* joins several motifs, often with a *sacrifice*: you give up material on purpose to get more back or to give mate. The most famous example was played by Paul Morphy in 1858 in a box at the Paris Opera, against the Duke Karl of Brunswick and Count Isouard: after a queen sacrifice he mated with his last rook.
+A *combination* links several motifs, often with a *sacrifice*: you give up material on purpose to get more back or to give mate. The most famous example was played by Paul Morphy in 1858 in a box of the Paris Opera against the Duke Karl of Brunswick and Count Isouard: after a queen sacrifice he mated with his last rook.
 
-## A Little Quiz
+Two kinds of sacrifice are distinguished. A *calculable* sacrifice leads in a clear sequence to mate or a gain of material; it is really an exchange with a delay. A *real* sacrifice, by contrast, gives material for advantages that cannot be calculated to the end: a lead in development, an open king, the initiative. The Austrian attacking player Rudolf Spielmann, who wrote a whole book on the sacrifice, is said to have remarked that he saw Alekhine's combinations just as well; he only never got the positions in which they were possible.
 
-Four positions decided by a motif from this chapter. Which one, the puzzle does not say.
+## Calculation {calculation; candidate moves}
+
+Whoever wants to play a combination must calculate it in the head, without touching the pieces. The Soviet grandmaster Alexander Kotov described a method for this that is still taught today:
+
+- First look for all *candidate moves*, the moves that come into question at all, and note them in your head.
+- Then calculate each branch once and thoroughly instead of jumping back and forth between the lines.
+- At the end of every line, assess the position that arises and compare the results.
+- Calculate forcing moves deeper than quiet ones: after a check the opponent has little choice, after a quiet move a great deal.
+
+You must be able to picture the position at the end of a line as if it stood on the board. This ability grows with practice: with puzzles, with replaying games in your head and with solving studies. It is also a good habit, once you have found a winning move, to look once more for a better one. A saying attributed to Emanuel Lasker puts it this way: when you see a good move, look for a better one.
+
+## Small Quiz
+
+Eight positions in which a motif of this chapter decides. The puzzle does not tell you which one.
 
 ? r2q3k/pp4pp/8/6N1/8/8/PP3PPP/R5K1 w - - 0 1 | g5f7 | White wins material.
 ? r5k1/pp4pp/8/3q4/8/1P6/P3BPPP/R5K1 w - - 0 1 | e2c4 | White wins material.
+
 ? 4q3/8/8/4k3/8/8/5PPP/R5K1 w - - 0 1 | a1e1 | White wins material.
 ? r6k/pp4pp/7N/3Q4/8/8/5PPP/6K1 w - - 0 1 | d5g8 | White mates in two.
 
+? 2rq2k1/5ppp/8/8/8/8/2Q2PPP/2R3K1 w - - 0 1 | c2c8 | White wins material.
+? r6k/6pp/8/4N3/2Q5/8/6PP/7K w - - 0 1 | e5f7 | White mates in four.
+
+? r1bBkb1r/pppn1ppp/8/3n4/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 7 | f8b4 | Black to play wins a piece.
+? 2r1r1k1/1p3ppp/3p1b2/pq1P4/6Q1/5N2/PP2RPPP/4R1K1 w - - 2 19 | g4c4 | White to play. The black queen has too much to do.
+
 # Strategy {strategy}
 
-Strategy means having a plan. A saying attributed to Savielly Tartakower puts it like this: tactics is knowing what to do when there is something to do; strategy is knowing what to do when there is nothing to do.
+Strategy means: having a plan. A quip attributed to Savielly Tartakower puts it this way: tactics is knowing what to do when there is something to do; strategy is knowing what to do when there is nothing to do.
 
-## The Center {center; space advantage}
+## The Elements of the Position {evaluation; Steinitz}
 
-Whoever controls the center has more space and can bring their pieces to either wing faster. Pieces in the middle are more mobile: a knight on e5 reaches eight squares, one on a1 only two. More space also means the opponent finds it harder to regroup.
+Wilhelm Steinitz, the first world champion, was the first to break a position down systematically into its elements. Whoever is to move and sees no tactics checks them one by one:
 
-## King Safety {king safety}
+- **Material**: who has more, and what is it worth in this position?
+- **King safety**: whose king is more exposed, who can attack?
+- **Pawn structure**: where are the weaknesses, passed pawns, open files?
+- **Piece activity**: which pieces stand well, which badly, who controls the important squares?
+- **Space and center**: who has more freedom of movement?
+- **Development**: who has more pieces in play, who has not castled yet?
 
-In the opening and the middlegame, a king in the middle of the board is in danger. After castling, its pawns protect it. Don't push them without good reason, because every pawn move leaves holes through which enemy pieces can get in. Only in the endgame, once the queens are off, does the king become a strong, active piece.
+From these elements Steinitz derived laws that still hold. An advantage usually arises from many small advantages accumulated one by one. Only the side with an advantage may attack, and it must, or the advantage is lost. The side at a disadvantage defends and waits for its chance. The *imbalance* of a position, such as bishop against knight or space against a solid structure, gives both sides their plan.
 
-## Pawn Structure {pawn structure; doubled pawns; isolated pawn; backward pawn; passed pawn}
+## The Center {center; space advantage; hypermodernism}
+
+Whoever controls the center has more space and brings the pieces to both wings faster. Pieces in the middle are more mobile: a knight on e5 reaches eight squares, one on a1 only two. More space also means the opponent can regroup less easily.
+
+The classical school around Siegbert Tarrasch demanded that the center be occupied with pawns. The *hypermoderns* of the 1920s, above all Aron Nimzowitsch and Richard Réti, showed that it can also be controlled from a distance, with fianchettoed bishops and knights, in order to attack a big pawn center later. Both views belong to every master's equipment today.
+
+By the pawns in the center one distinguishes:
+
+- The *open center*: the central pawns have been exchanged. Development and piece play count; bishops and rooks become strong.
+- The *closed center*: the pawns are locked. Play shifts to the wings, knights gain in value, and plans ripen slowly.
+- The *mobile center*: one side can advance its central pawns and push the opponent back; the other must attack them before they roll.
+- The *tension center*: the pawns face each other without exchanging. Whoever releases the tension at the right moment often seizes the initiative.
+
+@ d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 | | c4c5 f7f5 | A closed center from the King's Indian Defense: White attacks on the queenside, Black on the kingside.
+
+## Space and Development {development; initiative; tempo}
+
+A *tempo* is a move. Whoever wastes tempi in the opening, for instance by moving the same piece several times, falls behind in development, and that takes its revenge above all in open positions. A lead in development is a passing advantage, though: it must be used before the opponent catches up, usually by opening the position.
+
+Whoever has the *initiative* makes threats the opponent must answer; he sets the course of events. The initiative is often worth more than a pawn. A space advantage gives your own pieces room and cramps the enemy's. Whoever has little space should exchange pieces, for every piece exchanged makes the rest more mobile. Whoever has a lot of space avoids exchanges.
+
+## King Safety {king safety; pawn storm}
+
+In the opening and middlegame a king in the center of the board is in danger. After castling its pawns protect it. Do not push them without reason, for every pawn move creates holes into which enemy pieces can penetrate. Only in the endgame, when the queens are off, does the king become a strong, active piece.
+
+If the sides have castled on opposite wings, tempo often decides: whoever throws his pawns at the enemy king first opens lines for rooks and queen. Such a *pawn storm* costs the attacker nothing, because the storming pawns do not protect his own king. If both sides have castled on the same wing, a pawn storm is risky, because it exposes your own king.
+
+An old rule says: attack on the wing your pawn chain points to. A white chain d4 and e5 points to the kingside, and there lie White's chances. The opponent looks for counterplay on the other side.
+
+## The Pawn Structure {pawn structure; doubled pawns; isolated pawn; backward pawn; passed pawn; hanging pawns; pawn chain}
 
 @ 8/5ppp/3p4/P7/4P3/2P5/2P3PP/8 | a5 c2 c3 e4 | | White has a passed pawn on a5, doubled pawns on c2 and c3 and an isolated pawn on e4.
 
-“Pawns are the soul of chess”, wrote François-André Danican Philidor in 1749. Because pawns cannot move back, a pawn structure lasts a long time and shapes the plans of both sides.
+"Pawns are the soul of chess," wrote François-André Danican Philidor in 1749. Because pawns cannot move back, every pawn structure lasts a long time and shapes the plans of both sides.
 
-- *Doubled pawns* stand one behind the other on the same file and cannot protect each other.
-- An *isolated pawn* has no pawns of its own side on the neighboring files; pieces have to protect it.
-- A *backward pawn* has fallen behind its neighbors; the square in front of it often becomes a strong point for the opponent.
-- A *passed pawn* has no enemy pawns ahead of it, neither on its own file nor on the files next to it. Passed pawns must be pushed!
+- *Doubled pawns* stand one behind the other on the same file and cannot protect each other. In return they often open a file for a rook.
+- An *isolated pawn* has no pawns of its own on the neighboring files; it must be protected by pieces, and the square in front of it becomes a base for the opponent.
+- A *backward pawn* has stayed behind its neighbors and cannot advance safely; the square in front of it often becomes the opponent's outpost.
+- *Hanging pawns* are two pawns side by side, say on c4 and d4, without neighbors. They are mobile and control many squares, but when one advances, holes appear.
+- A *passed pawn* has no enemy pawns in front of it, neither on its file nor on the neighboring files. Passed pawns must be pushed!
 
-## Good and Bad Bishops {bad bishop; bishop pair}
+## The Isolated Queen's Pawn {isolani; blockade}
 
-A bishop whose own pawns are fixed on its color is *bad*: it bites on granite. So put your pawns on the color your bishop does not control. The two bishops together, the *bishop pair*, are often stronger than bishop and knight in open positions.
+@ e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 c2c4 g8f6 b1c3 e7e6 g1f3 f8e7 c4d5 f6d5 f1d3 b8c6 e1g1 e8g8 | d4 d5 e5 | | White has an isolated queen's pawn. He attacks; Black blockades the square d5.
+
+One of the most important structures of chess strategy arises from many openings, such as the Queen's Gambit, the Caro-Kann Defense or the French. The white pawn on d4 has no neighbors. That has two sides.
+
+For White: the pawn controls the squares e5 and c5, where his knights settle. The half-open c- and e-files belong to his rooks. White has more space and usually attacking chances on the kingside. Often he releases the tension with the break d4-d5, which opens the position at the right moment.
+
+For Black: no white pawn can ever attack the square d5 in front of the pawn. There Black places a piece, best of all a knight, which *blockades* the pawn. With every exchange of pieces White's attacking power fades, and in the endgame the isolated pawn is only a weakness. Nimzowitsch summed it up: first restrain, then blockade, then destroy.
+
+## Pawn Chains and the Minority Attack {pawn chain; minority attack; pawn majority}
+
+@s e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 d8b6 | d4 | | French: Black attacks d4, the base of the white chain.
+@s d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 c4d5 e6d5 f1d3 c7c6 d1c2 f8e8 e1g1 d7f8 a1b1 | b2 b4 b5 | | The Carlsbad structure: White plans b4 and b5.
+
+A *pawn chain* consists of pawns standing diagonally behind one another and protecting each other, such as d4 and e5. Nimzowitsch taught that a chain should be attacked at its *base*, the rearmost pawn, for if the base falls, the whole chain loses its hold. That is why in the French Defense Black attacks the pawn d4 with …c5, not the pawn e5.
+
+A *pawn majority* exists when one side has more pawns on a wing than the other. A healthy majority can force a passed pawn, and a queenside majority is especially valuable in the endgame, because its passed pawn arises far away from the kings.
+
+Surprisingly, one sometimes attacks with the *minority*. In the *minority attack* of the Carlsbad structure, White advances his two a- and b-pawns against Black's three a-, b- and c-pawns. After b4-b5 and the exchange on c6, Black is left with a weak pawn on c6 or d5, which the white pieces then besiege.
+
+## Passed Pawns {passed pawn; blockade; outside passed pawn}
+
+A passed pawn is the stronger the further it has advanced. A *protected* passed pawn is defended by a pawn of its own, *connected* passed pawns protect each other and together are hard to stop. An *outside* passed pawn stands far from the action and draws the enemy king away while your own king cleans up on the other wing.
+
+Against a passed pawn the *blockade* helps: a piece places itself in front of it and stops it. The best blockader is the knight, because it loses none of its power in front of the pawn and jumps on from there. A queen or rook as blockader, on the other hand, is a waste.
+
+## Weak Squares {weak square; hole; color complex}
+
+A *weak square* is a square that can no longer be protected by a pawn of one's own. If it lies in your own half, it is also called a *hole*: an enemy piece can settle there for good. Holes arise from pawn moves, and because pawns do not move back, they remain forever.
+
+If a bishop is missing, often all squares of its color become weak: one speaks of a weak *color complex*. Whoever exchanges his dark-squared bishop after …g6, for instance, must live with holes on f6 and h6 into which an enemy queen or knight penetrates.
+
+## Good and Bad Bishops {bad bishop; bishop pair; opposite-colored bishops}
+
+A bishop whose own pawns are fixed on its color is *bad*: it bites on granite. So put your pawns rather on the color your bishop does not control. Both bishops together, the *bishop pair*, are often stronger than bishop and knight in open positions, because together they control squares of both colors.
+
+*Opposite-colored bishops* have two faces. In the middlegame they favor the attacker, for his bishop attacks squares the enemy bishop can never defend. In the endgame, by contrast, they often lead to a draw, even two pawns down, because the defender turns the squares of one color into a fortress.
+
+## Bishop against Knight {bishop against knight}
+
+Whether a bishop or a knight is stronger depends on the position. The bishop loves open positions with pawns on both wings, for it crosses the board in one move. The knight loves closed positions and firm bases; it can attack squares of both colors and jumps over pawn chains.
+
+A good knight on an outpost against a bad bishop stuck behind its own pawns is the classic picture of a strategic advantage. Conversely, a bishop against a knight in an endgame with pawns on both wings is often decisively superior.
 
 ## Knights and Outposts {outpost}
 
-@ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | The knight on d5 stands on an outpost: the pawn on e4 protects it, and no black pawn can drive it away.
+@ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | The knight on d5 stands on an outpost: the pawn e4 protects it, and no black pawn can drive it away.
 
-Knights need firm footholds. An *outpost* is a square in the opponent's half that one of your pawns protects and that no enemy pawn can attack any more. That is the ideal place for a knight.
+Knights need firm bases. An *outpost* is a square in the enemy half that a pawn of your own protects and that no enemy pawn can attack any more. For a knight it is the ideal place. It is often worth investing many moves to bring a knight there, and exchanging beforehand an enemy piece that could control the same square.
 
-## Rooks and Open Files {open file; seventh rank}
+@ e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5 d4b5 d7d6 c1g5 a7a6 b5a3 b7b5 g5f6 g7f6 c3d5 | d5 | | From the Sveshnikov Variation: the knight on d5 and the backward pawn d6 shape the game.
 
-Rooks need open files, that is, files without pawns. From there they often break into the seventh rank, where they attack pawns and shut the enemy king in on its back rank. Two rooks on the seventh rank often decide the game.
+## Rooks and Open Files {open file; half-open file; seventh rank}
 
-## Trades and Plans {trading pieces; plan}
+Rooks need open files, files without pawns. A *half-open* file has only enemy pawns; there the rook attacks a pawn. From an open file rooks often penetrate to the seventh rank, where they attack pawns and shut the enemy king in on the back rank. Two rooks on the seventh, the *pigs*, as chess slang has it, often decide the game.
 
-Whoever has more material should trade pieces, but not pawns: the emptier the board, the more the advantage tells. Whoever is behind avoids trades and looks for complications. Every move should serve a plan: create a weakness and attack it, open a file, improve your pieces. The question “Which is my worst piece?” often leads to the best move.
+If there is no open file, you create one, usually with a pawn lever. And if an open file belongs to both sides, it goes to whoever doubles rooks there first or controls the entry squares.
+
+## Prophylaxis {prophylaxis}
+
+Nimzowitsch called it *prophylaxis*: preventing the opponent's plans before he can carry them out. World champion Tigran Petrosian made a whole style of it, and Anatoly Karpov was a master of it as well. The basic question is: what would my opponent do if it were his move now? Often the best move is one that thwarts this plan instead of pursuing one's own.
+
+A small example is the flight square h3, which prevents a back-rank mate and at the same time denies the square g4 to the enemy pieces. A large example is a knight that takes a long road to occupy a square through which the opponent would otherwise break in.
+
+## Exchanges and the Plan {trading pieces; plan; principle of two weaknesses}
+
+Whoever has more material should exchange pieces, but not pawns: the emptier the board, the more clearly the advantage counts. Whoever is at a disadvantage avoids exchanges and seeks complications. Trade your bad pieces for your opponent's good ones, and trade the pieces that defend his weaknesses. Keep the pieces that attack.
+
+Every move should serve a plan: create a weakness and attack it, open a file, improve your own pieces. The question "Which is my worst piece?" often leads to the best move. A plan grows out of the position: where are the weaknesses? Which squares do I need? Where do my pieces belong?
+
+A single weakness can often be defended. The *principle of two weaknesses* says: whoever creates a second weakness on the other wing overloads the defense, for the enemy pieces cannot be in two places at once. Connected with it is a principle made famous by the trainer Mikhail Shereshevsky in his book on endgame strategy: do not hurry! Whoever has the advantage improves his position calmly before striking the decisive blow and gives the opponent no counterchances.
+
+> A saying attributed to Nimzowitsch runs: the threat is stronger than its execution. A threat ties the opponent down; a threat carried out sets him free.
+
+## From Middlegame to Endgame {simplification}
+
+Many games are decided in the transition to the endgame. Before you exchange, picture the endgame that results: is the king active? Is there an outside passed pawn? Is the bishop good or bad? An extra pawn almost always wins a pawn endgame, often not a rook endgame, and rarely one with opposite-colored bishops.
+
+Whoever has an advantage simplifies into an endgame he knows for sure. That is why studying endgames pays even for players who prefer to attack: whoever knows which endgames are won also knows which exchanges to aim for in the middlegame. More on this in the *Endgame Primer*.
 `,
     },
     endgame: {
@@ -496,27 +694,30 @@ Under some diagrams you will find *Play it out against the computer*. It puts th
       text: `
 # The King in the Endgame {endgame}
 
-Once the queens and most of the pieces are off, the endgame begins. Now other laws apply than in the middlegame:
+Once the queens and most pieces are exchanged, the endgame begins. Now different laws apply than in the middlegame:
 
-- The king becomes a fighting piece. Bring it to the centre and to the pawns.
-- Passed pawns must be pushed: a pawn that no enemy pawn can stop is often worth as much as a piece.
-- The side with more material trades pieces, not pawns; the side with less trades pawns.
-- Stalemate is the weaker side's last hope. When winning, keep an eye on the enemy king's flight squares.
+- The king becomes a fighting piece. Bring it to the center and to the pawns.
+- Passed pawns must be pushed: a pawn that no enemy pawn can stop any more is often worth as much as a piece.
+- Whoever is ahead in material trades pieces, not pawns; whoever is behind trades pawns.
+- Stalemate is the last resort of the weaker side. Whoever is winning keeps an eye on the enemy king's flight squares.
+- Do not hurry: in the endgame little runs away. Whoever has the advantage first improves king and pieces before seeking the decision.
+
+One idea keeps returning in the endgame: *zugzwang*. That is the name for a position in which the side to move would rather not move at all, because every move worsens its position. In the middlegame zugzwang is rare; in endgames with few pieces it decides whole games.
 
 # The Basic Mates {basic mates}
 
-King and queen or king and rook always mate a lone king, but only on the edge of the board. The art lies in driving it there.
+King and queen or king and rook always mate a lone king, but only at the edge of the board. The art lies in driving it there.
 
 ## Mate with the Queen {queen mate}
 
 @ 8/8/8/4k3/8/8/8/3QK3 w - - 0 1 | | | White to move mates in at most ten moves.
 
-The queen hems the king in: it stays a knight's move away from it and follows it, so that its cage shrinks with every move. Once the king is on the edge, your own king comes up until the queen can give mate, protected by the king or along the edge.
+The queen hems the king in: it stands a knight's move away from it and follows it, so that its cage gets smaller with every move. Once it is at the edge, your own king comes up until the queen can mate, protected by the king or on the edge rank.
 
 ! play
 
-@s 4k3/4Q3/4K3/8/8/8/8/8 | | | Mate on the edge.
-@s k7/8/1Q6/8/8/8/8/K7 | | | Careful: Black to move is stalemated.
+@s 4k3/4Q3/4K3/8/8/8/8/8 | | | Mate at the edge.
+@s k7/8/1Q6/8/8/8/8/K7 | | | Careful: with Black to move it is stalemate.
 
 When the king has only one or two squares left, stalemate looms. Always leave it a move until your own king has arrived.
 
@@ -524,92 +725,214 @@ When the king has only one or two squares left, stalemate looms. Always leave it
 
 @ 8/8/8/4k3/8/8/8/R3K3 w - - 0 1 | | | White to move: the rook cuts off, the king pushes.
 
-The rook alone can only cut the king off, not drive it back; that is the job of your own king. It stands opposite the enemy king with one square between them, and the rook gives check: the king must go back a rank. If it has no move just then, the rook makes a waiting move. On the edge, a check along the last rank is mate.
+The rook alone can only cut the king off, not push it back; your own king does that. It places itself opposite the enemy king with one square between them, and the rook gives check: the king must go back a rank. If it has no move just then, the rook makes a waiting move. At the edge, the check on the edge rank is mate. With exact play it takes at most 16 moves.
 
 ! play
 
-@ R3k3/8/4K3/8/8/8/8/8 | | | Rook mate: the rook holds the eighth rank, the king the flight squares.
+@ R3k3/8/4K3/8/8/8/8/8 | | | Rook mate: the rook controls the eighth rank, the king the flight squares.
 
-## Bishops and Knights {bishop pair; bishop and knight; two knights}
+## Two Bishops {bishop pair; two knights}
 
-@s 7k/8/4BBK1/8/8/8/8/8 | | | Mate with two bishops.
+@ 7k/8/4BBK1/8/8/8/8/8 | | | Mate with two bishops.
 
-Two bishops can also mate together with the king: side by side they form a wall that drives the king into a corner. Bishop and knight manage it too, but only in a corner of the bishop's colour and after up to 33 moves of precise work. Two knights alone cannot force mate, let alone a single bishop or knight.
+Two bishops together with the king mate as well: side by side they form a wall the enemy king cannot cross, and with every move they push this wall a little further. The mate succeeds only in a corner and takes at most 19 moves with exact play.
 
-# Pawn Endings {pawn ending}
+Two knights alone, by contrast, cannot force mate: the defending king always escapes, or it is stalemated. Curiously this changes when the defender still has a pawn, for then he has moves and can no longer be stalemated. The Russian study composer Alexei Troitzky examined at the beginning of the 20th century how far this pawn may have advanced; his limit is called the *Troitzky line*.
 
-With only kings and pawns left, a single tempo often decides. Two rules help with the counting.
+## Bishop and Knight {bishop and knight; W maneuver}
+
+@ 8/8/8/4k3/8/8/8/2B1KN2 w - - 0 1 | | | White to move wins, but only in a light-squared corner. It can take up to 33 moves.
+
+The hardest basic mate: king, bishop and knight mate only in a corner of the color the bishop controls. First the king is driven to the edge. If it flees into the wrong corner, it must be driven along the edge into the right one. For this there is a sequence in which the knight draws a W on the board: the *W maneuver*.
+
+Whoever has once won this endgame against a good defender understands how king, bishop and knight must work together. It rarely occurs in tournament practice, yet even grandmasters have spoiled it. The fifty-move rule is a real opponent here.
+
+! play
+
+# Pawn Endgames {pawn ending}
+
+When only kings and pawns are left, a single tempo often decides. Pawn endgames can be calculated more precisely than any other phase of the game, and whoever masters them knows in every simplification whether it wins. One extra pawn is almost always enough here.
 
 ## The Rule of the Square {rule of the square; passed pawn}
 
-@ 8/8/8/5k2/P7/8/8/7K w - - 0 1 | a4 e4 e8 a8 | a4a8 | White to move: the king is outside the square, and the pawn runs through.
+@ 8/8/8/5k2/P7/8/8/7K w - - 0 1 | a4 e4 e8 a8 | a4a8 | White to move: the king is outside the square, the pawn queens.
 
-Can a king still catch a passed pawn? Picture a square with one side running from the pawn to its promotion square. If the king can step into this square on its move, it catches the pawn; otherwise the pawn queens. If the side with the pawn is to move, the king must already be inside. A pawn on its starting rank counts as one square further on, because of its double step.
+Can a king still catch a passed pawn? Imagine a square, one side of which runs from the pawn to its queening square. If the king can step into this square with its move, it catches the pawn; otherwise the pawn runs through. If the side with the pawn is to move, the king must already stand inside. A pawn on its starting rank counts, because of the double step, as if it stood one square further.
 
-In the diagram the square runs from a4 to e8. With Black to move, the king would step in with Ke5; with White to move it is too late.
+In the diagram the square runs from a4 to e8. With Black to move the king would step in with Ke5; with White to move it is too late for that.
 
 ! play
 
-## The Opposition {opposition; key square}
+## The Opposition {opposition; key square; distant opposition}
 
 @ 4k3/8/4K3/4P3/8/8/8/8 w - - 0 1 | d6 f6 | | White to move wins with Kd6 or Kf6.
 
-When the kings face each other on a line with one square between them, the player who is not to move has the *opposition*: the other must step aside and let the enemy king pass.
+When the kings face each other on a file with one square between them, the one *not* to move has the *opposition*: the other must step aside and give way.
 
-With king and pawn against king, the side whose king gets in front of the pawn wins. The decisive squares, the *key squares*, lie two ranks in front of the pawn; once the pawn is on the fifth or sixth rank, the squares right in front of it count too. If the king reaches one of them, the game is won. In the diagram it already stands on one: after 1.Kd6 Kd8 2.e6 Ke8 3.e7 Kf7 4.Kd7 the pawn becomes a queen.
+With king and pawn against king, the side whose king gets in front of the pawn wins. The decisive squares, the *key squares*, lie two ranks in front of the pawn; once the pawn is on the fifth or sixth rank, the squares directly in front of it count too. If the king reaches one of them, the game is won. In the diagram it stands on one already: after 1.Kd6 Kd8 2.e6 Ke8 3.e7 Kf7 4.Kd7 the pawn queens.
+
+! play
+
+When the kings stand on a file with three or five squares between them, one speaks of the *distant opposition*. It too belongs to the side not to move, and whoever holds it can turn it into a close opposition with every step. There is also diagonal opposition. Common to all forms: the distance is odd, and the other side must move.
+
+## Zugzwang and Triangulation {zugzwang; triangulation; mutual zugzwang}
+
+In some positions whoever is to move loses, no matter which side: a *mutual zugzwang*. Whoever has the choice then tries to pass the move to the opponent. A pawn that can still advance a square is a valuable *spare tempo* for this.
+
+If there are no pawn moves left, *triangulation* often helps: your king walks a triangle in three moves and stands on the same square again, while the enemy king, whose squares are more limited, needs only two moves for the same return or cannot step aside at all. After the triangle the same position has arisen, but with the opponent to move.
+
+## The Outside Passed Pawn {outside passed pawn}
+
+@ 8/6pp/8/4k3/P7/4K3/6PP/8 w - - 0 1 | a4 | | White has an outside passed pawn and wins.
+
+A passed pawn far away from the other pawns is usually decisive in a pawn endgame. The enemy king must stop it and in doing so moves away from its own pawns. Meanwhile the king of the stronger side marches to the other wing and cleans up there. Often one even sacrifices the outside passed pawn just to lure the enemy king away.
+
+In the diagram White advances the a-pawn. The black king catches it but then stands in the corner, while the white king takes the pawns on g7 and h7 and queens a pawn itself.
+
+! play
+
+## The Breakthrough {breakthrough}
+
+@ 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1 | | b5b6 | White to move breaks through: 1.b6!
+
+Three pawns against three on neighboring files, and both kings far away: the side whose pawns have already reached the fifth rank wins with a *breakthrough*. After 1.b6! Black takes with one of the two pawns. 1…axb6 is met by 2.c6! bxc6 3.a6, 1…cxb6 by 2.a6! bxa6 3.c6, and in both cases a white pawn reaches the queening square before the black king arrives.
 
 ! play
 
 ## The Rook's Pawn {rook's pawn}
 
-@ k7/8/K7/P7/8/8/8/8 | | | A draw: the black king does not leave the corner.
+@ k7/8/K7/P7/8/8/8/8 | | | Draw: the black king does not leave the corner.
 
-With a pawn on the a- or h-file these rules are no help: once the defending king reaches the corner in front of the pawn, it cannot be driven out without being stalemated. The ending is a draw.
+With a pawn on the a- or h-file these rules no longer help: if the defending king reaches the corner in front of the pawn, it cannot be driven out without being stalemated. The endgame is a draw. It is even enough for the defending king to control the squares in front of the pawn, say on c7 or c8 against a pawn on a5.
 
-## A Little Quiz
+## The Réti Study {Réti study; study}
 
-Two pawn endings in which exactly one move wins.
+@ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | White to move draws, although he cannot catch the black pawn.
 
-? 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1 | d3e3 | White to play and win.
-? 8/8/8/7k/8/1P6/8/7K w - - 0 1 | b3b4 | White to play and win.
+In 1921 Richard Réti published a study that looks like a conjuring trick. The white king stands far outside the square of the pawn on h5, and the black king guards the white pawn. But the king moves diagonally, and on the diagonal it pursues two goals at once: 1.Kg7! h4 2.Kf6 Kb6 3.Ke5! Now it either catches the h-pawn or supports its own pawn: 3…h3 4.Kd6 h2 5.c7 h1Q 6.c8Q with a draw, and 3…Kxc6 is met by 4.Kf4, and the king is inside the square.
 
-# Rook Endings {rook ending}
+The lesson of the study: a king on the diagonal advances just as fast as on a straight line, and on the way it can create threats in two directions. Here you play White and must find the draw.
 
-Rook endings are the most common endings of all. Two positions are a must: one for winning, one for holding.
+! play
+
+## Small Quiz
+
+Four pawn endgames in which exactly one move reaches the goal.
+
+? 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1 | d3e3 | White to move wins.
+? 8/8/8/7k/8/1P6/8/7K w - - 0 1 | b3b4 | White to move wins.
+
+? 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1 | b5b6 | White to move wins.
+? 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | h8g7 | White to move draws.
+
+# Minor Piece Endgames {minor piece ending}
+
+In endgames with bishops and knights, the pawn structure matters most: it decides which piece is strong and which is weak. The king is even more important here than in rook endgames, for the minor pieces alone can hardly stop an active king.
+
+## Bishop against Knight {bishop against knight}
+
+With pawns on both wings the bishop is usually superior to the knight: it switches from one wing to the other in one move, while the knight needs three or four moves for that. A passed pawn on the edge is especially unpleasant for the knight, for there it has few squares from which to stop it.
+
+If all pawns are on one wing or the position is closed, the knight becomes equal or even stronger, above all against a bad bishop whose own pawns are fixed on its color. Whoever has the bishop therefore puts his pawns on the other color, and whoever has the knight tries to fix the enemy pawns on the bishop's color.
+
+## Opposite-colored Bishops {opposite-colored bishops}
+
+If each side has only one bishop, and they run on different colors, the endgame is often drawn even two pawns down. The defender puts king and bishop on the squares in front of the pawns that his bishop controls, and no enemy piece gets past them. The stronger side has winning chances mainly with two passed pawns far apart: then one bishop cannot stop both and the king cannot be everywhere at once.
+
+## Knight Endgames {knight ending}
+
+Mikhail Botvinnik said that knight endgames are really pawn endgames. What he meant: as in pawn endgames, king position, tempo and passed pawns decide, and an extra pawn usually wins. A knight needs many moves to switch sides, and against a far-advanced passed pawn it is often helpless. In return, knights allow surprising forks that no other combination of pieces offers.
+
+# Rook Endgames {rook ending}
+
+Rook endgames are the most common endgames of all; roughly every second game that reaches an endgame ends up in one. A quip attributed to Savielly Tartakower says all rook endgames are drawn. It is not quite like that, but an extra pawn is often not enough here. Two positions you must know: one for winning, the other for holding.
 
 ## The Lucena Position {Lucena position; building a bridge}
 
 @ 1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1 | | | White to move wins by building a bridge.
 
-The white king stands in front of its pawn on the seventh rank, its rook cuts off the black king, and the black rook keeps the white king tied down with checks. White wins by building a *bridge*: 1.Rd1+ Ke7 2.Rd4! The rook goes to the fourth rank. Now the king steps out, and when the checks come from the side, the rook steps in between: 2…Ra1 3.Kc7 Rc1+ 4.Kb6 Rb1+ 5.Kc6 Rc1+ 6.Kb5 Rb1+ 7.Rb4.
+The white king stands in front of its pawn on the seventh rank, its rook cuts off the black king, and the black rook holds the white king with checks. White wins by building a *bridge*: 1.Rd1+ Ke7 2.Rd4! The rook goes to the fourth rank. Now the king steps out, and against the checks from the side the rook interposes: 2…Ra1 3.Kc7 Rc1+ 4.Kb6 Rb1+ 5.Kc6 Rc1+ 6.Kb5 Rb1+ 7.Rb4.
 
 ! play
 
 ## The Philidor Position {Philidor position}
 
-@ 3k4/8/r7/3PK3/8/8/8/7R b - - 0 1 | | | Black to move holds the draw.
+@ 3k4/8/r7/3PK3/8/8/8/7R b - - 0 1 | | | Black to move draws.
 
-The defending king stands in front of the pawn, its rook on the third rank as seen from the defender. There it keeps the white king out: as long as the pawn stays put, the rook waits on that rank. Once the pawn advances to the sixth rank, the rook goes all the way back at once and checks from behind, because now the white king finds no shelter from it. Here you play Black.
+The defending king stands in front of the pawn, its rook on the third rank as seen from it. There it keeps the white king out: as long as the pawn does not advance, the rook waits on this rank. If the pawn moves to the sixth rank, the rook goes all the way back at once and gives check after check, for now the white king finds no shelter in front of it. Here you play Black.
 
 ! play
 
+## The King Cut Off {king cut off}
+
+If the defending king cannot get in front of the pawn, everything depends on how far it is cut off. If the enemy rook stands on a file between it and the pawn, a king cut off by one file usually still arrives in time. If it is cut off by two files or more, a pawn already on the fourth rank as a rule wins: the white king escorts it forward, and in the end the Lucena position arises.
+
+Cutting off along a rank is just as important. If the defending king stands on the fifth rank and the pawn is still on the second, a rook on the fourth rank can keep the king away from the pawn for a long time.
+
+## The Short Side and the Long Side {short side; long side}
+
+A pawn divides the board into a short side and a long side. A pawn on the e-file, for example, has three files of room towards the h-file and four towards the a-file. The defending king belongs on the short side, the defending rook on the long side: only from a great distance can it check from the side without the enemy king attacking it. As a rule of thumb, at least three files should lie between rook and pawn.
+
 ## Rooks Belong Behind Passed Pawns {Tarrasch rule}
 
-A rook behind a passed pawn grows stronger with every step the pawn takes, a rook in front of it ever weaker. This holds for your own passed pawns as for the opponent's; after the great teacher Siegbert Tarrasch it is called the *Tarrasch rule*. And an active rook that attacks and gives check is often worth a pawn in the endgame.
+A rook behind a passed pawn gets stronger with every step of the pawn, a rook in front of it weaker and weaker. That holds for your own passed pawns as well as for the opponent's; after the teacher Siegbert Tarrasch it is called the *Tarrasch rule*. In addition: an active rook that attacks and gives check is often worth a pawn in the endgame. A passive rook that only defends a pawn, on the other hand, often loses the whole game.
+
+## Rook against Pawn {rook against pawn}
+
+A rook almost always beats a lone pawn if its own king arrives in time. It becomes problematic when the pawn has already advanced far and its king escorts it while one's own king stands far away. Then every tempo counts. A useful trick is shouldering away: the rook gives check and forces the enemy king to step aside, away from the square one's own king is heading for.
+
+## A Pawn Up {extra pawn}
+
+With four pawns against three on the same wing, a rook endgame is usually drawn if the defender plays accurately. Three against two on one wing is often held as well. The chances are much better if the extra pawn is a passed pawn on the other wing. Then it ties down the enemy rook, and one's own king penetrates the position.
+
+If the passed pawn is on the edge and one's own rook in front of it, say the pawn on a6 and the rook on a8, the opponent defends with his rook from the side, on the sixth rank behind the pawn. This defense is named after the Czech study composer Josef Vančura, who described it in 1924.
+
+# Queen and Rook against Less {queen against pawn; queen against rook}
+
+Some endgames with a large material advantage are harder than they look.
+
+## Queen against Pawn {queen against pawn}
+
+@s 6Q1/6K1/8/8/8/8/3pk3/8 w - - 0 1 | | | Against the d-pawn the queen wins.
+@s 6Q1/6K1/8/8/8/8/1kp5/8 w - - 0 1 | | | Against the c-pawn on the seventh rank it is only a draw.
+
+If a pawn, escorted by its king, stands on the second-to-last rank, the queen wins against a center or knight's pawn: with checks and pins it forces the king in front of the pawn, and each time one's own king gains a move to come closer. Against a bishop's or rook's pawn this does not work, because the defending king goes into the corner, where capturing the pawn stalemates it. If one's own king is close enough, one wins there too.
+
+## Queen against Rook {queen against rook}
+
+The queen wins against the rook, but it is one of the hardest tasks of the endgame. The rook stays near its king, and the queen must drive the two apart with checks and double attacks. Philidor showed as early as 1777 the position everything leads to: the defending king at the edge, the rook in front of it, and the queen forces the rook with a waiting move to separate from its king.
+
+## Rook against a Minor Piece {rook against bishop; rook against knight}
+
+A rook against a lone bishop or knight is usually a draw. Against the bishop the king flees into the corner whose color the bishop does not control: in the other corner mate threatens. Against the knight the king stays in the center if possible, and the knight keeps close to it; at the edge or in the corner the knight is easily trapped.
 
 # Small Fortresses {fortress}
 
-Sometimes the weaker side holds a draw despite less material, because the opponent can no longer break into its position. This is called a *fortress*.
+Sometimes the weaker side holds the draw despite less material, because the opponent can no longer break into its position. This is called a *fortress*.
 
 ## The Wrong Bishop {wrong bishop}
 
-@ 7k/8/8/7P/2B5/8/8/6K1 | h8 | | The bishop does not control the promotion square h8: a draw.
+@ 7k/8/8/7P/2B5/8/8/6K1 | h8 | | The bishop does not control the queening square h8: a draw.
 
-With bishop and rook's pawn you only win if the bishop controls the promotion square. If it is of the other colour, the enemy king entrenches itself in the corner, and the game is drawn, even with several pawns on the same edge file.
+With bishop and rook's pawn you only win if the bishop controls the queening square. If it is of the other color, the enemy king entrenches itself in the corner, and it is a draw, even with several pawns on the same rook's file.
 
 ## Not Enough to Mate {insufficient material}
 
-King and knight or king and bishop cannot mate, and two knights cannot force mate either. Trading down into such an ending saves the game. When neither side can mate any more, Marble Chess ends the game by itself.
+King and knight or king and bishop cannot give mate, and two knights cannot force mate either. Whoever exchanges into such an endgame saves the draw. If neither side can mate any more, Marble Chess ends the game by itself.
+
+# Studies {study}
+
+A *study* is a composed position in which one side wins or draws by a surprising, unique way. Studies are the art form of the endgame: they show ideas in pure form, and whoever solves them trains calculation better than with any other exercise.
+
+## The Saavedra Position {Saavedra position; underpromotion}
+
+@ 8/8/1KP5/3r4/8/8/8/k7 w - - 0 1 | | c6c7 | White to move wins.
+
+The most famous study in chess history arose in Glasgow in 1895. Georges Barbier had published the position as a draw, but the Spanish priest Fernando Saavedra found the win: 1.c7 Rd6+ 2.Kb5 Rd5+ 3.Kb4 Rd4+ 4.Kb3 Rd3+ 5.Kc2. Now the pawn seems to queen, but 5…Rd4! sets a trap: after 6.c8Q? Rc4+! 7.Qxc4 Black is stalemated.
+
+So White promotes to a rook: 6.c8R!! Now 7.Ra8 mate is threatened, Black must play 6…Ra4, and after 7.Kb3! both mate on c1 and the capture of the rook are threatened. Such an *underpromotion* to a weaker piece rarely occurs in games; in studies it is a favorite motif.
+
+! play
 `,
     },
     openings: {
@@ -738,7 +1061,7 @@ The following pages list all {n} opening families that Marble Chess recognizes, 
       preface: `
 # Preface
 
-Ten games that made chess history, from the *Immortal Game* of 1851 to Kasparov's masterpiece of 1999. Each one is given here with all its moves and short notes; diagrams show the decisive moments.
+Twenty games that made chess history, from the *Immortal Game* of 1851 to Kasparov's masterpiece of 1999. Each one is given here with all its moves and short notes; diagrams show the decisive moments.
 
 *Replay it on the board* puts the game on the board. There you can step through it move by move, see the computer's evaluation and try moves of your own. When you close the game, the book lies open on the table again.
 `,
@@ -843,6 +1166,26 @@ After 25.Rxh7+ Bardeleben left the hall without a word and did not come back; he
 
 ! replay hastings
 
+## Rubinstein's Immortal {Rubinstein; Rotlewi}
+
+*Georg Rotlewi – Akiba Rubinstein, Łódź 1907*
+
+Around 1910 Akiba Rubinstein was one of the strongest players in the world, and he is still regarded as one of the greatest endgame artists. This game shows that he could attack just as brilliantly; it is often called “Rubinstein's Immortal”.
+
+= rubinstein 0-43
+
+The black bishops on b6 and b7 aim at the white king like gun barrels, and the queen threatens mate on h2. White attacks her with 22.g3, but Rubinstein leaves her where she is.
+
+@ rubinstein 43 | | c8c3 | After 22.g3 Black gives up the queen: 22…Rxc3!!
+
+= rubinstein 43-50
+
+After 23.gxh4 Rubinstein puts a rook en prise as well with 23…Rd2!!. White takes it, 24…Bxe4+ forces the queen to g2, and there she is pinned. Finally 25…Rh3!! brings up the second rook: the queen may not take it because of the pin, and there is no defense left against 26…Rxh2#. White can only delay the mate by a few moves. Rotlewi resigned.
+
+@ rubinstein 50 | | h3h2 | The final position after 25…Rh3!!
+
+! replay rubinstein
+
 ## Mate in Eleven Moves {Réti; Tartakower; Caro-Kann Defense}
 
 *Richard Réti – Savielly Tartakower, Vienna 1910*
@@ -875,6 +1218,58 @@ After the queen sacrifice the white pieces chase the black king from h8 right ac
 
 ! replay kinghunt
 
+## The Gold Coins Game {Marshall; Levitsky; Gold Coins Game}
+
+*Stepan Levitsky – Frank Marshall, Breslau 1912*
+
+The American Frank Marshall was famous for his daring attacks and traps. Against Stepan Levitsky he found a move that is counted among the most beautiful in the history of chess.
+
+= marshall 0-45
+
+@ marshall 45 | | c3g3 | After 23.Rc5 Marshall puts his queen on a square where she can be taken three ways: 23…Qg3!!
+
+= marshall 45-46
+
+Every capture loses: after 24.hxg3, 24…Ne2 is mate, after 24.fxg3 comes 24…Ne2+ 25.Kh1 Rxf1#, and after 24.Qxg3 Ne2+ 25.Kh1 Nxg3+ 26.Kg1 Nxf1 Black stays a whole piece up. Levitsky resigned at once. According to legend, which Marshall himself liked to tell, the delighted spectators showered the board with gold coins.
+
+! replay marshall
+
+## The Immortal Zugzwang Game {zugzwang; Nimzowitsch; Sämisch}
+
+*Friedrich Sämisch – Aron Nimzowitsch, Copenhagen 1923*
+
+Aron Nimzowitsch was the great teacher of the hypermoderns; his book *My System* is still read today. In this game he ties up the white pieces so completely that in the end White has no sensible move left.
+
+= zugzwang 0-41
+
+@ zugzwang 41 | | f8f2 | After 21.Qxh5 Black has given up his knight and breaks into the second rank with 21…Rxf2.
+
+= zugzwang 41-50
+
+For the knight Black has two pawns and a rook on the second rank. With 25…h6!! he makes a waiting move, and White is in zugzwang: every move loses material or lets the black rooks break in completely. Sämisch resigned. The game is a model example of zugzwang in the middlegame, where one least expects it.
+
+@ zugzwang 50 | | | The final position after 25…h6: White is to move and has no good move left.
+
+! replay zugzwang
+
+## Botvinnik's Masterpiece {Botvinnik; Capablanca; AVRO tournament}
+
+*Mikhail Botvinnik – José Raúl Capablanca, Rotterdam 1938*
+
+The AVRO tournament of 1938 in the Netherlands brought together eight of the best players in the world, among them three world champions: Capablanca, Alekhine and Euwe. The 27-year-old Botvinnik, later world champion himself, beat the Cuban with a famous combination.
+
+= avro 0-58
+
+The white pawn on e6 has advanced far, but the black queen holds it up. Botvinnik deflects her with a bishop sacrifice.
+
+@ avro 58 | | b2a3 | After 29…Qe7 comes 30.Ba3!! Qxa3 31.Nh5+!! gxh5 32.Qg5+.
+
+= avro 58-81
+
+After the sacrifices the e-pawn runs through to queen. Black has only checks left, but the white king walks all the way to h5, where they run out. Capablanca resigned.
+
+! replay avro
+
 # The 20th Century and Beyond {modern era}
 
 ## The Game of the Century {Game of the Century; Bobby Fischer; Donald Byrne}
@@ -892,6 +1287,106 @@ Bobby Fischer was thirteen years old when he played this game. The chess journal
 For the queen Black gets a rook, two bishops and a pawn. His pieces work together and White's do not, and in the end they drive the white king into mate with checks.
 
 ! replay century
+
+## Nezhmetdinov's Queen Sacrifice {Nezhmetdinov; Polugaevsky}
+
+*Lev Polugaevsky – Rashid Nezhmetdinov, Sochi 1958*
+
+Rashid Nezhmetdinov won the championship of Russia several times but never became a grandmaster; even world champions admired his attacking games. Here he beats Lev Polugaevsky, later one of the best players in the world, with a queen sacrifice.
+
+= nezh 0-47
+
+The black queen has driven the white king out of its castled position to e3. Now Nezhmetdinov leaves her en prise on h2.
+
+@ nezh 47 | | f7f4 | After 24.Rh1 Black gives up the queen: 24…Rxf4!!
+
+= nezh 47-66
+
+After 25.Rxh2 Rf3+ 26.Kd4 Bg7! the white king stands defenseless in the middle of the board. With checks the black pieces drive it to the edge: after 33…Nc6+ comes 34.Ka6 Rb6#. Polugaevsky resigned.
+
+! replay nezh
+
+## Tal, the Magician from Riga {Tal; Smyslov}
+
+*Mikhail Tal – Vasily Smyslov, Bled 1959*
+
+Mikhail Tal from Riga was famous for his bold sacrifices, which were often hard to see through. In 1959 he won the Candidates Tournament, and in 1960, at 23, he became world champion. In this game against the former world champion Smyslov he gives up a bishop to attack the king.
+
+= tal 0-26
+
+@ tal 26 | | d4h4 | After 13…Bd8 Tal leaves his bishop on c4 en prise and plays 14.Qh4!?
+
+= tal 26-51
+
+After 14…bxc4 15.Qg5 the white pieces close in on the king. The queen sacrifice 19.Qxf7!! decides: White gets the queen back at once and stays an exchange and a pawn up. After 26.Bd4 Smyslov resigned.
+
+! replay tal
+
+## Fischer's Brilliancy {Bobby Fischer; Robert Byrne}
+
+*Robert Byrne – Robert James Fischer, New York 1963*
+
+At the US Championship of 1963/64 Fischer won all eleven games, a result no one has repeated there. The most beautiful of them he played against grandmaster Robert Byrne, the brother of his opponent in the “Game of the Century”.
+
+= brilliancy 0-29
+
+@ brilliancy 29 | | d3f2 | After 15.Qc2 Fischer starts the attack with 15…Nxf2!!
+
+= brilliancy 29-42
+
+After 21…Qd7 Byrne resigned. The grandmasters commenting on the game in the press room still thought White was winning; Byrne himself had seen what awaited him, for example 22.Qf2 Qh3+ 23.Kg1 Re1+!! 24.Rxe1 Bxd4 25.Qxd4 Qg2#.
+
+! replay brilliancy
+
+## The Match of the Century {Bobby Fischer; Boris Spassky; Match of the Century}
+
+*Robert James Fischer – Boris Spassky, Reykjavík 1972*
+
+In the summer of 1972 the whole world followed the world championship match between the American Fischer and the Soviet Spassky. In the sixth game Fischer, who nearly always opened with 1.e4, surprised everyone with 1.c4 and outplayed Spassky in a Queen's Gambit as clearly as in a textbook.
+
+= reykjavik 0-50
+
+@ reykjavik 50 | | f4f5 | After 25…a5, 26.f5 opens the f-file for the white rooks.
+
+= reykjavik 50-81
+
+With the pawn on e6, the rooks on the f-file and the bishop on the diagonal to g8, White crushes the black position. After 41.Qf4 Spassky resigned and joined the audience in applauding. Fischer thus took the lead in the match for the first time, and a few weeks later he was world champion.
+
+! replay reykjavik
+
+## The Octopus on d3 {Karpov; Kasparov}
+
+*Anatoly Karpov – Garry Kasparov, Moscow 1985*
+
+In 1985 the 22-year-old Garry Kasparov challenged world champion Anatoly Karpov. In the 16th game he sacrificed a pawn with 8…d5 and planted a knight on d3 that paralyzed the white pieces.
+
+= octopus 0-32
+
+@ octopus 32 | d3 | | After 16…Nd3 the knight stands in the middle of the white camp and holds the white pieces like an octopus.
+
+= octopus 32-80
+
+The knight stayed on d3 for almost twenty moves, and the white knights on a4 and b1 found no good squares. After 40…Re1+ Karpov resigned, for the mate can no longer be stopped. Kasparov won the match and became the youngest world champion in history, a record that only Gukesh Dommaraju broke in 2024.
+
+! replay octopus
+
+## The King's March {king march; Short; Timman}
+
+*Nigel Short – Jan Timman, Tilburg 1991*
+
+In the middlegame, while queens and rooks are still on the board, the king usually hides behind its pawns. In this game Nigel Short did the opposite.
+
+= kingwalk 0-60
+
+The white queen on f6 and the rook on d7 hem in the black king, but on their own they cannot mate. All that is missing is a piece to cover the square g7, and Short takes the king for the job.
+
+= kingwalk 60-67
+
+With 31.Kh2, 32.Kg3, 33.Kf4 and 34.Kg5 the white king marches across the board right up to the black king's position. It threatens 35.Kh6 followed by 36.Qg7#, and Black can do nothing about it. Timman resigned.
+
+@ kingwalk 67 | h6 g7 | | The final position after 34.Kg5: White threatens 35.Kh6 and 36.Qg7#.
+
+! replay kingwalk
 
 ## The Machine Wins {Deep Blue; Kasparov; computer chess}
 

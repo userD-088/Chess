@@ -4,6 +4,7 @@ export default {
   index: 'Register',
   appendix: 'Anhang',
   diagram: 'Diagramm',
+  volume: 'Band',
   lines: 'Varianten: {n}',
   pieces: 'KDTLS',
   play: 'Gegen den Computer ausspielen',
@@ -381,49 +382,128 @@ Taktik ist die Kunst, Gelegenheiten zu ergreifen, Strategie die Kunst, sie zu sc
       text: `
 # Taktik {Taktik}
 
-Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen und nach jedem Zug des Gegners nach ihnen Ausschau halten.
+Die meisten Partien werden durch Taktik entschieden: kurze, erzwungene Zugfolgen, die Material gewinnen oder mattsetzen. Die folgenden Motive solltest du kennen und nach jedem Zug des Gegners nach ihnen Ausschau halten. Hinter fast jeder Kombination steckt eines davon, oft mehrere zugleich.
+
+## Der Wert der Steine {Figurenwert; Qualität}
+
+Um Material zu zählen, gibt man den Steinen Werte in Bauerneinheiten:
+
+| Stein | Wert | Bemerkung |
+| Bauer | 1 | gewinnt mit jedem Schritt an Wert |
+| Springer | 3 | stark in geschlossenen Stellungen |
+| Läufer | 3 | etwas stärker in offenen Stellungen |
+| Turm | 5 | braucht offene Linien |
+| Dame | 9 | etwa so viel wie zwei Türme |
+
+Wer einen Turm gegen einen Läufer oder Springer tauscht, gewinnt die *Qualität*. Das Läuferpaar ist etwa einen halben Bauern mehr wert als zwei einzelne Leichtfiguren. Die Werte sind nur ein Anhalt: Ein Springer auf einem starken Feld kann mehr leisten als ein eingesperrter Turm, und ein Bauer auf der siebten Reihe ist oft so viel wert wie eine Figur. Entscheidend ist, was die Steine in der Stellung tun können.
+
+## Wie man Taktik findet {Kandidatenzüge; lose Figur}
+
+Taktik entsteht aus Schwächen: einem ungeschützten Stein, einem eingesperrten König, einer überlasteten Figur. Prüfe in jeder Stellung zuerst die *forcierenden* Züge, denn sie lassen dem Gegner die wenigsten Antworten:
+
+- **Schachs**: Jedes Schach verdient einen Blick, auch das unwahrscheinliche.
+- **Schlagzüge**: Was hängt? Was ist nur einmal gedeckt, aber zweimal angegriffen?
+- **Drohungen**: Welche Züge greifen etwas an oder drohen Matt?
+
+Der englische Großmeister John Nunn hat eine Faustregel geprägt: *Lose Figuren fallen ab.* Ungedeckte Steine sind das Ziel fast jeder Gabel, jedes Spießes und jedes Abzugs. Achte darauf, deine eigenen Figuren gedeckt zu halten, und zähle bei den Steinen des Gegners nach, welcher nur scheinbar sicher steht.
+
+Ebenso wichtig ist der Blick auf die eigene Stellung. Bevor du ziehst, frage dich: Was droht der Gegner nach meinem Zug? Viele Partien gehen nicht durch eine brillante Kombination verloren, sondern durch einen übersehenen Schlag. Diesen letzten Kontrollblick nennt man auf Englisch *blunder check*.
 
 ## Die Gabel {Gabel; Doppelangriff}
 
 @ r3k3/2N5/8/8/8/8/8/4K3 | | c7e8 c7a8 | Der Springer auf c7 greift König und Turm zugleich an. Nach dem Königszug fällt der Turm.
 
-Ein Stein greift zwei gegnerische gleichzeitig an; der Gegner kann nur einen retten. Besonders gefürchtet ist die Springergabel, aber auch Bauern, Damen und Könige gabeln.
+Ein Stein greift zwei gegnerische gleichzeitig an; der Gegner kann nur einen retten. Besonders gefürchtet ist die Springergabel, weil der Springer Steine angreift, die ihn nicht zurück angreifen können. Aber auch Bauern, Damen und Könige gabeln. Die Dame findet Doppelangriffe am häufigsten, oft ein Schach, das zugleich einen losen Stein angreift.
+
+Eine Springergabel gegen König und Dame heißt *königliche Gabel*, eine gegen König, Dame und Turm *Familiengabel*. Wer Gabeln finden will, schaut auf die Felder, von denen aus ein Springer zwei wertvolle Steine trifft, und fragt dann, wie er dorthin kommt, notfalls mit einem Opfer, das einen Stein auf das richtige Feld lockt.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 b1c3 f6e4 c3e4 d7d5 | | d5c4 d5e4 | Der Gabeltrick: Nach 4…Sxe4 5.Sxe4 d5 gabelt der Bauer Läufer und Springer, und Schwarz gewinnt die Figur zurück.
+
+Der *Gabeltrick* ist ein typisches Eröffnungsmotiv: Man gibt eine Figur scheinbar weg und holt sie mit einer Bauerngabel zurück, wobei man oft das Zentrum gewinnt.
 
 ## Die Fesselung {Fesselung}
 
 @ 4k3/8/2n5/1B6/8/8/8/4K3 | | b5e8 | Der Läufer b5 fesselt den Springer c6 an den König.
 
-Ein Stein kann nicht ziehen, ohne einen wertvolleren Stein hinter sich preiszugeben. Steht dahinter der König, ist die Fesselung absolut: Der gefesselte Stein darf überhaupt nicht ziehen.
+Ein Stein kann nicht ziehen, ohne einen wertvolleren Stein hinter sich preiszugeben. Steht dahinter der König, ist die Fesselung *absolut*: Der gefesselte Stein darf überhaupt nicht ziehen. Steht dahinter nur die Dame oder ein Turm, ist sie *relativ*: Ziehen ist erlaubt, kostet aber Material.
 
-## Der Spieß {Spieß}
+Eine Fesselung nutzt man aus, indem man den gefesselten Stein noch einmal angreift, am besten mit einem Bauern, denn der gefesselte Stein kann nicht ausweichen. Der Gefesselte wiederum versucht, die Fesselung zu lösen: Er stellt einen Stein dazwischen, zieht den König oder die Dame aus der Linie oder vertreibt den fesselnden Stein mit einem Bauern.
+
+@ e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5 | | | Seekadettenmatt: 5.Sxe5! Lxd1? 6.Lxf7+ Ke7 7.Sd5#.
+
+Dass eine relative Fesselung keine absolute ist, zeigt das *Seekadettenmatt*, benannt nach dem französischen Meister Legall de Kermeur, der es um 1750 im Pariser Café de la Régence gespielt haben soll. Nach 1.e4 e5 2.Sf3 d6 3.Lc4 Lg4 4.Sc3 g6? zieht Weiß den gefesselten Springer einfach weg: 5.Sxe5! Nimmt Schwarz die Dame, setzen die drei weißen Leichtfiguren matt. Besser ist 5…dxe5, doch nach 6.Dxg4 hat Weiß einen Bauern gewonnen.
+
+## Der Spieß {Spieß; Röntgenangriff}
 
 @ 7q/8/8/4k3/8/8/1B6/4K3 | | b2h8 | Nach Lb2+ muss der König die Diagonale verlassen, und der Läufer schlägt die Dame auf h8.
 
-Das Gegenstück zur Fesselung: Der wertvollere Stein steht vorn, muss ausweichen, und der Stein dahinter geht verloren.
+Das Gegenstück zur Fesselung: Der wertvollere Stein steht vorn, muss ausweichen, und der Stein dahinter geht verloren. Spieße entstehen vor allem auf langen Linien und Diagonalen, oft mit einem Schach gegen den König.
 
-## Abzug und Doppelschach {Abzugsangriff; Abzugsschach; Doppelschach}
+Verwandt ist der *Röntgenangriff*: Ein Stein wirkt durch einen anderen hindurch. Stehen etwa zwei weiße Türme hintereinander auf einer Linie, deckt der hintere ein Feld, das der vordere angreift, auch wenn der vordere dort geschlagen wird.
+
+## Abzug und Doppelschach {Abzugsangriff; Abzugsschach; Doppelschach; Windmühle}
 
 @ 3qk3/8/8/8/4N3/8/8/4RK2 | | e4f6 e1e8 | Sf6+ ist ein Doppelschach: Springer und Turm geben zugleich Schach, der König muss ziehen.
 
-Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff*: zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug.
+Zieht ein Stein weg und gibt dabei die Linie eines anderen eigenen Steins frei, entsteht ein *Abzugsangriff*: zwei Drohungen mit einem Zug. Greift der freigegebene Stein den König an, spricht man von *Abzugsschach*. Der ziehende Stein darf dann fast alles tun, sogar die Dame schlagen oder sich opfern, denn der Gegner muss zuerst sein Schach abwehren. Geben beide Steine Schach, ist es ein *Doppelschach*: Dagegen hilft nur noch ein Königszug, weder Schlagen noch Dazwischenziehen genügt.
+
+@ 5n1k/pq3pR1/5B1p/8/8/8/5PPP/6K1 w - - 0 1 | | g7f7 g7b7 | Die Windmühle: 1.Txf7+ Kg8 2.Tg7+ Kh8 3.Txb7+ und so fort.
+
+Die stärkste Form ist die *Windmühle*: Ein Turm pendelt zwischen zwei Feldern und gibt dabei abwechselnd direktes Schach und Abzugsschach, während er Stein um Stein abräumt. Das berühmteste Beispiel spielte Carlos Torre 1925 in Moskau gegen den früheren Weltmeister Emanuel Lasker: Nach einem Damenopfer räumte sein Turm mit lauter Schachs die halbe siebte Reihe ab.
 
 ## Ablenkung und Hinlenkung {Ablenkung; Hinlenkung; Überlastung}
 
 Eine *Ablenkung* lockt einen Verteidiger von seiner Aufgabe weg, etwa mit einem Opfer, das er annehmen muss. Eine *Hinlenkung* zwingt einen gegnerischen Stein auf ein ungünstiges Feld, oft den König in ein Mattnetz. Muss ein Stein zwei Aufgaben zugleich erfüllen, ist er *überlastet* und kann meist nur eine davon erfüllen.
 
-## Der Zwischenzug {Zwischenzug}
+@ 2r1r1k1/1p3ppp/3p1b2/pq1P4/6Q1/5N2/PP2RPPP/4R1K1 w - - 2 19 | e8 | | Weiß am Zug: Die schwarze Dame muss e8 decken. Nach 19.Dc4! Dd7 20.Dc7! Db5 21.a4! Dxa4 22.Te4! Db5 23.Dxb7! gab Schwarz auf.
+
+Das berühmteste Beispiel für eine Überlastung ist die Partie Adams gegen Torre, New Orleans 1920, deren Echtheit allerdings bezweifelt wird. Die schwarze Dame und der Turm c8 müssen beide den Turm e8 decken, denn sonst setzt Weiß mit Txe8+ und Txe8 auf der Grundreihe matt. Weiß bietet seine Dame viermal hintereinander an: Jedes Mal darf sie nicht genommen werden, weil die nehmende Figur die Grundreihe verließe. Am Ende kann die schwarze Dame e8 nicht mehr decken.
+
+> Ein Opfer, das man nicht annehmen darf, ist oft stärker als eines, das man annehmen muss: Es wirkt als Drohung, solange es auf dem Brett steht.
+
+## Der Zwischenzug {Zwischenzug; Elefantenfalle}
 
 Statt die erwartete Antwort sofort zu spielen, etwa das Zurückschlagen, schiebt man einen stärkeren Zug dazwischen: meist ein Schach oder eine Drohung, die der Gegner beachten muss. Wer nach Zwischenzügen sucht, findet oft Wendungen, die der Gegner übersehen hat.
 
-## Typische Mattbilder {Grundreihenmatt; ersticktes Matt}
+@ d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 c4d5 e6d5 c3d5 f6d5 g5d8 | | f8b4 | Die Elefantenfalle: Schwarz schlägt nicht sofort zurück, sondern spielt erst 7…Lb4+!
 
-@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Grundreihenmatt: Td8#
-@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Ersticktes Matt: Sf7#
+Ein Lehrbuchbeispiel ist die *Elefantenfalle* im Damengambit: 1.d4 d5 2.c4 e6 3.Sc3 Sf6 4.Lg5 Sbd7 5.cxd5 exd5 6.Sxd5? Weiß glaubt, der Springer f6 sei gefesselt. Doch nach 6…Sxd5! 7.Lxd8 nimmt Schwarz die Dame nicht zurück, sondern gibt mit 7…Lb4+! Schach. Nach 8.Dd2 Lxd2+ 9.Kxd2 Kxd8 hat Schwarz eine Figur mehr.
 
-Manche Mattbilder kehren immer wieder:
+## Räumung und Linienunterbrechung {Räumungsopfer; Linienunterbrechung; Desperado}
 
-- *Grundreihenmatt*: Der König ist hinter seinen eigenen Bauern eingesperrt, ein Turm oder die Dame setzt auf der Grundreihe matt.
+Bei einer *Räumung* zieht ein Stein weg, oft mit Schach oder unter Opfer, um ein Feld oder eine Linie für einen anderen eigenen Stein freizumachen. Typisch ist ein Springer, der sich auf h6 opfert, damit die Dame auf g7 eindringen kann, oder ein Bauer, der vorstürmt, um eine Diagonale für den Läufer zu öffnen.
+
+Die *Linienunterbrechung* ist das Gegenstück: Man stellt einen Stein zwischen zwei gegnerische Steine, die sich gegenseitig decken, oder zwischen einen Verteidiger und das Feld, das er schützen soll. Oft genügt ein Bauernzug, der eine Diagonale versperrt.
+
+Ein *Desperado* schließlich ist ein Stein, der ohnehin verloren ist und sich vorher noch so teuer wie möglich verkauft: Er schlägt, was er kriegen kann, bevor er selbst geschlagen wird.
+
+## Typische Mattbilder {Mattbild; Grundreihenmatt; ersticktes Matt; Arabisches Matt; Anastasias Matt; Bodens Matt; Epaulettenmatt}
+
+Manche Mattbilder kehren so oft wieder, dass ein starker Spieler sie auf einen Blick erkennt. Sie sind das Ziel vieler Kombinationen: Wer das Bild kennt, sucht den Weg dorthin.
+
+@s 3R2k1/5ppp/8/8/8/8/8/6K1 | | | Grundreihenmatt
+@s 6rk/5Npp/8/8/8/8/8/6K1 | | | Ersticktes Matt
+
+- *Grundreihenmatt*: Der König ist hinter seinen eigenen Bauern eingesperrt, ein Turm oder die Dame setzt auf der Grundreihe matt. Ein Luftloch, etwa h3 oder h6 zur rechten Zeit, beugt vor.
 - *Ersticktes Matt*: Ein Springer setzt einen König matt, den seine eigenen Steine umstellen.
+
+@s 7k/7R/5N2/8/8/8/8/6K1 | | | Arabisches Matt
+@s 8/4N1pk/8/7R/8/8/8/6K1 | | | Anastasias Matt
+
+- *Arabisches Matt*: Turm und Springer arbeiten zusammen; der Springer deckt den Turm und das Fluchtfeld. Es ist schon in arabischen Handschriften des Mittelalters beschrieben.
+- *Anastasias Matt*: Ein Springer auf e7 nimmt dem König die Felder g6 und g8, ein Turm setzt auf der h-Linie matt. Der Name stammt aus einem Roman von Wilhelm Heinse aus dem Jahr 1803.
+
+@s 2kr4/p2n4/B1p5/8/5B2/8/8/6K1 | | | Bodens Matt
+@s 3rkr2/8/4Q3/8/8/8/8/4K3 | | | Epaulettenmatt
+
+- *Bodens Matt*: Zwei Läufer auf sich kreuzenden Diagonalen setzen einen König matt, der lang rochiert hat. Benannt nach Samuel Boden, der es 1853 spielte.
+- *Epaulettenmatt*: Die eigenen Türme stehen links und rechts vom König wie Schulterklappen und nehmen ihm die Fluchtfelder.
+
+@s 6k1/5pQp/5P2/8/8/8/8/6K1 | | | Matt mit Bauernstütze
+@s 5rk1/5pp1/4p3/6NQ/8/8/5PPP/6K1 b - - 0 1 | h7 | | Nach dem Läuferopfer droht Dh7#.
+
+- *Matt mit Bauernstütze*: Ein Bauer auf f6 deckt die Dame auf g7. Wer einen Bauern auf f6 oder f3 vor dem gegnerischen König hat, sollte immer an dieses Bild denken.
+- *Das klassische Läuferopfer*: Weiß schlägt mit dem Läufer auf h7 (Lxh7+ Kxh7), springt mit Schach nach g5 und bringt die Dame nach h5. Es heißt auch *griechisches Geschenk* und funktioniert nur, wenn der Springer f6 fehlt, kein Verteidiger g5 sicher beherrscht und die Dame schnell nach h5 kommt.
 
 ## Das Opfer {Opfer; Kombination; Opernpartie}
 
@@ -431,55 +511,173 @@ Manche Mattbilder kehren immer wieder:
 
 Eine *Kombination* verbindet mehrere Motive, oft mit einem *Opfer*: Man gibt Material bewusst her, um mehr zurückzubekommen oder mattzusetzen. Das berühmteste Beispiel spielte Paul Morphy 1858 in einer Loge der Pariser Oper gegen den Herzog Karl von Braunschweig und den Grafen Isouard: Nach einem Damenopfer setzte er mit seinem letzten Turm matt.
 
+Man unterscheidet zwei Arten von Opfern. Ein *berechenbares* Opfer führt in einer überschaubaren Zugfolge zu Matt oder Materialgewinn; es ist eigentlich ein Tausch mit Verzögerung. Ein *echtes* Opfer dagegen gibt Material für Vorteile, die sich nicht bis zum Ende berechnen lassen: Entwicklungsvorsprung, einen offenen König, die Initiative. Der österreichische Angriffsspieler Rudolf Spielmann, der ein ganzes Buch über das Opfer schrieb, soll gesagt haben, er sehe die Kombinationen eines Aljechin genauso gut; nur bekomme er die Stellungen nicht, in denen sie möglich seien.
+
+## Rechnen {Berechnung; Kandidatenzüge}
+
+Wer eine Kombination spielen will, muss sie im Kopf durchrechnen, ohne die Steine zu berühren. Der sowjetische Großmeister Alexander Kotow hat dafür eine Methode beschrieben, die bis heute gelehrt wird:
+
+- Suche zuerst alle *Kandidatenzüge*, also die Züge, die überhaupt in Frage kommen, und schreibe sie dir im Kopf auf.
+- Rechne dann jeden Ast einmal und gründlich durch, statt zwischen den Varianten hin und her zu springen.
+- Beurteile am Ende jeder Variante die Stellung, die entsteht, und vergleiche die Ergebnisse.
+- Rechne erzwingende Züge tiefer als ruhige: Nach einem Schach hat der Gegner wenig Auswahl, nach einem ruhigen Zug sehr viel.
+
+Die Stellung am Ende einer Variante muss man sich vorstellen können, als stünde sie auf dem Brett. Diese Fähigkeit wächst mit der Übung: mit Aufgaben, mit dem Nachspielen von Partien im Kopf und mit dem Lösen von Studien. Eine gute Gewohnheit ist es auch, nach einem gefundenen Gewinnzug noch einmal nach einem besseren zu suchen. Ein Spruch, der Emanuel Lasker zugeschrieben wird, sagt: Wenn du einen guten Zug siehst, suche einen besseren.
+
 ## Kleines Quiz
 
-Vier Stellungen, in denen ein Motiv dieses Kapitels entscheidet. Welches, verrät die Aufgabe nicht.
+Acht Stellungen, in denen ein Motiv dieses Kapitels entscheidet. Welches, verrät die Aufgabe nicht.
 
 ? r2q3k/pp4pp/8/6N1/8/8/PP3PPP/R5K1 w - - 0 1 | g5f7 | Weiß gewinnt Material.
 ? r5k1/pp4pp/8/3q4/8/1P6/P3BPPP/R5K1 w - - 0 1 | e2c4 | Weiß gewinnt Material.
+
 ? 4q3/8/8/4k3/8/8/5PPP/R5K1 w - - 0 1 | a1e1 | Weiß gewinnt Material.
 ? r6k/pp4pp/7N/3Q4/8/8/5PPP/6K1 w - - 0 1 | d5g8 | Weiß setzt in zwei Zügen matt.
+
+? 2rq2k1/5ppp/8/8/8/8/2Q2PPP/2R3K1 w - - 0 1 | c2c8 | Weiß gewinnt Material.
+? r6k/6pp/8/4N3/2Q5/8/6PP/7K w - - 0 1 | e5f7 | Weiß setzt in vier Zügen matt.
+
+? r1bBkb1r/pppn1ppp/8/3n4/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 7 | f8b4 | Schwarz am Zug gewinnt eine Figur.
+? 2r1r1k1/1p3ppp/3p1b2/pq1P4/6Q1/5N2/PP2RPPP/4R1K1 w - - 2 19 | g4c4 | Weiß zieht. Die schwarze Dame hat zu viel zu tun.
 
 # Strategie {Strategie}
 
 Strategie heißt: einen Plan haben. Ein Bonmot, das Savielly Tartakower zugeschrieben wird, sagt es so: Taktik bedeutet zu wissen, was zu tun ist, wenn es etwas zu tun gibt; Strategie bedeutet zu wissen, was zu tun ist, wenn es nichts zu tun gibt.
 
-## Das Zentrum {Zentrum; Raumvorteil}
+## Die Elemente der Stellung {Stellungsbewertung; Steinitz}
+
+Wilhelm Steinitz, der erste Weltmeister, zerlegte eine Stellung als Erster planmäßig in ihre Elemente. Wer am Zug ist und keine Taktik sieht, prüft sie der Reihe nach:
+
+- **Material**: Wer hat mehr, und wie viel ist es in dieser Stellung wert?
+- **Königssicherheit**: Wessen König steht offener, wer kann angreifen?
+- **Bauernstruktur**: Wo sind Schwächen, Freibauern, offene Linien?
+- **Aktivität der Figuren**: Welche Figuren stehen gut, welche schlecht, wer beherrscht die wichtigen Felder?
+- **Raum und Zentrum**: Wer hat mehr Bewegungsfreiheit?
+- **Entwicklung**: Wer hat mehr Figuren im Spiel, wer hat noch nicht rochiert?
+
+Aus diesen Elementen leitete Steinitz Gesetze ab, die bis heute gelten. Ein Vorteil entsteht meist aus vielen kleinen Vorteilen, die man nach und nach anhäuft. Nur wer einen Vorteil hat, darf angreifen, und er muss es sogar, sonst verliert er ihn. Wer im Nachteil ist, verteidigt sich und wartet auf seine Gelegenheit. Das *Ungleichgewicht* einer Stellung, etwa Läufer gegen Springer oder Raum gegen eine feste Struktur, gibt beiden Seiten ihren Plan vor.
+
+## Das Zentrum {Zentrum; Raumvorteil; Hypermoderne}
 
 Wer das Zentrum beherrscht, hat mehr Raum und bringt seine Figuren schneller auf beide Flügel. Figuren in der Mitte sind beweglicher: Ein Springer auf e5 erreicht acht Felder, einer auf a1 nur zwei. Mehr Raum heißt auch, dass der Gegner seine Figuren schlechter umgruppieren kann.
 
-## Königssicherheit {Königssicherheit}
+Die klassische Schule um Siegbert Tarrasch verlangte, das Zentrum mit Bauern zu besetzen. Die *Hypermodernen* der 1920er-Jahre, allen voran Aron Nimzowitsch und Richard Réti, zeigten, dass man es auch aus der Ferne beherrschen kann, mit fianchettierten Läufern und Springern, um ein großes Bauernzentrum später anzugreifen. Beide Sichtweisen gehören heute zum Rüstzeug jedes Meisters.
+
+Nach der Bauernstellung im Zentrum unterscheidet man:
+
+- Das *offene Zentrum*: Die Zentrumsbauern sind getauscht. Es zählen Entwicklung und Figurenspiel; Läufer und Türme werden stark.
+- Das *geschlossene Zentrum*: Die Bauern sind ineinander verkeilt. Das Spiel verlagert sich auf die Flügel, Springer werden wertvoller, und Pläne reifen langsam.
+- Das *bewegliche Zentrum*: Eine Seite kann mit ihren Zentrumsbauern vorrücken und den Gegner zurückdrängen; die andere muss sie angreifen, bevor sie rollen.
+- Das *Spannungszentrum*: Die Bauern stehen sich gegenüber, ohne zu tauschen. Wer die Spannung zur rechten Zeit löst, gewinnt oft die Initiative.
+
+@ d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 | | c4c5 f7f5 | Ein geschlossenes Zentrum aus der Königsindischen Verteidigung: Weiß greift am Damenflügel an, Schwarz am Königsflügel.
+
+## Raum und Entwicklung {Entwicklung; Initiative; Tempo}
+
+Ein *Tempo* ist ein Zug. Wer in der Eröffnung Tempi verschenkt, etwa durch mehrfaches Ziehen derselben Figur, gerät in Entwicklungsrückstand, und der rächt sich vor allem in offenen Stellungen. Ein Entwicklungsvorsprung ist allerdings ein vergänglicher Vorteil: Er muss genutzt werden, bevor der Gegner aufholt, meist indem man die Stellung öffnet.
+
+Wer die *Initiative* hat, stellt Drohungen auf, auf die der Gegner reagieren muss; er bestimmt das Geschehen. Die Initiative ist oft wertvoller als ein Bauer. Raumvorteil wiederum gibt den eigenen Figuren Platz und beengt die gegnerischen. Wer wenig Raum hat, sollte Figuren tauschen, denn jede getauschte Figur macht die übrigen beweglicher. Wer viel Raum hat, vermeidet den Tausch.
+
+## Königssicherheit {Königssicherheit; Bauernsturm}
 
 In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach der Rochade schützen ihn seine Bauern. Ziehe sie nicht ohne Grund vor, denn jeder Bauernzug schafft Löcher, in die feindliche Figuren eindringen können. Erst im Endspiel, wenn die Damen getauscht sind, wird der König zu einer starken, aktiven Figur.
 
-## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer}
+Haben beide Seiten nach verschiedenen Seiten rochiert, entscheidet oft das Tempo: Wer seine Bauern zuerst gegen den gegnerischen König vorwirft, öffnet Linien für Türme und Dame. Ein solcher *Bauernsturm* kostet den Angreifer nichts, denn die stürmenden Bauern schützen nicht seinen eigenen König. Haben beide Seiten auf derselben Seite rochiert, ist ein Bauernsturm dagegen riskant, weil er den eigenen König entblößt.
+
+Eine alte Regel sagt: Greife auf dem Flügel an, auf den deine Bauernkette zeigt. Steht eine weiße Kette d4 und e5, zeigt sie zum Königsflügel, und dort liegen die Chancen von Weiß. Der Gegner sucht sein Gegenspiel auf der anderen Seite.
+
+## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer; hängende Bauern; Bauernkette}
 
 @ 8/5ppp/3p4/P7/4P3/2P5/2P3PP/8 | a5 c2 c3 e4 | | Weiß hat einen Freibauern auf a5, Doppelbauern auf c2 und c3 und einen isolierten Bauern auf e4.
 
 »Die Bauern sind die Seele des Schachspiels«, schrieb François-André Danican Philidor 1749. Weil Bauern nicht zurückziehen können, bleibt jede Bauernstruktur lange bestehen und bestimmt die Pläne beider Seiten.
 
-- *Doppelbauern* stehen auf derselben Linie hintereinander und können sich nicht gegenseitig decken.
-- Ein *isolierter Bauer* hat keine eigenen Bauern auf den Nachbarlinien; er muss von Figuren geschützt werden.
-- Ein *rückständiger Bauer* ist hinter seinen Nachbarn zurückgeblieben; das Feld vor ihm wird oft zum Stützpunkt des Gegners.
+- *Doppelbauern* stehen auf derselben Linie hintereinander und können sich nicht gegenseitig decken. Dafür öffnen sie oft eine Linie für einen Turm.
+- Ein *isolierter Bauer* hat keine eigenen Bauern auf den Nachbarlinien; er muss von Figuren geschützt werden, und das Feld vor ihm wird zum Stützpunkt des Gegners.
+- Ein *rückständiger Bauer* ist hinter seinen Nachbarn zurückgeblieben und kann nicht gefahrlos vorrücken; das Feld vor ihm wird oft zum Vorposten des Gegners.
+- *Hängende Bauern* sind zwei Bauern nebeneinander, etwa auf c4 und d4, ohne Nachbarn. Sie sind beweglich und beherrschen viele Felder, doch wenn einer vorrückt, entstehen Löcher.
 - Ein *Freibauer* hat keine gegnerischen Bauern mehr vor sich, weder auf seiner Linie noch auf den Nachbarlinien. Freibauern müssen laufen!
 
-## Gute und schlechte Läufer {schlechter Läufer; Läuferpaar}
+## Der isolierte Damenbauer {Isolani; Blockade}
 
-Ein Läufer, dessen eigene Bauern auf seiner Feldfarbe festgelegt sind, ist *schlecht*: Er beißt auf Granit. Stelle deine Bauern deshalb eher auf die Farbe, die dein Läufer nicht beherrscht. Beide Läufer zusammen, das *Läuferpaar*, sind in offenen Stellungen oft stärker als Läufer und Springer.
+@ e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 c2c4 g8f6 b1c3 e7e6 g1f3 f8e7 c4d5 f6d5 f1d3 b8c6 e1g1 e8g8 | d4 d5 e5 | | Weiß hat einen isolierten Damenbauern. Er greift an, Schwarz blockiert das Feld d5.
+
+Eine der wichtigsten Strukturen der Schachstrategie entsteht aus vielen Eröffnungen, etwa dem Damengambit, der Caro-Kann-Verteidigung oder der Französischen. Der weiße Bauer d4 hat keine Nachbarn. Das hat zwei Seiten.
+
+Für Weiß spricht: Der Bauer beherrscht die Felder e5 und c5, auf denen sich seine Springer festsetzen. Die halboffenen Linien c und e gehören seinen Türmen. Weiß hat mehr Raum und meist Angriffschancen am Königsflügel. Oft löst er die Spannung mit dem Durchbruch d4-d5, der die Stellung im richtigen Moment öffnet.
+
+Für Schwarz spricht: Das Feld d5 vor dem Bauern kann kein weißer Bauer mehr angreifen. Dort stellt Schwarz eine Figur auf, am besten einen Springer, der den Bauern *blockiert*. Mit jedem Figurentausch schwindet die weiße Angriffskraft, und im Endspiel ist der isolierte Bauer nur noch eine Schwäche. Nimzowitsch prägte dafür den Satz: Erst hemmen, dann blockieren, dann vernichten.
+
+## Bauernketten und Minoritätsangriff {Bauernkette; Minoritätsangriff; Bauernmehrheit}
+
+@s e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 d8b6 | d4 | | Französisch: Schwarz greift die Basis d4 der weißen Kette an.
+@s d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 c4d5 e6d5 f1d3 c7c6 d1c2 f8e8 e1g1 d7f8 a1b1 | b2 b4 b5 | | Die Karlsbader Struktur: Weiß plant b4 und b5.
+
+Eine *Bauernkette* sind schräg hintereinander stehende Bauern, die sich decken, etwa d4 und e5. Nimzowitsch lehrte, eine Kette an ihrer *Basis* anzugreifen, dem hintersten Bauern, denn fällt die Basis, verliert die ganze Kette ihren Halt. In der Französischen Verteidigung greift Schwarz deshalb mit …c5 den Bauern d4 an, nicht den Bauern e5.
+
+Eine *Bauernmehrheit* besteht, wenn eine Seite auf einem Flügel mehr Bauern hat als die andere. Eine gesunde Mehrheit kann einen Freibauern erzwingen, und eine Mehrheit am Damenflügel ist im Endspiel besonders wertvoll, weil ihr Freibauer weit vom König entfernt entsteht.
+
+Überraschenderweise greift man manchmal mit der *Minderheit* an. Im *Minoritätsangriff* der Karlsbader Struktur schiebt Weiß seine zwei Bauern a und b gegen die drei schwarzen Bauern a, b und c vor. Nach b4-b5 und dem Tausch auf c6 bleibt Schwarz ein schwacher Bauer auf c6 oder d5, den die weißen Figuren dann belagern.
+
+## Freibauern {Freibauer; Blockade; entfernter Freibauer}
+
+Ein Freibauer ist umso stärker, je weiter er vorgerückt ist. Ein *gedeckter* Freibauer wird von einem eigenen Bauern geschützt, *verbundene* Freibauern decken sich gegenseitig und sind gemeinsam kaum aufzuhalten. Ein *entfernter* Freibauer steht weit weg vom Geschehen und lenkt den gegnerischen König ab, während der eigene König auf dem anderen Flügel aufräumt.
+
+Gegen einen Freibauern hilft die *Blockade*: Eine Figur stellt sich vor ihn und hält ihn auf. Der beste Blockeur ist der Springer, denn er verliert vor dem Bauern nichts von seiner Kraft und springt von dort aus weiter. Eine Dame oder ein Turm als Blockeur dagegen ist eine Verschwendung.
+
+## Schwache Felder {schwaches Feld; Loch; Farbkomplex}
+
+Ein *schwaches Feld* ist ein Feld, das von keinem eigenen Bauern mehr gedeckt werden kann. Steht es in der eigenen Hälfte, nennt man es auch ein *Loch*: Dort kann sich eine gegnerische Figur dauerhaft festsetzen. Löcher entstehen durch Bauernzüge, und weil Bauern nicht zurückziehen, bleiben sie für immer.
+
+Fehlt ein Läufer, werden oft alle Felder seiner Farbe schwach: Man spricht von einem schwachen *Farbkomplex*. Wer etwa nach …g6 seinen schwarzfeldrigen Läufer tauscht, muss mit Löchern auf f6 und h6 leben, in die eine gegnerische Dame oder ein Springer eindringen.
+
+## Gute und schlechte Läufer {schlechter Läufer; Läuferpaar; ungleichfarbige Läufer}
+
+Ein Läufer, dessen eigene Bauern auf seiner Feldfarbe festgelegt sind, ist *schlecht*: Er beißt auf Granit. Stelle deine Bauern deshalb eher auf die Farbe, die dein Läufer nicht beherrscht. Beide Läufer zusammen, das *Läuferpaar*, sind in offenen Stellungen oft stärker als Läufer und Springer, weil sie gemeinsam Felder beider Farben beherrschen.
+
+*Ungleichfarbige Läufer* haben zwei Gesichter. Im Mittelspiel begünstigen sie den Angreifer, denn sein Läufer greift Felder an, die der gegnerische Läufer nie verteidigen kann. Im Endspiel dagegen führen sie oft zum Remis, selbst mit zwei Bauern weniger, weil der Verteidiger die Felder einer Farbe zur Festung macht.
+
+## Läufer gegen Springer {Läufer gegen Springer}
+
+Ob ein Läufer oder ein Springer stärker ist, entscheidet die Stellung. Der Läufer liebt offene Stellungen mit Bauern auf beiden Flügeln, denn er überquert das Brett mit einem Zug. Der Springer liebt geschlossene Stellungen und feste Stützpunkte; er kann Felder beider Farben angreifen und springt über Bauernketten hinweg.
+
+Ein guter Springer auf einem Vorposten gegen einen schlechten Läufer, der hinter den eigenen Bauern steht, ist das klassische Bild eines strategischen Vorteils. Umgekehrt ist ein Läufer gegen einen Springer im Endspiel mit Bauern auf beiden Flügeln oft entscheidend überlegen.
 
 ## Springer und Vorposten {Vorposten}
 
 @ r4rk1/pp3ppp/3p4/3N4/4P3/8/PPP2PPP/R4RK1 | d5 | | Der Springer auf d5 steht auf einem Vorposten: Der Bauer e4 deckt ihn, und kein schwarzer Bauer kann ihn vertreiben.
 
-Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann. Für einen Springer ist das der ideale Platz.
+Springer brauchen feste Stützpunkte. Ein *Vorposten* ist ein Feld in der gegnerischen Hälfte, das ein eigener Bauer deckt und das kein gegnerischer Bauer mehr angreifen kann. Für einen Springer ist das der ideale Platz. Oft lohnt es sich, viele Züge zu investieren, um einen Springer dorthin zu bringen, und eine Figur des Gegners, die dasselbe Feld beherrschen könnte, vorher abzutauschen.
 
-## Türme und offene Linien {offene Linie; siebte Reihe}
+@ e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g8f6 b1c3 e7e5 d4b5 d7d6 c1g5 a7a6 b5a3 b7b5 g5f6 g7f6 c3d5 | d5 | | Aus der Sweschnikow-Variante: Der Springer auf d5 und der rückständige Bauer d6 bestimmen das Spiel.
 
-Türme brauchen offene Linien, also Linien ohne Bauern. Von dort dringen sie oft auf die siebte Reihe ein, wo sie Bauern angreifen und den gegnerischen König auf der Grundreihe einsperren. Zwei Türme auf der siebten Reihe entscheiden die Partie häufig.
+## Türme und offene Linien {offene Linie; halboffene Linie; siebte Reihe}
 
-## Tausch und Plan {Abtausch; Plan}
+Türme brauchen offene Linien, also Linien ohne Bauern. Eine *halboffene* Linie hat nur gegnerische Bauern; dort greift der Turm einen Bauern an. Von einer offenen Linie dringen Türme oft auf die siebte Reihe ein, wo sie Bauern angreifen und den gegnerischen König auf der Grundreihe einsperren. Zwei Türme auf der siebten Reihe, die *Schweine*, wie man im Schachjargon sagt, entscheiden die Partie häufig.
 
-Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das Brett, desto deutlicher zählt der Vorteil. Wer im Nachteil ist, vermeidet den Tausch und sucht Verwicklungen. Jeder Zug sollte einem Plan dienen: eine Schwäche schaffen und angreifen, eine Linie öffnen, die eigenen Figuren verbessern. Die Frage »Welche ist meine schlechteste Figur?« führt oft zum besten Zug.
+Gibt es keine offene Linie, schafft man eine, meist mit einem Bauernhebel. Und gehört eine offene Linie beiden Seiten, gewinnt sie, wer seine Türme dort zuerst verdoppelt oder wer die Eindringfelder beherrscht.
+
+## Prophylaxe {Prophylaxe}
+
+Nimzowitsch nannte es *Prophylaxe*: Man verhindert die Pläne des Gegners, bevor er sie ausführen kann. Der Weltmeister Tigran Petrosjan machte daraus einen ganzen Stil, und auch Anatoli Karpow war ein Meister darin. Die Grundfrage lautet: Was will mein Gegner, wenn er jetzt am Zug wäre? Oft ist der beste Zug einer, der diesen Plan vereitelt, statt einen eigenen zu verfolgen.
+
+Ein kleines Beispiel ist das Luftloch h3, das ein Grundreihenmatt verhindert und zugleich das Feld g4 für die gegnerischen Figuren sperrt. Ein großes Beispiel ist ein Springer, der lange Wege geht, um ein Feld zu besetzen, über das der Gegner sonst einbrechen würde.
+
+## Tausch und Plan {Abtausch; Plan; Prinzip der zwei Schwächen}
+
+Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das Brett, desto deutlicher zählt der Vorteil. Wer im Nachteil ist, vermeidet den Tausch und sucht Verwicklungen. Tausche deine schlechten Figuren gegen gute des Gegners, und tausche die Figuren, die seine Schwächen verteidigen. Behalte dagegen die Figuren, die angreifen.
+
+Jeder Zug sollte einem Plan dienen: eine Schwäche schaffen und angreifen, eine Linie öffnen, die eigenen Figuren verbessern. Die Frage »Welche ist meine schlechteste Figur?« führt oft zum besten Zug. Ein Plan entsteht aus der Stellung: Wo sind die Schwächen? Welche Felder brauche ich? Wohin gehören meine Figuren?
+
+Eine Schwäche allein lässt sich oft verteidigen. Das *Prinzip der zwei Schwächen* besagt: Wer eine zweite Schwäche auf dem anderen Flügel schafft, überlastet die Verteidigung, denn die gegnerischen Figuren können nicht an zwei Orten zugleich sein. Damit verbunden ist ein Grundsatz, den der Trainer Michail Schereschewski in seinem Buch über Endspielstrategie berühmt gemacht hat: Nicht hetzen! Wer im Vorteil ist, verbessert in Ruhe seine Stellung, bevor er den entscheidenden Schlag führt, und lässt dem Gegner keine Gegenchancen.
+
+> Ein Satz, der Nimzowitsch zugeschrieben wird, lautet: Die Drohung ist stärker als ihre Ausführung. Eine Drohung bindet den Gegner, eine ausgeführte befreit ihn.
+
+## Vom Mittelspiel ins Endspiel {Abwicklung}
+
+Viele Partien werden beim Übergang ins Endspiel entschieden. Bevor du tauschst, stelle dir das entstehende Endspiel vor: Ist der König aktiv? Gibt es einen entfernten Freibauern? Ist der Läufer gut oder schlecht? Ein Bauer mehr gewinnt in einem Bauernendspiel fast immer, in einem Turmendspiel oft nicht, und mit ungleichfarbigen Läufern selten.
+
+Wer einen Vorteil hat, wickelt in ein Endspiel ab, das er sicher kennt. Deshalb lohnt sich das Studium der Endspiele auch für Spieler, die lieber angreifen: Wer weiß, welche Endspiele gewonnen sind, weiß auch, welche Tauschaktionen er im Mittelspiel anstreben muss. Mehr dazu steht in der *Endspiel-Fibel*.
 `,
     },
     endgame: {
@@ -502,6 +700,9 @@ Sind die Damen und die meisten Figuren getauscht, beginnt das Endspiel. Nun gelt
 - Freibauern müssen laufen: Ein Bauer, den kein gegnerischer Bauer mehr aufhalten kann, ist oft so viel wert wie eine Figur.
 - Wer Material mehr hat, tauscht Figuren, aber keine Bauern; wer weniger hat, tauscht Bauern.
 - Das Patt ist die letzte Rettung des Unterlegenen. Wer gewinnt, behält die Fluchtfelder des gegnerischen Königs im Auge.
+- Nicht hetzen: Im Endspiel läuft selten etwas weg. Wer im Vorteil ist, verbessert erst König und Figuren, bevor er die Entscheidung sucht.
+
+Ein Begriff kehrt im Endspiel ständig wieder: der *Zugzwang*. So nennt man eine Stellung, in der die Seite am Zug jeden Zug lieber unterlassen würde, weil jeder ihre Stellung verschlechtert. Im Mittelspiel ist Zugzwang selten, im Endspiel mit wenigen Steinen entscheidet er ganze Partien.
 
 # Die Grundmatts {Grundmatt}
 
@@ -524,21 +725,33 @@ Hat der König nur noch ein oder zwei Felder, droht das Patt. Lass ihm immer ein
 
 @ 8/8/8/4k3/8/8/8/R3K3 w - - 0 1 | | | Weiß am Zug: Der Turm schneidet ab, der König drängt.
 
-Der Turm allein kann den König nur abschneiden, nicht zurückdrängen; das besorgt der eigene König. Er stellt sich dem gegnerischen mit einem Feld Abstand gegenüber, und der Turm gibt Schach: Der König muss eine Reihe zurück. Hat er gerade keinen Zug, macht der Turm einen Wartezug. Am Rand angekommen, setzt das Schach auf der Randreihe matt.
+Der Turm allein kann den König nur abschneiden, nicht zurückdrängen; das besorgt der eigene König. Er stellt sich dem gegnerischen mit einem Feld Abstand gegenüber, und der Turm gibt Schach: Der König muss eine Reihe zurück. Hat er gerade keinen Zug, macht der Turm einen Wartezug. Am Rand angekommen, setzt das Schach auf der Randreihe matt. Mit genauem Spiel dauert das höchstens 16 Züge.
 
 ! play
 
 @ R3k3/8/4K3/8/8/8/8/8 | | | Turmmatt: Der Turm beherrscht die achte Reihe, der König die Fluchtfelder.
 
-## Läufer und Springer {Läuferpaar; Läufer und Springer; zwei Springer}
+## Zwei Läufer {Läuferpaar; zwei Springer}
 
-@s 7k/8/4BBK1/8/8/8/8/8 | | | Matt mit zwei Läufern.
+@ 7k/8/4BBK1/8/8/8/8/8 | | | Matt mit zwei Läufern.
 
-Auch zwei Läufer setzen gemeinsam mit dem König matt: Nebeneinander bilden sie eine Mauer, die den König in eine Ecke treibt. Läufer und Springer schaffen es ebenfalls, aber nur in einer Ecke von der Farbe des Läufers und nach bis zu 33 Zügen genauer Arbeit. Zwei Springer allein können kein Matt erzwingen, ein einzelner Läufer oder Springer erst recht nicht.
+Auch zwei Läufer setzen gemeinsam mit dem König matt: Nebeneinander bilden sie eine Mauer, die der gegnerische König nicht überschreiten kann, und mit jedem Zug schieben sie diese Mauer ein Stück weiter. Das Matt gelingt nur in einer Ecke und dauert mit genauem Spiel höchstens 19 Züge.
+
+Zwei Springer allein können dagegen kein Matt erzwingen: Der verteidigende König entkommt immer, oder er wird patt. Merkwürdigerweise ändert sich das, wenn der Verteidiger noch einen Bauern hat, denn dann hat er Züge und kann nicht mehr patt werden. Der russische Studienkomponist Alexei Troizki hat Anfang des 20. Jahrhunderts untersucht, wie weit dieser Bauer vorgerückt sein darf; seine Grenze heißt die *Troizki-Linie*.
+
+## Läufer und Springer {Läufer und Springer; W-Manöver}
+
+@ 8/8/8/4k3/8/8/8/2B1KN2 w - - 0 1 | | | Weiß am Zug gewinnt, aber nur in einer weißfeldrigen Ecke. Das kostet bis zu 33 Züge.
+
+Das schwierigste Grundmatt: König, Läufer und Springer setzen nur in einer Ecke matt, deren Farbe der Läufer beherrscht. Zuerst treibt man den König an den Rand. Flüchtet er in die falsche Ecke, muss man ihn an der Kante entlang in die richtige treiben. Dafür gibt es eine Zugfolge, bei der der Springer ein W auf das Brett zeichnet: das *W-Manöver*.
+
+Wer dieses Endspiel einmal gegen einen guten Verteidiger gewonnen hat, versteht, wie König, Läufer und Springer zusammenarbeiten müssen. In der Turnierpraxis kommt es selten vor, und doch haben selbst Großmeister es schon verdorben. Die 50-Züge-Regel ist dabei ein echter Gegner.
+
+! play
 
 # Bauernendspiele {Bauernendspiel}
 
-Stehen nur noch Könige und Bauern auf dem Brett, entscheidet oft ein einziges Tempo. Zwei Regeln helfen beim Rechnen.
+Stehen nur noch Könige und Bauern auf dem Brett, entscheidet oft ein einziges Tempo. Bauernendspiele lassen sich genauer berechnen als jede andere Phase der Partie, und wer sie beherrscht, weiß in jeder Abwicklung, ob sie gewinnt. Ein Bauer mehr reicht hier fast immer zum Sieg.
 
 ## Die Quadratregel {Quadratregel; Freibauer}
 
@@ -550,7 +763,7 @@ Im Diagramm reicht das Quadrat von a4 bis e8. Mit Schwarz am Zug träte der Kön
 
 ! play
 
-## Die Opposition {Opposition; Schlüsselfeld}
+## Die Opposition {Opposition; Schlüsselfeld; entfernte Opposition}
 
 @ 4k3/8/4K3/4P3/8/8/8/8 w - - 0 1 | d6 f6 | | Weiß am Zug gewinnt mit Kd6 oder Kf6.
 
@@ -560,22 +773,79 @@ Mit König und Bauer gegen König gewinnt, wessen König vor den Bauern kommt. D
 
 ! play
 
+Stehen die Könige mit drei oder fünf Feldern Abstand auf einer Linie, spricht man von *entfernter Opposition*. Auch sie gehört dem, der nicht am Zug ist, und wer sie hält, kann sie mit jedem Schritt in eine nahe Opposition verwandeln. Opposition gibt es auch schräg, auf einer Diagonalen. Allen Formen gemeinsam ist: Der Abstand ist ungerade, und die andere Seite muss ziehen.
+
+## Zugzwang und Dreiecksmanöver {Zugzwang; Dreiecksmanöver; gegenseitiger Zugzwang}
+
+In manchen Stellungen verliert, wer am Zug ist, ganz gleich auf welcher Seite: ein *gegenseitiger Zugzwang*. Wer dann die Wahl hat, versucht, dem Gegner den Zug zuzuschieben. Ein Bauer, der noch ein Feld vorrücken kann, ist dafür ein wertvolles *Reservetempo*.
+
+Hat man keine Bauernzüge mehr, hilft oft das *Dreiecksmanöver*: Der eigene König geht in drei Zügen ein Dreieck ab und steht wieder auf demselben Feld, während der gegnerische König, dessen Felder enger begrenzt sind, für die gleiche Rückkehr nur zwei Züge braucht oder gar nicht ausweichen kann. Nach dem Dreieck ist dieselbe Stellung entstanden, aber mit dem Gegner am Zug.
+
+## Der entfernte Freibauer {entfernter Freibauer}
+
+@ 8/6pp/8/4k3/P7/4K3/6PP/8 w - - 0 1 | a4 | | Weiß hat einen entfernten Freibauern und gewinnt.
+
+Ein Freibauer weit weg von den übrigen Bauern ist im Bauernendspiel meist entscheidend. Der gegnerische König muss ihn aufhalten und entfernt sich dabei von seinen eigenen Bauern. Inzwischen marschiert der König der stärkeren Seite auf den anderen Flügel und räumt dort ab. Oft opfert man den entfernten Freibauern sogar, nur um den gegnerischen König wegzulocken.
+
+Im Diagramm rückt Weiß mit dem a-Bauern vor. Der schwarze König holt ihn ein, steht dann aber in der Ecke, während der weiße König die Bauern g7 und h7 schlägt und selbst einen Bauern zur Dame führt.
+
+! play
+
+## Der Durchbruch {Durchbruch}
+
+@ 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1 | | b5b6 | Weiß am Zug bricht durch: 1.b6!
+
+Drei Bauern gegen drei auf benachbarten Linien, und beide Könige weit weg: Die Seite, deren Bauern bereits die fünfte Reihe erreicht haben, gewinnt mit einem *Durchbruch*. Nach 1.b6! nimmt Schwarz mit einem der beiden Bauern. Auf 1…axb6 folgt 2.c6! bxc6 3.a6, auf 1…cxb6 folgt 2.a6! bxa6 3.c6, und in beiden Fällen erreicht ein weißer Bauer das Umwandlungsfeld, bevor der schwarze König zur Stelle ist.
+
+! play
+
 ## Der Randbauer {Randbauer}
 
 @ k7/8/K7/P7/8/8/8/8 | | | Remis: Der schwarze König verlässt die Ecke nicht.
 
-Mit einem Bauern auf der a- oder h-Linie helfen diese Regeln nicht weiter: Erreicht der verteidigende König die Ecke vor dem Bauern, ist er nicht mehr zu vertreiben, ohne dass er patt wird. Das Endspiel ist remis.
+Mit einem Bauern auf der a- oder h-Linie helfen diese Regeln nicht weiter: Erreicht der verteidigende König die Ecke vor dem Bauern, ist er nicht mehr zu vertreiben, ohne dass er patt wird. Das Endspiel ist remis. Es genügt sogar, dass der verteidigende König die Felder vor dem Bauern beherrscht, etwa auf c7 oder c8 gegen einen Bauern auf a5.
+
+## Die Réti-Studie {Réti-Studie; Studie}
+
+@ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Weiß am Zug hält remis, obwohl er den schwarzen Bauern nicht einholen kann.
+
+Richard Réti veröffentlichte 1921 eine Studie, die wie ein Zauberkunststück wirkt. Der weiße König steht weit außerhalb des Quadrats des Bauern h5, und der schwarze König bewacht den weißen Bauern. Doch der König zieht diagonal, und auf der Diagonalen verfolgt er zwei Ziele zugleich: 1.Kg7! h4 2.Kf6 Kb6 3.Ke5! Nun holt er entweder den Bauern h ein, oder er unterstützt den eigenen Bauern: 3…h3 4.Kd6 h2 5.c7 h1D 6.c8D mit Remis, und auf 3…Kxc6 folgt 4.Kf4, und der König steht im Quadrat.
+
+Die Lehre der Studie: Ein König auf der Diagonalen kommt genauso schnell voran wie auf der Geraden, und unterwegs kann er Drohungen in zwei Richtungen aufstellen. Hier spielst du Weiß und musst das Remis finden.
+
+! play
 
 ## Kleines Quiz
 
-Zwei Bauernendspiele, in denen genau ein Zug gewinnt.
+Vier Bauernendspiele, in denen genau ein Zug zum Ziel führt.
 
 ? 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1 | d3e3 | Weiß zieht und gewinnt.
 ? 8/8/8/7k/8/1P6/8/7K w - - 0 1 | b3b4 | Weiß zieht und gewinnt.
 
+? 7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1 | b5b6 | Weiß zieht und gewinnt.
+? 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | h8g7 | Weiß zieht und hält remis.
+
+# Leichtfigurenendspiele {Leichtfigurenendspiel}
+
+In Endspielen mit Läufern und Springern kommt es auf die Bauernstellung an: Sie entscheidet, welche Figur stark und welche schwach ist. Der König ist hier noch wichtiger als in Turmendspielen, denn die Leichtfiguren allein können einen aktiven König kaum aufhalten.
+
+## Läufer gegen Springer {Läufer gegen Springer}
+
+Mit Bauern auf beiden Flügeln ist der Läufer dem Springer meist überlegen: Er wechselt mit einem Zug von einem Flügel zum anderen, während der Springer dafür drei oder vier Züge braucht. Ein Freibauer am Rand ist für den Springer besonders unangenehm, denn dort hat er nur wenige Felder, um ihn aufzuhalten.
+
+Stehen alle Bauern auf einem Flügel oder ist die Stellung geschlossen, wird der Springer gleichwertig oder sogar stärker, vor allem gegen einen schlechten Läufer, dessen eigene Bauern auf seiner Farbe feststehen. Wer den Läufer hat, stellt seine Bauern deshalb auf die andere Farbe, und wer den Springer hat, versucht, die gegnerischen Bauern auf der Farbe des Läufers festzulegen.
+
+## Ungleichfarbige Läufer {ungleichfarbige Läufer}
+
+Hat jede Seite nur einen Läufer, und laufen sie auf verschiedenen Farben, ist das Endspiel oft selbst mit zwei Bauern weniger remis. Der Verteidiger stellt König und Läufer auf die Felder vor den Bauern, die sein Läufer beherrscht, und dort kommt kein gegnerischer Stein vorbei. Gewinnchancen hat die stärkere Seite vor allem mit zwei Freibauern, die weit voneinander entfernt sind: Dann kann ein Läufer nicht beide aufhalten und der König nicht überall zugleich sein.
+
+## Springerendspiele {Springerendspiel}
+
+Michail Botwinnik sagte, Springerendspiele seien eigentlich Bauernendspiele. Gemeint ist: Wie im Bauernendspiel entscheiden Königsstellung, Tempo und Freibauern, und ein Bauer mehr gewinnt meist. Ein Springer braucht viele Züge, um die Seite zu wechseln, und gegen einen weit vorgerückten Freibauern ist er oft machtlos. Dafür lassen sich mit Springern überraschende Gabeln finden, die man in keiner anderen Figurenkombination hat.
+
 # Turmendspiele {Turmendspiel}
 
-Turmendspiele sind die häufigsten Endspiele überhaupt. Zwei Stellungen muss man kennen: die eine zum Gewinnen, die andere zum Halten.
+Turmendspiele sind die häufigsten Endspiele überhaupt; etwa jede zweite Partie, die ein Endspiel erreicht, landet in einem. Ein Bonmot, das Savielly Tartakower zugeschrieben wird, sagt, alle Turmendspiele seien remis. Ganz so ist es nicht, aber ein Bauer mehr reicht hier oft nicht zum Sieg. Zwei Stellungen muss man kennen: die eine zum Gewinnen, die andere zum Halten.
 
 ## Die Lucena-Stellung {Lucena-Stellung; Brückenbau}
 
@@ -593,9 +863,48 @@ Der verteidigende König steht vor dem Bauern, sein Turm auf der dritten Reihe v
 
 ! play
 
+## Der abgeschnittene König {abgeschnittener König}
+
+Lässt sich der verteidigende König nicht vor den Bauern stellen, hängt alles davon ab, wie weit er abgeschnitten ist. Steht der gegnerische Turm zwischen ihm und dem Bauern auf einer Linie, ist ein König, der um eine Linie abgeschnitten ist, meist noch rechtzeitig zur Stelle. Ist er um zwei Linien oder mehr abgeschnitten, gewinnt ein Bauer, der schon auf der vierten Reihe steht, in aller Regel: Der weiße König führt ihn nach vorn, und am Ende entsteht die Lucena-Stellung.
+
+Ebenso wichtig ist das Abschneiden auf einer Reihe. Steht der verteidigende König auf der fünften Reihe und der Bauer noch auf der zweiten, kann ein Turm auf der vierten Reihe den König lange vom Bauern fernhalten.
+
+## Die kurze und die lange Seite {kurze Seite; lange Seite}
+
+Ein Bauer teilt das Brett in eine kurze und eine lange Seite. Ein Bauer auf der e-Linie etwa hat zur h-Linie hin drei Linien Platz, zur a-Linie hin vier. Der verteidigende König gehört auf die kurze Seite, der verteidigende Turm auf die lange: Nur aus großer Entfernung kann er von der Seite Schach geben, ohne dass der feindliche König ihn angreift. Als Faustregel gilt, dass zwischen Turm und Bauer mindestens drei Linien liegen sollten.
+
 ## Türme gehören hinter Freibauern {Tarrasch-Regel}
 
-Ein Turm hinter einem Freibauern wird mit jedem Schritt des Bauern stärker, ein Turm vor ihm immer schwächer. Das gilt für die eigenen Freibauern wie für die gegnerischen; nach dem Lehrmeister Siegbert Tarrasch heißt es die *Tarrasch-Regel*. Außerdem gilt: Ein aktiver Turm, der angreift und Schach gibt, ist im Endspiel oft einen Bauern wert.
+Ein Turm hinter einem Freibauern wird mit jedem Schritt des Bauern stärker, ein Turm vor ihm immer schwächer. Das gilt für die eigenen Freibauern wie für die gegnerischen; nach dem Lehrmeister Siegbert Tarrasch heißt es die *Tarrasch-Regel*. Außerdem gilt: Ein aktiver Turm, der angreift und Schach gibt, ist im Endspiel oft einen Bauern wert. Ein passiver Turm, der nur noch einen Bauern deckt, verliert dagegen häufig die ganze Partie.
+
+## Turm gegen Bauer {Turm gegen Bauer}
+
+Ein Turm schlägt einen einzelnen Bauern fast immer, wenn der eigene König rechtzeitig kommt. Problematisch wird es, wenn der Bauer schon weit vorgerückt ist und sein König ihn begleitet, während der eigene König weit weg steht. Dann zählt jedes Tempo. Ein nützlicher Kniff ist das Abdrängen: Der Turm gibt Schach und zwingt den gegnerischen König, zur Seite auszuweichen, weg von dem Feld, auf das der eigene König zusteuert.
+
+## Mit einem Bauern mehr {Mehrbauer}
+
+Mit vier Bauern gegen drei auf demselben Flügel ist ein Turmendspiel meist remis, wenn der Verteidiger genau spielt. Auch drei gegen zwei auf einem Flügel hält man oft. Viel besser stehen die Chancen, wenn der Mehrbauer ein Freibauer auf dem anderen Flügel ist. Dann bindet er den gegnerischen Turm, und der eigene König dringt in die Stellung ein.
+
+Steht der Freibauer am Rand und der eigene Turm vor ihm, etwa der Bauer auf a6 und der Turm auf a8, verteidigt sich der Gegner mit seinem Turm von der Seite, auf der sechsten Reihe hinter dem Bauern. Diese Verteidigung ist nach dem tschechischen Studienkomponisten Josef Vančura benannt, der sie 1924 beschrieb.
+
+# Dame und Turm gegen weniger {Dame gegen Bauer; Dame gegen Turm}
+
+Manche Endspiele mit großem Materialvorteil sind schwieriger, als sie aussehen.
+
+## Dame gegen Bauer {Dame gegen Bauer}
+
+@s 6Q1/6K1/8/8/8/8/3pk3/8 w - - 0 1 | | | Gegen den d-Bauern gewinnt die Dame.
+@s 6Q1/6K1/8/8/8/8/1kp5/8 w - - 0 1 | | | Gegen den c-Bauern auf der siebten Reihe reicht es nur zum Remis.
+
+Steht ein Bauer, begleitet von seinem König, auf der vorletzten Reihe, gewinnt die Dame gegen einen Zentrums- oder Springerbauern: Mit Schachs und Fesselungen zwingt sie den König vor den Bauern, und jedes Mal gewinnt der eigene König einen Zug, um näherzukommen. Gegen einen Läufer- oder Randbauern klappt das nicht, weil der verteidigende König in die Ecke geht, wo das Schlagen des Bauern ihn patt setzt. Ist der eigene König nahe genug, gewinnt man auch dort.
+
+## Dame gegen Turm {Dame gegen Turm}
+
+Die Dame gewinnt gegen den Turm, aber es ist eine der schwierigsten Aufgaben des Endspiels. Der Turm hält sich in der Nähe seines Königs, und die Dame muss beide mit Schachs und Doppelangriffen auseinandertreiben. Philidor zeigte schon 1777 die Stellung, auf die alles hinausläuft: Der verteidigende König am Rand, der Turm davor, und die Dame zwingt den Turm mit einem Wartezug, sich von seinem König zu trennen.
+
+## Turm gegen Leichtfigur {Turm gegen Läufer; Turm gegen Springer}
+
+Ein Turm gegen einen Läufer oder Springer allein ist meist remis. Gegen den Läufer flieht der König in die Ecke, deren Farbe der Läufer nicht beherrscht: In der anderen Ecke droht Matt. Gegen den Springer bleibt der König möglichst im Zentrum, und der Springer hält sich nahe bei ihm; am Rand oder in der Ecke wird der Springer leicht gefangen.
 
 # Kleine Festungen {Festung}
 
@@ -610,6 +919,20 @@ Mit Läufer und Randbauer gewinnt man nur, wenn der Läufer das Umwandlungsfeld 
 ## Zu wenig zum Mattsetzen {ungenügendes Material}
 
 König und Springer oder König und Läufer können nicht mattsetzen, und auch zwei Springer erzwingen kein Matt. Wer in ein solches Endspiel abtauscht, rettet sich ins Remis. Kann keine Seite mehr mattsetzen, beendet Marble Chess die Partie von selbst.
+
+# Studien {Studie}
+
+Eine *Studie* ist eine erfundene Stellung, in der eine Seite mit einem überraschenden, einzigen Weg gewinnt oder remis hält. Studien sind die Kunstform des Endspiels: Sie zeigen Ideen in reiner Form, und wer sie löst, schult sein Rechnen besser als mit jeder anderen Übung.
+
+## Die Saavedra-Stellung {Saavedra-Stellung; Unterverwandlung}
+
+@ 8/8/1KP5/3r4/8/8/8/k7 w - - 0 1 | | c6c7 | Weiß am Zug gewinnt.
+
+Die berühmteste Studie der Schachgeschichte entstand 1895 in Glasgow. Georges Barbier hatte die Stellung als Remis veröffentlicht, doch der spanische Priester Fernando Saavedra fand den Gewinn: 1.c7 Td6+ 2.Kb5 Td5+ 3.Kb4 Td4+ 4.Kb3 Td3+ 5.Kc2. Jetzt scheint der Bauer durchzulaufen, aber 5…Td4! stellt eine Falle: Nach 6.c8D? Tc4+! 7.Dxc4 ist Schwarz patt.
+
+Weiß verwandelt deshalb in einen Turm: 6.c8T!! Nun droht 7.Ta8 matt, Schwarz muss 6…Ta4 spielen, und nach 7.Kb3! droht sowohl Matt auf c1 als auch das Schlagen des Turms. Eine solche *Unterverwandlung* in eine schwächere Figur kommt in Partien selten vor, in Studien ist sie ein beliebtes Motiv.
+
+! play
 `,
     },
     openings: {
@@ -738,7 +1061,7 @@ Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess e
       preface: `
 # Vorwort
 
-Zehn Partien, die Schachgeschichte geschrieben haben, von der *Unsterblichen Partie* 1851 bis zu Kasparows Meisterwerk 1999. Jede steht hier mit allen Zügen und kurzen Anmerkungen; Diagramme zeigen die entscheidenden Augenblicke.
+Zwanzig Partien, die Schachgeschichte geschrieben haben, von der *Unsterblichen Partie* 1851 bis zu Kasparows Meisterwerk 1999. Jede steht hier mit allen Zügen und kurzen Anmerkungen; Diagramme zeigen die entscheidenden Augenblicke.
 
 *Auf dem Brett nachspielen* stellt die Partie auf das Brett. Dort gehst du sie Zug um Zug durch, siehst die Bewertung des Computers und probierst eigene Züge aus. Schließt du die Partie, liegt das Buch wieder aufgeschlagen auf dem Tisch.
 `,
@@ -843,6 +1166,26 @@ Nach 25.Txh7+ verließ Bardeleben wortlos den Saal und kam nicht zurück; er ver
 
 ! replay hastings
 
+## Rubinsteins Unsterbliche {Rubinstein; Rotlewi}
+
+*Georg Rotlewi – Akiba Rubinstein, Łódź 1907*
+
+Akiba Rubinstein gehörte um 1910 zu den stärksten Spielern der Welt und gilt bis heute als einer der größten Endspielkünstler. Diese Partie zeigt, dass er ebenso glänzend angreifen konnte; man nennt sie oft »Rubinsteins Unsterbliche«.
+
+= rubinstein 0-43
+
+Die schwarzen Läufer auf b6 und b7 zielen wie Kanonenrohre auf den weißen König, und die Dame droht Matt auf h2. Weiß greift sie mit 22.g3 an, doch Rubinstein lässt sie stehen.
+
+@ rubinstein 43 | | c8c3 | Nach 22.g3 gibt Schwarz die Dame her: 22…Txc3!!
+
+= rubinstein 43-50
+
+Nach 23.gxh4 stellt Rubinstein mit 23…Td2!! auch noch einen Turm hin. Weiß nimmt ihn, 24…Lxe4+ zwingt die Dame nach g2, und dort steht sie gefesselt. Zuletzt zieht 25…Th3!! den zweiten Turm heran: Die Dame darf ihn wegen der Fesselung nicht schlagen, und gegen 26…Txh2# gibt es keine Verteidigung mehr. Weiß kann das Matt nur um wenige Züge hinauszögern. Rotlewi gab auf.
+
+@ rubinstein 50 | | h3h2 | Die Schlussstellung nach 25…Th3!!
+
+! replay rubinstein
+
 ## Matt in elf Zügen {Réti; Tartakower; Caro-Kann-Verteidigung}
 
 *Richard Réti – Savielly Tartakower, Wien 1910*
@@ -875,6 +1218,58 @@ Nach dem Damenopfer jagen die weißen Figuren den schwarzen König von h8 quer �
 
 ! replay kinghunt
 
+## Die Goldmünzen-Partie {Marshall; Lewizki; Goldmünzen-Partie}
+
+*Stepan Lewizki – Frank Marshall, Breslau 1912*
+
+Der Amerikaner Frank Marshall war für seine verwegenen Angriffe und Fallen berühmt. Gegen Stepan Lewizki gelang ihm ein Zug, der zu den schönsten der Schachgeschichte gezählt wird.
+
+= marshall 0-45
+
+@ marshall 45 | | c3g3 | Nach 23.Tc5 stellt Marshall die Dame auf ein Feld, auf dem sie dreimal geschlagen werden kann: 23…Dg3!!
+
+= marshall 45-46
+
+Jedes Schlagen verliert: Nach 24.hxg3 setzt 24…Se2# matt, nach 24.fxg3 folgt 24…Se2+ 25.Kh1 Txf1#, und nach 24.Dxg3 Se2+ 25.Kh1 Sxg3+ 26.Kg1 Sxf1 behält Schwarz eine ganze Figur mehr. Lewizki gab sofort auf. Der Legende nach, die Marshall selbst gern erzählte, warfen die begeisterten Zuschauer Goldmünzen auf das Brett.
+
+! replay marshall
+
+## Die Unsterbliche Zugzwangpartie {Zugzwang; Nimzowitsch; Sämisch}
+
+*Friedrich Sämisch – Aron Nimzowitsch, Kopenhagen 1923*
+
+Aron Nimzowitsch war der große Lehrer der Hypermodernen; sein Buch *Mein System* wird bis heute gelesen. In dieser Partie bindet er die weißen Figuren so sehr, dass Weiß am Ende keinen vernünftigen Zug mehr hat.
+
+= zugzwang 0-41
+
+@ zugzwang 41 | | f8f2 | Nach 21.Dxh5 hat Schwarz seinen Springer geopfert und dringt mit 21…Txf2 in die zweite Reihe ein.
+
+= zugzwang 41-50
+
+Für den Springer hat Schwarz zwei Bauern und einen Turm auf der zweiten Reihe. Mit 25…h6!! macht er einen Wartezug, und Weiß steht im Zugzwang: Jeder Zug verliert Material oder lässt die schwarzen Türme vollends eindringen. Sämisch gab auf. Die Partie ist ein Musterbeispiel für Zugzwang mitten im Mittelspiel, wo man ihn am wenigsten erwartet.
+
+@ zugzwang 50 | | | Die Schlussstellung nach 25…h6: Weiß ist am Zug und hat keinen guten Zug mehr.
+
+! replay zugzwang
+
+## Botwinniks Meisterstück {Botwinnik; Capablanca; AVRO-Turnier}
+
+*Michail Botwinnik – José Raúl Capablanca, Rotterdam 1938*
+
+Das AVRO-Turnier 1938 in den Niederlanden vereinte acht der besten Spieler der Welt, darunter drei Weltmeister: Capablanca, Aljechin und Euwe. Der 27-jährige Botwinnik, später selbst Weltmeister, besiegte darin den Kubaner mit einer berühmten Kombination.
+
+= avro 0-58
+
+Der weiße Bauer e6 ist weit vorgerückt, doch die schwarze Dame hält ihn auf. Botwinnik lenkt sie mit einem Läuferopfer ab.
+
+@ avro 58 | | b2a3 | Nach 29…De7 folgt 30.La3!! Dxa3 31.Sh5+!! gxh5 32.Dg5+.
+
+= avro 58-81
+
+Nach den Opfern läuft der e-Bauer zur Dame. Schwarz bleiben nur Schachs, doch der weiße König wandert bis nach h5, wo sie aufhören. Capablanca gab auf.
+
+! replay avro
+
 # Das 20. Jahrhundert und danach {Moderne}
 
 ## Die Partie des Jahrhunderts {Partie des Jahrhunderts; Bobby Fischer; Donald Byrne}
@@ -892,6 +1287,106 @@ Bobby Fischer war dreizehn Jahre alt, als er diese Partie spielte. Der Schachjou
 Für die Dame bekommt Schwarz einen Turm, zwei Läufer und einen Bauern. Seine Figuren arbeiten zusammen, die weißen nicht, und am Ende treiben sie den weißen König mit Schachs ins Matt.
 
 ! replay century
+
+## Nesmetdinows Damenopfer {Nesmetdinow; Polugajewski}
+
+*Lew Polugajewski – Raschid Nesmetdinow, Sotschi 1958*
+
+Raschid Nesmetdinow wurde mehrfach Meister Russlands, aber nie Großmeister; seine Angriffspartien bewunderten selbst Weltmeister. Hier besiegt er mit einem Damenopfer Lew Polugajewski, der später zu den besten Spielern der Welt gehörte.
+
+= nezh 0-47
+
+Die schwarze Dame hat den weißen König aus der Rochadestellung bis nach e3 getrieben. Nun lässt Nesmetdinow sie auf h2 stehen.
+
+@ nezh 47 | | f7f4 | Nach 24.Th1 gibt Schwarz die Dame her: 24…Txf4!!
+
+= nezh 47-66
+
+Nach 25.Txh2 Tf3+ 26.Kd4 Lg7! steht der weiße König schutzlos in der Brettmitte. Mit Schachs treiben ihn die schwarzen Figuren an den Rand: Nach 33…Sc6+ folgt 34.Ka6 Tb6#. Polugajewski gab auf.
+
+! replay nezh
+
+## Tal, der Zauberer aus Riga {Tal; Smyslow}
+
+*Michail Tal – Wassili Smyslow, Bled 1959*
+
+Michail Tal aus Riga war für seine kühnen, oft schwer durchschaubaren Opfer berühmt. 1959 gewann er das Kandidatenturnier, und 1960 wurde er mit 23 Jahren Weltmeister. In dieser Partie gegen den früheren Weltmeister Smyslow gibt er einen Läufer her, um den König anzugreifen.
+
+= tal 0-26
+
+@ tal 26 | | d4h4 | Nach 13…Ld8 lässt Tal den Läufer c4 stehen und spielt 14.Dh4!?
+
+= tal 26-51
+
+Nach 14…bxc4 15.Dg5 dringen die weißen Figuren zum König vor. Das Damenopfer 19.Dxf7!! entscheidet: Weiß bekommt die Dame sofort zurück und behält eine Qualität und einen Bauern mehr. Nach 26.Ld4 gab Smyslow auf.
+
+! replay tal
+
+## Fischers Glanzpartie {Bobby Fischer; Robert Byrne}
+
+*Robert Byrne – Robert James Fischer, New York 1963*
+
+Bei der US-Meisterschaft 1963/64 gewann Fischer alle elf Partien, ein Ergebnis, das dort niemand wiederholt hat. Die schönste davon spielte er gegen den Großmeister Robert Byrne, den Bruder seines Gegners aus der »Partie des Jahrhunderts«.
+
+= brilliancy 0-29
+
+@ brilliancy 29 | | d3f2 | Nach 15.Dc2 beginnt Fischer mit 15…Sxf2!! den Angriff.
+
+= brilliancy 29-42
+
+Nach 21…Dd7 gab Byrne auf. Die Großmeister, die die Partie im Pressezentrum kommentierten, hielten die weiße Stellung da noch für gewonnen; Byrne selbst hatte erkannt, was ihn erwartete, etwa 22.Df2 Dh3+ 23.Kg1 Te1+!! 24.Txe1 Lxd4 25.Dxd4 Dg2#.
+
+! replay brilliancy
+
+## Der Wettkampf des Jahrhunderts {Bobby Fischer; Boris Spasski; Wettkampf des Jahrhunderts}
+
+*Robert James Fischer – Boris Spasski, Reykjavík 1972*
+
+Im Sommer 1972 verfolgte die ganze Welt den Weltmeisterschaftskampf zwischen dem Amerikaner Fischer und dem Sowjetbürger Spasski. In der sechsten Partie eröffnete Fischer, der fast immer 1.e4 spielte, überraschend mit 1.c4 und überspielte Spasski in einem Damengambit so klar wie in einem Lehrbuch.
+
+= reykjavik 0-50
+
+@ reykjavik 50 | | f4f5 | Nach 25…a5 öffnet 26.f5 die f-Linie für die weißen Türme.
+
+= reykjavik 50-81
+
+Mit dem Bauern auf e6, den Türmen auf der f-Linie und dem Läufer auf der Diagonale nach g8 erdrückt Weiß die schwarze Stellung. Nach 41.Df4 gab Spasski auf und applaudierte zusammen mit dem Publikum. Fischer führte damit zum ersten Mal im Wettkampf, und wenige Wochen später war er Weltmeister.
+
+! replay reykjavik
+
+## Der Krake auf d3 {Karpow; Kasparow}
+
+*Anatoli Karpow – Garri Kasparow, Moskau 1985*
+
+1985 forderte der 22-jährige Garri Kasparow den Weltmeister Anatoli Karpow heraus. In der 16. Partie opferte er mit 8…d5 einen Bauern und setzte einen Springer nach d3, der die weißen Figuren lähmte.
+
+= octopus 0-32
+
+@ octopus 32 | d3 | | Nach 16…Sd3 steht der Springer mitten im weißen Lager und hält die weißen Figuren fest wie ein Krake.
+
+= octopus 32-80
+
+Der Springer blieb fast zwanzig Züge auf d3 stehen, und die weißen Springer auf a4 und b1 fanden keine guten Felder. Nach 40…Te1+ gab Karpow auf, denn das Matt ist nicht mehr aufzuhalten. Kasparow gewann den Wettkampf und wurde der jüngste Weltmeister der Geschichte, ein Rekord, den erst 2024 Gukesh Dommaraju brach.
+
+! replay octopus
+
+## Der Marsch des Königs {Königsmarsch; Short; Timman}
+
+*Nigel Short – Jan Timman, Tilburg 1991*
+
+Im Mittelspiel, solange Damen und Türme auf dem Brett stehen, versteckt sich der König gewöhnlich hinter seinen Bauern. Nigel Short tat in dieser Partie das Gegenteil.
+
+= kingwalk 0-60
+
+Die weiße Dame auf f6 und der Turm auf d7 umklammern den schwarzen König, doch allein können sie nicht mattsetzen. Es fehlt nur eine Figur, die das Feld g7 deckt, und Short nimmt dafür den König.
+
+= kingwalk 60-67
+
+Mit 31.Kh2, 32.Kg3, 33.Kf4 und 34.Kg5 marschiert der weiße König quer über das Brett bis vor die schwarze Königsstellung. Er droht 35.Kh6 nebst 36.Dg7#, und Schwarz kann nichts dagegen tun. Timman gab auf.
+
+@ kingwalk 67 | h6 g7 | | Die Schlussstellung nach 34.Kg5: Weiß droht 35.Kh6 und 36.Dg7#.
+
+! replay kingwalk
 
 ## Die Maschine siegt {Deep Blue; Kasparow; Computerschach}
 

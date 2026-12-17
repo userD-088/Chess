@@ -4,10 +4,11 @@
 // shortest move orders. Of the positions one ply before, each position keeps as its parent the one with the largest ECO
 // code not above its own: ECO numbers its lines along the usual move order, so a transposition (1.c4 Nf6 2.d4, A15)
 // loses against the usual order (1.d4 Nf6 2.c4, A45). Reads the table as JSON; runs only our own engine.
-// usage: node scripts/opening-families.mjs public/openings.json src/book/families.json  (takes about ten minutes)
+// With a third file it also writes every named line with its moves, [eco, name, SAN moves], for the lexicon's list.
+// usage: node scripts/opening-families.mjs public/openings.json src/book/families.json src/book/lines.json  (takes about ten minutes)
 import fs from 'node:fs';
 import { Position, START_FEN } from '../src/engine/chess.js';
-const [src, out] = process.argv.slice(2);
+const [src, out, linesOut] = process.argv.slice(2);
 const table = JSON.parse(fs.readFileSync(src, 'utf8'));
 const key = (pos) => pos.fen().split(' ', 3).join(' ');
 const ecoNum = (eco) => (eco.charCodeAt(0) - 65) * 100 + +eco.slice(1);
@@ -63,3 +64,8 @@ const rows = [...fams].map(([name, f]) => {
 }).sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]));
 fs.writeFileSync(out, JSON.stringify(rows));
 console.log(rows.length, 'families;', rows.filter((r) => !r[3]).length, 'without a line;', [...nodes.keys()].filter((k) => k in table).length, 'table positions reached');
+if (linesOut) {
+  const lines = Object.entries(table).filter(([k]) => nodes.has(k)).map(([k, [eco, name]]) => [eco, name, pathOf(k).join(' ')]);
+  fs.writeFileSync(linesOut, JSON.stringify(lines));
+  console.log(lines.length, 'lines;', Object.keys(table).length - lines.length, 'without moves:', Object.entries(table).filter(([k]) => !nodes.has(k)).map(([, r]) => r.join(' ')).slice(0, 20));
+}

@@ -4,6 +4,8 @@
 // like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
 import { esc, words, parse, diagram, defs, playedGame, citedLine } from './book/markup.js';
+import { Position, START_FEN, toUci } from './engine/chess.js';
+import { sanMove } from './pgn.js';
 import { t, getLang } from './i18n.js';
 import { loadReading, saveReading } from './storage.js';
 import FAMILIES from './book/families.json';
@@ -46,6 +48,12 @@ async function everyTerm(all, lang) {
 // ---------- layout ----------
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const localMoves = (line, pieces) => line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]);
+const ucisOf = (sans) => { const p = new Position(START_FEN); return sans.map((san) => { const m = sanMove(p, san); p.make(m); return toUci(m); }); };
+// a line's moves from where it leaves `root` (or all of them when it never passes there), numbered: 3…Nd4 4.c3
+const movesFrom = (root, sans) => {
+  const from = root.every((m, i) => sans[i] === m) ? root.length : 0;
+  return sans.slice(from).map((m, k) => { const i = from + k, no = (i >> 1) + 1; return i % 2 ? (k ? m : `${no}…${m}`) : `${no}.${m}`; }).join(' ');
+};
 
 // Electron ships no hyphenation dictionaries (Chrome downloads them), and justified lines without hyphens gape:
 // where a long word does not break, the book is set ragged right.
@@ -63,7 +71,10 @@ async function layout(text, lang) {
   const ragged = !hyphenates(lang);
   // the outline first: the contents need it before any page exists
   // the opening lexicon ends with all the openings Marble Chess knows
-  const preface = parse(text.preface ?? ''), main = parse(text.text), eco = text.ecoTitle ? parse(`# ${text.ecoTitle}\n\n${text.ecoIntro.replace('{n}', FAMILIES.length)}`) : [];
+  // (its five volumes are the appendix's sections)
+  const vols = [...new Set(FAMILIES.map((f) => f[0][0]))];
+  const preface = parse(text.preface ?? ''), main = parse(text.text);
+  const eco = text.ecoTitle ? parse(`# ${text.ecoTitle}\n\n${text.ecoIntro.replace('{n}', FAMILIES.length)}${vols.map((v) => `\n\n## ${text.volume} ${v}`).join('')}`) : [];
   const outline = [];
   let no = 0;
   for (const [blocks, numbered] of [[preface, null], [main, true], [eco, false]]) {
@@ -139,7 +150,19 @@ async function layout(text, lang) {
       }
     }
   };
-  // two columns of short entries (the opening list, the index): down the left column, then the right, then on
+  // many short blocks in a row (the lexicon's lines): one layout per page tells how many fit
+  const placeAll = (els) => {
+    let i = 0;
+    while (i < els.length) {
+      const start = i;
+      body.append(...els.slice(i));
+      while (i < els.length && els[i].offsetTop + els[i].offsetHeight <= body.clientHeight + 0.5) i++;
+      if (i === els.length) return;
+      els.slice(i).forEach((el) => el.remove());
+      if (i === start) breakPage(); else newPage(); // not one fitted: the heading over them goes along
+    }
+  };
+  // two columns of short entries (the index): down the left column, then the right, then on
   const columns = () => {
     let box, col;
     const open = () => {
@@ -225,13 +248,25 @@ async function layout(text, lang) {
   const tocPages = pages.length - tocStart + 1;
   flow(main);
   if (eco.length) {
-    flow(eco);
-    const add = columns();
+    // every family with the board of its root position, under it each named line with its moves from there on
+    const heads = eco.filter((b) => b.type === 'h2'), lines = new Map();
+    flow(eco.filter((b) => b.type !== 'h2'));
+    for (const row of (await import('./book/lines.json')).default) {
+      const fam = row[1].split(':')[0];
+      lines.set(fam, [...(lines.get(fam) ?? []), row]);
+    }
     let vol = '';
     for (const [eco1, eco2, name, line, n] of FAMILIES) {
-      if (eco1[0] !== vol) { vol = eco1[0]; add(h('div', { class: 'bk-letter keep' }, vol)); }
-      add(h('div', { class: 'bk-entry' }, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}-${eco2}`), ' ', h('b', {}, name),
-        h('span', { class: 'sub' }, [line && localMoves(line, text.pieces), text.lines.replace('{n}', n)].filter(Boolean).join(' · '))));
+      if (eco1[0] !== vol) { vol = eco1[0]; flow([heads.shift()]); }
+      const root = line ? line.replace(/\d+\./g, '').split(' ') : [];
+      const own = (lines.get(name) ?? []).map(([e, nm, sans]) => [e, nm === name ? '' : nm.slice(name.length + 2), sans ? sans.split(' ') : []])
+        .filter(([, nm, sans]) => nm || sans.length > root.length) // the root itself is the heading
+        .sort((a, b) => a[0].localeCompare(b[0]) || a[2].join(' ').localeCompare(b[2].join(' ')));
+      place(h('div', { class: 'bk-fam' + (own.length ? ' keep' : '') }, // a heading stays with its first line
+        h('div', { html: diagram({ pos: ucisOf(root).join(' ') || START_FEN }) }),
+        h('div', {}, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}–${eco2}`), h('b', {}, name),
+          line && h('span', { class: 'mv' }, localMoves(line, text.pieces)), h('span', { class: 'n' }, text.lines.replace('{n}', n)))));
+      placeAll(own.map(([e, nm, sans]) => h('div', { class: 'bk-var' }, h('span', { class: 'eco' }, e), nm, ' ', h('span', { class: 'mv' }, localMoves(movesFrom(root, sans), text.pieces)))));
     }
   }
   // the index: its terms (the register's: every book's, each with the book) in the language's alphabetical order, under
