@@ -14,6 +14,9 @@ import { GAMES } from './games.js';
 export const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // text → words as HTML, each wrapped in the tags around it, so a paragraph can break between any two of them
+// castling and results never break at their hyphens: O-O, 0-0-0, 1-0, ½-½
+export const nobreak = (s) => s.replace(/([O0½1])-(?=[O0½1])/g, '$1\u2060-\u2060');
+
 export function words(text) {
   const out = [];
   let open = [], glue = false;
@@ -23,7 +26,7 @@ export function words(text) {
     for (const w of part.split(/(\s+)/)) {
       if (!w) continue;
       if (/^\s+$/.test(w)) { glue = false; continue; }
-      const html = open.reduceRight((s, tg) => `<${tg}>${s}</${tg}>`, esc(w));
+      const html = open.reduceRight((s, tg) => `<${tg}>${s}</${tg}>`, nobreak(esc(w)));
       if (glue && out.length) out[out.length - 1] += html; else out.push(html);
       glue = true;
     }

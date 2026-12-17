@@ -3,7 +3,7 @@
 // only scale with the camera and the page numbers never change. A BookView is the open book's two pages: they turn
 // like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
-import { esc, words, parse, diagram, defs, playedGame, citedLine } from './book/markup.js';
+import { esc, words, parse, diagram, defs, playedGame, citedLine, nobreak } from './book/markup.js';
 import { Position, START_FEN, toUci } from './engine/chess.js';
 import { sanMove } from './pgn.js';
 import { t, getLang } from './i18n.js';
@@ -47,7 +47,7 @@ async function everyTerm(all, lang) {
 
 // ---------- layout ----------
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const localMoves = (line, pieces) => line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]);
+const localMoves = (line, pieces) => nobreak(line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]));
 const ucisOf = (sans) => { const p = new Position(START_FEN); return sans.map((san) => { const m = sanMove(p, san); p.make(m); return toUci(m); }); };
 // a line's moves from where it leaves `root` (or all of them when it never passes there), numbered: 3…Nd4 4.c3
 const movesFrom = (root, sans) => {
@@ -213,7 +213,7 @@ async function layout(text, lang) {
         const no = (i >> 1) + 1, san = esc(localMoves(g.sans[i], text.pieces));
         ws.push(i % 2 ? (i === b.from ? `${no}…${san}` : san) : `${no}.${san}`);
       }
-      if (b.to === g.ucis.length) ws.push(g.result);
+      if (b.to === g.ucis.length) ws.push(nobreak(g.result));
       placeText(ws, 'bk-moves');
     } else if (b.type === 'act') {
       place(h('p', { class: 'bk-act' }, h('a', { [`data-${b.act}`]: b.arg }, `▸ ${text[b.act]}`)));
