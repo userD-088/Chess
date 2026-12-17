@@ -1038,6 +1038,7 @@ h3 + .bk-fam { border-top: 0; padding-top: 0; }
 .bk-var[data-sans]:hover { background: rgba(176, 140, 74, 0.13); }
 .bk-peek { position: absolute; z-index: 2; right: 0; width: 232px; padding: 10px 12px 8px; text-align: center; background: #fbf6ea;
   border: 1px solid rgba(43, 34, 25, 0.35); box-shadow: 0 6px 18px rgba(40, 28, 14, 0.28); }
+.bk-found { padding: 0 1px; color: inherit; background: rgba(201, 150, 46, 0.34); }
 .bk-peek-name { margin-bottom: 4px; font: 600 14px/1.25 var(--serif); text-align: left; }
 .bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 18px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
   font: 500 10px/14px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6d5c49; white-space: nowrap; overflow: hidden; }
@@ -1090,3 +1091,14 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .shelf-label { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 340px; text-align: center; }
 .shelf-label b { font: 500 24px/1.1 var(--serif); color: var(--ivory); }
 .shelf-label small { font: 400 11px/1.3 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+#ui .shelf-bar .link { margin-left: 22px; }
+/* searching the books: the field, then the hits with their book, section and page */
+.bs-row { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; }
+.bs-input { flex: 1 1 auto; margin: 0; padding: 8px 2px 8px 26px; font-size: 16px; }
+.bs-count { margin-bottom: 8px; }
+#ui .bs-hit { display: flex; flex-direction: column; gap: 5px; width: 100%; padding: 11px 0 12px; text-align: left; color: var(--soft); border-top: 1px solid var(--hair); transition: color 0.2s; }
+.bs-hit:hover, .bs-hit:focus-visible { color: var(--ivory); }
+.bs-where { display: flex; justify-content: space-between; gap: 14px; font: 500 10.5px/1.35 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.bs-where > :last-child { flex: none; }
+.bs-text { font: 400 16.5px/1.45 var(--serif); }
+.bs-text mark { padding: 0 1px; color: var(--ivory); background: rgba(201, 150, 46, 0.32); }

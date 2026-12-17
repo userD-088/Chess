@@ -155,7 +155,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -163,6 +163,7 @@ export class UI {
         h('h1', { class: 'title brand' }, 'Marble', h('br'), h('em', {}, 'Chess')),
         h('nav', { class: 'items' },
           canContinue && item(n(), t('continueGame'), onContinue, continueInfo),
+          onRead && item(n(), t('readOn'), onRead, readInfo()),
           item(n(), t('playComputer'), onComputer),
           item(n(), t('twoPlayers'), onFriend),
           item(n(), t('training'), onTraining),
@@ -1248,8 +1249,38 @@ export class UI {
         h('button', { class: 'link replay-close', onclick: o.onShelf }, t('bookShelve')))
       : h('div', { class: 'sheet-bar shelf-bar' },
         h('span', { class: 'shelf-label' }, h('b', {}, o.title), o.sub && h('small', {}, o.sub)),
+        o.onSearch && link(t('search'), o.onSearch),
         h('button', { class: 'link replay-close', onclick: o.onBack }, t('back')));
     this.root.append(this.barEl);
+  }
+
+  // Searching the books, over the shelf. o: { q, onSearch(q) → Promise of hits (book.js searchBooks), onPick(hit), onBack }
+  showBookSearch(o) {
+    let q = o.q, hits = null, asked = 0, timer = 0;
+    const list = h('div', { class: 'bs-hits' });
+    const fill = (busy) => list.replaceChildren(
+      (busy || hits) && h('div', { class: 'overline bs-count' }, busy ? '…' : hits.length ? t('searchHits', { n: hits.length }) : t('searchNone')),
+      ...(busy ? [] : hits ?? []).map((x) => h('button', { class: 'bs-hit', onclick: () => o.onPick(x) },
+        h('span', { class: 'bs-where' }, h('span', {}, [...new Set([x.title, x.head])].filter(Boolean).join(' · ')), h('span', {}, t('pageN', { n: x.page }))),
+        h('span', { class: 'bs-text' }, x.before, h('mark', {}, x.hit), x.after))));
+    const run = async () => {
+      const n = ++asked, ask = q.trim().length >= 2;
+      if (ask) fill(true);
+      const found = ask ? await o.onSearch(q) : null;
+      if (n === asked) { hits = found; fill(); }
+    };
+    const input = h('input', { class: 'desk-search bs-input', type: 'search', placeholder: t('searchBooks'), 'aria-label': t('searchBooks'), spellcheck: 'false',
+      oninput: (e) => { q = e.target.value; clearTimeout(timer); timer = setTimeout(run, 200); } });
+    this.panel(() => {
+      input.value = q;
+      requestAnimationFrame(() => input.focus());
+      return h('div', { class: 'page book-search' },
+        h('div', { class: 'overline' }, t('book')),
+        h('h1', { class: 'title' }, t('search')),
+        h('div', { class: 'bs-row' }, input, h('button', { class: 'link', onclick: o.onBack }, t('back'))),
+        list);
+    });
+    if (q) run();
   }
 
   // Arranging the table. o: { items: [{ key, label, on }], onToggle(key), onReset, onDone } or null

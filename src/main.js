@@ -25,7 +25,7 @@ import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats, outcome } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
-import { openBook, bookInfo, BOOKS } from './book.js';
+import { openBook, bookInfo, searchBooks, BOOKS } from './book.js';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz } from './storage.js';
@@ -606,11 +606,13 @@ function goMainMenu(view = true) {
 }
 
 function showMainMenu() {
-  const ongoing = latestOngoing();
+  const ongoing = latestOngoing(), last = loadReading().last; // the book read last: "read on" opens it at its ribbon
   ui.showMain({
     canContinue: !!ongoing,
     continueInfo: ongoing && `${ongoing.mode === 'ai' ? t('level', { n: LEVEL_ELO[ongoing.level] }) : t('twoPlayers')} · ${t('movesN', { n: Math.ceil(ongoing.moves.length / 2) })}`,
     onContinue: () => openSession(latestOngoing()),
+    onRead: last && (() => openLibrary(last)),
+    readInfo: () => { const b = titles?.[last], at = b && loadReading()[`${last}:${b.lang}`]; return b && (at > 0 ? t('readAt', { book: b.title, n: 2 * at }) : b.title); },
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
@@ -927,10 +929,13 @@ function openPause() {
 // read there, from the chair or up close (library.js, book.js). A running game waits meanwhile (its clock stops).
 let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovered }
 // the titles on the spines and covers, and on the book lying on the table: the one read last
+let titles = null; // bookInfo, once loaded
 function titleBooks() {
   bookInfo().then((info) => {
+    titles = info;
     library.setTitles(Object.fromEntries(Object.entries(info).map(([id, b]) => [id, b.title])));
     decor.books.setTitle(info[loadReading().last ?? 'basics'].title);
+    ui.refresh(); // the menu names the book to read on in
   });
 }
 
@@ -1052,8 +1057,30 @@ function leaveLibrary() {
 
 const showShelfBar = () => {
   const b = lib?.hovered, info = lib?.info?.[b?.spec.id], at = b && loadReading()[`${b.spec.id}:${info?.lang}`];
-  ui.libraryBar({ title: info?.title ?? t('libraryPick'), sub: info && [info.subtitle, at > 0 && t('bookRibbon', { n: 2 * at })].filter(Boolean).join(' · '), onBack: leaveLibrary });
+  ui.libraryBar({ title: info?.title ?? t('libraryPick'), sub: info && [info.subtitle, at > 0 && t('bookRibbon', { n: 2 * at })].filter(Boolean).join(' · '), onSearch: openSearch, onBack: leaveLibrary });
 };
+// Searching all the books from the shelf; a hit opens its book at that page (the ribbon goes there).
+function openSearch() {
+  if (!lib || lib.view || lib.busy) return;
+  lib.search = true;
+  lib.hovered = null;
+  library.hover(null);
+  ui.libraryBar(null);
+  ui.showBookSearch({ q: lib.q ?? '', onSearch: (q) => { lib.q = q; return searchBooks(q); }, onPick: pickHit, onBack: closeSearch });
+}
+function closeSearch() {
+  if (!lib?.search) return;
+  lib.search = false;
+  ui.closePanel();
+  showShelfBar();
+}
+function pickHit(hit) {
+  const b = library.books.find((x) => x.spec.id === hit.book);
+  if (!lib || lib.busy || !b) return;
+  closeSearch();
+  saveReading({ ...loadReading(), [`${hit.book}:${hit.lang}`]: Math.floor(hit.page / 2) });
+  takeBook(b).then(() => lib?.view?.find(hit.page, hit.hit));
+}
 const showBookBar = () => {
   if (!lib?.view) return;
   const st = lib.view.status();
@@ -1183,6 +1210,7 @@ window.addEventListener('resize', () => {
 });
 
 function libraryKey(e) {
+  if (lib.search) { if (e.key === 'Escape') { e.preventDefault(); closeSearch(); } return; }
   if (e.key === 'Escape') { e.preventDefault(); leaveLibrary(); return; }
   if (lib.view && !lib.busy && lib.view.key(e)) e.preventDefault();
 }

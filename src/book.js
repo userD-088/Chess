@@ -45,6 +45,35 @@ async function everyTerm(all, lang) {
   return [...map];
 }
 
+// Every page of the books (the register aside) where `q` stands, in shelf order: [{ book, title, lang, page, head, before,
+// hit, after }] (laying them all out once, as the register does). Case and accents do not matter.
+export async function searchBooks(q) {
+  const lang = bookLang(), all = await texts(lang), needle = fold(q.trim()), hits = [];
+  if (needle.length < 2) return hits;
+  for (const b of BOOKS.filter((x) => !x.register)) {
+    const doc = (cache[`${b.id}:${lang}`] ??= await layout({ ...all, ...all.books[b.id], glyph: b.glyph }, lang));
+    doc.pages.forEach((p, i) => {
+      if (p.kind !== 'text') return;
+      p.plain ??= plain(p.html);
+      p.folded ??= fold(p.plain);
+      const at = p.folded.indexOf(needle);
+      if (at < 0) return;
+      const from = Math.max(0, p.plain.lastIndexOf(' ', Math.max(0, at - 45)) + 1), to = p.plain.indexOf(' ', at + needle.length + 70);
+      hits.push({ book: b.id, title: all.books[b.id].short, lang, page: i + 1, head: p.head, before: (from ? '…' : '') + p.plain.slice(from, at),
+        hit: p.plain.slice(at, at + needle.length), after: to < 0 ? p.plain.slice(at + needle.length) : p.plain.slice(at + needle.length, to) + ' …' });
+    });
+  }
+  return hits;
+}
+// one letter for one letter (so the places match the page's text): lower case, without accents
+const fold = (s) => s.replace(/[^\x00-\x7f]/g, (c) => c.normalize('NFD')[0]).toLowerCase();
+// a page's words without its diagrams, blocks apart by a space
+const plain = (html) => {
+  const el = document.createElement('div');
+  el.innerHTML = html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<\/(p|div|h\d|li|figcaption|td|th)>/g, ' $&');
+  return el.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
+};
+
 // ---------- layout ----------
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const localMoves = (line, pieces) => nobreak(line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]));
@@ -366,6 +395,22 @@ class BookView {
     this.seen(s);
     const quiz = this.quiz();
     if (quiz.length) this.cb.onQuizSeen?.(quiz); // a quiz once open on the table goes into training
+  }
+
+  // A word the library's search found on page n, marked there until the book turns on (not when it runs across a tag).
+  find(n, word) {
+    const body = (n % 2 ? this.right : this.left).querySelector('.bk-body'), needle = fold(word);
+    if (!body) return;
+    const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, { acceptNode: (x) => (x.parentElement.closest('svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    for (let x = walk.nextNode(); x; x = walk.nextNode()) {
+      const at = fold(x.data).indexOf(needle);
+      if (at < 0) continue;
+      const r = document.createRange();
+      r.setStart(x, at);
+      r.setEnd(x, at + needle.length);
+      r.surroundContents(h('mark', { class: 'bk-found' }));
+      return;
+    }
   }
 
   // Every spread once open on the table: the book is read through, a certificate in the statistics (stats.js).
