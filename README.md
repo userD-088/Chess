@@ -5,11 +5,22 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.10.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.11.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.11
+
+- **Statistik als Arbeitszimmer in 3D**, gegenüber der Bibliothek. In einer Schrankwand aus Nussbaum stehen die Pokale (ein goldener für jede besiegte Stufe, Schach960 auf einem eigenen Brett), die neueste Urkunde im Goldrahmen, der Kalender und die Waage Weiß gegen Schwarz. Auf dem Schreibtisch davor liegen unter einer Bankerlampe Spielerpass, Kreuztabelle, Zeugnis, Eröffnungsheft und Urkundenmappe. Ein Klick nimmt ein Ding vom Tisch und legt es zum Lesen vor den Stuhl, zu den Dingen an der Wand geht die Kamera hin.
+- **Taktik und Strategie** ist mehr als doppelt so dick: mehr Mattbilder und Kombinationen, Bauernstrukturen, Figurenspiel und Pläne, neue Quizaufgaben und Beispiele bis auf Meisterniveau.
+- **Endspiel-Fibel** stark erweitert, unter anderem um Leichtfigurenendspiele, Dame gegen Turm, Festungen und berühmte Studien.
+- **Eröffnungslexikon** mit eigenen Kapiteln für offene, halboffene und geschlossene Spiele, indische Verteidigungen und Flankeneröffnungen: 60 Eröffnungen mit Hauptvariante, Plänen und Diagrammen. Im Anhang zeigt jede der 146 Eröffnungsfamilien ihr Diagramm, darunter stehen alle 2920 Varianten mit sämtlichen Zügen.
+- **Unsterbliche Partien:** jetzt zwanzig, neu sind Rotlewi–Rubinstein, Lewizki–Marshall, Sämisch–Nimzowitsch, Botwinnik–Capablanca, Polugajewski–Nesmetdinow, Tal–Smyslow, Byrne–Fischer, Fischer–Spasski 1972, Karpow–Kasparow 1985 und Short–Timman.
+- **Kleine Geschichte des Schachs** ausführlicher: vom arabischen Schach über die Kaffeehäuser und den Schachtürken bis zu allen Weltmeistern, dazu Frauen im Schach mit allen Weltmeisterinnen, Mensch gegen Maschine, Fern- und Problemschach.
+- **Regelheft** mit allen Remisregeln, Bedenkzeiten mit Inkrement, Turnierregeln und einem Kapitel Schach960. Die **Grundlagen** haben ein neues Kapitel „Gut spielen lernen“.
+- Im Regal sind die Bücher so dick wie ihr Inhalt.
 
 ## Neu in 1.10
 
