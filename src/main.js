@@ -15,9 +15,9 @@ import { Library } from './three/library.js';
 import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
-import { review, judge, grade, ERRORS } from './engine/analysis.js';
+import { review, judge, grade, motifOf, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
@@ -25,7 +25,7 @@ import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats, outcome } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
-import { openBook, bookInfo, searchBooks, BOOKS } from './book.js';
+import { openBook, bookInfo, searchBooks, motifPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
@@ -1451,6 +1451,21 @@ function moveLabel(ply) {
   const fen = S.entry.startFen, k = ply + (whiteFirst(fen) ? 0 : 1);
   return `${(+fen.split(' ')[5] || 1) + Math.floor(k / 2)}${k % 2 ? '…' : '.'}`;
 }
+// A mistake's motif in words (a fork missed, a piece left hanging, ...) and the book page that explains it, once that book
+// is laid out (motifPage): the panel is drawn again then.
+const motifRefs = {};
+function motifLine(ucis, played, best, reply, before, after) {
+  const m = motifOf(new Game(S.entry.startFen, ucis).pos, played, best, reply, before, after);
+  if (!m) return null;
+  const kind = { mated: 'mate', forked: 'fork' }[m.key] ?? m.key, k = `${kind}:${getLang()}`, s = S;
+  if (!(k in motifRefs)) { motifRefs[k] = null; motifPage(kind).then((r) => { motifRefs[k] = r; if (S === s) showAnaHud(); }); }
+  const r = motifRefs[k];
+  return {
+    text: t('mo_' + m.key, { sq: m.sq == null ? '' : sqName(m.sq), piece: m.piece ? t('pc_' + m.piece) : '' }),
+    ref: r && t('bookRef', { book: r.title, p: r.page }),
+    onRef: r && (() => { saveReading({ ...loadReading(), [`${r.book}:${r.lang}`]: Math.floor(r.page / 2) }); openLibrary(r.book); }), // the ribbon there
+  };
+}
 const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).play(uci); } catch { return null; } };
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
@@ -1488,6 +1503,7 @@ function analysisView() {
       better: SHOW_BETTER.includes(kind) && best && !hide ? `${moveLabel(ply)} ${sanAt(vu.slice(0, -1), best)}` : null,
       change: kind === 'pending' ? null : [before, after],
       line: s.game.moves.slice(v.base).map((m, k) => (k === 0 || whiteMove(v.base + k) ? moveLabel(v.base + k) + ' ' : '') + localSan(m.san)).join(' '),
+      motif: ERRORS.includes(kind) && !hide && (!live || s.game.result) ? motifLine(vu.slice(0, -1), last.uci, best, v.best[i], before, after) : null,
     };
     evalNow = after;
     if (v.best[i] && !s.game.result) { next = `${moveLabel(ply + 1)} ${sanAt(vu, v.best[i])}`; nextArrow = arrowAt(vu, v.best[i], 'next'); }
@@ -1503,6 +1519,8 @@ function analysisView() {
       move: `${moveLabel(p - 1)} ${localSan(main.moves[p - 1].san)}`,
       better: SHOW_BETTER.includes(kind) && a.best[p - 1] && a.best[p - 1] !== ucis[p - 1] ? `${moveLabel(p - 1)} ${sanAt(ucis.slice(0, p - 1), a.best[p - 1])}` : null,
       change: known ? [a.evals[p - 1], a.evals[p]] : null,
+      // what it was about, and where a book explains it; not during a game, where it would tell the next move
+      motif: known && ERRORS.includes(kind) && !s.training && (!live || s.game.result) ? motifLine(ucis.slice(0, p - 1), ucis[p - 1], a.best[p - 1], a.best[p], a.evals[p - 1], a.evals[p]) : null,
     };
     evalNow = a.evals[p];
     const over = p === ucis.length && !!main.result;

@@ -45,6 +45,16 @@ async function everyTerm(all, lang) {
   return [...map];
 }
 
+// Where a book explains what the analysis found in a move (the texts' motifs: the book and its index term):
+// { book, title, page, lang }, or null. Lays that book out once, as the register does.
+export async function motifPage(kind) {
+  const lang = bookLang(), all = await texts(lang), [id, term] = all.motifs?.[kind] ?? [], spec = BOOKS.find((b) => b.id === id);
+  if (!spec) return null;
+  const doc = (cache[`${id}:${lang}`] ??= await layout({ ...all, ...all.books[id], glyph: spec.glyph }, lang));
+  const page = doc.terms.get(term)?.[0];
+  return page ? { book: id, title: all.books[id].title, page, lang } : null;
+}
+
 // Every page of the books (the register aside) where `q` stands, in shelf order: [{ book, title, lang, page, head, before,
 // hit, after }] (laying them all out once, as the register does). Case and accents do not matter.
 export async function searchBooks(q) {

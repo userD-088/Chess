@@ -12,6 +12,8 @@ export default {
   solve: 'Lösen',
   board: 'Auf dem Brett ansehen',
   peek: 'Diagramm zeigen',
+  // what the analysis names in a move: the book and the index term that explain it (book.js motifPage)
+  motifs: { mate: ['tactics', 'Mattbild'], fork: ['tactics', 'Gabel'], loose: ['tactics', 'lose Figur'], hung: ['basics', 'hängende Figur'] },
   mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Lernen mit', white: 'Weiß', black: 'Schwarz' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related

@@ -2,7 +2,7 @@
 // … blunder), accuracy, a rating per part of the game and a rough playing strength.
 // Scores here are search scores from white's point of view (centipawns; mates as ±(MATE − plies to mate)).
 import { MATE } from './search.js';
-import { Position, START_FEN, findUci, mTo, mFlags, mPromo, F_EP, BLACK, PAWN, KING } from './chess.js';
+import { Position, START_FEN, findUci, mFrom, mTo, mFlags, mPromo, F_EP, F_CAPTURE, WHITE, BLACK, PAWN, KING } from './chess.js';
 
 const MATE_CP = 1000; // a mate counts as a ten-pawn edge, as on lichess
 export const isMate = (s) => Math.abs(s) > MATE - 500;
@@ -101,6 +101,44 @@ export function materialAfter(pos, m) {
   const lost = captureGain(pos, 0, 99, 6);
   pos.unmake();
   return won - lost;
+}
+
+// The square a move forks from: the piece it moves then attacks two enemy pieces or more, each the king, worth more
+// than itself or undefended (pawns aside), or -1.
+function forkSq(pos, m) {
+  const them = pos.side ^ BLACK, to = mTo(m);
+  if (!pos.make(m)) return -1;
+  const own = (pos.board[to] & 7) === KING ? 99 : VAL[pos.board[to] & 7];
+  pos.makeNull(); // the mover again: what its piece could take next
+  let n = 0;
+  for (const c of pos.genMoves([], true)) {
+    const t = pos.board[mTo(c)] & 7;
+    if (mFrom(c) === to && t !== PAWN && (t === KING || VAL[t] > own || !pos.attacked(mTo(c), them))) n++;
+  }
+  pos.unmakeNull();
+  pos.unmake();
+  return n >= 2 ? to : -1;
+}
+
+// What a mistake was about, for the coach to name and a book to explain: a mate or a fork the better move had, what the
+// move played let the other side do (a mate, a fork, a piece taken), or a piece it could have taken.
+// pos: before the move (left as it was); before/after: the scores around it. { key, sq, piece } or null
+export function motifOf(pos, played, best, reply, before, after) {
+  const white = pos.side === WHITE, mine = (s) => isMate(s) && s > 0 === white, theirs = (s) => isMate(s) && s > 0 !== white;
+  if (mine(before) && !mine(after)) return { key: 'mate' };
+  if (theirs(after) && !theirs(before)) return { key: 'mated' };
+  const bm = best && best !== played ? findUci(pos.legalMoves(), best) : null, pm = findUci(pos.legalMoves(), played);
+  if (bm && forkSq(pos, bm) >= 0) return { key: 'fork', sq: mTo(bm) };
+  let r = null;
+  if (pm && pos.make(pm)) {
+    const rm = reply && findUci(pos.legalMoves(), reply);
+    if (rm && forkSq(pos, rm) >= 0) r = { key: 'forked', sq: mTo(rm) };
+    else if (rm && mFlags(rm) & F_CAPTURE && materialAfter(pos, rm) >= 2) r = { key: 'hung', sq: mTo(rm), piece: pos.board[mTo(rm)] & 7 };
+    pos.unmake();
+  }
+  if (r) return r;
+  if (bm && mFlags(bm) & F_CAPTURE && materialAfter(pos, bm) >= 2) return { key: 'loose', sq: mTo(bm), piece: pos.board[mTo(bm)] & 7 };
+  return null;
 }
 
 // The part of the game a position belongs to, as lichess divides it: 2 endgame with at most six queens, rooks and minor

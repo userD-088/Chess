@@ -395,6 +395,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .coach p, .ana-line, .ana-tip { margin: 0; font: 400 12.5px/1.45 var(--sans); color: var(--soft); }
 .coach .num { color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
 .coach-line span { color: var(--ivory); }
+.coach-book { color: var(--ivory) !important; }
+.coach-book button { font: inherit !important; color: var(--ivory) !important; padding: 0 !important; border-bottom: 1px solid var(--hair2) !important; }
+.coach-book button:hover { border-bottom-color: var(--ivory) !important; }
 .coach-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .coach-actions:empty { display: none; }
 .coach-actions .link, .rep-go { font-size: 10.5px !important; letter-spacing: 0.18em; color: var(--ivory) !important; border-bottom-color: var(--hair) !important; padding: 6px 0 4px !important; }

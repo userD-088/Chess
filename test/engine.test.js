@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Position, toUci, fen960, fenProblem, START_FEN } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
-import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, phaseOf, eloFor } from '../src/engine/analysis.js';
+import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn, sanMove } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
@@ -228,6 +228,14 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(sac('4k3/8/8/3p4/8/8/8/2R1K3 w - - 0 1', 'c1c4'), -5, 'the rook put where a pawn takes it');
   assert.equal(sac('4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), 1, 'a free pawn');
   assert.equal(sac('4k3/8/4p3/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), -4, 'a rook for a defended pawn');
+  // what a mistake was about: (position, played, best, the answer to it, score before, after)
+  const mo = (fen, ...rest) => motifOf(new Position(fen), ...rest)?.key;
+  assert.equal(mo('r3k3/8/8/3N4/4p3/8/8/4K3 w - - 0 1', 'd5e3', 'd5c7', null, 500, 0), 'fork', 'Nc7+ forks king and rook');
+  assert.equal(mo('4k3/8/8/2p5/8/8/3Q4/4K3 w - - 0 1', 'd2d4', 'd2d1', 'c5d4', 0, -900), 'hung', 'the queen put where a pawn takes it');
+  assert.equal(mo('6k1/5ppp/8/8/8/8/8/4R1K1 w - - 0 1', 'e1e2', 'e1e8', null, MATE - 1, 0), 'mate', 'the back-rank mate missed');
+  assert.equal(mo('4k3/8/8/4n3/8/8/8/4QK2 w - - 0 1', 'e1d1', 'e1e5', null, 400, 0), 'loose', 'a free knight not taken');
+  assert.equal(mo('4k3/8/8/8/1n6/8/7P/R3K3 w Q - 0 1', 'h2h3', 'a1a4', 'b4c2', 0, -400), 'forked', 'Nc2+ allowed');
+  assert.equal(mo('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1', 'a1b1', 'a1a8', null, 30, 0), undefined, 'nothing to name');
   assert.equal(phaseOf(new Position(START_FEN)), 0);
   assert.equal(phaseOf(new Position('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1')), 2);
   // white's fifth move after black's blunder (f6??): punished (great), not punished (miss), or with a sacrifice (brilliant)
@@ -408,6 +416,10 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(bookDe.books), BOOKS.map((b) => b.id), 'the German books are the shelf');
   assert.deepEqual(Object.keys(bookEn.books), BOOKS.map((b) => b.id), 'the English books are the shelf');
+  // the motifs the analysis names are index terms of headings in the books they point at
+  for (const lang of [bookDe, bookEn]) for (const [id, term] of Object.values(lang.motifs)) {
+    assert.ok([lang.books[id].preface ?? '', lang.books[id].text].flatMap((src) => parse(src)).some((b) => b.terms?.includes(term)), `${id}: ${term}`);
+  }
   const shape = (lang) => {
     const blocks = Object.values(lang.books).flatMap((book) => [book.preface ?? '', book.text, book.ecoIntro ?? '']).flatMap((src) => parse(src));
     const boards = blocks.flatMap((b) => (b.type === 'board' ? [b] : b.type === 'boards' ? b.list : []));

@@ -1442,6 +1442,7 @@ export class UI {
           h('span', { class: 'num' }, ` (${formatEval(c.change[0])} → ${formatEval(c.change[1])})`)),
         c.better && h('p', { class: 'ana-line better' }, arrowKey('better'), bold(t('betterWas', { move: c.better }), c.better)),
         c.line && h('p', { class: 'coach-line' }, t('variation') + ': ', h('span', {}, c.line)),
+        c.motif && h('p', { class: 'coach-book' }, c.motif.text, c.motif.ref && [' → ', h('button', { onclick: c.motif.onRef }, c.motif.ref)]),
         h('div', { class: 'coach-actions' }, act(t('retry'), a.onRetry), act(t('solution'), a.onSolution), act(t('backToGameLine'), a.onBackToGame), act(t('showBest'), a.onShowBest))));
     const score = [h('div', { class: 'ana-score' },
       h('b', { class: 'ana-eval' }, e == null ? '…' : formatEval(e)),
