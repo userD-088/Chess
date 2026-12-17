@@ -803,6 +803,16 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .pp-stamp small { font: 600 0.95cqh/1.25 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
 .pp-stamp b { font: 600 2.8cqh/1.1 var(--sans); }
 .pp-none { margin: 0; font: italic 400 2cqh/1.5 var(--serif); color: #8a7a63; }
+.pp-chart { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.pp-spans { display: flex; justify-content: flex-end; gap: 2.2cqh; padding: 0 1.2cqh 1cqh; }
+#study3d .pp-span { padding: 0.3cqh 0 0.2cqh; font: 500 1.3cqh var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8a7a63; border-bottom: 0.2cqh solid transparent; cursor: url(./cursors/point.svg) 4 3, pointer; }
+#study3d .pp-span:hover { color: #2b2219; }
+#study3d .pp-span.on { color: #a3201b; border-bottom-color: #a3201b; }
+.pp-sum { margin: 0.6cqh 1.2cqh 0; font-size: 2.3cqh; text-align: right; color: #2b2219; }
+.pp-sum .up { color: #3b7a4a; font-weight: inherit; }
+.pp-sum .down { color: #a3201b; font-weight: inherit; }
+.pp-grid { stroke: rgba(163, 32, 27, 0.22); stroke-width: 1; }
+.pp-graph { min-height: 0; }
 .pp-graph, .pp-graph svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .pp-ax { font: 700 19px var(--hand); fill: #6d6a66; }
 .pp-line { fill: none; stroke: rgba(55, 55, 60, 0.85); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }

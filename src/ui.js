@@ -881,16 +881,47 @@ export class UI {
 
     // the player's passport: figures and a stamp for every new best on the left, the rating on graph paper on the right
     const r = st.rating, now = r.at(-1)?.elo, best = r.length ? Math.max(...r.map((x) => x.elo)) : null;
+    // the time the curve shows, chosen above it; the axes: dates along the bottom, Elo up the side
+    const SPANS = { month: 30, quarter: 91, year: 365, all: Infinity };
+    v.span ??= 'all';
+    const DAY = 864e5, MONTH = 30.44 * DAY;
+    // ticks along a time from t0 to t1: midnights some days apart, or the first of some months, at most six of them
+    const timeTicks = (t0, t1) => {
+      for (const [n, unit] of [[1, 'd'], [2, 'd'], [7, 'd'], [14, 'd'], [1, 'm'], [2, 'm'], [3, 'm'], [6, 'm'], [12, 'm'], [24, 'm'], [60, 'm']]) {
+        if ((t1 - t0) / (n * (unit === 'd' ? DAY : MONTH)) > 6) continue;
+        const d = new Date(t0), out = [];
+        if (unit === 'd') d.setHours(24, 0, 0, 0); // the next midnight
+        else { // the next first of a month that is a step's (January, April, … for quarters)
+          d.setHours(0, 0, 0, 0);
+          if (d.getDate() > 1 || d.getTime() < t0) d.setMonth(d.getMonth() + 1, 1);
+          while (d.getMonth() % Math.min(n, 12)) d.setMonth(d.getMonth() + 1);
+        }
+        for (; d.getTime() <= t1; unit === 'd' ? d.setDate(d.getDate() + n) : d.setMonth(d.getMonth() + n)) out.push(d.getTime());
+        const fmt = unit === 'd' ? { day: 'numeric', month: 'numeric' } : n >= 12 ? { year: 'numeric' } : { month: 'short', year: '2-digit' };
+        return out.map((x) => [x, new Date(x).toLocaleDateString(lang, fmt)]);
+      }
+      return [];
+    };
     const curve = () => {
-      const W = 520, H = 560, lo = Math.floor((Math.min(...r.map((x) => x.elo)) - 50) / 100) * 100, hi = Math.ceil((best + 50) / 100) * 100;
-      const x = (i) => (r.length < 2 ? W / 2 : 58 + (i * (W - 78)) / (r.length - 1)), y = (e) => H - 30 - ((e - lo) / (hi - lo)) * (H - 60);
-      const line = r.map((p, i) => `${x(i).toFixed(1)},${y(p.elo).toFixed(1)}`).join(' '), ax = [];
-      for (let e = lo; e <= hi; e += hi - lo > 800 ? 200 : 100) ax.push(`<text class="pp-ax" x="6" y="${y(e) + 6}">${e}</text>`);
-      const el = h('div', { class: 'pp-graph', html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('st_rating')}: ${r.map((p) => p.elo).join(', ')}">${ax.join('')}
+      const all = r.map((p, i) => ({ ...p, i })), end = r.at(-1).entry.created;
+      const shown = all.filter((p) => p.entry.created >= end - SPANS[v.span] * DAY), first = shown[0];
+      const W = 560, H = 600, L = 58, R = 16, T = 12, B = 40, t0 = first.entry.created, t1 = Math.max(end, t0 + 1);
+      const elos = shown.map((p) => p.elo), step = Math.max(...elos) - Math.min(...elos) > 800 ? 200 : Math.max(...elos) - Math.min(...elos) > 300 ? 100 : 50;
+      const lo = Math.floor((Math.min(...elos) - step / 2) / step) * step, hi = Math.ceil((Math.max(...elos) + step / 2) / step) * step;
+      const x = (ms) => (shown.length < 2 ? (L + W - R) / 2 : L + ((ms - t0) / (t1 - t0)) * (W - L - R)), y = (e) => H - B - ((e - lo) / (hi - lo)) * (H - B - T);
+      const line = shown.map((p) => `${x(p.entry.created).toFixed(1)},${y(p.elo).toFixed(1)}`).join(' '), ax = [];
+      for (let e = lo; e <= hi; e += step) ax.push(`<line class="pp-grid" x1="${L}" x2="${W - R}" y1="${y(e)}" y2="${y(e)}"/><text class="pp-ax" x="${L - 8}" y="${y(e) + 6}" text-anchor="end">${e}</text>`);
+      if (shown.length > 1) for (const [ms, label] of timeTicks(t0, t1)) ax.push(`<line class="pp-grid" x1="${x(ms)}" x2="${x(ms)}" y1="${T}" y2="${H - B}"/><text class="pp-ax" x="${x(ms)}" y="${H - B + 28}" text-anchor="middle">${label}</text>`);
+      const graph = h('div', { class: 'pp-graph', html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('st_rating')}: ${elos.join(', ')}">${ax.join('')}
         <polyline class="pp-line ghost" points="${line}" transform="translate(1 -1)"/><polyline class="pp-line" points="${line}"/>
-        ${r.map((p, i) => `<circle class="pp-pt${p.peak ? ' peak' : ''}" data-i="${i}" cx="${x(i)}" cy="${y(p.elo)}" r="${p.peak ? 6 : 3.6}"><title>${date(p.entry)} · ${t('level', { n: LEVEL_ELO[p.entry.level] })} · ${t('st_' + outcome(p.entry))} → ${p.elo}</title></circle>`).join('')}</svg>` });
-      el.addEventListener('click', (ev) => { const i = ev.target.dataset?.i; if (i != null) cb.onOpen(r[i].entry); });
-      return el;
+        ${shown.map((p) => `<circle class="pp-pt${p.peak ? ' peak' : ''}" data-i="${p.i}" cx="${x(p.entry.created)}" cy="${y(p.elo)}" r="${p.peak ? 6 : 3.6}"><title>${date(p.entry)} · ${t('level', { n: LEVEL_ELO[p.entry.level] })} · ${t('st_' + outcome(p.entry))} → ${p.elo}</title></circle>`).join('')}</svg>` });
+      graph.addEventListener('click', (ev) => { const i = ev.target.dataset?.i; if (i != null) cb.onOpen(r[i].entry); });
+      // the rating before the first game shown, to the last
+      const from = r[first.i - 1]?.elo ?? first.elo, diff = now - from;
+      return h('div', { class: 'pp-chart' },
+        h('div', { class: 'pp-spans' }, Object.keys(SPANS).map((k) => h('button', { class: 'pp-span' + (k === v.span ? ' on' : ''), onclick: () => { v.span = k; redraw(); } }, t('pp_' + k)))),
+        graph,
+        h('p', { class: 'pp-sum hand' }, t('pp_sum', { n: shown.length, a: from, b: now }), ' ', h('b', { class: diff >= 0 ? 'up' : 'down' }, `(${diff > 0 ? '+' : ''}${diff})`)));
     };
     const stamp = (p, i) => h('span', { class: 'pp-stamp', style: `--rot:${((i * 37) % 17) - 8}deg` }, h('small', {}, t('st_peak')), h('b', {}, p.elo), h('small', {}, date(p.entry)));
     const passport = () => h('div', { class: 'pp' },
