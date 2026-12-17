@@ -4,7 +4,7 @@
 // like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
 import { esc, words, parse, diagram, defs, playedGame, citedLine, nobreak } from './book/markup.js';
-import { Position, START_FEN, toUci } from './engine/chess.js';
+import { Position, START_FEN, toUci, fenProblem } from './engine/chess.js';
 import { sanMove } from './pgn.js';
 import { t, getLang } from './i18n.js';
 import { loadReading, saveReading } from './storage.js';
@@ -54,6 +54,18 @@ const movesFrom = (root, sans) => {
   const from = root.every((m, i) => sans[i] === m) ? root.length : 0;
   return sans.slice(from).map((m, k) => { const i = from + k, no = (i >> 1) + 1; return i % 2 ? (k ? m : `${no}…${m}`) : `${no}.${m}`; }).join(' ');
 };
+
+// A diagram's position to look at on the board: from the start with the moves to it (a game's after n plies), or a
+// FEN. The book's FEN diagrams name no side to move: white's, unless that cannot be. null: nothing to play there
+// (no kings, a game already over).
+function boardPos(pos) {
+  if (!pos.includes('/')) {
+    const at = /^([a-z]\w*) (\d+)$/.exec(pos);
+    return { start: START_FEN, ucis: at ? playedGame(at[1]).ucis.slice(0, +at[2]) : pos.split(/\s+/) };
+  }
+  const fen = pos.trim().includes(' ') ? pos.trim() : [' w - - 0 1', ' b - - 0 1'].map((x) => pos.trim() + x).find((f) => !fenProblem(f));
+  return fen && !fenProblem(fen) ? { start: fen, ucis: [] } : null;
+}
 
 // Electron ships no hyphenation dictionaries (Chrome downloads them), and justified lines without hyphens gape:
 // where a long word does not break, the book is set ragged right.
@@ -187,7 +199,7 @@ async function layout(text, lang) {
       }
     };
   };
-  const figure = (b, small) => h('figure', { class: 'bk-fig' + (small ? ' small' : ''), html: diagram(b) },
+  const figure = (b, small) => h('figure', { class: 'bk-fig' + (small ? ' small' : ''), html: diagram(b), 'data-pos': !!boardPos(b.pos) && b.pos, title: !!boardPos(b.pos) && text.board },
     h('figcaption', {}, h('span', { class: 'no' }, `${text.diagram} ${++figNo}`), b.caption && [' · ', h('span', { html: words(b.caption).join(' ') })]),
     b.sol && h('a', { class: 'bk-solve', 'data-quiz': b.pos, 'data-sol': b.sol.join(' '), 'data-ask': b.caption }, `▸ ${text.solve}`));
   const flow = (blocks) => blocks.forEach((b, i) => {
@@ -262,11 +274,13 @@ async function layout(text, lang) {
       const own = (lines.get(name) ?? []).map(([e, nm, sans]) => [e, nm === name ? '' : nm.slice(name.length + 2), sans ? sans.split(' ') : []])
         .filter(([, nm, sans]) => nm || sans.length > root.length) // the root itself is the heading
         .sort((a, b) => a[0].localeCompare(b[0]) || a[2].join(' ').localeCompare(b[2].join(' ')));
+      const rootPos = ucisOf(root).join(' ') || START_FEN;
       place(h('div', { class: 'bk-fam' + (own.length ? ' keep' : '') }, // a heading stays with its first line
-        h('div', { html: diagram({ pos: ucisOf(root).join(' ') || START_FEN }) }),
+        h('div', { html: diagram({ pos: rootPos }), 'data-pos': rootPos, 'data-name': name, title: text.board }),
         h('div', {}, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}–${eco2}`), h('b', {}, name),
           line && h('span', { class: 'mv' }, localMoves(line, text.pieces)), h('span', { class: 'n' }, text.lines.replace('{n}', n)))));
-      placeAll(own.map(([e, nm, sans]) => h('div', { class: 'bk-var' }, h('span', { class: 'eco' }, e), nm, ' ', h('span', { class: 'mv' }, localMoves(movesFrom(root, sans), text.pieces)))));
+      placeAll(own.map(([e, nm, sans]) => h('div', { class: 'bk-var', 'data-sans': sans.join(' '), 'data-name': nm ? `${name}: ${nm}` : name, title: text.peek },
+        h('span', { class: 'eco' }, e), nm, ' ', h('span', { class: 'mv' }, localMoves(movesFrom(root, sans), text.pieces)))));
     }
   }
   // the index: its terms (the register's: every book's, each with the book) in the language's alphabetical order, under
@@ -295,7 +309,7 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, terms };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, board: text.board, terms };
 }
 
 // ---------- the open book ----------
@@ -383,11 +397,34 @@ class BookView {
     const act = e.target.closest('[data-play], [data-replay], [data-start]');
     if (act?.dataset.start) return this.cb.onOpening?.(act.dataset.start.split(' '), act.dataset.color);
     if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);
+    const board = e.target.closest('[data-pos]'); // a diagram (or a line's), to the board
+    if (board) return this.cb.onBoard?.(boardPos(board.dataset.pos), board.dataset.name);
+    const line = e.target.closest('[data-sans]');
+    if (line) return this.peek(line);
+    if (e.target.closest('.bk-peek')) return;
     const go = e.target.closest('[data-goto]');
     if (go?.dataset.book) return this.cb.onBookPage?.(go.dataset.book, +go.dataset.goto); // from the register into a book
     if (go) return this.goPage(+go.dataset.goto);
     if (e.target.closest('.bk-side.left')) this.flip(this.cur - 1);
     else if (e.target.closest('.bk-side.right')) this.flip(this.cur + 1);
+  }
+
+  // A line of the lexicon's appendix: its board over the page beside it (under the line, or over it near the foot),
+  // until it is clicked again or another one is.
+  peek(line) {
+    const open = this.el.querySelector('.bk-peek');
+    open?.remove();
+    if (open?.dataset.sans === line.dataset.sans) return;
+    const body = line.closest('.bk-body'), pos = ucisOf(line.dataset.sans.split(' ')).join(' ');
+    let y = 0;
+    for (let n = line; n && n !== body; n = n.offsetParent) y += n.offsetTop;
+    const card = h('div', { class: 'bk-peek', 'data-sans': line.dataset.sans },
+      h('div', { class: 'bk-peek-name' }, line.dataset.name),
+      h('div', { html: diagram({ pos }) }),
+      h('a', { class: 'bk-solve', 'data-pos': pos, 'data-name': line.dataset.name }, `▸ ${this.doc.board}`));
+    body.append(card);
+    const below = y + line.offsetHeight + 4, fits = below + card.offsetHeight <= body.clientHeight;
+    card.style.top = `${fits ? below : Math.max(0, y - card.offsetHeight - 4)}px`;
   }
 
   goPage(n) { this.flip(Math.floor(n / 2)); }

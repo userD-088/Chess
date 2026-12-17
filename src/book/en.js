@@ -11,6 +11,8 @@ export default {
   play: 'Play it out against the computer',
   replay: 'Replay it on the board',
   solve: 'Solve',
+  board: 'View on the board',
+  peek: 'Show the board',
   mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', white: 'White', black: 'Black' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones

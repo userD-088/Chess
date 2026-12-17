@@ -10,6 +10,8 @@ export default {
   play: 'Gegen den Computer ausspielen',
   replay: 'Auf dem Brett nachspielen',
   solve: 'Lösen',
+  board: 'Auf dem Brett ansehen',
+  peek: 'Diagramm zeigen',
   mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', white: 'Weiß', black: 'Schwarz' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related

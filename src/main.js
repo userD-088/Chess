@@ -500,6 +500,7 @@ function finishGame() {
     ui.showGameOver({
       title: resultTitle(), subtitle: t('r_' + r.reason), outcome, stamp: t('s_' + r.reason),
       onRematch: () => openSession(newEntry(s.mode, { ...s.entry.setup })),
+      onToBook: bookOf(s) && (() => backToBook(bookOf(s))),
       onReview: () => openReplay(s.entry),
       onMainMenu: goMainMenu,
       onClose: () => ui.closePanel(),
@@ -716,7 +717,7 @@ function showStats(back) {
       onStop: () => { stop(); showStats(back); },
       // a book's certificate opens the book in the library (from the menu, where the library goes back to)
       onOpen: (e) => studyToBoard(() => { if (e.book) { back(); openLibrary(e.book); } else openReplay(e); }),
-      onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.things.calendar.pose(), 700); },
+      onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.zoomPose(), 700); }, // a day's note under it, or none
       onPick: (key) => pickThing(key),
     });
     if (den) { den.things = things; study.set(things); studyBar(); } else openStudy(back, things);
@@ -804,15 +805,49 @@ async function putThingBack() {
   studyBar();
 }
 
-// the bar: the whole study (or the thing pointed at), or the thing in hand
+// the bar: the whole study (or the thing pointed at), or the thing in hand (with its close-up)
 function studyBar() {
   if (!den) return;
   const o = !den.item && den.hovered ? { ...den.things.bar(den.hovered.key), links: [] } : den.things.bar(den.item);
+  if (den.item) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
   ui.studyBar({ ...o, back: den.item ? [t('sx_toDesk'), putThingBack] : [t('back'), leaveStudy] });
 }
 
+// The thing in hand nearer: the close-up from the bar (towards the middle), the wheel (towards the pointer, up to four
+// times); zoomed in, a drag moves the view (studyPan below) and Esc steps back out.
+function studyZoom(k = study.zoomed ? 1 : 2.2, x, y) {
+  if (!den?.item || den.busy) return;
+  const was = study.zoomed;
+  study.zoomTo(k, x, y);
+  if (study.zoomed !== was) studyBar();
+}
+function studyWheel(e) {
+  e.preventDefault();
+  if (Math.abs(e.deltaY) < 1) return;
+  studyZoom(study.zoom.k * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * 0.003), e.clientX, e.clientY);
+}
+study.css.domElement.addEventListener('wheel', (e) => { if (den) studyWheel(e); }, { passive: false });
+let pan = null, panned = false; // a drag that moved the view is no click on what it began on
+window.addEventListener('pointerdown', (e) => { panned = false; pan = den?.item && study.zoomed && !den.busy && e.button === 0 ? { x: e.clientX, y: e.clientY, moved: false } : null; }, true);
+window.addEventListener('pointermove', (e) => {
+  if (!pan) return;
+  if (!(e.buttons & 1)) { pan = null; return; } // let go outside the window
+  if (!pan.moved && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 5) return;
+  pan.moved = true;
+  canvas.dataset.cursor = 'grabbing';
+  study.pan(e.clientX - pan.x, e.clientY - pan.y);
+  pan.x = e.clientX; pan.y = e.clientY;
+}, true);
+window.addEventListener('pointerup', () => { if (pan?.moved) { panned = true; canvas.dataset.cursor = 'grab'; } pan = null; }, true);
+window.addEventListener('click', (e) => { if (panned) { panned = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
 function studyPointer(e, down) {
   if (den.busy) { canvas.dataset.cursor = ''; return; }
+  if (study.zoomed) { // up close the view is dragged around: no other thing is taken, and a click beside it does not put it back
+    if (down && e.button === 2) leaveStudy();
+    else if (!pan?.moved) canvas.dataset.cursor = 'grab';
+    return;
+  }
   const th = study.thingAt(e.clientX, e.clientY);
   if (down) {
     if (e.button === 2) leaveStudy();
@@ -829,11 +864,12 @@ function studyPointer(e, down) {
 }
 
 function studyKey(e) {
-  if (e.key === 'Escape') { e.preventDefault(); leaveStudy(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (study.zoomed && !den.busy) studyZoom(1); else leaveStudy(); return; }
   if (den.item && !den.busy && den.things.key(e, den.item)) e.preventDefault();
 }
 window.addEventListener('resize', () => {
   if (!den || den.busy) return;
+  if (study.zoomed) { study.unzoom(); studyBar(); }
   study.fly(den.item ? study.things[den.item].pose() : study.overview(), 1);
 });
 
@@ -877,6 +913,7 @@ function openPause() {
   const back = () => openPause();
   ui.showPause({
     onResume: () => { ui.closePanel(); resume(); },
+    onToBook: bookOf(S) && (() => backToBook(bookOf(S))),
     onNewGame: () => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back),
     onArchive: () => showArchive(back),
     onBook: () => openLibrary(),
@@ -954,9 +991,19 @@ function bookToBoard(start) {
   });
 }
 // a position of the endgame primer played out against the strongest computer; practice, not counted in the statistics
+// (setup.book: the book it came from, to go back to it)
 function playFromBook(fen) {
-  if (!lib || lib.busy) return;
-  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: LEVEL_ELO.length - 1, time: 'none', start: 'custom', fen, book: true })));
+  if (!lib?.view || lib.busy) return;
+  const book = lib.view.id;
+  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: LEVEL_ELO.length - 1, time: 'none', start: 'custom', fen, book })));
+}
+// the book a game was played out from (before 1.12 only `true`: none to go back to)
+const bookOf = (s) => (typeof s?.entry.setup?.book === 'string' ? s.entry.setup.book : null);
+// back to that book, open where its ribbon lies; the menu waits behind the library
+function backToBook(book) {
+  goMainMenu(false);
+  stage.orbiting = true;
+  openLibrary(book);
 }
 // a famous game on the board, with the analysis beside it; closing it goes back to the page it came from
 function replayFromBook(id) {
@@ -967,6 +1014,17 @@ function replayFromBook(id) {
     clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(), tags: { White: g.white, Black: g.black, Event: g.site, Date: g.date },
     setup: { start: 'standard' }, book,
   }));
+}
+
+// a diagram of a book on the board, with the analysis and the moves that led there; closing goes back to the page
+function boardFromBook(pos, name) {
+  if (!pos || !lib?.view || lib.busy) return;
+  const book = lib.view.id, game = new Game(pos.start, pos.ucis), now = Date.now();
+  bookToBoard(() => openReplay({
+    id: `book-${book}-board`, mode: 'import', level: null, human: null, startFen: pos.start, moves: pos.ucis, result: null, reason: null,
+    clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(), tags: { Event: name || lib.view.doc.title },
+    setup: { start: pos.start === START_FEN ? 'standard' : 'custom' }, book,
+  }, null, pos.ucis.length));
 }
 
 // Esc: a book goes back on the shelf first, then the camera returns to the table.
@@ -1006,7 +1064,7 @@ const showBookBar = () => {
 };
 
 const bookActions = {
-  onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id),
+  onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id), onBoard: boardFromBook,
   onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(), onQuizSeen: (tasks) => collectQuiz(tasks), onQuiz: (tasks, i) => quizFromBook(tasks, i),
   onBookPage: (id, page) => switchBook(id, page),
 };
@@ -1218,12 +1276,13 @@ let autoplay = null;
 function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
 
 // training: { list, i, color, solved, peeked } opens the game at puzzle i, to find a better move than the one played
-function openReplay(entry, training = null) {
+// at: the ply it opens at (a puzzle's own, or 0)
+function openReplay(entry, training = null, at = training ? training.list[training.i].ply : 0) {
   closeReader(false);
   ai.cancel();
   stopAutoplay();
   stopAnalysis();
-  const full = gameOf(entry), at = training ? training.list[training.i].ply : 0;
+  const full = gameOf(entry);
   S = { mode: 'replay', entry, full, game: new Game(entry.startFen, entry.moves.slice(0, at)), selected: -1, hover: -1, hint: null, busy: false, vari: null, retry: training ? at : null, training };
   if (training) Object.assign(training, { tries: [], sheet: 1, row0: 0, board: Array.from(S.game.pos.board) });
   startAnalysis();
@@ -1543,9 +1602,8 @@ function retry() {
 // a game replayed from a book goes back to that book, open on the reading table (the menu waits behind the library)
 function closeReplay() {
   stopAutoplay();
-  const book = S?.entry.book;
-  goMainMenu(!book);
-  if (book) { stage.orbiting = true; openLibrary(book); }
+  const book = S?.entry.book ?? bookOf(S);
+  if (book) backToBook(book); else goMainMenu();
 }
 
 // ---------- training ----------
@@ -1898,6 +1956,7 @@ let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
   if (arranging) { e.preventDefault(); return arrangeTurn(e); }
   if (lib) return libraryWheel(e);
+  if (den) return studyWheel(e);
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }

@@ -58,8 +58,10 @@ const classLabel = (k) => t(CLASS_LABEL[k] || k);
 const STAR = '<svg viewBox="0 0 10 10"><path d="M5 .7l1.25 2.75 3 .33-2.24 2.03.62 2.96L5 7.27 2.37 8.77l.62-2.96L.75 3.78l3-.33z"/></svg>';
 // a little jitter for marks drawn by hand
 const jit = (i) => (Math.sin(i * 12.9898 + 4.1) * 43758.5453 % 1) * 1.4;
-// a school mark from a mean of 1 to 6: a third above or below reads 2+ or 2-
-const gradeText = (g) => { if (g == null) return '·'; const b = Math.round(g), d = g - b; return b + (d < -0.17 && b > 1 ? '+' : d > 0.17 && b < 6 ? '-' : ''); };
+// a chess mark from a mean of 1 (best) to 6: the signs of the move annotations, the same in every language
+const MARKS = ['!!', '!', '!?', '?!', '?', '??'];
+const markOf = (g) => Math.min(6, Math.max(1, Math.round(g)));
+const gradeText = (g) => (g == null ? '·' : MARKS[markOf(g) - 1]);
 const TICK = '<svg viewBox="0 0 44 34"><path d="M3.5 18.5c3.2 1.4 6.6 5.4 9.6 11.6 2.4-6.3 9-17 27.2-26.4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const NOTABLE = ['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder']; // marked in the move list and graph
 const badge = (k, small) => {
@@ -357,7 +359,7 @@ export class UI {
   }
 
   // ---------- pause ----------
-  showPause({ onResume, onSettings, onArchive, onBook, onMainMenu, onNewGame }) {
+  showPause({ onResume, onToBook, onSettings, onArchive, onBook, onMainMenu, onNewGame }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page' },
@@ -365,6 +367,7 @@ export class UI {
         h('h1', { class: 'title' }, t('paused')),
         h('nav', { class: 'items' },
           item(n(), t('resume'), onResume),
+          onToBook && item(n(), t('toBook'), onToBook),
           item(n(), t('newGame'), onNewGame),
           item(n(), t('archive'), onArchive),
           item(n(), t('book'), onBook),
@@ -374,7 +377,7 @@ export class UI {
   }
 
   // ---------- game over: a title card at the bottom, the final position stays in view ----------
-  showGameOver({ title, subtitle, outcome, stamp, onRematch, onReview, onMainMenu, onClose }) {
+  showGameOver({ title, subtitle, outcome, stamp, onRematch, onToBook, onReview, onMainMenu, onClose }) {
     this.panel(() => h('div', { class: 'band ' + outcome },
       h('div', { class: 'band-text' },
         h('div', { class: 'overline' }, subtitle),
@@ -382,6 +385,7 @@ export class UI {
       stamp && h('div', { class: 'stamp' }, stamp),
       h('div', { class: 'actions' },
         h('button', { class: 'primary', onclick: onRematch }, t('rematch')),
+        onToBook && h('button', { class: 'link', onclick: onToBook }, t('toBook')),
         h('button', { class: 'link', onclick: onReview }, t('analyse')),
         h('button', { class: 'link', onclick: onMainMenu }, t('mainMenu'))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: onClose, html: ICON.close })),
@@ -975,6 +979,12 @@ export class UI {
       if (!rc) return h('div', { class: 'rc' }, h('div', { class: 'rc-title' }, t('st_reportOf')), h('p', { class: 'sd-note' }, t('st_reportNone')));
       const marked = Object.entries(rc.grades).filter(([, g]) => g != null), mean = marked.reduce((a, [, g]) => a + g, 0) / marked.length;
       const sorted = [...marked].sort((a, b) => a[1] - b[1]), good = sorted[0], weak = sorted.at(-1);
+      // an arrow where a mark moved by a quarter or more since the report card before (the list runs newest first)
+      const before = st.reports[v.rep + 1], trend = (a) => {
+        const g = rc.grades[a], p = before?.grades[a];
+        if (g == null || p == null || Math.abs(p - g) < 0.25) return null;
+        return h('span', { class: 'rc-trend ' + (g < p ? 'up' : 'down'), title: t(g < p ? 'rc_up' : 'rc_down') }, g < p ? '▲' : '▼');
+      };
       const remark = [good && good[1] <= 3 && t('rmGood_' + good[0]), weak && weak !== good && weak[1] - good[1] >= 0.5 && t('rmWeak_' + weak[0]),
         t('rmAll_' + Math.min(5, Math.max(1, Math.round(mean))))].filter(Boolean).join(' ');
       return h('div', { class: 'rc' },
@@ -984,7 +994,7 @@ export class UI {
           h('span', { class: 'hand' }, monthName(rc.month)), big && nav(1, turnReport, v.rep <= 0, t('nextMonth'))),
         h('p', { class: 'rc-for' }, t('st_reportFor'), ' ', h('span', { class: 'hand' }, t('you')), big && h('small', {}, ' · ' + t('st_gamesN', { n: rc.n }))),
         h('table', { class: 'rc-marks' }, Object.entries(AREA_KEY).map(([a, k]) => h('tr', {}, h('th', {}, t(k)),
-          h('td', { class: 'hand' }, gradeText(rc.grades[a])), big && h('td', { class: 'rc-word' }, rc.grades[a] == null ? '' : t('grade' + Math.min(6, Math.max(1, Math.round(rc.grades[a])))))))),
+          h('td', { class: 'hand' }, gradeText(rc.grades[a]), trend(a)), big && h('td', { class: 'rc-word' }, rc.grades[a] == null ? '' : t('grade' + markOf(rc.grades[a])))))),
         h('div', { class: 'rc-remark' }, h('small', {}, t('st_remark')), h('p', { class: 'hand' }, remark)),
         big && h('div', { class: 'rc-sign' }, h('span', { class: 'rc-seal' }, 'Marble Chess'), h('div', {}, h('span', { class: 'hand' }, 'M. Chess'), h('small', {}, t('st_coach')))));
     };

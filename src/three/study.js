@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TABLE_Y } from './stage.js';
 import { walnut } from './designs.js';
 import { texCanvas, boxUV } from './props.js';
@@ -55,19 +56,11 @@ function engrave(m, lines) {
 const CUP = [[0.001, 0], [0.25, 0], [0.25, 0.05], [0.19, 0.075], [0.18, 0.11], [0.08, 0.15], [0.05, 0.2], [0.042, 0.32], [0.07, 0.36],
   [0.075, 0.4], [0.11, 0.42], [0.19, 0.47], [0.25, 0.55], [0.285, 0.66], [0.305, 0.79], [0.325, 0.92], [0.35, 0.975], [0.335, 0.995],
   [0.31, 0.955], [0.285, 0.8], [0.26, 0.66], [0.2, 0.54], [0.08, 0.48], [0.001, 0.47]].map(([x, y]) => new THREE.Vector2(x, y));
-let cupGeo, handleGeo;
+let cupGeo;
 function cup(mat) {
-  cupGeo ??= new THREE.LatheGeometry(CUP, 48);
-  handleGeo ??= new THREE.TorusGeometry(0.13, 0.024, 10, 24, Math.PI);
-  const g = new THREE.Group();
-  g.add(mesh(cupGeo, mat));
-  for (const k of [1, -1]) {
-    const h = mesh(handleGeo, mat, k * 0.3, 0.73, 0);
-    h.rotation.z = -k * Math.PI / 2;
-    h.scale.set(1, 1.25, 1);
-    g.add(h);
-  }
-  return g;
+  const handle = (k) => new THREE.TorusGeometry(0.13, 0.024, 10, 24, Math.PI).scale(1, 1.25, 1).rotateZ(-k * Math.PI / 2).translate(k * 0.3, 0.73, 0);
+  cupGeo ??= mergeGeometries([new THREE.LatheGeometry(CUP, 48), handle(1), handle(-1)]); // bowl and handles: one draw
+  return mesh(cupGeo, mat);
 }
 
 // HTML laid on a thing: a container `w` px wide and 1000 px high (the sizes in cqh refer to it) holding `el` in its
@@ -90,6 +83,7 @@ export class Study {
     this.things = {}; // key -> { key, root, hits, face, book, home, desk, pose() }
     this.hovered = null;
     this.held = null;
+    this.zoom = { k: 1, off: new THREE.Vector3() }; // the thing in hand looked at k times nearer, off: the view moved
     this.buildUnit();
     this.buildDesk();
     // a warm light from above and the lamp's on the desk; dark outside the study
@@ -126,10 +120,11 @@ export class Study {
   buildUnit() {
     const img = this.stage.assets.images.table_diff;
     const wood = new THREE.MeshPhysicalMaterial({ map: walnut(img), color: 0xa89a90, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.45, specularIntensity: 0.3, envMapIntensity: 0.3 }); // weak specular: inner boards seen edge-on would mirror the light-grey room
-    const box = (dx, dy, dz, x, y, z, mat = wood) => {
+    const boards = []; // all of walnut, merged into one mesh below: a draw for the whole unit
+    const box = (dx, dy, dz, x, y, z) => {
       const geo = new THREE.BoxGeometry(dx, dy, dz).translate(x, y, z);
       boxUV(geo, 0.22);
-      return shadowy(new THREE.Mesh(geo, mat));
+      boards.push(geo);
     };
     const cx = FX + DEPTH / 2, low = TABLE_Y + 0.42;
     // the back: dark green cloth with a faint stripe, lighter where the lamp's light falls
@@ -141,25 +136,26 @@ export class Study {
     tex.needsUpdate = true;
     const cloth = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, envMapIntensity: 0.3 });
     const inner = 2 * HALF - 2 * BOARD;
-    this.group.add(
-      box(DEPTH - 0.25, low - TABLE_Y, 2 * HALF - 0.25, cx + 0.06, (TABLE_Y + low) / 2, 0), // plinth, set back
-      box(DEPTH, BOARD, 2 * HALF, cx, low + BOARD / 2, 0), // bottom
-      box(DEPTH, TOP - low, BOARD, cx, (low + TOP) / 2, HALF - BOARD / 2), // sides
-      box(DEPTH, TOP - low, BOARD, cx, (low + TOP) / 2, -HALF + BOARD / 2),
-      box(DEPTH + 0.12, BOARD, 2 * HALF + 0.24, cx - 0.03, TOP + BOARD / 2, 0), // top and its moulding
-      box(DEPTH + 0.3, 0.16, 2 * HALF + 0.56, cx - 0.06, TOP + BOARD + 0.08, 0),
-      box(DEPTH + 0.06, BOARD, 2 * HALF - 0.1, cx - 0.03, COUNTER - BOARD / 2, 0), // the counter
-      box(DEPTH - 0.1, BOARD, HALF - BOARD - 0.13, cx + 0.05, SHELF - BOARD / 2, -(HALF - BOARD + 0.13) / 2 - 0.065), // the trophy shelf
-      box(DEPTH - 0.1, TOP - COUNTER, 0.2, cx + 0.05, (COUNTER + TOP) / 2, 0), // the divider
-      box(0.06, TOP - low, inner, BACK + 0.03, (low + TOP) / 2, 0, cloth), // back
-    );
+    box(DEPTH - 0.25, low - TABLE_Y, 2 * HALF - 0.25, cx + 0.06, (TABLE_Y + low) / 2, 0); // plinth, set back
+    box(DEPTH, BOARD, 2 * HALF, cx, low + BOARD / 2, 0); // bottom
+    box(DEPTH, TOP - low, BOARD, cx, (low + TOP) / 2, HALF - BOARD / 2); // sides
+    box(DEPTH, TOP - low, BOARD, cx, (low + TOP) / 2, -HALF + BOARD / 2);
+    box(DEPTH + 0.12, BOARD, 2 * HALF + 0.24, cx - 0.03, TOP + BOARD / 2, 0); // top and its moulding
+    box(DEPTH + 0.3, 0.16, 2 * HALF + 0.56, cx - 0.06, TOP + BOARD + 0.08, 0);
+    box(DEPTH + 0.06, BOARD, 2 * HALF - 0.1, cx - 0.03, COUNTER - BOARD / 2, 0); // the counter
+    box(DEPTH - 0.1, BOARD, HALF - BOARD - 0.13, cx + 0.05, SHELF - BOARD / 2, -(HALF - BOARD + 0.13) / 2 - 0.065); // the trophy shelf
+    box(DEPTH - 0.1, TOP - COUNTER, 0.2, cx + 0.05, (COUNTER + TOP) / 2, 0); // the divider
+    const back = new THREE.BoxGeometry(0.06, TOP - low, inner).translate(BACK + 0.03, (low + TOP) / 2, 0);
+    boxUV(back, 0.22);
+    this.group.add(mesh(back, cloth));
     // two drawers under the counter, with brass knobs
     const brass = new THREE.MeshStandardMaterial({ color: 0xc9a04e, metalness: 1, roughness: 0.3 });
-    const knob = new THREE.SphereGeometry(0.11, 16, 12);
+    const knobs = [];
     for (const z of [-HALF / 2 + 0.05, HALF / 2 - 0.05]) {
-      const front = box(0.12, COUNTER - BOARD - low - BOARD - 0.12, HALF - BOARD - 0.16, FX + 0.02, (low + BOARD + COUNTER - BOARD) / 2, z);
-      this.group.add(front, mesh(knob, brass, FX - 0.08, (low + BOARD + COUNTER - BOARD) / 2, z));
+      box(0.12, COUNTER - BOARD - low - BOARD - 0.12, HALF - BOARD - 0.16, FX + 0.02, (low + BOARD + COUNTER - BOARD) / 2, z);
+      knobs.push(new THREE.SphereGeometry(0.11, 16, 12).translate(FX - 0.08, (low + BOARD + COUNTER - BOARD) / 2, z));
     }
+    this.group.add(mesh(mergeGeometries(boards), wood), mesh(mergeGeometries(knobs), brass));
     // the trophies: a cup for every strength beaten (gold), an outline for the others; the brass plate says which
     this.cupMat = gold();
     this.ghostMat = new THREE.MeshStandardMaterial({ color: 0xf2ead8, transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.2, metalness: 0.2 });
@@ -167,18 +163,19 @@ export class Study {
     const shelves = new THREE.Group();
     this.cups = { classic: [], c960: [] };
     const z0 = -HALF + BOARD + 0.4, step = (HALF - BOARD - 0.13 - 0.8) / 9;
+    const baseGeo = new RoundedBoxGeometry(0.42, 0.2, 0.42, 2, 0.03), bases = []; // the plinths: one mesh, one draw
     for (const [kind, y] of [['classic', SHELF], ['c960', COUNTER]]) {
       for (let i = 0; i < 10; i++) {
         const s = 0.6 + i * 0.045, g = new THREE.Group();
         g.position.set(FX + DEPTH * 0.55, y, z0 + i * step);
-        const base = mesh(new RoundedBoxGeometry(0.42, 0.2, 0.42, 2, 0.03), plinthMat, 0, 0.1, 0);
+        bases.push(baseGeo.clone().translate(g.position.x, y + 0.1, g.position.z));
         const c1 = cup(this.cupMat);
         c1.scale.setScalar(s);
         c1.position.y = 0.2;
         const tag = plate(160, 72, 0.34);
         tag.position.set(-0.212, 0.1, 0);
         tag.rotation.y = -Math.PI / 2;
-        g.add(base, c1, tag);
+        g.add(c1, tag);
         shelves.add(g);
         this.cups[kind].push({ cup: c1, tag, elo: null });
       }
@@ -188,6 +185,7 @@ export class Study {
       shelves.add(label);
       this.cups[kind].label = label;
     }
+    shelves.add(mesh(mergeGeometries(bases), plinthMat));
     // framed at the front edge, where the labels are (the back wall is further and smaller)
     this.trophies = this.thing('trophies', shelves, false, () => this.wallPose(new THREE.Vector3(FX, (COUNTER - 0.25 + SHELF + 1.2) / 2, -(HALF - BOARD + 0.13) / 2 - 0.065), HALF - BOARD + 0.6, SHELF + 1.2 - COUNTER + 0.65));
     // the newest certificate in a gilt frame
@@ -269,9 +267,9 @@ export class Study {
       Object.assign(t, { book: b, px });
       return t;
     };
-    this.passport = booklet('passport', { height: 1.75, thick: 0.1, color: 0x4a0f0d, glyph: 'K', aspect: 620 / 780 }, new THREE.Vector3(16.0, TABLE_Y, -5.3), 0.14, [1240, 780]);
+    this.passport = booklet('passport', { height: 1.75, thick: 0.1, color: 0x4a0f0d, glyph: 'K', aspect: 620 / 780 }, new THREE.Vector3(17.0, TABLE_Y, -5.15), 0.1, [1240, 780]);
     this.notebook = booklet('openings', { height: 2.3, thick: 0.16, color: 0x163259, glyph: 'N', aspect: 600 / 800 }, new THREE.Vector3(15.1, TABLE_Y, 3.35), -0.12, [1200, 800]);
-    this.folder = booklet('certs', { height: 2.5, thick: 0.12, color: 0x1f2c20, glyph: 'Q', aspect: 840 / 900 }, new THREE.Vector3(14.6, TABLE_Y, -5.6), -0.05, [1680, 900]);
+    this.folder = booklet('certs', { height: 2.5, thick: 0.12, color: 0x1f2c20, glyph: 'Q', aspect: 840 / 900 }, new THREE.Vector3(14.45, TABLE_Y, -5.6), -0.05, [1680, 900]);
     // the cross table on a clipboard
     const clip = new THREE.Group();
     clip.position.set(16.75, TABLE_Y, -1.55);
@@ -340,6 +338,7 @@ export class Study {
     const a = Math.max(-0.28, Math.min(0.28, -o.balance.lean * 0.8));
     this.beam.rotation.z = a;
     for (const p of this.pans) p.rotation.z = -a;
+    this.shade();
     this.refresh();
   }
 
@@ -361,10 +360,14 @@ export class Study {
       p.add(k);
       p.userData.king = k;
     }
+    this.shade();
   }
 
   // ---------- showing ----------
   show(on) {
+    const sm = this.stage.renderer.shadowMap;
+    sm.autoUpdate = !on; // in the study the shadows are drawn again only when something moves (shade)
+    sm.needsUpdate = true;
     this.group.visible = on;
     this.sun.visible = on;
     this.sun.intensity = on ? 120 : 0;
@@ -372,6 +375,7 @@ export class Study {
     if (on) this.dress(); else { this.fade(false); this.restore(); }
     this.stage.invalidate();
   }
+  shade() { this.stage.renderer.shadowMap.needsUpdate = true; }
   // the paper appears once the camera is there, and goes before it leaves
   fade(on) { this.css.domElement.classList.toggle('on', on); }
   fly(pose, dur) { return fly(this.stage, pose, dur); }
@@ -386,6 +390,7 @@ export class Study {
       if (Math.abs(t.lift - goal) < 1e-3) t.lift = goal;
       t.root.position.copy(t.home.pos);
       if (t.desk) t.root.position.y += t.lift * 0.12; else t.root.position.x -= t.lift * 0.06;
+      this.shade();
       this.stage.invalidate();
     }
   }
@@ -409,11 +414,71 @@ export class Study {
     return { pos: new THREE.Vector3(c.x - d, c.y - s, z), target: new THREE.Vector3(c.x, c.y - s, z), up: UP };
   }
 
+  // ---------- looking closer ----------
+  // The thing in hand k times nearer (the mouse wheel, the close-up), the view moved by `off` on the plane its pose
+  // looks at, never past what the pose itself shows.
+  get zoomed() { return this.zoom.k > 1; }
+  frameOf(base) {
+    const dir = base.target.clone().sub(base.pos), d = dir.length();
+    dir.normalize();
+    const right = new THREE.Vector3().crossVectors(dir, base.up).normalize(), up = new THREE.Vector3().crossVectors(right, dir);
+    return { dir, d, right, up, tan: Math.tan(THREE.MathUtils.degToRad(this.stage.camera.fov / 2)) };
+  }
+  zoomPose() {
+    const base = this.held.pose(), { k, off } = this.zoom;
+    if (k === 1) return base;
+    const target = base.target.clone().add(off);
+    return { pos: target.clone().sub(base.target.clone().sub(base.pos).divideScalar(k)), target, up: base.up };
+  }
+  clampZoom(base) {
+    const z = this.zoom;
+    if (z.k < 1.02) { z.k = 1; z.off.set(0, 0, 0); return; }
+    const f = this.frameOf(base), hy = f.d * f.tan * (1 - 1 / z.k), hx = hy * this.stage.camera.aspect;
+    const a = THREE.MathUtils.clamp(z.off.dot(f.right), -hx, hx), b = THREE.MathUtils.clamp(z.off.dot(f.up), -hy, hy);
+    z.off.copy(f.right).multiplyScalar(a).addScaledVector(f.up, b);
+  }
+  // to k (1 to 4), the point under the pointer (x, y) staying where it is; without a pointer, the middle
+  zoomTo(k, x, y) {
+    if (!this.held) return null;
+    const base = this.held.pose(), z = this.zoom, k1 = THREE.MathUtils.clamp(k, 1, 4), T = base.target.clone().add(z.off);
+    let P = T;
+    if (x != null) {
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(this.stage.ndc(x, y), this.stage.camera);
+      P = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.frameOf(base).dir, base.target), new THREE.Vector3()) ?? T;
+    }
+    z.off.copy(P).sub(P.clone().sub(T).multiplyScalar(z.k / k1)).sub(base.target);
+    z.k = k1;
+    this.clampZoom(base);
+    return this.fly(this.zoomPose(), 260);
+  }
+  // dragged by (dx, dy) screen pixels: the paper follows the pointer
+  pan(dx, dy) {
+    if (!this.held || !this.zoomed) return;
+    const base = this.held.pose(), f = this.frameOf(base), H = this.stage.canvas.clientHeight || innerHeight;
+    const s = (2 * (f.d / this.zoom.k) * f.tan) / H;
+    this.zoom.off.addScaledVector(f.right, -dx * s).addScaledVector(f.up, dy * s);
+    this.clampZoom(base);
+    this.fly(this.zoomPose(), 1);
+  }
+  unzoom() { this.zoom.k = 1; this.zoom.off.set(0, 0, 0); }
+
   // ---------- things in hand ----------
+  // the thing under the pointer: the nearest of the boxes around them (their triangles, some 60000 in the cups alone,
+  // would be tested at every move of the mouse)
   thingAt(x, y) {
     if (!this.group.visible) return null;
-    const list = Object.values(this.things), hit = this.stage.hit(x, y, list.flatMap((t) => t.hits));
-    return hit ? list.find((t) => t.hits.includes(hit)) : null;
+    const ray = new THREE.Raycaster(), box = new THREE.Box3(), p = new THREE.Vector3();
+    ray.setFromCamera(this.stage.ndc(x, y), this.stage.camera);
+    let best = null, near = Infinity;
+    for (const t of Object.values(this.things)) {
+      box.makeEmpty();
+      for (const m of t.hits) box.expandByObject(m);
+      if (!ray.ray.intersectBox(box, p)) continue;
+      const d = p.distanceTo(ray.ray.origin);
+      if (d < near) { near = d; best = t; }
+    }
+    return best;
   }
 
   hover(t) {
@@ -431,6 +496,7 @@ export class Study {
   // A thing from the desk to the place in front of the chair (a booklet opens there), or the camera to one on the wall.
   async take(key) {
     const t = this.things[key];
+    this.unzoom();
     this.hovered = null;
     this.held = t;
     this.away(t, true);
@@ -447,9 +513,10 @@ export class Study {
       r.position.lerpVectors(p0, p1, m);
       r.position.y += Math.sin(Math.PI * m) * 0.9;
       r.quaternion.slerpQuaternions(q0, q1, m);
+      this.shade();
     });
     if (t.book) {
-      await this.stage.tween(800, (k) => t.book.setAngle(-Math.PI * (1 - ease(k))));
+      await this.stage.tween(800, (k) => { t.book.setAngle(-Math.PI * (1 - ease(k))); this.shade(); });
       const [w] = t.px, o = face(w, 2 * (t.book.Wp + t.book.g) - 0.02);
       o.position.set(0, t.book.h0 + 0.004, 0);
       o.rotation.x = -Math.PI / 2;
@@ -466,6 +533,7 @@ export class Study {
   async putBack() {
     const t = this.held;
     if (!t) return;
+    this.unzoom();
     t.face?.element.classList.remove('live');
     this.away(t, false);
     if (!t.desk) { this.held = null; await fly(this.stage, this.overview(), 1100); return; }
@@ -474,7 +542,7 @@ export class Study {
       await new Promise((res) => setTimeout(res, 200));
       t.spread.removeFromParent();
       t.spread = null;
-      await this.stage.tween(650, (k) => t.book.setAngle(-Math.PI * ease(k)));
+      await this.stage.tween(650, (k) => { t.book.setAngle(-Math.PI * ease(k)); this.shade(); });
     }
     const r = t.root, p0 = r.position.clone(), q0 = r.quaternion.clone();
     fly(this.stage, this.overview(), 1300);
@@ -483,6 +551,7 @@ export class Study {
       r.position.lerpVectors(p0, t.home.pos, m);
       r.position.y += Math.sin(Math.PI * m) * 0.7;
       r.quaternion.slerpQuaternions(q0, t.home.quat, m);
+      this.shade();
     });
     t.lift = 0;
     this.held = null;
@@ -490,6 +559,7 @@ export class Study {
 
   // everything back in its place at once (leaving the study)
   restore() {
+    this.unzoom();
     const t = this.held;
     this.held = null;
     this.hovered = null;
@@ -502,5 +572,6 @@ export class Study {
     t.root.position.copy(t.home.pos);
     t.root.quaternion.copy(t.home.quat);
     t.lift = 0;
+    this.shade();
   }
 }

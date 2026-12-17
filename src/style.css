@@ -675,7 +675,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 /* ---------- statistics: the paper in the study (three/study.js) ---------- */
 /* Each thing's HTML lies in a box 1000 px high: its sizes in cqh are tenths of a percent of that. It takes clicks only
    while the thing is in hand (.live). */
-#study3d { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; }
+#study3d { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; user-select: none; } /* up close a drag moves the view */
 #study3d.on { opacity: 1; }
 .sx3d { height: 1000px; container-type: size; display: grid; place-items: center; pointer-events: none; }
 .sx3d.live > * { pointer-events: auto; }
@@ -684,6 +684,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 #study3d button { pointer-events: inherit; font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: inherit; border-radius: 0; }
 #study3d button:not(:disabled) { cursor: url(./cursors/point.svg) 4 3, pointer; }
 .study-bar .shelf-label small { max-width: min(62vw, 900px); white-space: normal; }
+#ui .study-bar .link { margin-left: 18px; }
 
 /* a certificate: printed head, the milestone, the date by hand, a signature and a red seal */
 .ce { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em;
@@ -699,7 +700,8 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
   background: radial-gradient(circle at 40% 35%, #d9584e, #9b1f1a 70%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
 
 #study3d .sx3d > .ce { width: 400px; height: 300px; padding: 22px 26px 18px; font-size: 40px; color: #2b2219; text-align: center; background: radial-gradient(ellipse at 50% 40%, #fffaf0, #f3e9d3); border: 7px double #b48a3c; }
-#study3d .sx3d > .ce .ce-date { font-size: 0.52em; }
+#study3d .sx3d > .ce .ce-date { font-size: 0.46em; white-space: normal; } /* "awarded on" and a long date need not fit on one line */
+#study3d .sx3d > .ce .ce-date .hand { white-space: nowrap; }
 
 /* the wall calendar: a picture, the month and a sticker for every game; a note beside it with the games of a day */
 .cal { position: relative; box-sizing: border-box; color: #2b2219; background: linear-gradient(#fbf8f0, #f3ecdc); box-shadow: 0 1.4cqw 2cqw rgba(0, 0, 0, 0.6); }
@@ -766,6 +768,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .rc-marks td { text-align: center; border-bottom: 0.08em dotted rgba(43, 34, 25, 0.45); }
 .rc-marks td.hand { width: 3em; font-size: 2.1em; }
 .rc-word { width: 9em; font: italic 400 1.05em var(--serif); color: #6b6155; }
+.rc-trend { margin-left: 0.2em; font: 400 0.4em var(--sans); vertical-align: 0.6em; }
+.rc-trend.up { color: #3b7a4a; }
+.rc-trend.down { color: #a33a2e; }
 .rc-remark small { font: 500 0.75em var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: #8a7a63; }
 .rc-remark p { margin: 0.2em 0 0; font-size: 1.7em; line-height: 1.25; color: #a3201b; }
 .rc-sign { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; }
@@ -1028,6 +1033,12 @@ h3 + .bk-fam { border-top: 0; padding-top: 0; }
 .bk-act a, .bk-solve { font: 500 11px/1.4 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
 .bk-act a:hover, .bk-solve:hover { text-decoration: underline; }
 .bk-solve { display: inline-block; margin-top: 3px; }
+/* a diagram goes onto the board, a line of the lexicon shows its board */
+.bk-body [data-pos] .bk-board, .bk-var[data-sans] { cursor: url(./cursors/point.svg) 4 3, pointer; }
+.bk-var[data-sans]:hover { background: rgba(176, 140, 74, 0.13); }
+.bk-peek { position: absolute; z-index: 2; right: 0; width: 232px; padding: 10px 12px 8px; text-align: center; background: #fbf6ea;
+  border: 1px solid rgba(43, 34, 25, 0.35); box-shadow: 0 6px 18px rgba(40, 28, 14, 0.28); }
+.bk-peek-name { margin-bottom: 4px; font: 600 14px/1.25 var(--serif); text-align: left; }
 .bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 18px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
   font: 500 10px/14px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6d5c49; white-space: nowrap; overflow: hidden; }
 .bk-mine a { color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
