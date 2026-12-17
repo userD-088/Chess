@@ -81,7 +81,7 @@ export function parse(src) {
 
 // An opening cited as "**Name** (C60): 1.e4 e5 2.Sf3 …" in a book with these piece letters: its code and its moves as
 // UCI (they end where the words begin, or at a full stop or comma); null for any other paragraph.
-const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8])([.,]?)$/;
+const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8]|[O0]-[O0](?:-[O0])?)[+#]?([.,]?)$/;
 export function citedLine(src, letters = 'KQRBN') {
   const m = CITE.exec(src);
   if (!m) return null;
@@ -89,7 +89,7 @@ export function citedLine(src, letters = 'KQRBN') {
   for (const tok of m[2].split(' ')) {
     const t = MOVE.exec(tok);
     if (!t) break;
-    const mv = sanMove(pos, t[1].replace(/^[A-Z]/, (c) => 'KQRBN'[letters.indexOf(c)] ?? c));
+    const mv = sanMove(pos, t[1].replace(/0/g, 'O').replace(/^[A-Z]/, (c) => 'KQRBN'[letters.indexOf(c)] ?? c));
     if (!mv) throw new Error(`book: ${tok} in "${m[2]}"`);
     ucis.push(toUci(mv));
     pos.make(mv);

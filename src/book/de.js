@@ -1019,7 +1019,7 @@ Dieses Lexikon stellt die wichtigsten Eröffnungen vor, von den offenen Spielen 
       text: `
 # Eröffnungen {Eröffnung}
 
-Die Eröffnung ist die Phase, in der beide Seiten ihre Figuren ins Spiel bringen. Wichtiger als auswendig gelernte Zugfolgen sind ihre Grundsätze; wer sie versteht, findet sich auch in unbekannten Stellungen zurecht.
+Die Eröffnung ist die Phase, in der beide Seiten ihre Figuren ins Spiel bringen. Wichtiger als auswendig gelernte Zugfolgen sind ihre Grundsätze und Pläne; wer sie versteht, findet sich auch in unbekannten Stellungen zurecht.
 
 ## Grundsätze {Entwicklung; Zentrum}
 
@@ -1030,87 +1030,213 @@ Die Eröffnung ist die Phase, in der beide Seiten ihre Figuren ins Spiel bringen
 - Verbinde die Türme und stelle sie auf offene Linien.
 - Schlage keinen Bauern um jeden Preis, wenn der Gegner dafür an Entwicklung gewinnt.
 
-Jede Eröffnung hat einen Code der *Encyclopaedia of Chess Openings* (ECO), etwa C60 für die Spanische Partie. Im Anhang stehen alle Eröffnungen mit ihren Codes.
+Jede Eröffnung hat einen Code der *Encyclopaedia of Chess Openings* (ECO), etwa C60 für die Spanische Partie. Die folgenden Kapitel stellen die wichtigsten Eröffnungen mit ihren Hauptvarianten und Plänen vor; im Anhang stehen alle Eröffnungen mit Diagramm und Zügen.
 
-## Offene Spiele {Offene Spiele; Italienische Partie; Spanische Partie; Königsgambit}
+## Wie man eine Eröffnung lernt {Repertoire}
 
-Nach 1.e4 e5 entstehen *offene Spiele* mit schnellem Figurenspiel.
+Ein *Repertoire* ist die Auswahl an Eröffnungen, die man selbst spielt: als Weiß ein erster Zug mit seinen Fortsetzungen, als Schwarz je eine Antwort auf 1.e4 und auf 1.d4. Lerne zu jeder Eröffnung zuerst die Ideen: Wohin gehören die Figuren, welcher Bauernhebel befreit das Spiel, wo greift man an? Spiele dann Meisterpartien in deiner Eröffnung nach und schaue nach jeder eigenen Partie nach, wo du die Theorie verlassen hast. Wer Pläne versteht, muss viel weniger auswendig lernen.
 
-**Italienische Partie** (C50): 1.e4 e5 2.Sf3 Sc6 3.Lc4. Der Läufer zielt auf f7, den schwächsten Punkt im schwarzen Lager. Sie zählt zu den ältesten Eröffnungen und wird ruhig gespielt, als Giuoco Piano, oder scharf, etwa im Evans-Gambit mit 3…Lc5 4.b4.
+# Offene Spiele {Offene Spiele}
 
-**Spanische Partie** (C60): 1.e4 e5 2.Sf3 Sc6 3.Lb5. Benannt nach Ruy López de Segura. Weiß setzt den Verteidiger des Bauern e5 unter Druck; die Spanische gehört bis heute zu den am tiefsten erforschten Eröffnungen.
+Nach 1.e4 e5 entstehen *offene Spiele*. Beide Seiten haben einen Zentrumsbauern vorgerückt, die Diagonalen der Läufer sind frei, und oft öffnet sich die Stellung früh. Der Kampf dreht sich um den Bauern e5, den Weiß meist mit 2.Sf3 angreift, und um den Punkt f7.
 
-@s e2e4 e7e5 g1f3 b8c6 f1c4 | | | Italienische Partie
+## Italienische Partie {Italienische Partie; Giuoco Piano; Evans-Gambit; Zweispringerspiel}
+
+**Italienische Partie** (C50): 1.e4 e5 2.Sf3 Sc6 3.Lc4. Der Läufer zielt auf f7, den schwächsten Punkt im schwarzen Lager. Sie zählt zu den ältesten Eröffnungen; schon Greco spielte sie im 17. Jahrhundert.
+
+**Giuoco Piano** (C53): 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5 4.c3. Weiß bereitet d4 vor und will ein großes Bauernzentrum bauen. Heute spielen Meister lieber das ruhige *Giuoco Pianissimo* mit 4.d3: Weiß verzichtet auf sofortigen Kampf, manövriert mit Sbd2-f1-g3 und greift später am Königsflügel oder mit d4 an.
+
+**Evans-Gambit** (C51): 1.e4 e5 2.Sf3 Sc6 3.Lc4 Lc5 4.b4. Weiß opfert einen Bauern, um mit c3 und d4 Zeit für das Zentrum zu gewinnen. Anderssens Immergrüne Partie begann so, und Kasparow holte das Gambit 1995 noch einmal hervor.
+
+@s e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 | | | Giuoco Piano
+@s e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 | | | Zweispringerspiel
+
+**Zweispringerspiel** (C55): 1.e4 e5 2.Sf3 Sc6 3.Lc4 Sf6. Schwarz entwickelt sich und greift e4 an. Nach 4.Sg5 d5 5.exd5 folgt am besten 5…Sa5 (C58): Schwarz opfert einen Bauern für schnelle Entwicklung. Wer stattdessen 5…Sxd5? spielt, riskiert nach 6.Sxf7 Kxf7 den *Fegatello* oder Fried-Liver-Angriff (C57), bei dem der schwarze König ins Freie gejagt wird.
+
+## Spanische Partie {Spanische Partie; Berliner Verteidigung; Marshall-Angriff}
+
+**Spanische Partie** (C60): 1.e4 e5 2.Sf3 Sc6 3.Lb5. Weiß greift den Verteidiger des Bauern e5 an, droht aber noch nicht, ihn zu gewinnen, denn nach Lxc6 und Sxe5 holt Schwarz den Bauern mit …Dd4 zurück. Der Druck auf das Zentrum bleibt jedoch die ganze Partie lang bestehen. Die Spanische ist seit über hundert Jahren die wichtigste Eröffnung der Weltspitze.
+
+**Geschlossene Spanische** (C92): 1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0 Le7 6.Te1 b5 7.Lb3 d6 8.c3 0-0 9.h3. Weiß hält mit c3, d4 und h3 sein Zentrum, führt den Springer über d2 und f1 nach g3 und greift am Königsflügel an; Schwarz spielt am Damenflügel mit …Sa5, …c5 und …Dc7 wie in der Tschigorin-Verteidigung (C96). Die Partien sind lang und manövrierend.
+
 @s e2e4 e7e5 g1f3 b8c6 f1b5 | | | Spanische Partie
+@s e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 | | | Geschlossene Spanische
 
-**Schottische Partie** (C44): 1.e4 e5 2.Sf3 Sc6 3.d4 öffnet sofort das Zentrum.
+**Berliner Verteidigung** (C65): 1.e4 e5 2.Sf3 Sc6 3.Lb5 Sf6. Nach 4.0-0 Sxe4 5.d4 Sd6 6.Lxc6 dxc6 7.dxe5 Sf5 8.Dxd8+ Kxd8 entsteht die *Berliner Mauer* (C67): Die Damen sind getauscht, Schwarz hat das Läuferpaar, aber Doppelbauern und einen König in der Mitte. Kramnik stellte sie im Weltmeisterschaftskampf 2000 Kasparow entgegen, der sie nicht knacken konnte; seitdem gilt sie als eine der zuverlässigsten Antworten auf 1.e4.
 
-**Russische Verteidigung** (C42): 1.e4 e5 2.Sf3 Sf6. Schwarz greift sofort zurück an; solide und schwer zu knacken.
+**Marshall-Angriff** (C89): 1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0 Le7 6.Te1 b5 7.Lb3 0-0 8.c3 d5. Schwarz opfert einen Bauern für einen gefährlichen Angriff auf den weißen König. Frank Marshall soll ihn jahrelang für Capablanca aufgespart haben, der ihn 1918 dennoch widerlegte; heute gilt das Opfer als korrekt.
 
-**Königsgambit** (C30): 1.e4 e5 2.f4. Weiß opfert einen Bauern für schnelle Entwicklung und Angriff auf f7. Es war die Eröffnung der Romantiker des 19. Jahrhunderts.
+**Abtauschvariante** (C68): 1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.Lxc6 dxc6. Weiß gibt das Läuferpaar her, um die schwarze Bauernstruktur zu schädigen: Im Endspiel kann seine Mehrheit am Königsflügel einen Freibauern bilden, die schwarze am Damenflügel nicht. Fischer spielte sie mit großem Erfolg.
 
-## Halboffene Spiele {Halboffene Spiele; Sizilianische Verteidigung; Französische Verteidigung; Caro-Kann-Verteidigung}
+**Offene Spanische** (C80): 1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0 Sxe4. Schwarz nimmt den Bauern e4 und gibt ihn später zurück, um seine Figuren rasch zu entwickeln.
 
-Antwortet Schwarz auf 1.e4 nicht mit 1…e5, spricht man von *halboffenen Spielen*.
+## Weitere offene Spiele {Schottische Partie; Russische Verteidigung; Königsgambit; Wiener Partie; Vierspringerspiel}
 
-**Sizilianische Verteidigung** (B20): 1.e4 c5. Die beliebteste Antwort auf 1.e4: Schwarz kämpft mit einem Flügelbauern um d4, die Stellung wird unsymmetrisch, und beide Seiten spielen auf Gewinn.
+**Schottische Partie** (C45): 1.e4 e5 2.Sf3 Sc6 3.d4 exd4 4.Sxd4. Weiß öffnet sofort das Zentrum und bekommt freies Figurenspiel; Kasparow machte sie in den 1990er-Jahren wieder modern. Mit 4.Lc4 statt 4.Sxd4 wird daraus das *Schottische Gambit* (C44).
 
-**Französische Verteidigung** (C00): 1.e4 e6 2.d4 d5. Solide, mit einer festen Bauernkette; der Läufer c8 bleibt allerdings oft lange eingesperrt.
+**Russische Verteidigung** (C42): 1.e4 e5 2.Sf3 Sf6. Schwarz greift zurück an statt zu verteidigen. Nach 3.Sxe5 muss er zuerst 3…d6 spielen: Das sofortige 3…Sxe4? scheitert an 4.De2, und nach 4…Sf6?? gewinnt 5.Sc6+ durch Abzugsschach die Dame. Die Russische gilt als besonders solide und remisträchtig.
 
-@s e2e4 c7c5 | | | Sizilianische Verteidigung
-@s e2e4 e7e6 d2d4 d7d5 | | | Französische Verteidigung
+**Königsgambit** (C30): 1.e4 e5 2.f4. Weiß opfert einen Bauern, um die f-Linie zu öffnen und mit d4 das Zentrum zu besetzen. Nach 2…exf4 (C33) entstehen wilde Stellungen; Schwarz kann auch mit 2…d5 (C31), dem *Falkbeer-Gegengambit*, oder ruhig mit 2…Lc5 ablehnen. Im 19. Jahrhundert war das Königsgambit die Eröffnung schlechthin.
 
-**Caro-Kann-Verteidigung** (B10): 1.e4 c6, meist gefolgt von 2.d4 d5. Ähnlich fest wie die Französische, doch der Läufer c8 kommt vor …e6 ins Spiel.
+@s e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 | | | Schottische Partie
+@s e2e4 e7e5 f2f4 | | | Königsgambit
 
-**Skandinavische Verteidigung** (B01): 1.e4 d5 greift den Bauern e4 sofort an.
+**Wiener Partie** (C25): 1.e4 e5 2.Sc3. Weiß deckt e4 und bereitet f4 vor, ein Königsgambit mit mehr Vorbereitung.
 
-**Aljechin-Verteidigung** (B02): 1.e4 Sf6 lockt die weißen Bauern nach vorn, um sie später anzugreifen.
+**Vierspringerspiel** (C47): 1.e4 e5 2.Sf3 Sc6 3.Sc3 Sf6. Beide Seiten entwickeln die Springer symmetrisch; ruhig, aber voller Fallen für den Unvorsichtigen.
 
-**Pirc-Verteidigung** (B07): 1.e4 d6 2.d4 Sf6 3.Sc3 g6. Schwarz überlässt Weiß zunächst das Zentrum und greift es später an.
+**Philidor-Verteidigung** (C41): 1.e4 e5 2.Sf3 d6. Schwarz deckt e5 mit einem Bauern, steht aber etwas beengt.
 
-## Geschlossene Spiele {Geschlossene Spiele; Damengambit; Slawische Verteidigung}
+# Halboffene Spiele {Halboffene Spiele}
 
-Nach 1.d4 d5 spricht man von *geschlossenen Spielen*: Die Bauernstruktur ist fester, der Kampf langsamer und strategischer.
+Antwortet Schwarz auf 1.e4 nicht mit 1…e5, spricht man von *halboffenen Spielen*. Meist entsteht ein unsymmetrisches Zentrum, und Schwarz sucht Gegenspiel an einer anderen Stelle als Weiß.
 
-**Damengambit** (D06): 1.d4 d5 2.c4. Weiß bietet einen Bauern an, um das schwarze Zentrum zu untergraben. Nimmt Schwarz an (2…dxc4, D20), gewinnt Weiß den Bauern meist bald zurück; abgelehnt wird das Gambit klassisch mit 2…e6 (D30) oder slawisch mit 2…c6 (D10).
+## Sizilianische Verteidigung {Sizilianische Verteidigung; Najdorf-Variante; Drachenvariante; Scheveninger Variante; Sweschnikow-Variante}
 
-@s d2d4 d7d5 c2c4 | | | Damengambit
-@s d2d4 d7d5 c2c4 c7c6 | | | Slawische Verteidigung
+**Sizilianische Verteidigung** (B20): 1.e4 c5. Die beliebteste Antwort auf 1.e4. Schwarz kämpft mit einem Flügelbauern um d4; nach 2.Sf3 und 3.d4 tauscht er seinen c-Bauern gegen den weißen d-Bauern und hat danach zwei Zentrumsbauern gegen einen. Weiß bekommt Entwicklungsvorsprung und Raum, Schwarz die halboffene c-Linie und Gegenspiel am Damenflügel. Oft rochieren beide Seiten nach verschiedenen Seiten, und wer zuerst angreift, gewinnt.
 
-**Londoner System**: 1.d4 mit Lf4, e3, Sf3 und c3. Ein bequemer Aufbau, den Weiß gegen fast jede Antwort spielen kann.
+**Najdorf-Variante** (B90): 1.e4 c5 2.Sf3 d6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 a6. Der kleine Bauernzug hält die weißen Figuren von b5 fern und bereitet …e5 oder …e6 und …b5 vor. Fischer und Kasparow spielten sie ihr Leben lang; sie gilt als die am tiefsten erforschte Eröffnung überhaupt. Gegen 6.Le3 antwortet Schwarz oft mit 6…e5, gegen 6.Lg5 mit 6…e6 und dem Vergifteten Bauern …Db6.
 
-## Indische Verteidigungen {Indische Verteidigungen; Königsindische Verteidigung; Nimzowitsch-Indische Verteidigung; Grünfeld-Indische Verteidigung}
+**Drachenvariante** (B70): 1.e4 c5 2.Sf3 d6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 g6. Der Läufer auf g7 wirkt auf der langen Diagonale wie ein Feuer speiender Drache. Im *Jugoslawischen Angriff* mit Le3, f3, Dd2 und Lc4 (B77) rochiert Weiß lang und stürmt mit den Bauern auf h4 und h5; Schwarz antwortet mit Angriff über die c-Linie, oft mit dem Qualitätsopfer …Txc3.
 
-Auf 1.d4 antwortet Schwarz heute oft mit 1…Sf6. Statt das Zentrum mit Bauern zu besetzen, kontrolliert er es zunächst mit Figuren.
+@s e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 | | | Najdorf-Variante
+@s e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 | | | Drachenvariante
 
-**Königsindische Verteidigung** (E61): 1.d4 Sf6 2.c4 g6 3.Sc3 Lg7. Schwarz lässt Weiß ein großes Zentrum bauen und greift es später mit …e5 oder …c5 an; oft greifen beide Seiten auf entgegengesetzten Flügeln an.
+**Scheveninger Variante** (B80): 1.e4 c5 2.Sf3 d6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 e6. Ein kleines, aber zähes Zentrum mit den Bauern d6 und e6; Weiß greift oft mit g4 und g5 an, dem *Keres-Angriff*.
 
-**Nimzowitsch-Indische Verteidigung** (E20): 1.d4 Sf6 2.c4 e6 3.Sc3 Lb4. Schwarz fesselt den Springer und kämpft um das Feld e4.
+**Sweschnikow-Variante** (B33): 1.e4 c5 2.Sf3 Sc6 3.d4 cxd4 4.Sxd4 Sf6 5.Sc3 e5. Schwarz nimmt ein Loch auf d5 und einen rückständigen Bauern d6 in Kauf und bekommt dafür aktive Figuren und Tempo. Nach 6.Sdb5 d6 7.Lg5 a6 8.Sa3 b5 entstehen Stellungen, in denen Dynamik gegen Struktur kämpft.
 
-@s d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 | | | Königsindische Verteidigung
+**Taimanow-Variante** (B44): 1.e4 c5 2.Sf3 e6 3.d4 cxd4 4.Sxd4 Sc6. Flexibel; der Läufer f8 und der Bauer d7 warten, bis klar ist, wohin sie gehören.
+
+Wer das offene Sizilianisch meiden will, spielt die *Alapin-Variante* (B22) mit 1.e4 c5 2.c3, um mit d4 ein Bauernzentrum zu bauen, das *geschlossene Sizilianisch* (B23) mit 2.Sc3, die *Rossolimo-Variante* (B30) mit 2.Sf3 Sc6 3.Lb5 oder das *Morra-Gambit* (B21) mit 2.d4 cxd4 3.c3.
+
+## Französische Verteidigung {Französische Verteidigung; Winawer-Variante; Vorstoßvariante; Tarrasch-Variante}
+
+**Französische Verteidigung** (C00): 1.e4 e6 2.d4 d5. Schwarz greift e4 an und bekommt eine feste Bauernkette. Ihr Nachteil ist der Läufer c8, der hinter dem Bauern e6 oft lange eingesperrt bleibt; ihr Vorteil sind die klaren Pläne mit …c5 und …f6 gegen die weiße Kette.
+
+**Vorstoßvariante** (C02): 1.e4 e6 2.d4 d5 3.e5. Weiß gewinnt Raum. Schwarz greift die Basis der Kette mit …c5 an, bringt die Dame nach b6 und den Springer nach c6, um d4 zu belagern.
+
+**Winawer-Variante** (C15): 1.e4 e6 2.d4 d5 3.Sc3 Lb4. Nach 4.e5 c5 5.a3 Lxc3+ 6.bxc3 hat Weiß das Läuferpaar und Raum, aber Doppelbauern; Schwarz greift am Damenflügel an, Weiß am Königsflügel, etwa mit Dg4 gegen den Bauern g7.
+
+@s e2e4 e7e6 d2d4 d7d5 e4e5 | | | Vorstoßvariante
+@s e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 | | | Winawer-Variante
+
+**Klassische Variante** (C11): 1.e4 e6 2.d4 d5 3.Sc3 Sf6. Schwarz entwickelt sich und hält den Druck auf e4.
+
+**Tarrasch-Variante** (C03): 1.e4 e6 2.d4 d5 3.Sd2. Weiß vermeidet die Fesselung …Lb4 und hält sich die Möglichkeit c3 offen; nach …c5 entsteht oft ein isolierter Damenbauer.
+
+**Rubinstein-Variante** (C10): 1.e4 e6 2.d4 d5 3.Sc3 dxe4. Schwarz gibt das Zentrum auf, um ruhig und sicher zu stehen.
+
+## Caro-Kann und andere Verteidigungen {Caro-Kann-Verteidigung; Skandinavische Verteidigung; Aljechin-Verteidigung; Pirc-Verteidigung; Moderne Verteidigung}
+
+**Caro-Kann-Verteidigung** (B12): 1.e4 c6 2.d4 d5. Ähnlich fest wie die Französische, doch der Läufer c8 kommt vor …e6 ins Spiel. In der *klassischen Variante* (B18) mit 3.Sc3 dxe4 4.Sxe4 Lf5 tauscht Schwarz einen Zentrumsbauern und stellt den Läufer aktiv auf. Karpow bevorzugte 4…Sd7 (B17).
+
+**Vorstoßvariante** (B12): 1.e4 c6 2.d4 d5 3.e5. Schwarz entwickelt den Läufer nach f5, bevor er die Kette mit …e6 schließt.
+
+**Panow-Angriff** (B13): 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4. Weiß spielt gegen einen isolierten Damenbauern oder behält selbst einen, mit aktivem Figurenspiel.
+
+@s e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 | | | Klassische Caro-Kann
+@s e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 | | | Skandinavische Verteidigung
+
+**Skandinavische Verteidigung** (B01): 1.e4 d5 2.exd5 Dxd5 3.Sc3 Da5. Schwarz verliert Zeit mit der Dame, bekommt aber eine klare, solide Stellung. Moderner ist 3…Dd6.
+
+**Aljechin-Verteidigung** (B04): 1.e4 Sf6 2.e5 Sd5 3.d4 d6 4.Sf3. Schwarz lockt die weißen Bauern nach vorn, um sie später anzugreifen. Im *Vierbauernangriff* (B03) mit 4.c4 Sb6 5.f4 nimmt Weiß die Herausforderung an.
+
+**Pirc-Verteidigung** (B07): 1.e4 d6 2.d4 Sf6 3.Sc3 g6. Schwarz überlässt Weiß zunächst das Zentrum, stellt den Läufer nach g7 und greift später mit …c5 oder …e5 an. Am schärfsten ist der *Österreichische Angriff* (B09) mit 4.f4. Die *Moderne Verteidigung* (B06) mit 1.e4 g6 ist noch flexibler.
+
+# Geschlossene Spiele {Geschlossene Spiele}
+
+Nach 1.d4 d5 spricht man von *geschlossenen Spielen*: Die Bauernstruktur ist fester, der Kampf langsamer und strategischer. Weiß versucht fast immer, mit c4 das schwarze Zentrum zu untergraben.
+
+## Damengambit {Damengambit; Orthodoxe Verteidigung; Tarrasch-Verteidigung}
+
+**Damengambit** (D06): 1.d4 d5 2.c4. Weiß bietet einen Bauern an, um den Bauern d5 vom Zentrum abzulenken. Es ist kein echtes Gambit, denn Weiß gewinnt den Bauern fast immer zurück.
+
+**Angenommenes Damengambit** (D20): 1.d4 d5 2.c4 dxc4. Schwarz gibt das Zentrum für einen Moment auf und spielt später …c5 und …e6; Weiß holt den Bauern mit e3 und Lxc4 zurück.
+
+**Abgelehntes Damengambit** (D30): 1.d4 d5 2.c4 e6. Schwarz hält d5 mit einem Bauern. Die *Orthodoxe Verteidigung* (D60) mit 3.Sc3 Sf6 4.Lg5 Le7 5.e3 0-0 6.Sf3 Sbd7 war in den Weltmeisterschaften von Capablanca und Aljechin die Eröffnung schlechthin; Schwarz befreit sich mit …c5 oder …e5. In der *Tartakower-Verteidigung* (D58) stellt er den Läufer mit …h6 und …b6 nach b7.
+
+**Abtauschvariante** (D35): 1.d4 d5 2.c4 e6 3.Sc3 Sf6 4.cxd5 exd5. Es entsteht die *Karlsbader Struktur*, in der Weiß oft mit dem Minoritätsangriff b4–b5 die schwarzen Damenflügelbauern schwächt.
+
+@s d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 | | | Orthodoxe Verteidigung
+@s d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 e7e6 | | | Halbslawische Verteidigung
+
+**Tarrasch-Verteidigung** (D32): 1.d4 d5 2.c4 e6 3.Sc3 c5. Schwarz nimmt einen isolierten Damenbauern in Kauf und bekommt dafür freies Figurenspiel.
+
+## Slawisch und Halbslawisch {Slawische Verteidigung; Halbslawische Verteidigung; Meraner Variante}
+
+**Slawische Verteidigung** (D10): 1.d4 d5 2.c4 c6. Schwarz hält d5 mit dem c-Bauern und lässt dem Läufer c8 den Weg frei. In der Hauptvariante (D17) mit 3.Sf3 Sf6 4.Sc3 dxc4 5.a4 Lf5 entwickelt Schwarz den Läufer aktiv, bevor er …e6 spielt.
+
+**Halbslawische Verteidigung** (D43): 1.d4 d5 2.c4 c6 3.Sf3 Sf6 4.Sc3 e6. Schwarz verbindet slawische und orthodoxe Ideen. In der *Meraner Variante* (D47) mit 5.e3 Sbd7 6.Ld3 dxc4 7.Lxc4 b5 gewinnt er Zeit gegen den Läufer und bereitet …c5 vor; das *Botwinnik-System* (D44) mit 5.Lg5 dxc4 führt zu den schärfsten Stellungen dieser Eröffnung.
+
+## Systeme und Gegengambits {Londoner System; Colle-System; Katalanische Eröffnung; Albins Gegengambit}
+
+**Londoner System** (D02): 1.d4 d5 2.Sf3 Sf6 3.Lf4. Weiß stellt die Figuren nach festem Muster auf, mit Lf4, e3, c3, Ld3 und Sbd2, fast unabhängig davon, was Schwarz spielt. Der Aufbau ist leicht zu lernen und bei Spielern aller Stärken beliebt.
+
+**Colle-System** (D05): 1.d4 d5 2.Sf3 Sf6 3.e3 e6 4.Ld3. Weiß bereitet den Vorstoß e4 vor und greift dann den König an.
+
+**Katalanische Eröffnung** (E01): 1.d4 Sf6 2.c4 e6 3.g3 d5 4.Lg2. Der fianchettierte Läufer drückt auf den Damenflügel; Weiß opfert oft vorübergehend den Bauern c4 für langfristigen Druck. Kramnik und Carlsen gewannen damit viele Partien.
+
+**Albins Gegengambit** (D08): 1.d4 d5 2.c4 e5. Schwarz opfert einen Bauern für einen Keil auf d4; berüchtigt ist die Falle mit …Lb4+ und …dxe3, die mit einer Unterverwandlung in einen Springer endet.
+
+# Indische Verteidigungen {Indische Verteidigungen}
+
+Auf 1.d4 antwortet Schwarz heute oft mit 1…Sf6. Statt das Zentrum mit Bauern zu besetzen, kontrolliert er es zunächst mit Figuren und entscheidet sich erst später für eine Bauernstruktur. Diese Ideen der Hypermodernen prägen die Eröffnungen von 1.d4 bis heute.
+
+## Königsindische Verteidigung {Königsindische Verteidigung; Klassisches System; Sämisch-Variante; Vierbauernangriff}
+
+**Königsindische Verteidigung** (E61): 1.d4 Sf6 2.c4 g6 3.Sc3 Lg7. Schwarz lässt Weiß ein großes Zentrum mit c4, d4 und e4 bauen und greift es später mit …e5 oder …c5 an.
+
+**Klassisches System** (E92): 1.d4 Sf6 2.c4 g6 3.Sc3 Lg7 4.e4 d6 5.Sf3 0-0 6.Le2 e5. Nach 7.0-0 Sc6 8.d5 Se7 schließt Weiß das Zentrum, und es beginnt ein Wettlauf: Weiß greift mit c5 am Damenflügel an, Schwarz mit …f5, …f4 und …g5 am Königsflügel. Fischer und Kasparow gewannen auf diese Weise berühmte Angriffspartien.
+
+**Sämisch-Variante** (E80): 1.d4 Sf6 2.c4 g6 3.Sc3 Lg7 4.e4 d6 5.f3. Weiß stützt e4 und bereitet Le3, Dd2 und oft die lange Rochade mit Bauernsturm vor.
+
+**Vierbauernangriff** (E76): 1.d4 Sf6 2.c4 g6 3.Sc3 Lg7 4.e4 d6 5.f4. Das größte mögliche Zentrum, aber auch das verwundbarste.
+
+@s d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 | | | Klassisches System
 @s d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 | | | Nimzowitsch-Indische Verteidigung
 
-**Grünfeld-Indische Verteidigung** (D80): 1.d4 Sf6 2.c4 g6 3.Sc3 d5. Schwarz greift das weiße Zentrum sofort mit Bauern und Figuren an.
+## Nimzowitsch-Indisch und Damenindisch {Nimzowitsch-Indische Verteidigung; Damenindische Verteidigung; Bogoljubow-Indische Verteidigung}
 
-**Damenindische Verteidigung** (E12): 1.d4 Sf6 2.c4 e6 3.Sf3 b6.
+**Nimzowitsch-Indische Verteidigung** (E20): 1.d4 Sf6 2.c4 e6 3.Sc3 Lb4. Schwarz fesselt den Springer und kämpft um das Feld e4; oft gibt er den Läufer gegen den Springer und beschädigt die weiße Bauernstruktur. Die wichtigsten Antworten sind die *Rubinstein-Variante* (E40) mit 4.e3, die *klassische Variante* (E32) mit 4.Dc2, die das Läuferpaar ohne Doppelbauern behalten will, und die *Sämisch-Variante* (E24) mit 4.a3, in der Weiß die Doppelbauern sofort hinnimmt.
 
-**Holländische Verteidigung** (A80): 1.d4 f5 kämpft mit dem f-Bauern um das Feld e4.
+**Damenindische Verteidigung** (E12): 1.d4 Sf6 2.c4 e6 3.Sf3 b6. Der Läufer kommt nach b7 und kontrolliert e4 von der Seite. Gegen das Fianchetto mit 4.g3 (E15) entstehen ruhige, feine Stellungen.
 
-**Benoni-Verteidigung** (A60): 1.d4 Sf6 2.c4 c5 3.d5 e6. Unsymmetrisch und kämpferisch.
+**Bogoljubow-Indische Verteidigung** (E11): 1.d4 Sf6 2.c4 e6 3.Sf3 Lb4+. Ein Verwandter des Nimzowitsch-Inders, wenn Weiß Sc3 vermeidet.
 
-## Flankeneröffnungen {Flankeneröffnungen; Englische Eröffnung; Réti-Eröffnung}
+## Grünfeld, Benoni und Holländisch {Grünfeld-Indische Verteidigung; Benoni-Verteidigung; Benko-Gambit; Holländische Verteidigung}
 
-Nicht jede Eröffnung beginnt mit einem Zentrumsbauern.
+**Grünfeld-Indische Verteidigung** (D80): 1.d4 Sf6 2.c4 g6 3.Sc3 d5. Schwarz lässt Weiß ein großes Bauernzentrum bauen und greift es sofort mit Figuren und Bauern an. In der *Abtauschvariante* (D85) mit 4.cxd5 Sxd5 5.e4 Sxc3 6.bxc3 Lg7 drücken der Läufer g7 und der Bauernhebel …c5 auf d4. Kasparow spielte sie in vielen seiner wichtigsten Partien.
 
-**Englische Eröffnung** (A10): 1.c4 kontrolliert d5 von der Seite und führt oft zu Stellungen mit vertauschten Farben, etwa einer Sizilianischen mit Weiß.
+**Moderne Benoni** (A70): 1.d4 Sf6 2.c4 c5 3.d5 e6 4.Sc3 exd5 5.cxd5 d6 6.e4 g6 7.Sf3 Lg7. Unsymmetrische Bauernmehrheiten: Weiß hat sie im Zentrum und schiebt mit e5, Schwarz am Damenflügel mit …b5. Ein Kampf auf Biegen und Brechen.
 
-**Réti-Eröffnung** (A09): 1.Sf3 d5 2.c4. Weiß greift das schwarze Zentrum vom Flügel aus an.
+**Benko-Gambit** (A57): 1.d4 Sf6 2.c4 c5 3.d5 b5. Schwarz opfert einen Bauern für langfristigen Druck auf den Linien a und b; oft reicht dieser Druck bis ins Endspiel.
 
-**Königsindischer Angriff** (A07): Sf3, g3, Lg2, 0-0, d3 und e4. Ein Aufbau, der gegen fast alles funktioniert.
+@s d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 | | | Grünfeld-Indische Verteidigung
+@s d2d4 f7f5 | | | Holländische Verteidigung
+
+**Holländische Verteidigung** (A80): 1.d4 f5. Schwarz kämpft mit dem f-Bauern um e4 und bereitet einen Angriff am Königsflügel vor, schwächt aber seinen König. Man unterscheidet das *Leningrader System* mit …g6 und …Lg7 und den *Stonewall* mit den Bauern f5, e6, d5 und c6.
+
+# Flankeneröffnungen {Flankeneröffnungen}
+
+Nicht jede Eröffnung beginnt mit einem Zentrumsbauern. Bei den *Flankeneröffnungen* kontrolliert Weiß das Zentrum zunächst von der Seite und bleibt flexibel; oft geht die Partie später in ein Damengambit oder eine indische Stellung mit vertauschten Farben über.
+
+## Englisch, Réti und Königsindischer Angriff {Englische Eröffnung; Réti-Eröffnung; Königsindischer Angriff}
+
+**Englische Eröffnung** (A10): 1.c4. Weiß kontrolliert d5 von der Seite. Nach 1…e5 (A20) entsteht ein Sizilianisch mit vertauschten Farben und einem Tempo mehr für Weiß, nach 1…c5 (A30) die *symmetrische Variante*. Botwinnik und Kasparow machten die Englische zur Waffe der Weltspitze.
+
+**Réti-Eröffnung** (A09): 1.Sf3 d5 2.c4. Weiß greift das schwarze Zentrum vom Flügel aus an, ganz im Sinne der Hypermodernen um Richard Réti.
+
+**Königsindischer Angriff** (A07): 1.Sf3 d5 2.g3. Weiß spielt Lg2, 0-0, d3, Sbd2 und e4, einen Aufbau, der gegen fast alles funktioniert und oft zu einem Angriff am Königsflügel führt. Fischer spielte ihn auch gegen die Französische mit 1.e4 e6 2.d3.
+
+**Bird-Eröffnung** (A02): 1.f4 und **Nimzowitsch-Larsen-Angriff** (A01): 1.b3 sind seltener, aber nicht schlechter, als ihr Ruf.
+
+@s c2c4 e7e5 | | | Englische Eröffnung
+@s g1f3 d7d5 c2c4 | | | Réti-Eröffnung
 
 ## Gambits {Gambit}
 
-Ein *Gambit* ist eine Eröffnung, in der man Material opfert, meist einen Bauern, um schneller zu entwickeln oder anzugreifen. Berühmt sind das Königsgambit, das Evans-Gambit und das Schottische Gambit. Das Damengambit ist dagegen kein echtes Opfer, weil Weiß den Bauern fast immer zurückgewinnt.
+Ein *Gambit* ist eine Eröffnung, in der man Material opfert, meist einen Bauern, um schneller zu entwickeln oder anzugreifen. Berühmt sind das Königsgambit, das Evans-Gambit und das Schottische Gambit; das *Dänische Gambit* (C21) mit 1.e4 e5 2.d4 exd4 3.c3 opfert sogar zwei Bauern. Das Damengambit ist dagegen kein echtes Opfer, weil Weiß den Bauern fast immer zurückgewinnt. Gegen ein Gambit gilt: Nimm das Material nur, wenn du es auch behalten kannst, und gib es im richtigen Moment zurück, um deine Entwicklung aufzuholen.
 `,
       ecoTitle: 'Alle Eröffnungen',
       ecoIntro: `
@@ -1123,7 +1249,7 @@ Die *Encyclopaedia of Chess Openings* ordnet alle Eröffnungen in fünf Bände m
 | D | Geschlossene Spiele und Grünfeld-Indisch |
 | E | Indische Verteidigungen |
 
-Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess erkennt, mit ihren Codes, der Zugfolge ihrer Grundform und der Zahl ihrer benannten Varianten. Die Namen folgen, wie international üblich, dem Englischen.
+Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess erkennt: jede mit einem Diagramm ihrer Grundform, ihren Codes, ihrer Zugfolge und der Zahl ihrer benannten Varianten, darunter die Varianten selbst mit ihren Zügen. Diese setzen dort ein, wo die Grundform endet. Die Namen folgen, wie international üblich, dem Englischen.
 `,
     },
     classics: {

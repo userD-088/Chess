@@ -1019,98 +1019,224 @@ This lexicon presents the most important openings, from the open games to the fl
       text: `
 # Openings {opening}
 
-The opening is the phase in which both sides bring their pieces into play. Its principles matter more than memorized move orders; whoever understands them will find their way even in unfamiliar positions.
+The opening is the phase in which both sides bring their pieces into play. More important than memorized move orders are its principles and plans; whoever understands them finds their way even in unfamiliar positions.
 
 ## Principles {development; center}
 
 - Occupy or control the center, the squares e4, d4, e5 and d5.
 - Develop knights and bishops first, and move each piece only once if you can.
 - Bring your king to safety by castling.
-- Don't bring your queen out too early.
-- Connect your rooks and put them on open files.
-- Don't grab a pawn at any price if your opponent gains development for it.
+- Do not bring the queen out too early.
+- Connect the rooks and put them on open files.
+- Do not grab a pawn at any price if your opponent gains development for it.
 
-Every opening has a code from the *Encyclopaedia of Chess Openings* (ECO), such as C60 for the Ruy Lopez. The appendix lists all openings with their codes.
+Every opening has a code from the *Encyclopaedia of Chess Openings* (ECO), for example C60 for the Ruy Lopez. The following chapters present the most important openings with their main lines and plans; the appendix lists all openings with a diagram and their moves.
 
-## Open Games {open games; Italian Game; Ruy Lopez; King's Gambit}
+## How to Learn an Opening {repertoire}
 
-After 1.e4 e5 come the *open games*, with quick piece play.
+A *repertoire* is the selection of openings you play yourself: a first move with its follow-ups as White, and as Black one answer each to 1.e4 and to 1.d4. For each opening, learn the ideas first: where do the pieces belong, which pawn break frees the game, where do you attack? Then replay master games in your opening, and after each of your own games check where you left the theory. Whoever understands the plans needs to memorize far less.
 
-**Italian Game** (C50): 1.e4 e5 2.Nf3 Nc6 3.Bc4. The bishop aims at f7, the weakest point in Black's camp. It is one of the oldest openings and is played quietly, as the Giuoco Piano, or sharply, for example in the Evans Gambit with 3…Bc5 4.b4.
+# Open Games {open games}
 
-**Ruy Lopez** (C60): 1.e4 e5 2.Nf3 Nc6 3.Bb5. Also called the Spanish Game, after the Spanish priest Ruy López de Segura. White puts pressure on the defender of the e5 pawn; to this day the Ruy Lopez is one of the most deeply researched openings.
+After 1.e4 e5 come the *open games*. Both sides have advanced a center pawn, the bishops' diagonals are free, and the position often opens early. The fight turns around the pawn on e5, which White usually attacks with 2.Nf3, and around the point f7.
 
-@s e2e4 e7e5 g1f3 b8c6 f1c4 | | | Italian Game
+## The Italian Game {Italian Game; Giuoco Piano; Evans Gambit; Two Knights Defense}
+
+**Italian Game** (C50): 1.e4 e5 2.Nf3 Nc6 3.Bc4. The bishop aims at f7, the weakest point in Black's camp. It is one of the oldest openings; Greco already played it in the 17th century.
+
+**Giuoco Piano** (C53): 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3. White prepares d4 and wants to build a big pawn center. Today masters prefer the quiet *Giuoco Pianissimo* with 4.d3: White forgoes an immediate fight, maneuvers with Nbd2-f1-g3 and attacks later on the kingside or with d4.
+
+**Evans Gambit** (C51): 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4. White sacrifices a pawn to gain time for the center with c3 and d4. Anderssen's Evergreen Game began this way, and Kasparov brought the gambit out once more in 1995.
+
+@s e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 | | | Giuoco Piano
+@s e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 | | | Two Knights Defense
+
+**Two Knights Defense** (C55): 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6. Black develops and attacks e4. After 4.Ng5 d5 5.exd5 the best is 5…Na5 (C58): Black gives up a pawn for quick development. Whoever plays 5…Nxd5? instead risks the *Fried Liver Attack* (C57) after 6.Nxf7 Kxf7, in which the black king is chased into the open.
+
+## The Ruy Lopez {Ruy Lopez; Berlin Defense; Marshall Attack}
+
+**Ruy Lopez** (C60): 1.e4 e5 2.Nf3 Nc6 3.Bb5. White attacks the defender of the pawn on e5 but does not yet threaten to win it, for after Bxc6 and Nxe5 Black regains the pawn with …Qd4. The pressure on the center, however, lasts the whole game. For over a hundred years the Ruy Lopez has been the most important opening of the world's elite.
+
+**Closed Ruy Lopez** (C92): 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 d6 8.c3 O-O 9.h3. White holds the center with c3, d4 and h3, brings the knight via d2 and f1 to g3 and attacks on the kingside; Black plays on the queenside with …Na5, …c5 and …Qc7, as in the Chigorin Defense (C96). The games are long and full of maneuvering.
+
 @s e2e4 e7e5 g1f3 b8c6 f1b5 | | | Ruy Lopez
+@s e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 | | | Closed Ruy Lopez
 
-**Scotch Game** (C44): 1.e4 e5 2.Nf3 Nc6 3.d4 opens the center at once.
+**Berlin Defense** (C65): 1.e4 e5 2.Nf3 Nc6 3.Bb5 Nf6. After 4.O-O Nxe4 5.d4 Nd6 6.Bxc6 dxc6 7.dxe5 Nf5 8.Qxd8+ Kxd8 comes the *Berlin Wall* (C67): the queens are off, Black has the bishop pair but doubled pawns and a king in the center. Kramnik set it against Kasparov in their world championship match of 2000, and Kasparov could not crack it; since then it has been regarded as one of the most reliable answers to 1.e4.
 
-**Petrov's Defense** (C42): 1.e4 e5 2.Nf3 Nf6, also called the Russian Game. Black strikes back at once; solid and hard to crack.
+**Marshall Attack** (C89): 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 d5. Black sacrifices a pawn for a dangerous attack on the white king. Frank Marshall is said to have saved it for years for Capablanca, who nevertheless refuted it in 1918; today the sacrifice is considered sound.
 
-**King's Gambit** (C30): 1.e4 e5 2.f4. White gives up a pawn for quick development and an attack on f7. It was the opening of the Romantics of the 19th century.
+**Exchange Variation** (C68): 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 dxc6. White gives up the bishop pair to damage Black's pawn structure: in the endgame White's kingside majority can create a passed pawn, Black's queenside majority cannot. Fischer played it with great success.
 
-## Semi-Open Games {semi-open games; Sicilian Defense; French Defense; Caro-Kann Defense}
+**Open Ruy Lopez** (C80): 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Nxe4. Black takes the pawn on e4 and later gives it back in order to develop his pieces quickly.
 
-If Black does not answer 1.e4 with 1…e5, the game is called *semi-open*.
+## More Open Games {Scotch Game; Petrov's Defense; King's Gambit; Vienna Game; Four Knights Game}
 
-**Sicilian Defense** (B20): 1.e4 c5. The most popular reply to 1.e4: Black fights for d4 with a wing pawn, the position becomes unbalanced, and both sides play to win.
+**Scotch Game** (C45): 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Nxd4. White opens the center at once and gets free piece play; Kasparov made it fashionable again in the 1990s. With 4.Bc4 instead of 4.Nxd4 it becomes the *Scotch Gambit* (C44).
 
-**French Defense** (C00): 1.e4 e6 2.d4 d5. Solid, with a firm pawn chain; the bishop on c8, however, often stays shut in for a long time.
+**Petrov's Defense** (C42): 1.e4 e5 2.Nf3 Nf6. Black counterattacks instead of defending. After 3.Nxe5 he must first play 3…d6: the immediate 3…Nxe4? fails to 4.Qe2, and after 4…Nf6?? 5.Nc6+ wins the queen by discovered check. The Petrov is considered especially solid and drawish.
 
-@s e2e4 c7c5 | | | Sicilian Defense
-@s e2e4 e7e6 d2d4 d7d5 | | | French Defense
+**King's Gambit** (C30): 1.e4 e5 2.f4. White sacrifices a pawn to open the f-file and occupy the center with d4. After 2…exf4 (C33) wild positions arise; Black can also decline with 2…d5 (C31), the *Falkbeer Countergambit*, or quietly with 2…Bc5. In the 19th century the King's Gambit was the opening par excellence.
 
-**Caro-Kann Defense** (B10): 1.e4 c6, usually followed by 2.d4 d5. As solid as the French, but the bishop on c8 gets out before …e6.
+@s e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 | | | Scotch Game
+@s e2e4 e7e5 f2f4 | | | King's Gambit
 
-**Scandinavian Defense** (B01): 1.e4 d5 attacks the e4 pawn at once.
+**Vienna Game** (C25): 1.e4 e5 2.Nc3. White protects e4 and prepares f4, a King's Gambit with more preparation.
 
-**Alekhine Defense** (B02): 1.e4 Nf6 lures White's pawns forward in order to attack them later.
+**Four Knights Game** (C47): 1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6. Both sides develop their knights symmetrically; quiet, but full of traps for the careless.
 
-**Pirc Defense** (B07): 1.e4 d6 2.d4 Nf6 3.Nc3 g6. At first Black leaves the center to White and attacks it later.
+**Philidor Defense** (C41): 1.e4 e5 2.Nf3 d6. Black protects e5 with a pawn but stands somewhat cramped.
 
-## Closed Games {closed games; Queen's Gambit; Slav Defense}
+# Semi-Open Games {semi-open games}
 
-After 1.d4 d5 the game is called *closed*: the pawn structure is firmer, the fight slower and more strategic.
+If Black answers 1.e4 with something other than 1…e5, the games are called *semi-open*. Usually an unbalanced center arises, and Black seeks counterplay somewhere other than where White plays.
 
-**Queen's Gambit** (D06): 1.d4 d5 2.c4. White offers a pawn to undermine Black's center. If Black accepts (2…dxc4, D20), White usually wins the pawn back soon; the gambit is declined in the classical way with 2…e6 (D30) or in the Slav way with 2…c6 (D10).
+## The Sicilian Defense {Sicilian Defense; Najdorf Variation; Dragon Variation; Scheveningen Variation; Sveshnikov Variation}
 
-@s d2d4 d7d5 c2c4 | | | Queen's Gambit
-@s d2d4 d7d5 c2c4 c7c6 | | | Slav Defense
+**Sicilian Defense** (B20): 1.e4 c5. The most popular answer to 1.e4. Black fights for d4 with a wing pawn; after 2.Nf3 and 3.d4 he trades his c-pawn for White's d-pawn and then has two center pawns against one. White gets a lead in development and space, Black the half-open c-file and counterplay on the queenside. Often the two sides castle on opposite wings, and whoever attacks first wins.
 
-**London System**: 1.d4 with Bf4, e3, Nf3 and c3. A comfortable setup that White can play against almost any reply.
+**Najdorf Variation** (B90): 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6. The little pawn move keeps the white pieces away from b5 and prepares …e5 or …e6 and …b5. Fischer and Kasparov played it all their lives; it is considered the most deeply researched opening of all. Against 6.Be3 Black often answers 6…e5, against 6.Bg5 6…e6 with the Poisoned Pawn …Qb6.
 
-## Indian Defenses {Indian defenses; King's Indian Defense; Nimzo-Indian Defense; Grünfeld Defense}
+**Dragon Variation** (B70): 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 g6. The bishop on g7 works along the long diagonal like a fire-breathing dragon. In the *Yugoslav Attack* with Be3, f3, Qd2 and Bc4 (B77) White castles long and storms with the pawns to h4 and h5; Black replies with an attack along the c-file, often with the exchange sacrifice …Rxc3.
 
-Today Black often answers 1.d4 with 1…Nf6. Instead of occupying the center with pawns, Black controls it with pieces at first.
+@s e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 | | | Najdorf Variation
+@s e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 | | | Dragon Variation
 
-**King's Indian Defense** (E61): 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7. Black lets White build a big center and attacks it later with …e5 or …c5; often both sides attack on opposite wings.
+**Scheveningen Variation** (B80): 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e6. A small but tough center with the pawns on d6 and e6; White often attacks with g4 and g5, the *Keres Attack*.
 
-**Nimzo-Indian Defense** (E20): 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4. Black pins the knight and fights for the e4 square.
+**Sveshnikov Variation** (B33): 1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 e5. Black accepts a hole on d5 and a backward pawn on d6 and gets active pieces and time in return. After 6.Ndb5 d6 7.Bg5 a6 8.Na3 b5 positions arise in which dynamics fight against structure.
 
-@s d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 | | | King's Indian Defense
+**Taimanov Variation** (B44): 1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6. Flexible; the bishop on f8 and the pawn on d7 wait until it is clear where they belong.
+
+Whoever wants to avoid the Open Sicilian plays the *Alapin Variation* (B22) with 1.e4 c5 2.c3, to build a pawn center with d4, the *Closed Sicilian* (B23) with 2.Nc3, the *Rossolimo Variation* (B30) with 2.Nf3 Nc6 3.Bb5, or the *Morra Gambit* (B21) with 2.d4 cxd4 3.c3.
+
+## The French Defense {French Defense; Winawer Variation; Advance Variation; Tarrasch Variation}
+
+**French Defense** (C00): 1.e4 e6 2.d4 d5. Black attacks e4 and gets a firm pawn chain. Its drawback is the bishop on c8, which often stays shut in behind the pawn on e6 for a long time; its strength is the clear plans with …c5 and …f6 against White's chain.
+
+**Advance Variation** (C02): 1.e4 e6 2.d4 d5 3.e5. White gains space. Black attacks the base of the chain with …c5, brings the queen to b6 and the knight to c6 to besiege d4.
+
+**Winawer Variation** (C15): 1.e4 e6 2.d4 d5 3.Nc3 Bb4. After 4.e5 c5 5.a3 Bxc3+ 6.bxc3 White has the bishop pair and space but doubled pawns; Black attacks on the queenside, White on the kingside, for instance with Qg4 against the pawn on g7.
+
+@s e2e4 e7e6 d2d4 d7d5 e4e5 | | | Advance Variation
+@s e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 | | | Winawer Variation
+
+**Classical Variation** (C11): 1.e4 e6 2.d4 d5 3.Nc3 Nf6. Black develops and keeps up the pressure on e4.
+
+**Tarrasch Variation** (C03): 1.e4 e6 2.d4 d5 3.Nd2. White avoids the pin …Bb4 and keeps the option of c3; after …c5 an isolated queen's pawn often arises.
+
+**Rubinstein Variation** (C10): 1.e4 e6 2.d4 d5 3.Nc3 dxe4. Black gives up the center in order to stand quietly and safely.
+
+## The Caro-Kann and Other Defenses {Caro-Kann Defense; Scandinavian Defense; Alekhine's Defense; Pirc Defense; Modern Defense}
+
+**Caro-Kann Defense** (B12): 1.e4 c6 2.d4 d5. As solid as the French, but the bishop on c8 gets into play before …e6. In the *Classical Variation* (B18) with 3.Nc3 dxe4 4.Nxe4 Bf5 Black trades a center pawn and puts the bishop on an active square. Karpov preferred 4…Nd7 (B17).
+
+**Advance Variation** (B12): 1.e4 c6 2.d4 d5 3.e5. Black develops the bishop to f5 before closing the chain with …e6.
+
+**Panov Attack** (B13): 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4. White plays against an isolated queen's pawn or keeps one himself, with active piece play.
+
+@s e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 | | | Classical Caro-Kann
+@s e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 | | | Scandinavian Defense
+
+**Scandinavian Defense** (B01): 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5. Black loses time with the queen but gets a clear, solid position. More modern is 3…Qd6.
+
+**Alekhine's Defense** (B04): 1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3. Black lures the white pawns forward in order to attack them later. In the *Four Pawns Attack* (B03) with 4.c4 Nb6 5.f4 White accepts the challenge.
+
+**Pirc Defense** (B07): 1.e4 d6 2.d4 Nf6 3.Nc3 g6. Black at first leaves the center to White, puts the bishop on g7 and attacks later with …c5 or …e5. Sharpest is the *Austrian Attack* (B09) with 4.f4. The *Modern Defense* (B06) with 1.e4 g6 is even more flexible.
+
+# Closed Games {closed games}
+
+After 1.d4 d5 the games are called *closed*: the pawn structure is firmer, the fight slower and more strategic. White almost always tries to undermine Black's center with c4.
+
+## The Queen's Gambit {Queen's Gambit; Orthodox Defense; Tarrasch Defense}
+
+**Queen's Gambit** (D06): 1.d4 d5 2.c4. White offers a pawn to divert the pawn on d5 from the center. It is not a real gambit, because White almost always wins the pawn back.
+
+**Queen's Gambit Accepted** (D20): 1.d4 d5 2.c4 dxc4. Black gives up the center for a moment and later plays …c5 and …e6; White regains the pawn with e3 and Bxc4.
+
+**Queen's Gambit Declined** (D30): 1.d4 d5 2.c4 e6. Black holds d5 with a pawn. The *Orthodox Defense* (D60) with 3.Nc3 Nf6 4.Bg5 Be7 5.e3 O-O 6.Nf3 Nbd7 was the opening of the world championship matches of Capablanca and Alekhine; Black frees himself with …c5 or …e5. In the *Tartakower Defense* (D58) he puts the bishop on b7 with …h6 and …b6.
+
+**Exchange Variation** (D35): 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5 exd5. The *Carlsbad structure* arises, in which White often weakens Black's queenside pawns with the minority attack b4–b5.
+
+@s d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 | | | Orthodox Defense
+@s d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 e7e6 | | | Semi-Slav Defense
+
+**Tarrasch Defense** (D32): 1.d4 d5 2.c4 e6 3.Nc3 c5. Black accepts an isolated queen's pawn and gets free piece play in return.
+
+## The Slav and Semi-Slav {Slav Defense; Semi-Slav Defense; Meran Variation}
+
+**Slav Defense** (D10): 1.d4 d5 2.c4 c6. Black holds d5 with the c-pawn and leaves the way open for the bishop on c8. In the main line (D17) with 3.Nf3 Nf6 4.Nc3 dxc4 5.a4 Bf5 Black develops the bishop actively before playing …e6.
+
+**Semi-Slav Defense** (D43): 1.d4 d5 2.c4 c6 3.Nf3 Nf6 4.Nc3 e6. Black combines Slav and orthodox ideas. In the *Meran Variation* (D47) with 5.e3 Nbd7 6.Bd3 dxc4 7.Bxc4 b5 he gains time against the bishop and prepares …c5; the *Botvinnik System* (D44) with 5.Bg5 dxc4 leads to the sharpest positions of this opening.
+
+## Systems and Countergambits {London System; Colle System; Catalan Opening; Albin Countergambit}
+
+**London System** (D02): 1.d4 d5 2.Nf3 Nf6 3.Bf4. White sets up the pieces by a fixed pattern, with Bf4, e3, c3, Bd3 and Nbd2, almost regardless of what Black plays. The setup is easy to learn and popular with players of every level.
+
+**Colle System** (D05): 1.d4 d5 2.Nf3 Nf6 3.e3 e6 4.Bd3. White prepares the advance e4 and then attacks the king.
+
+**Catalan Opening** (E01): 1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2. The fianchettoed bishop presses on the queenside; White often gives up the pawn on c4 for a while in exchange for lasting pressure. Kramnik and Carlsen won many games with it.
+
+**Albin Countergambit** (D08): 1.d4 d5 2.c4 e5. Black sacrifices a pawn for a wedge on d4; notorious is the trap with …Bb4+ and …dxe3, which ends with an underpromotion to a knight.
+
+# Indian Defenses {Indian defenses}
+
+Against 1.d4 Black today often answers 1…Nf6. Instead of occupying the center with pawns, he first controls it with pieces and decides on a pawn structure only later. These ideas of the hypermoderns shape the openings after 1.d4 to this day.
+
+## The King's Indian Defense {King's Indian Defense; Classical System; Sämisch Variation; Four Pawns Attack}
+
+**King's Indian Defense** (E61): 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7. Black lets White build a big center with c4, d4 and e4 and attacks it later with …e5 or …c5.
+
+**Classical System** (E92): 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O 6.Be2 e5. After 7.O-O Nc6 8.d5 Ne7 White closes the center, and a race begins: White attacks on the queenside with c5, Black on the kingside with …f5, …f4 and …g5. Fischer and Kasparov won famous attacking games this way.
+
+**Sämisch Variation** (E80): 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f3. White supports e4 and prepares Be3, Qd2 and often castling long with a pawn storm.
+
+**Four Pawns Attack** (E76): 1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.f4. The biggest possible center, but also the most vulnerable.
+
+@s d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 | | | Classical System
 @s d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 | | | Nimzo-Indian Defense
 
-**Grünfeld Defense** (D80): 1.d4 Nf6 2.c4 g6 3.Nc3 d5. Black attacks White's center at once with pawns and pieces.
+## The Nimzo-Indian and Queen's Indian {Nimzo-Indian Defense; Queen's Indian Defense; Bogo-Indian Defense}
 
-**Queen's Indian Defense** (E12): 1.d4 Nf6 2.c4 e6 3.Nf3 b6.
+**Nimzo-Indian Defense** (E20): 1.d4 Nf6 2.c4 e6 3.Nc3 Bb4. Black pins the knight and fights for the square e4; often he gives the bishop for the knight and damages White's pawn structure. The main answers are the *Rubinstein Variation* (E40) with 4.e3, the *Classical Variation* (E32) with 4.Qc2, which aims to keep the bishop pair without doubled pawns, and the *Sämisch Variation* (E24) with 4.a3, in which White accepts the doubled pawns at once.
 
-**Dutch Defense** (A80): 1.d4 f5 fights for the e4 square with the f-pawn.
+**Queen's Indian Defense** (E12): 1.d4 Nf6 2.c4 e6 3.Nf3 b6. The bishop goes to b7 and controls e4 from the side. Against the fianchetto with 4.g3 (E15) quiet, subtle positions arise.
 
-**Benoni Defense** (A60): 1.d4 Nf6 2.c4 c5 3.d5 e6. Unbalanced and combative.
+**Bogo-Indian Defense** (E11): 1.d4 Nf6 2.c4 e6 3.Nf3 Bb4+. A relative of the Nimzo-Indian when White avoids Nc3.
 
-## Flank Openings {flank openings; English Opening; Réti Opening}
+## The Grünfeld, Benoni and Dutch {Grünfeld Defense; Benoni Defense; Benko Gambit; Dutch Defense}
 
-Not every opening starts with a center pawn.
+**Grünfeld Defense** (D80): 1.d4 Nf6 2.c4 g6 3.Nc3 d5. Black lets White build a big pawn center and attacks it at once with pieces and pawns. In the *Exchange Variation* (D85) with 4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7 the bishop on g7 and the pawn break …c5 press on d4. Kasparov played it in many of his most important games.
 
-**English Opening** (A10): 1.c4 controls d5 from the side and often leads to positions with the colors reversed, such as a Sicilian with White.
+**Modern Benoni** (A70): 1.d4 Nf6 2.c4 c5 3.d5 e6 4.Nc3 exd5 5.cxd5 d6 6.e4 g6 7.Nf3 Bg7. Unbalanced pawn majorities: White has his in the center and pushes with e5, Black his on the queenside with …b5. A fight to the finish.
 
-**Réti Opening** (A09): 1.Nf3 d5 2.c4. White attacks Black's center from the wing.
+**Benko Gambit** (A57): 1.d4 Nf6 2.c4 c5 3.d5 b5. Black sacrifices a pawn for lasting pressure on the a- and b-files; often this pressure lasts into the endgame.
 
-**King's Indian Attack** (A07): Nf3, g3, Bg2, O-O, d3 and e4. A setup that works against almost anything.
+@s d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 | | | Grünfeld Defense
+@s d2d4 f7f5 | | | Dutch Defense
+
+**Dutch Defense** (A80): 1.d4 f5. Black fights for e4 with the f-pawn and prepares an attack on the kingside, but weakens his king. One distinguishes the *Leningrad System* with …g6 and …Bg7 and the *Stonewall* with the pawns on f5, e6, d5 and c6.
+
+# Flank Openings {flank openings}
+
+Not every opening begins with a center pawn. In the *flank openings* White at first controls the center from the side and stays flexible; often the game later turns into a Queen's Gambit or an Indian position with colors reversed.
+
+## The English, the Réti and the King's Indian Attack {English Opening; Réti Opening; King's Indian Attack}
+
+**English Opening** (A10): 1.c4. White controls d5 from the side. After 1…e5 (A20) a Sicilian with colors reversed and an extra tempo for White arises, after 1…c5 (A30) the *Symmetrical Variation*. Botvinnik and Kasparov made the English a weapon of the world's elite.
+
+**Réti Opening** (A09): 1.Nf3 d5 2.c4. White attacks Black's center from the wing, entirely in the spirit of the hypermoderns around Richard Réti.
+
+**King's Indian Attack** (A07): 1.Nf3 d5 2.g3. White plays Bg2, O-O, d3, Nbd2 and e4, a setup that works against almost anything and often leads to an attack on the kingside. Fischer also played it against the French with 1.e4 e6 2.d3.
+
+**Bird's Opening** (A02): 1.f4 and the **Nimzo-Larsen Attack** (A01): 1.b3 are rarer, but not worse than their reputation.
+
+@s c2c4 e7e5 | | | English Opening
+@s g1f3 d7d5 c2c4 | | | Réti Opening
 
 ## Gambits {gambit}
 
-A *gambit* is an opening in which a player gives up material, usually a pawn, to develop faster or to attack. Famous ones are the King's Gambit, the Evans Gambit and the Scotch Gambit. The Queen's Gambit, on the other hand, is not a true sacrifice, because White almost always wins the pawn back.
+A *gambit* is an opening in which material is sacrificed, usually a pawn, to develop faster or to attack. Famous ones are the King's Gambit, the Evans Gambit and the Scotch Gambit; the *Danish Gambit* (C21) with 1.e4 e5 2.d4 exd4 3.c3 even gives up two pawns. The Queen's Gambit, on the other hand, is no real sacrifice, because White almost always regains the pawn. Against a gambit: take the material only if you can keep it, and give it back at the right moment to catch up in development.
 `,
       ecoTitle: 'All Openings',
       ecoIntro: `
@@ -1123,7 +1249,7 @@ The *Encyclopaedia of Chess Openings* sorts all openings into five volumes, with
 | D | Closed games and the Grünfeld |
 | E | Indian defenses |
 
-The following pages list all {n} opening families that Marble Chess recognizes, with their codes, the moves of their basic form and the number of their named variations.
+The following pages list all {n} opening families that Marble Chess recognizes: each with a diagram of its basic form, its codes, its moves and the number of its named variations, followed by the variations themselves with their moves. These begin where the basic form ends.
 `,
     },
     classics: {
