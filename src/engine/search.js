@@ -27,24 +27,34 @@ const KING_EG = [-50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -1
 const PASSED = [0, 10, 20, 35, 60, 100]; // by ranks advanced from the start rank
 const PHASE = [0, 0, 1, 1, 2, 4, 0];
 
-// Static evaluation from the side to move's point of view.
-export function evaluate(pos) {
+// The computer's playing styles: weights on top of the evaluation, for its own side (`me`) only. The attacker wants its
+// pieces near the other king; the defender its king's pawn shield, and the other side's pieces far from it; the
+// endgame player wants pieces traded and its passed pawns forward. (centipawns; a queen counts twice for tropism)
+export const STYLES = {
+  attacker: { tropism: 6, fear: 0, shield: 0, trade: 0, passed: 1 },
+  defender: { tropism: 0, fear: 6, shield: 20, trade: 0, passed: 1 },
+  endgame: { tropism: 0, fear: 0, shield: 0, trade: 14, passed: 2 },
+};
+const dist = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 4) - (b >> 4)));
+
+// Static evaluation from the side to move's point of view; style: one of STYLES, for the side `me`.
+export function evaluate(pos, style = null, me = WHITE) {
   const b = pos.board;
   let mg = 0, eg = 0, phase = 0, wb = 0, bb = 0;
   const pawnFiles = [new Int8Array(8), new Int8Array(8)];
-  const pawns = [];
-  let wk = 0, bk = 0;
+  const pawns = [], pieces = style ? [] : null; // pieces: the knights to queens, [sq, piece, ...], for a style
+  let wk = 0, bk = 0, wks = 0, bks = 0;
   for (let sq = 0; sq < 128; sq++) {
     if (sq & 0x88) { sq += 7; continue; }
     const p = b[sq];
     if (!p) continue;
     const t = p & 7, black = p & BLACK, i = black ? to64(sq) ^ 56 : to64(sq);
     phase += PHASE[t];
-    if (t === KING) { if (black) bk = i; else wk = i; continue; }
+    if (t === KING) { if (black) { bk = i; bks = sq; } else { wk = i; wks = sq; } continue; }
     const v = VAL[t] + PST[t][i];
     if (black) { mg -= v; eg -= v; } else { mg += v; eg += v; }
     if (t === BISHOP) { if (black) bb++; else wb++; }
-    if (t === PAWN) { pawnFiles[black ? 1 : 0][sq & 7]++; pawns.push(sq, black); }
+    if (t === PAWN) { pawnFiles[black ? 1 : 0][sq & 7]++; pawns.push(sq, black); } else if (pieces) pieces.push(sq, p);
   }
   mg += PST[KING][wk] - PST[KING][bk];
   eg += KING_EG[wk] - KING_EG[bk];
@@ -65,8 +75,21 @@ export function evaluate(pos) {
         if (b[rr * 16 + ff] === ((black ? WHITE : BLACK) | PAWN)) { passed = false; break; }
       }
     }
-    if (passed) { const adv = black ? r - 1 : 6 - r; s += PASSED[adv] >> 1; e += PASSED[adv]; }
+    if (passed) { const adv = black ? r - 1 : 6 - r, k = style && black === me ? style.passed : 1; s += (PASSED[adv] >> 1) * k; e += PASSED[adv] * k; }
     if (black) { mg -= s; eg -= e; } else { mg += s; eg += e; }
+  }
+  if (style) {
+    const mine = me === WHITE ? wks : bks, theirs = me === WHITE ? bks : wks, up = me === WHITE ? -16 : 16;
+    let m = 0;
+    for (let k = 0; k < pieces.length; k += 2) {
+      const q = (pieces[k + 1] & 7) === QUEEN ? 2 : 1;
+      if ((pieces[k + 1] & BLACK) === me) m += style.tropism * q * (7 - dist(pieces[k], theirs));
+      else m -= style.fear * q * (7 - dist(pieces[k], mine));
+    }
+    for (let df = -1; df <= 1; df++) for (let dr = 1; dr <= 2; dr++) { const s = mine + df + up * dr; if (!(s & 0x88) && b[s] === (me | PAWN)) m += style.shield; }
+    const traded = style.trade * (14 - pieces.length / 2); // of the fourteen knights to queens at the start
+    mg += me === WHITE ? m + traded : -m - traded;
+    eg += me === WHITE ? traded : -traded;
   }
   if (phase > 24) phase = 24;
   const score = ((mg * phase + eg * (24 - phase)) / 24) | 0;
@@ -88,8 +111,13 @@ export class Searcher {
   }
 
   // gameHashes: [lo, hi, lo, hi, ...] of the positions before the current one (for repetition draws).
-  search(pos, { depth = 64, timeMs = 1e9, temperature = 0, gameHashes = [] } = {}) {
+  search(pos, { depth = 64, timeMs = 1e9, temperature = 0, gameHashes = [], style = null } = {}) {
     this.pos = pos;
+    this.style = STYLES[style] ?? null;
+    this.me = pos.side;
+    // the scores kept from another style, or for the other side's style, would mislead this search
+    const key = this.style ? `${style}:${pos.side}` : '';
+    if (key !== (this.styleKey ?? '')) { this.ttKey.fill(0); this.styleKey = key; }
     this.nodes = 0;
     this.stop = false;
     const start = performance.now();
@@ -184,7 +212,7 @@ export class Searcher {
     }
 
     // Null move pruning
-    if (allowNull && !inCheck && depth >= 3 && beta - alpha === 1 && this.hasPieces() && evaluate(pos) >= beta) {
+    if (allowNull && !inCheck && depth >= 3 && beta - alpha === 1 && this.hasPieces() && evaluate(pos, this.style, this.me) >= beta) {
       pos.makeNull();
       this.path.push(pos.hashLo, pos.hashHi);
       const s = -this.negamax(depth - 3, -beta, -beta + 1, ply + 1, false);
@@ -241,7 +269,7 @@ export class Searcher {
   quiesce(alpha, beta, ply) {
     const pos = this.pos;
     if (this.checkTime()) return 0;
-    const stand = evaluate(pos);
+    const stand = evaluate(pos, this.style, this.me);
     if (stand >= beta) return stand;
     if (stand > alpha) alpha = stand;
     if (ply > 60) return stand;
@@ -305,7 +333,7 @@ function pickSoft(root, temperature) {
 // The levels as playing strength, for the player to choose by.
 // shortcut: estimates from games against the levels next to each other, not a calibrated rating; upgrade by playing
 // the levels against an engine of known strength.
-export const LEVEL_ELO = [null, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200];
+export const LEVEL_ELO = [null, 400, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600];
 export const LEVELS = [
   null,
   { depth: 1, temperature: 220 },
@@ -318,6 +346,8 @@ export const LEVELS = [
   { depth: 64, timeMs: 900 },
   { depth: 64, timeMs: 2000 },
   { depth: 64, timeMs: 4500 },
+  { depth: 64, timeMs: 8000 }, // for experts: the same engine, longer thought
+  { depth: 64, timeMs: 14000 },
 ];
 
 export function levelOptions(level, fullmove) {

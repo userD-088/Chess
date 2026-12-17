@@ -104,7 +104,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .opt:hover { color: var(--ivory) !important; }
 .opt.on { color: var(--ivory) !important; border-bottom-color: var(--ivory) !important; }
 /* the computer's strength in Elo: two rows of five */
-.choice.levels { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 8px 0; max-width: 400px; }
+.choice.levels { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 8px 0; max-width: 400px; }
 .choice.levels .opt { font: 500 23px/1 var(--serif) !important; font-variant-numeric: lining-nums tabular-nums !important; min-width: 52px; justify-content: center; }
 /* clock: a small timetable: speed columns, then own minutes + increment */
 .tc-grid { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; max-width: 440px; }

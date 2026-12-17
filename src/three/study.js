@@ -14,6 +14,7 @@ import { walnut } from './designs.js';
 import { texCanvas, boxUV } from './props.js';
 import { Book, fly } from './library.js';
 import { KING, BLACK } from '../engine/chess.js';
+import { LEVEL_ELO } from '../engine/search.js';
 
 const FX = 18, DEPTH = 1.5, HALF = 6, TOP = 7.5; // the wall unit: its front, depth, half its width, its top
 const BOARD = 0.26, COUNTER = 1.9, SHELF = 4.55; // boards' thickness; the counter over the drawers; the trophy shelf
@@ -162,11 +163,11 @@ export class Study {
     const plinthMat = new THREE.MeshStandardMaterial({ color: 0x17130f, roughness: 0.35, envMapIntensity: 0.6 });
     const shelves = new THREE.Group();
     this.cups = { classic: [], c960: [] };
-    const z0 = -HALF + BOARD + 0.4, step = (HALF - BOARD - 0.13 - 0.8) / 9;
-    const baseGeo = new RoundedBoxGeometry(0.42, 0.2, 0.42, 2, 0.03), bases = []; // the plinths: one mesh, one draw
+    const n = LEVEL_ELO.length - 1, z0 = -HALF + BOARD + 0.4, step = (HALF - BOARD - 0.13 - 0.8) / (n - 1);
+    const baseGeo = new RoundedBoxGeometry(0.38, 0.2, 0.38, 2, 0.03), bases = []; // the plinths: one mesh, one draw
     for (const [kind, y] of [['classic', SHELF], ['c960', COUNTER]]) {
-      for (let i = 0; i < 10; i++) {
-        const s = 0.6 + i * 0.045, g = new THREE.Group();
+      for (let i = 0; i < n; i++) {
+        const s = 0.6 + i * 0.036, g = new THREE.Group();
         g.position.set(FX + DEPTH * 0.55, y, z0 + i * step);
         bases.push(baseGeo.clone().translate(g.position.x, y + 0.1, g.position.z));
         const c1 = cup(this.cupMat);

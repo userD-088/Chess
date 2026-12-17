@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed' }, // how the analysis draws the better and the next move
-  setup: { color: 'white', level: 4, time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
+  setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
 // before 1.5 the table's surface came with the board design
 const TABLE_OF_BOARD = { wood: 'felt', tournament: 'cloth', glass: 'slate' };

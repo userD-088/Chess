@@ -1,8 +1,8 @@
 // Self-check for the chess engine: perft (move generation), SAN, draws, AI sanity. Run: npm test
 import assert from 'node:assert/strict';
-import { Position, toUci, fen960, fenProblem, START_FEN } from '../src/engine/chess.js';
+import { Position, toUci, fen960, fenProblem, START_FEN, WHITE } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
-import { Searcher, levelOptions, MATE } from '../src/engine/search.js';
+import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn, sanMove } from '../src/pgn.js';
@@ -179,6 +179,15 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.ok(pos.legalMoves().includes(r.move), 'legal move level ' + lv);
     console.log(`level ${lv}: ${toUci(r.move)} score ${r.score} depth ${r.depth} nodes ${r.nodes} ${Date.now() - t} ms`);
   }
+  // the expert levels (2400, 2600) think longer; every style still finds the mate
+  assert.ok(levelOptions(12, 10).timeMs > levelOptions(11, 10).timeMs && levelOptions(11, 10).timeMs > levelOptions(10, 10).timeMs);
+  for (const style of Object.keys(STYLES)) assert.equal(toUci(new Searcher().search(mate, { depth: 4, style }).move), 'a1a8', style);
+  // the attacker likes its knight near the other king, the defender its pawns before its own, the endgame player trades
+  const ev = (fen, style) => evaluate(new Position(fen), STYLES[style], WHITE) - evaluate(new Position(fen));
+  // (with queens on: king safety and tropism count in the middlegame only)
+  assert.ok(ev('3q2k1/5ppp/8/6N1/8/8/5PPP/3Q2K1 w - - 0 1', 'attacker') > ev('3q2k1/5ppp/8/8/8/8/N4PPP/3Q2K1 w - - 0 1', 'attacker'), 'tropism');
+  assert.ok(ev('3q2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', 'defender') > ev('3q2k1/5ppp/8/8/8/8/PPP5/3Q2K1 w - - 0 1', 'defender'), 'pawn shield');
+  assert.ok(ev('6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1', 'endgame') > ev('3q2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', 'endgame'), 'queens traded');
 }
 // Game review maths (lichess formulas)
 {

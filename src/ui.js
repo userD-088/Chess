@@ -213,8 +213,12 @@ export class UI {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
           (v) => { s.color = v; }, { deco: (v) => h('span', { class: 'disc ' + v }) })));
         const band = h('em', {}, levelBand(s.level));
-        fields.push(field([h('span', {}, t('difficulty')), band], choice(Array.from({ length: 10 }, (_, i) => [i + 1, String(LEVEL_ELO[i + 1])]), s.level,
+        fields.push(field([h('span', {}, t('difficulty')), band], choice(LEVEL_ELO.slice(1).map((elo, i) => [i + 1, String(elo)]), s.level,
           (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: LEVEL_ELO[v] }) })));
+        // the computer's character: how it likes to play, at any strength
+        const style = s.style ?? 'balanced', charNote = h('em', {}, t('charHint_' + style));
+        fields.push(field([h('span', {}, t('char')), charNote], choice(['balanced', 'attacker', 'defender', 'endgame'].map((k) => [k, t('char_' + k)]), style,
+          (v) => { s.style = v; charNote.textContent = t('charHint_' + v); })));
       }
       if (on === 'clock' || (on === 'game' && mode !== 'ai')) {
         const tcName = h('em');

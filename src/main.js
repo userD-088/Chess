@@ -18,7 +18,7 @@ import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, ERRORS } from './engine/analysis.js';
-import { LEVEL_ELO } from './engine/search.js';
+import { LEVEL_ELO, STYLES } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
@@ -142,7 +142,8 @@ function sheetData(entry, game, current = -1) {
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
   const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
-    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
+    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : t('twoPlayers'),
+      entry.mode === 'ai' && STYLES[entry.setup?.style] && t('char_' + entry.setup.style), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
@@ -437,7 +438,10 @@ async function maybeComputerMove() {
   s.thinking = true;
   refresh();
   const t0 = performance.now();
-  const uci = (await ai.think({ startFen: s.game.startFen, ucis: s.game.ucis(), level: s.level }))?.uci;
+  const uci = (await ai.think({
+    startFen: s.game.startFen, ucis: s.game.ucis(), level: s.level, style: s.entry.setup?.style,
+    clockMs: s.clock ? s.times[s.game.turn ? 1 : 0] : null, incMs: s.clock?.inc,
+  }))?.uci;
   if (S !== s || !uci || !s.thinking) return;
   const wait = 500 - (performance.now() - t0);
   if (wait > 0) await sleep(wait);
@@ -1015,7 +1019,7 @@ function bookToBoard(start) {
 function playFromBook(fen) {
   if (!lib?.view || lib.busy) return;
   const book = lib.view.id;
-  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: LEVEL_ELO.length - 1, time: 'none', start: 'custom', fen, book })));
+  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: 10, time: 'none', start: 'custom', fen, book }))); // 2200: the expert levels think too long for practice
 }
 // the book a game was played out from (before 1.12 only `true`: none to go back to), or whose opening it started with
 const bookOf = (s) => (typeof s?.entry.setup?.book === 'string' ? s.entry.setup.book : s?.entry.fromBook ?? null);
