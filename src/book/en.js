@@ -13,7 +13,7 @@ export default {
   solve: 'Solve',
   board: 'View on the board',
   peek: 'Show the board',
-  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', white: 'White', black: 'Black' },
+  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Learn as', white: 'White', black: 'Black' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones
   // ("see also"); each target is a term of some book (test/engine.test.js)

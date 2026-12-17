@@ -372,7 +372,12 @@ class BookView {
       this.records ??= this.cb.records?.() ?? (() => ({ n: 0 }));
       const line = box.dataset.line, r = this.records(line.split(' '));
       const as = (color) => h('a', { 'data-start': line, 'data-color': color }, m[color]);
-      box.replaceChildren(h('span', {}, r.n ? m.games.replace('{n}', r.n).replace('{p}', r.score) : m.none), h('span', {}, `${m.play} `, as('white'), ' · ', as('black')));
+      // into the repertoire the opening trainer asks (a side with no move in the line has nothing to learn)
+      this.rep ??= this.cb.repertoire?.() ?? new Set();
+      const learn = (color) => { const on = this.rep.has(`${color}:${line}`); return h('a', { 'data-rep': line, 'data-color': color, class: on ? 'on' : null }, (on ? '✓ ' : '') + m[color]); };
+      const sides = ['white', 'black'].filter((c, i) => line.split(' ').length > i);
+      box.replaceChildren(h('span', {}, r.n ? m.games.replace('{n}', r.n).replace('{p}', r.score) : m.none),
+        h('span', {}, h('span', {}, `${m.play} `, as('white'), ' · ', as('black')), this.cb.onRepertoire && h('span', {}, `${m.learn} `, sides.map((c, i) => [i ? ' · ' : '', learn(c)]))));
     }
   }
 
@@ -427,6 +432,8 @@ class BookView {
   click(e) {
     const quiz = e.target.closest('[data-quiz]'), all = quiz && this.quiz(), i = all ? all.findIndex((x) => x.fen === quiz.dataset.quiz) : -1;
     if (quiz) return i >= 0 && this.cb.onQuiz?.(all, i); // not on a leaf turning over
+    const rep = e.target.closest('[data-rep]'); // into the repertoire or out, the boxes then show it
+    if (rep) return this.cb.onRepertoire?.(rep.dataset.rep.split(' '), rep.dataset.color).then(() => { this.rep = null; this.fill(this.el); });
     const act = e.target.closest('[data-play], [data-replay], [data-start]');
     if (act?.dataset.start) return this.cb.onOpening?.(act.dataset.start.split(' '), act.dataset.color);
     if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);

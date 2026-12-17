@@ -29,7 +29,7 @@ import { openBook, bookInfo, searchBooks, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -113,7 +113,7 @@ const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.prom
 
 function seatColor() {
   if (!S) return WHITE;
-  if (S.mode === 'ai') return S.human;
+  if (S.mode === 'ai' || S.mode === 'drill') return S.human;
   if (S.mode === 'replay') return S.training?.color ?? S.entry.human ?? WHITE;
   return settings.camera === 'auto' ? S.game.turn : WHITE;
 }
@@ -138,11 +138,11 @@ function sheetData(entry, game, current = -1) {
   const tag = (k) => (entry.tags?.[k] && entry.tags[k] !== '?' ? entry.tags[k] : ''); // an imported game's PGN tags
   const imported = entry.mode === 'import';
   const name = (color) => (imported && tag(color === WHITE ? 'White' : 'Black')) ||
-    (entry.mode === 'ai' ? (entry.human === color ? t('you') : t('computer')) : t(color === WHITE ? 'white' : 'black'));
+    (entry.mode === 'ai' || entry.mode === 'drill' ? (entry.human === color ? t('you') : t(entry.mode === 'ai' ? 'computer' : 'dr_book')) : t(color === WHITE ? 'white' : 'black'));
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
   const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
-    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
+    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : t('twoPlayers'), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
@@ -261,8 +261,10 @@ function updateStatus() {
   else if (g.result) { text = resultTitle(); kind = 'over'; }
   else if (S.thinking) { text = t('thinking'); kind = 'thinking'; }
   else if (S.promo) text = t('promoteTo');
+  else if (S.drill?.done) { text = S.drill.done; note = `${S.drill.line.eco} ${S.drill.line.name}`; }
   else {
-    text = S.mode === 'ai' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
+    text = S.mode === 'drill' && g.turn !== S.human ? t('dr_bookMove') : S.mode === 'ai' || S.mode === 'drill' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
+    if (S.drill) note = `${S.drill.line.eco} ${S.drill.line.name}`;
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
   ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
@@ -344,7 +346,7 @@ function openSession(entry) {
     timeLog: entry.timeLog ? entry.timeLog.map((x) => [...x]) : null,
     times: entry.timeLog ? [...entry.timeLog.at(-1)] : null,
     running: false, lastTick: performance.now(), selected: -1, hover: -1, hint: null, busy: false, paused: false, thinking: false,
-    warned: [false, false],
+    warned: [false, false], drill: entry.drill ?? null,
   };
   S.running = !!S.clock && game.moves.length > 0 && !game.result;
   ui.closePanel();
@@ -376,16 +378,16 @@ function showGameHud() {
     onView: () => lookFromSeat(),
     onResign: resign,
     onDraw: agreeDraw,
-    showUndo: assist().allowUndo && !S.game.result,
-    showHint: assist().allowHints && S.mode === 'ai' && !S.game.result,
+    showUndo: assist().allowUndo && !S.game.result && S.mode !== 'drill',
+    showHint: (S.mode === 'drill' || (assist().allowHints && S.mode === 'ai')) && !S.game.result,
     showDraw: S.mode === 'pvp' && !S.game.result,
-    showResign: !S.game.result,
+    showResign: !S.game.result && S.mode !== 'drill',
   });
   stage.setInset(analysis ? panelInset() : 0);
 }
 
 function save() {
-  if (!S || S.mode === 'replay' || S.entry.gone) return; // gone: deleted from the archive while it was running
+  if (!S || S.mode === 'replay' || S.mode === 'drill' || S.entry.gone) return; // gone: deleted from the archive while it was running
   const e = S.entry;
   Object.assign(e, {
     moves: S.game.ucis(), result: S.game.result?.result ?? null, reason: S.game.result?.reason ?? null,
@@ -414,7 +416,7 @@ async function commitMove(uci) {
   updateStatus();
   await stage.animateMove(rec);
   if (S !== s) return;
-  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move(s.mode === 'ai' && mover !== s.human);
+  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move((s.mode === 'ai' || s.mode === 'drill') && mover !== s.human);
   if (rec.promo) sound.promote();
   if (s.game.inCheck() && !s.game.result) sound.check();
   if (s.clock) sound.clockPress();
@@ -430,6 +432,7 @@ async function commitMove(uci) {
 
 async function maybeComputerMove() {
   const s = S;
+  if (s?.drill && !s.game.result) return drillStep();
   if (!s || s.mode !== 'ai' || s.game.result || s.game.turn === s.human || s.thinking) return;
   s.thinking = true;
   refresh();
@@ -456,6 +459,12 @@ async function tryMove(from, to) {
     if (S !== s) return true;
     if (!promo) { refresh(); return true; }
     m = options.find((x) => mPromo(x) === promo);
+  }
+  if (s.drill && !drillOk(toUci(m))) { // not the repertoire's move: the piece goes back
+    s.selected = -1;
+    await stage.dropBack(stage.pieces.get(from));
+    refresh();
+    return true;
   }
   await (s.mode === 'replay' ? explore : commitMove)(toUci(m));
   return true;
@@ -553,6 +562,7 @@ async function undo() {
 }
 
 async function hint() {
+  if (S?.drill) { if (humanTurn()) { S.drill.mistakes++; markNext(S); } return; } // the line's move, as after a mistake
   if (!humanTurn() || !assist().allowHints) return;
   const s = S, n = s.game.moves.length;
   s.thinking = true; updateStatus();
@@ -1099,6 +1109,7 @@ const bookActions = {
   onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id), onBoard: boardFromBook,
   onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(), onQuizSeen: (tasks) => collectQuiz(tasks), onQuiz: (tasks, i) => quizFromBook(tasks, i),
   onBookPage: (id, page) => switchBook(id, page),
+  repertoire: () => new Set(Object.keys(loadRepertoire())), onRepertoire: (ucis, color) => toggleRepertoire(ucis, color),
 };
 // From the register into a book: the register back on the shelf, that book out and open at the page (its ribbon there).
 async function switchBook(id, page) {
@@ -1663,7 +1674,14 @@ function showTraining(back) {
   const next = [...all.slice(sheetAt * SHEET), ...all.slice(0, sheetAt * SHEET)].find(open); // from this sheet on
   const stop = () => { batch?.cancel(); batch = null; };
   const play = (k, i) => { stop(); sheetAt = k; openPuzzle(sheetOf(k), i); };
+  const rep = Object.values(loadRepertoire()), dueNow = drillList();
   ui.showTraining({
+    repertoire: {
+      n: rep.length, due: dueNow.length,
+      next: rep.length && !dueNow.length ? new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' }).format(Math.max(1, Math.round((Math.min(...rep.map((x) => x.due)) - Date.now()) / 864e5)), 'day') : null,
+      onDrill: rep.length ? () => { stop(); openDrill(dueNow.length ? dueNow : drillList(true), 0, !dueNow.length); } : null, // none due: practice, the dates stay
+      onLexicon: () => { stop(); openLibrary('openings'); },
+    },
     page: sheetAt, pages, total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
     items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(sheetAt, i) })),
     quiz: sheet.some((p) => p.sol), dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
@@ -1696,6 +1714,75 @@ function checkPuzzle(s) {
   const first = tr.tries.at(-1)?.find((e) => !e.struck && e.j === 0);
   if (first) first.ok = true; // the solving move is never crossed out
   drawSheet(); // the stamp
+}
+
+// ---------- the opening trainer ----------
+// Openings put into the repertoire from the lexicon (to play with white or with black) are asked move by move, the
+// other side's moves played from the book. A new line is shown first, its moves marked, and asked right after. Played
+// through without a mistake or a hint it comes back later each time (a day, three, a week, two, a month, two); a
+// mistake brings it back tomorrow, as a puzzle solved with help comes back in the training.
+const DRILL_DAYS = [0, 1, 3, 7, 14, 30, 60];
+async function toggleRepertoire(ucis, color) {
+  const r = loadRepertoire(), key = `${color}:${ucis.join(' ')}`;
+  if (r[key]) delete r[key];
+  else {
+    await loadOpenings();
+    const op = openingOf(START_FEN, ucis);
+    r[key] = { key, color, ucis, eco: op?.eco ?? '', name: op?.name ?? '', box: -1, due: Date.now() };
+  }
+  saveRepertoire(r);
+}
+// the lines due now, the longest waiting first (all: every line, the soonest due first)
+const drillList = (all = false) => Object.values(loadRepertoire()).filter((x) => all || x.due <= Date.now()).sort((a, b) => a.due - b.due);
+// practice: asked again at once, the line's next date stays as it is
+function openDrill(list, i, practice = false) {
+  const x = list[i], now = Date.now();
+  if (!x) return endDrill();
+  openSession({ id: 'drill', mode: 'drill', level: null, human: x.color === 'black' ? BLACK : WHITE, startFen: START_FEN, moves: [], result: null, reason: null,
+    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard' }, drill: { line: x, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
+}
+function endDrill() { goMainMenu(); showTraining(showMainMenu); }
+const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); };
+// after every move: the book plays the other side's, a new line marks the player's, the end of the line ends it
+async function drillStep() {
+  const s = S, n = s.game.moves.length, line = s.drill.line.ucis;
+  if (n >= line.length) return finishDrill();
+  if (s.game.turn === s.human) { if (s.drill.learn) markNext(s); return; }
+  await sleep(450);
+  await whenResumed(s);
+  if (S === s && s.game.moves.length === n) await commitMove(line[n]);
+}
+// the player's move: the line's own, or a mistake (and the line's move marked, to be played now)
+function drillOk(uci) {
+  const s = S, want = s.drill.line.ucis[s.game.moves.length];
+  if (uci === want) return true;
+  s.drill.mistakes++;
+  const m = s.game.pos.moveFromUci(want);
+  ui.toast(t('dr_wrong', { move: `${moveLabel(s.game.moves.length)} ${localSan(s.game.pos.san(m, s.game.legalMoves()))}` }), 3500);
+  sound.illegal();
+  markNext(s);
+  return false;
+}
+function finishDrill() {
+  const s = S, d = s.drill, r = loadRepertoire(), x = r[d.line.key] ?? d.line, clean = !d.learn && !d.mistakes;
+  d.done = d.learn ? t('dr_learnt') : d.mistakes ? t('dr_mistakes', { n: d.mistakes }) : t('dr_clean');
+  s.busy = true; // the line is through: no more moves, hints or looking back
+  updateStatus();
+  const days = d.practice ? null : d.learn ? 0 : clean ? DRILL_DAYS[Math.min(DRILL_DAYS.length - 1, Math.max(0, x.box) + 1)] : 1;
+  if (days != null && r[x.key]) {
+    r[x.key] = { ...x, box: d.learn ? 0 : clean ? Math.min(DRILL_DAYS.length - 1, Math.max(0, x.box) + 1) : 0, due: Date.now() + days * 864e5 };
+    saveRepertoire(r);
+  }
+  const next = d.practice ? d.list.slice(d.i + 1) : drillList();
+  const when = days == null ? null : new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' }).format(days, 'day');
+  setTimeout(() => {
+    if (S !== s) return;
+    ui.showDrillDone({
+      ok: clean || d.learn, title: d.done,
+      subtitle: [`${x.eco} ${x.name}`, when && t('dr_back', { d: when })].filter(Boolean).join(' · '),
+      onNext: next.length ? () => openDrill(next, 0, d.practice) : null, onAgain: () => openDrill([x], 0, !d.learn), onBack: endDrill, onClose: () => ui.closePanel(),
+    });
+  }, 500);
 }
 
 // ---------- the training sheet on the clipboard ----------
@@ -1925,7 +2012,7 @@ canvas.addEventListener('pointerdown', (e) => {
     stage.controls.enabled = false;
     const wasSelected = S.selected === sq;
     S.selected = sq;
-    S.hint = null;
+    if (!S.drill) S.hint = null; // the trainer's mark stays until its move is played
     refresh();
     drag = { g: own, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
     canvas.setPointerCapture(e.pointerId);

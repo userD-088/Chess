@@ -79,6 +79,10 @@ export const saveQuiz = (q) => localStorage.setItem(QUIZ_KEY, JSON.stringify(q))
 
 // The library: where each book's ribbon lies ({ 'id:lang': spread }), which book was read last (last: id), the spreads
 // seen of each (seen: { 'id:lang': [spread, …] }) and when a book was read through (read: { id: time }).
+// the opening trainer's lines: { [key]: { key, color, ucis, eco, name, box, due } } (main.js)
+const REPERTOIRE_KEY = 'marblechess.repertoire.v1';
+export const loadRepertoire = () => read(REPERTOIRE_KEY, {});
+export const saveRepertoire = (r) => localStorage.setItem(REPERTOIRE_KEY, JSON.stringify(r));
 const READING_KEY = 'marblechess.reading.v1';
 export const loadReading = () => read(READING_KEY, {});
 export const saveReading = (r) => localStorage.setItem(READING_KEY, JSON.stringify(r));

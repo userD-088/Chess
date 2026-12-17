@@ -883,6 +883,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ws-count { margin: 0 0 18px; font: 400 15px var(--sans); color: var(--ivory); }
 .ws-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font: 400 13px/1.55 var(--sans); color: var(--muted); }
 .ws-side .actions { margin-top: 22px; flex-direction: column; align-items: flex-start; gap: 16px; }
+.ws-rep { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.ws-rep .ws-count { margin: 8px 0 0; }
+.ws-rep .actions { margin-top: 14px; }
 .ws.still { animation: none; }
 /* the sheets of the pile: the next one lies under the open one, its edge showing at the right; it slides out a little
    under the pointer, and a click brings it to the top */
@@ -1052,10 +1055,11 @@ h3 + .bk-fam { border-top: 0; padding-top: 0; }
   border: 1px solid rgba(43, 34, 25, 0.35); box-shadow: 0 6px 18px rgba(40, 28, 14, 0.28); }
 .bk-found { padding: 0 1px; color: inherit; background: rgba(201, 150, 46, 0.34); }
 .bk-peek-name { margin-bottom: 4px; font: 600 14px/1.25 var(--serif); text-align: left; }
-.bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 18px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
+.bk-mine { display: flex; justify-content: space-between; gap: 12px; height: 32px; margin: 3px 0 10px; padding-top: 3px; border-top: 1px dotted rgba(77, 63, 49, 0.35);
   font: 500 10px/14px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6d5c49; white-space: nowrap; overflow: hidden; }
 .bk-mine a { color: #8e2b21; cursor: url(./cursors/point.svg) 4 3, pointer; }
 .bk-mine a:hover { text-decoration: underline; }
+.bk-mine > span:last-child { display: flex; flex-direction: column; align-items: flex-end; } /* play as, learn as */
 .bk-term a:hover { text-decoration: underline; }
 
 /* the title page */

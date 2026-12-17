@@ -396,6 +396,20 @@ export class UI {
     'band');
   }
 
+  // The end of a line in the opening trainer: how it went, when it comes back. o: { ok, title, subtitle, onNext, onAgain, onBack, onClose }
+  showDrillDone(o) {
+    this.panel(() => h('div', { class: 'band ' + (o.ok ? 'win' : 'draw') },
+      h('div', { class: 'band-text' },
+        h('div', { class: 'overline' }, o.subtitle),
+        h('h1', { class: 'title' }, o.title)),
+      h('div', { class: 'actions' },
+        o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('dr_next')),
+        h('button', { class: o.onNext ? 'link' : 'primary', onclick: o.onAgain }, t('dr_again')),
+        h('button', { class: 'link', onclick: o.onBack }, t('dr_toTraining'))),
+      h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: o.onClose, html: ICON.close })),
+    'band');
+  }
+
   // ---------- archive: a filing cabinet ----------
   // A wooden cabinet per year with a drawer for every month. The open drawer's games lie on the desk in a folder per
   // day, each a score sheet with its final position clipped on. Click selects (Ctrl / Shift for several), a double
@@ -843,7 +857,14 @@ export class UI {
             : o.unanalysed > 0 && h('p', { class: 'ws-note' }, t('wsUnanalysed', { n: o.unanalysed }), h('button', { class: 'link', onclick: o.onAnalyse }, t('trainingAnalyse'))),
           h('div', { class: 'actions' },
             o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('nextOpen')),
-            h('button', { class: 'link', onclick: o.onBack }, t('back')))),
+            h('button', { class: 'link', onclick: o.onBack }, t('back'))),
+          // the opening trainer: the repertoire picked in the lexicon, asked again when due
+          h('div', { class: 'ws-rep' },
+            h('div', { class: 'overline' }, t('dr_title')),
+            h('p', { class: 'ws-count' }, o.repertoire.n ? t('dr_count', { n: o.repertoire.n, d: o.repertoire.due }) : t('dr_none'), o.repertoire.next && [h('br'), t('dr_back', { d: o.repertoire.next })]),
+            h('div', { class: 'actions' },
+              o.repertoire.onDrill && h('button', { class: o.onNext ? 'link' : 'primary', onclick: o.repertoire.onDrill }, o.repertoire.due ? t('dr_go', { n: o.repertoire.due }) : t('dr_goAll')),
+              h('button', { class: 'link', onclick: o.repertoire.onLexicon }, t('dr_lexicon'))))),
         stack);
     }, 'desk', (e) => {
       if (e.key === 'Escape') { o.onBack(); return true; }
