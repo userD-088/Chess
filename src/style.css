@@ -197,15 +197,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .p-metal { background: linear-gradient(135deg, #f4f5f7, #9ea3aa 45%, #e5e7ea 60%, #6c7077); }
 .p-glass { background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(200, 214, 222, 0.5) 55%, rgba(120, 130, 140, 0.4)); }
 .p-plastic { background: #ebe4d0; }
+.p-gold { background: linear-gradient(135deg, #fff0b8, #d6a542 45%, #f6d27a 60%, #8a6420); }
+.p-jade { background: radial-gradient(circle at 35% 30%, #eaf4de, #a9c9a0 55%, #3f7a58); }
 .b-marble { background: conic-gradient(#d8d2c6 0 25%, #2a2826 0 50%, #d8d2c6 0 75%, #2a2826 0); }
 .b-wood { background: conic-gradient(#e9cd98 0 25%, #5b3420 0 50%, #e9cd98 0 75%, #5b3420 0); }
 .b-tournament { background: conic-gradient(#e7e2cb 0 25%, #5f8656 0 50%, #e7e2cb 0 75%, #5f8656 0); }
 .b-glass { background: conic-gradient(#c9d0d5 0 25%, #14171b 0 50%, #c9d0d5 0 75%, #14171b 0); }
+.b-verde { background: conic-gradient(#e8dec4 0 25%, #1d5a3e 0 50%, #e8dec4 0 75%, #1d5a3e 0); }
+.b-carbon { background: conic-gradient(#b9bdc2 0 25%, #202327 0 50%, #b9bdc2 0 75%, #202327 0); }
 .t-walnut { background: linear-gradient(115deg, #4a2c1a, #2a170d 50%, #5a3620); }
 .t-oak { background: linear-gradient(115deg, #c79d6a, #8d6338 50%, #c49864); }
 .t-felt { background: #1f3a2b; }
 .t-cloth { background: #2a333b; }
 .t-slate { background: linear-gradient(135deg, #3a3c40, #1b1c1f); }
+.t-cherry { background: linear-gradient(115deg, #a8553a, #5c2414 50%, #9c4a30); }
+.t-marble { background: linear-gradient(125deg, #1e1e21 30%, #55555b 45%, #1e1e21 60%); }
+.t-leather { background: radial-gradient(circle at 35% 30%, #6a2c20, #3b1712 70%); }
 @media (max-height: 820px) {
   .page { padding-top: 6vh; padding-bottom: 5vh; }
   .page > .title { margin-bottom: 20px; }

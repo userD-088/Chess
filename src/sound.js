@@ -5,6 +5,7 @@ const HITS = {
   wood: ['move1', 'move2', 'move3'], marble: ['stone1', 'stone2', 'stone3'], glass: ['glass1', 'glass2', 'glass3'],
   metal: ['metal1', 'metal2', 'metal3'], plastic: ['plastic1', 'plastic2', 'plastic3'],
 };
+HITS.gold = HITS.metal; HITS.jade = HITS.marble;
 // pens are recorded at the same loudness; a pencil is softer than a quill on paper
 const PEN_GAIN = { pencil: 0.55, ballpoint: 0.7, fountain: 0.75, quill: 0.8 };
 // the things on the table, put down where the player arranged them: the book thuds, the cup clinks like stone

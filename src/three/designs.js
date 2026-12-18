@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 
 export const PIECE_STYLES = ['classic', 'modern'];
-export const PIECE_SETS = ['marble', 'wood', 'metal', 'glass', 'plastic'];
-export const BOARD_SETS = ['marble', 'wood', 'tournament', 'glass'];
-export const TABLE_SETS = ['walnut', 'oak', 'felt', 'cloth', 'slate'];
+export const PIECE_SETS = ['marble', 'wood', 'metal', 'glass', 'plastic', 'gold', 'jade'];
+export const BOARD_SETS = ['marble', 'wood', 'tournament', 'glass', 'verde', 'carbon'];
+export const TABLE_SETS = ['walnut', 'oak', 'felt', 'cloth', 'slate', 'cherry', 'marble', 'leather'];
 
 const canvas = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
@@ -58,6 +58,29 @@ function speckled(hex, amount, size = 512, blotches = 0) {
   return c;
 }
 
+// Carbon fibre: a 2/2 twill of tows, n across, each lit along its fibres.
+function weave(size, n) {
+  const c = canvas(size), ctx = c.getContext('2d'), w = size / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const across = (i + j) % 4 < 2, x = i * w, y = j * w;
+    const g = across ? ctx.createLinearGradient(x, y, x, y + w) : ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, '#08090a'); g.addColorStop(0.5, across ? '#34383e' : '#24272c'); g.addColorStop(1, '#08090a');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w + 0.5, w + 0.5);
+  }
+  return c;
+}
+
+// Brushed metal: fine streaks one way.
+function brushed(hex, size) {
+  const c = speckled(hex, 6, size), ctx = c.getContext('2d');
+  for (let i = 0; i < size * 3; i++) {
+    const y = Math.random() * size, v = Math.random() < 0.5 ? 255 : 0;
+    ctx.fillStyle = `rgba(${v},${v},${v},${0.03 + Math.random() * 0.05})`;
+    ctx.fillRect(0, y, size, 0.6 + Math.random());
+  }
+  return c;
+}
+
 // A board image for planar UVs: the 9.6-unit-wide board with its 8×8 squares; a1 (bottom left) dark.
 function boardImage({ light, dark, frame, line }, size = 2048) {
   const c = canvas(size), ctx = c.getContext('2d'), u = size / 9.6, o = 0.8 * u;
@@ -100,6 +123,16 @@ export function boardLook(set, img) {
       map: boardImage({ light: speckled(0xc9d0d5, 10, 256), dark: speckled(0x14171b, 6, 256), frame: speckled(0x0a0b0d, 4, 512), line: '#7e8790' }),
       roughness: 0.07, coat: 1, mirror: 0.5, labels: 'rgba(214,222,228,0.75)',
     }));
+    // verde antico: cream marble and green, framed in the green
+    case 'verde': return once('b-verde', () => ({
+      map: boardImage({ light: marbleImage(CREAM, 256), dark: marbleImage(VERDE, 256), frame: marbleImage({ ...VERDE, seed: 11 }, 1024), line: '#d9c9a0' }),
+      roughness: 0.16, coat: 1, mirror: 0.3, labels: 'rgba(232,224,200,0.8)',
+    }));
+    // brushed aluminium and carbon fibre
+    case 'carbon': return once('b-carbon', () => ({
+      map: boardImage({ light: brushed(0xb9bdc2, 256), dark: weave(256, 16), frame: weave(1024, 80), line: '#9aa0a8' }),
+      roughness: 0.3, coat: 1, mirror: 0.25, labels: 'rgba(210,214,220,0.75)',
+    }));
     default: return null; // marble: the model's textures
   }
 }
@@ -111,6 +144,9 @@ export function tableLook(set, img) {
     case 'felt': return once('t-felt', () => ({ map: texture(speckled(0x15251d, 26, 512), { repeat: 40 }), color: 0xffffff, roughness: 1, coat: 0 }));
     case 'cloth': return once('t-cloth', () => ({ map: texture(speckled(0x1b2228, 22, 512), { repeat: 40 }), color: 0xffffff, roughness: 1, coat: 0 }));
     case 'slate': return once('t-slate', () => ({ map: texture(speckled(0x141517, 14, 1024, 160), { repeat: 9 }), color: 0xffffff, roughness: 0.6, coat: 0.25 }));
+    case 'cherry': return once('t-cherry', () => ({ map: texture(toned(img, 0x2a0d06, 0xb45a3a), { repeat: 9 }), color: 0xffffff, roughness: 0.45, coat: 0.45, wood: true }));
+    case 'marble': return once('t-marble', () => ({ map: texture(marbleImage({ ...NERO, vein: [84, 84, 88], seed: 5 }, 1024), { repeat: 3 }), color: 0xffffff, roughness: 0.22, coat: 0.7 }));
+    case 'leather': return once('t-leather', () => ({ map: texture(speckled(0x3b1712, 20, 512, 220), { repeat: 16 }), color: 0xffffff, roughness: 0.68, coat: 0.12 }));
     default: return null; // walnut: the photo's own dark varnished wood
   }
 }
@@ -124,6 +160,8 @@ export const PROP_LOOK = {
   wood: { color: 0x3a2216, roughness: 0.32, metalness: 0, coat: 0.6 },
   tournament: { color: 0x151517, roughness: 0.55, metalness: 0, coat: 0 },
   glass: { color: 0x2a2d31, roughness: 0.28, metalness: 0.7, coat: 0.8 },
+  verde: { color: 0x0f2a1f, roughness: 0.2, metalness: 0, coat: 1 },
+  carbon: { color: 0x16181b, roughness: 0.3, metalness: 0.4, coat: 1 },
 };
 
 // Wood pieces: the grain runs through each piece like through the block it was turned from.
@@ -138,10 +176,13 @@ function grained(m) {
   return m;
 }
 
-// Marble for the modern pieces (the classic ones bring their own photographed stone): turbulent veins, drawn once.
-function marbleImage(dark, size = 512) {
+// Marble: turbulent veins, drawn once. For the modern pieces (the classic ones bring their own photographed stone), jade,
+// and the verde board and black marble table. base, vein: colours; cloud: how much the ground varies.
+const WHITE = { base: [236, 226, 208], vein: [138, 128, 116], cloud: 18, seed: 3 }, NERO = { base: [30, 30, 33], vein: [150, 150, 156], cloud: 14, seed: 7 };
+const CREAM = { base: [232, 222, 196], vein: [170, 150, 118], cloud: 16, seed: 13 }, VERDE = { base: [18, 64, 44], vein: [150, 196, 168], cloud: 16, seed: 9 };
+const JADE_W = { base: [208, 226, 196], vein: [150, 186, 150], cloud: 26, seed: 17 }, JADE_B = { base: [22, 74, 50], vein: [86, 150, 108], cloud: 22, seed: 19 };
+function marbleImage({ base, vein, cloud: cl, seed }, size = 512) {
   const c = canvas(size), ctx = c.getContext('2d'), img = ctx.createImageData(size, size), a = img.data, N = 32;
-  let seed = dark ? 7 : 3;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const grid = Float32Array.from({ length: N * N }, rand);
   const noise = (x, y) => {
@@ -150,13 +191,12 @@ function marbleImage(dark, size = 512) {
     return (g(xi, yi) * (1 - su) + g(xi + 1, yi) * su) * (1 - sv) + (g(xi, yi + 1) * (1 - su) + g(xi + 1, yi + 1) * su) * sv;
   };
   const turb = (x, y) => { let t = 0, f = 1; for (let o = 0; o < 5; o++, f *= 2) t += noise(x * f, y * f) / f; return t; };
-  const [base, vein] = dark ? [[30, 30, 33], [150, 150, 156]] : [[236, 226, 208], [138, 128, 116]];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = (x / size) * 6, v = (y / size) * 6, t = turb(u, v);
       const s = Math.abs(Math.sin(u * 1.3 + v * 0.5 + t * 4.2));
       const k = Math.pow(1 - s, 14) * 0.85 + Math.pow(1 - s, 3) * 0.12; // a sharp vein with a soft halo
-      const cloud = (noise(u * 0.7 + 9, v * 0.7) - 0.5) * (dark ? 14 : 18);
+      const cloud = (noise(u * 0.7 + 9, v * 0.7) - 0.5) * cl;
       const i = (y * size + x) * 4;
       for (let j = 0; j < 3; j++) a[i + j] = base[j] + (vein[j] - base[j]) * k + cloud;
       a[i + 3] = 255;
@@ -202,9 +242,14 @@ export function pieceMaterial(set, white, tex, q, img, style = 'classic') {
         : new THREE.MeshStandardMaterial({ ...base, color: white ? 0xe8eef0 : 0x2c3036, roughness: 0.08, transparent: true, opacity: 0.85 });
     }
     case 'plastic': return make({ color: white ? 0xebe4d0 : 0x1b1b1d, roughness: 0.45 }, 0.2);
+    case 'gold': return make({ color: white ? 0xf0c76c : 0x2c2e33, metalness: 1, roughness: white ? 0.22 : 0.28 }, 0.3); // gold and black chrome
+    case 'jade': {
+      const map = once(white ? 'p-jade-w' : 'p-jade-b', () => texture(marbleImage(white ? JADE_W : JADE_B)));
+      return carved(make({ map, roughness: 0.24 }, 1));
+    }
     default: { // marble, in warm ivory instead of paper white
       if (!classic) {
-        const map = once(white ? 'p-marble-w' : 'p-marble-b', () => texture(marbleImage(!white)));
+        const map = once(white ? 'p-marble-w' : 'p-marble-b', () => texture(marbleImage(white ? WHITE : NERO)));
         return carved(q > 0 ? new THREE.MeshPhysicalMaterial({ map, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 }) : new THREE.MeshStandardMaterial({ map, roughness: 0.4 }));
       }
       const p = { ...base, map: tex[name + '_diff'], roughnessMap: tex[name + '_arm'], metalness: 0, ...(white ? { color: new THREE.Color('#e8d6b8') } : {}) };
