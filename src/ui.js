@@ -1389,6 +1389,7 @@ export class UI {
     this.barEl = h('div', { class: 'sheet-bar arrange-bar' },
       h('span', { class: 'arrange-hint' }, t('arrangeHint')),
       o.items.map((it) => h('button', { class: 'opt' + (it.on ? ' on' : ''), role: 'switch', 'aria-checked': String(it.on), onclick: () => o.onToggle(it.key) }, it.label)),
+      o.light && h('button', { class: 'opt' + (o.light.on ? ' on' : ''), role: 'switch', 'aria-checked': String(o.light.on), onclick: o.light.onToggle }, t('decor_light')),
       h('button', { class: 'link', onclick: o.onReset }, t('resetLayout')),
       h('button', { class: 'link replay-close', onclick: o.onDone }, t('done')));
     this.root.append(this.barEl);

@@ -458,6 +458,8 @@ const S = {
     cur_system: 'System',
     abort: 'Abort game',
     confirmAbort: 'Abort this game? It will be deleted and will not count.',
+    decor_lamp: 'Lamp',
+    decor_light: 'Light on',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -917,6 +919,8 @@ const S = {
     cur_system: 'System',
     abort: 'Partie abbrechen',
     confirmAbort: 'Partie abbrechen? Sie wird gelöscht und zählt nicht.',
+    decor_lamp: 'Lampe',
+    decor_light: 'Licht an',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
@@ -1376,6 +1380,8 @@ const S = {
     cur_system: 'Système',
     abort: 'Annuler la partie',
     confirmAbort: 'Annuler cette partie ? Elle sera supprimée et ne comptera pas.',
+    decor_lamp: 'Lampe',
+    decor_light: 'Lumière allumée',
   },
   es: {
     name: 'Español', tagline: 'Ajedrez 3D de alto brillo', playComputer: 'Contra el ordenador', twoPlayers: 'Dos jugadores', continueGame: 'Continuar',
@@ -1835,6 +1841,8 @@ const S = {
     cur_system: 'Sistema',
     abort: 'Anular la partida',
     confirmAbort: '¿Anular esta partida? Se borrará y no contará.',
+    decor_lamp: 'Lámpara',
+    decor_light: 'Luz encendida',
   },
   it: {
     name: 'Italiano', tagline: 'Scacchi 3D ad alta lucentezza', playComputer: 'Contro il computer', twoPlayers: 'Due giocatori', continueGame: 'Continua',
@@ -2294,6 +2302,8 @@ const S = {
     cur_system: 'Sistema',
     abort: 'Annulla la partita',
     confirmAbort: 'Annullare questa partita? Verrà eliminata e non conterà.',
+    decor_lamp: 'Lampada',
+    decor_light: 'Luce accesa',
   },
   pt: {
     name: 'Português', tagline: 'Xadrez 3D de alto brilho', playComputer: 'Contra o computador', twoPlayers: 'Dois jogadores', continueGame: 'Continuar',
@@ -2753,6 +2763,8 @@ const S = {
     cur_system: 'Sistema',
     abort: 'Anular a partida',
     confirmAbort: 'Anular esta partida? Ela será apagada e não contará.',
+    decor_lamp: 'Candeeiro',
+    decor_light: 'Luz acesa',
   },
   pl: {
     name: 'Polski', tagline: 'Szachy 3D w wysokim połysku', playComputer: 'Gra z komputerem', twoPlayers: 'Dwóch graczy', continueGame: 'Kontynuuj',
@@ -3212,6 +3224,8 @@ const S = {
     cur_system: 'Systemowy',
     abort: 'Przerwij partię',
     confirmAbort: 'Przerwać tę partię? Zostanie usunięta i nie będzie liczona.',
+    decor_lamp: 'Lampa',
+    decor_light: 'Światło włączone',
   },
   tr: {
     name: 'Türkçe', tagline: 'Parlak cilalı 3D satranç', playComputer: 'Bilgisayara karşı', twoPlayers: 'İki oyuncu', continueGame: 'Devam et',
@@ -3671,6 +3685,8 @@ const S = {
     cur_system: 'Sistem',
     abort: 'Oyunu iptal et',
     confirmAbort: 'Bu oyun iptal edilsin mi? Silinecek ve sayılmayacak.',
+    decor_lamp: 'Lamba',
+    decor_light: 'Işık açık',
   },
   ru: {
     name: 'Русский', tagline: 'Глянцевые 3D-шахматы', playComputer: 'Игра с компьютером', twoPlayers: 'Два игрока', continueGame: 'Продолжить',
@@ -4130,6 +4146,8 @@ const S = {
     cur_system: 'Системный',
     abort: 'Отменить партию',
     confirmAbort: 'Отменить эту партию? Она будет удалена и не засчитается.',
+    decor_lamp: 'Лампа',
+    decor_light: 'Свет включён',
   },
   nl: {
     name: 'Nederlands', tagline: 'Hoogglans 3D-schaak', playComputer: 'Tegen de computer', twoPlayers: 'Twee spelers', continueGame: 'Doorgaan',
@@ -4589,6 +4607,8 @@ const S = {
     cur_system: 'Systeem',
     abort: 'Partij afbreken',
     confirmAbort: 'Deze partij afbreken? Ze wordt gewist en telt niet mee.',
+    decor_lamp: 'Lamp',
+    decor_light: 'Licht aan',
   },
 };
 

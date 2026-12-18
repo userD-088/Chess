@@ -882,6 +882,43 @@ export function makeBook(stage) {
   return g;
 }
 
+// A banker's lamp: a brass foot and stem, the green glass shade over the bulb, its light falling forward (towards -x).
+// light(on) switches it. With `spot` it brings its own light, which stands in the scene itself and not in the group:
+// a light that came and went with the lamp would have every material's shader built again; place() moves it along.
+export function makeLamp(stage, spot = false) {
+  const g = new THREE.Group();
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc69b4c, metalness: 1, roughness: 0.25, envMapIntensity: 1 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x0e5a34, roughness: 0.18, clearcoat: 1, metalness: 0.1, side: THREE.DoubleSide, emissive: 0x0b3a20, emissiveIntensity: 0.35 });
+  const part = (geo, mat, x, y) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, 0); m.castShadow = m.receiveShadow = true; return m; };
+  const shade = part(new THREE.CylinderGeometry(0.6, 0.6, 1.7, 40, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), glass, -0.25, 2.25);
+  shade.rotation.y = Math.PI / 2;
+  shade.scale.set(1, 1, 0.55);
+  const parts = [part(new THREE.CylinderGeometry(0.42, 0.5, 0.16, 40), brass, 0, 0.08), part(new THREE.CylinderGeometry(0.04, 0.04, 2.1, 12), brass, 0, 1.2),
+    shade, part(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), brass, 0, 2.2)];
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), new THREE.MeshStandardMaterial({ color: 0x8c8474, emissive: 0xffd59a, emissiveIntensity: 0 }));
+  bulb.position.set(-0.25, 2.02, 0);
+  g.add(...parts, bulb);
+  g.hitTargets = parts;
+  const lit = spot && new THREE.SpotLight(0xffd59a, 0, 26, 1.0, 0.9, 1);
+  if (lit) {
+    stage.scene.add(lit, lit.target);
+    g.place = () => {
+      g.updateMatrixWorld(true);
+      lit.position.copy(g.localToWorld(new THREE.Vector3(-0.3, 1.95, 0)));
+      lit.target.position.copy(g.localToWorld(new THREE.Vector3(-7, 0, 0)));
+      lit.target.updateMatrixWorld();
+      stage.invalidate();
+    };
+  }
+  g.light = (on) => {
+    glass.emissiveIntensity = on ? 0.9 : 0.12;
+    bulb.material.emissiveIntensity = on ? 2.4 : 0;
+    if (lit) lit.intensity = on ? 46 : 0;
+    stage.invalidate();
+  };
+  return g;
+}
+
 // A gilt frame on a stand, leaning back a little, with the player's newest certificate in it. setCert({ head, title,
 // awarded, date }) draws it (date missing: none earned yet); face(flip) turns it to a player on the other side.
 export function makeFrame(stage) {

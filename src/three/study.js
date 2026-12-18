@@ -11,7 +11,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TABLE_Y } from './stage.js';
 import { walnut } from './designs.js';
-import { texCanvas, boxUV } from './props.js';
+import { texCanvas, boxUV, makeLamp } from './props.js';
 import { Book, fly } from './library.js';
 import { KING, BLACK } from '../engine/chess.js';
 import { LEVEL_ELO } from '../engine/search.js';
@@ -305,15 +305,9 @@ export class Study {
     const pencil = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b4a7a, roughness: 0.5 }), 15.6, TABLE_Y + 0.035, 0.1);
     pencil.rotation.y = 0.5;
     this.group.add(pencil);
-    const lamp = new THREE.Group();
+    const lamp = makeLamp(this.stage);
     lamp.position.set(17.2, TABLE_Y, 5.2);
-    const brass = new THREE.MeshStandardMaterial({ color: 0xc69b4c, metalness: 1, roughness: 0.25, envMapIntensity: 1 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0e5a34, roughness: 0.18, clearcoat: 1, metalness: 0.1, side: THREE.DoubleSide, emissive: 0x0b3a20, emissiveIntensity: 0.35 });
-    lamp.add(mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.16, 40), brass, 0, 0.08, 0), mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.1, 12), brass, 0, 1.2, 0));
-    const shade = mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.7, 40, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), glass, -0.25, 2.25, 0);
-    shade.rotation.y = Math.PI / 2;
-    shade.scale.set(1, 1, 0.55);
-    lamp.add(shade, mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), brass, 0, 2.2, 0));
+    lamp.light(true);
     this.bulb = new THREE.PointLight(0xffd59a, 0, 9, 1.4);
     this.bulb.position.set(-0.25, 2.0, 0);
     lamp.add(this.bulb);

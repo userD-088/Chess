@@ -10,7 +10,7 @@ import './style.css';
 import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, CLOCK_TYPES, PENS } from './three/props.js';
+import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, makeLamp, CLOCK_TYPES, PENS } from './three/props.js';
 import { Library } from './three/library.js';
 import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
@@ -1885,12 +1885,12 @@ function trainingView(s) {
 }
 
 // ---------- the table: where the clock, the sheet and the extras stand ----------
-// layout: { [prop]: [x, z, turn, shown] }, missing props stand where LAYOUT puts them
-const decor = { cup: makeCup(stage), books: makeBook(stage), cert: makeFrame(stage) };
+// layout: { [prop]: [x, z, turn, shown] (the lamp: and lit) }, missing props stand where LAYOUT puts them
+const decor = { cup: makeCup(stage), books: makeBook(stage), cert: makeFrame(stage), lamp: makeLamp(stage, true) };
 titleBooks();
 const PROPS = { clock: clock3d.group, sheet: sheet.group, ...decor };
-const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false], cert: [8.6, -4.9, -0.3, false] };
-const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8], cert: [1.3, 0.75] }; // footprint half sizes (one: round)
+const LAYOUT = { clock: [7.7, 0, 0, true], sheet: [-7.65, 0, 0, true], cup: [7.9, 3.4, 0.5, false], books: [-8.6, -4.6, 0.25, false], cert: [8.6, -4.9, -0.3, false], lamp: [8.1, -2.4, 0.75, false, true] };
+const HALF = { clock: [1.2, 0.62], sheet: [1.27, 1.95], cup: [1.15], books: [1.2, 1.8], cert: [1.3, 0.75], lamp: [1.0] }; // footprint half sizes (one: round)
 // the quill's inkwell stands beyond the clipboard's top edge: the sheet takes more room, and must still fit where it is
 function fitSheet() {
   HALF.sheet[1] = settings.pen === 'quill' ? 2.62 : 1.95;
@@ -1909,11 +1909,13 @@ function applyLayout() {
   }
   sheet.face(arranging ? WHITE : seatColor(), false);
   decor.cert.face(!arranging && seatColor() === BLACK);
+  decor.lamp.place();
   showDecor();
 }
 // the extras stand on the table in games and reviews (the menu shows only the board)
 function showDecor() {
   for (const k in decor) decor[k].visible = (!!S || !!arranging) && layoutOf(k)[3];
+  decor.lamp.light(decor.lamp.visible && layoutOf('lamp')[4] !== false);
   if (decor.cert.visible) Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => { // the reviews behind some certificates mark the opening's moves
     const m = framed(gameStats(loadArchive(), undefined, playerSide, shelfBooks(info))).cert;
     decor.cert.setCert({ head: t('st_cert'), title: t(m ? 'ms_' + m.key : 'st_certOpen', { book: m?.book }), awarded: t('st_awarded'),
@@ -1924,6 +1926,13 @@ function showDecor() {
 function setLayout(k, patch) {
   settings.layout = { ...settings.layout, [k]: Object.assign([...layoutOf(k)], patch) };
   saveSettings(settings);
+}
+// the lamp on or off: a click on it, in a game or while arranging (where a drag moves it), or the bar's switch
+function switchLamp() {
+  setLayout('lamp', { 4: layoutOf('lamp')[4] === false });
+  showDecor();
+  sound.toggle();
+  if (arranging) showArrangeBar();
 }
 
 // Keeps a prop on the table and clear of the board and the captured pieces beside it: [x, z].
@@ -1959,6 +1968,7 @@ function arrangeTable(back) {
 function showArrangeBar() {
   ui.arrangeBar({
     items: Object.keys(decor).map((k) => ({ key: k, label: t('decor_' + k), on: layoutOf(k)[3] })),
+    light: layoutOf('lamp')[3] ? { on: layoutOf('lamp')[4] !== false, onToggle: switchLamp } : null,
     onToggle: (k) => { setLayout(k, { 3: !layoutOf(k)[3] }); showDecor(); showArrangeBar(); },
     onReset: () => { delete settings.layout; saveSettings(settings); applyLayout(); showArrangeBar(); },
     onDone: endArrange,
@@ -2001,6 +2011,7 @@ function arrangeMove(e) {
   if (!p) return;
   [d.x, d.z] = clampProp(d.k, p.x + d.dx, p.z + d.dz, layoutOf(d.k)[2]);
   PROPS[d.k].position.set(d.x, TABLE_Y, d.z);
+  if (d.k === 'lamp') decor.lamp.place();
   stage.invalidate();
 }
 
@@ -2008,7 +2019,7 @@ function arrangeUp() {
   const d = arranging.drag;
   arranging.drag = null;
   canvas.dataset.cursor = 'grab';
-  if (d.x == null) return;
+  if (d.x == null) { if (d.k === 'lamp') switchLamp(); return; } // clicked, not moved
   setLayout(d.k, { 0: d.x, 1: d.z });
   sound.prop(d.k);
 }
@@ -2040,6 +2051,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { openLibrary(); return; }
+  if (e.button === 0 && decor.lamp.visible && stage.hits(e.clientX, e.clientY, decor.lamp.hitTargets)) { switchLamp(); return; }
   if (e.button !== 0 || !canMove() || ui.dialogOpen) return;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
@@ -2094,7 +2106,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.buttons || !S) return;
   const piece = canMove() ? stage.pickPiece(e.clientX, e.clientY) : null;
   canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
-    : decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets) ? 'pointer' : '';
+    : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
