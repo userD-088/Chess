@@ -62,7 +62,7 @@ Bir piyon son yataya ulaştığında, aynı hamlede kendi renginde bir vezire, k
 
 # Şah ve mat
 
-## Şah {şah}
+## Şah çekme {şah çekme}
 
 Saldırı altındaki bir şah, şah çekilmiş durumdadır. Şaha hemen karşılık verilmelidir: şahı oynatarak, saldıran taşı alarak ya da araya bir taş koyarak. Hiçbir hamle kendi şahını şahta bırakamaz ya da şaha sokamaz.
 

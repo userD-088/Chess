@@ -1,6 +1,7 @@
 // The library's books in Turkish (markup: parse() in markup.js); each book is a file of its own, src/book/tr/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import basics from './tr/basics.js';
 import rules from './tr/rules.js';
 
 export default {
@@ -21,7 +22,7 @@ export default {
   see: 'bkz.', seeAlso: 'ayrıca bkz.',
   aliases: {},
   books: {
-    ...en.books, rules,
+    ...en.books, basics, rules,
     register: {
       title: 'Genel Dizin',
       subtitle: 'A’dan Z’ye bütün kitaplar',
