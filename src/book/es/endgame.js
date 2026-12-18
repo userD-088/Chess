@@ -159,7 +159,7 @@ Si a cada bando solo le queda un alfil y corren por colores distintos, el final 
 
 ## Los finales de caballos {final de caballos}
 
-Mijaíl Botvínnik dijo que los finales de caballos son en realidad finales de peones. Lo que quería decir: como en los finales de peones, deciden la posición del rey, el tiempo y los peones pasados, y un peón de más suele ganar. Un caballo necesita muchas jugadas para cambiar de flanco, y contra un peón pasado muy avanzado a menudo está indefenso. A cambio, los caballos permiten horquillas sorprendentes que ninguna otra combinación de piezas ofrece.
+Mijaíl Botvinnik dijo que los finales de caballos son en realidad finales de peones. Lo que quería decir: como en los finales de peones, deciden la posición del rey, el tiempo y los peones pasados, y un peón de más suele ganar. Un caballo necesita muchas jugadas para cambiar de flanco, y contra un peón pasado muy avanzado a menudo está indefenso. A cambio, los caballos permiten horquillas sorprendentes que ninguna otra combinación de piezas ofrece.
 
 # Los finales de torres {final de torres}
 

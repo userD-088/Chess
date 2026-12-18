@@ -139,7 +139,7 @@ Alcuni schemi di matto si ripetono così spesso che un giocatore forte li ricono
 
 Una *combinazione* concatena più motivi, spesso con un *sacrificio*: si cede materiale di proposito per recuperarne di più o per dare matto. L’esempio più famoso lo giocò Paul Morphy nel 1858 in un palco dell’Opéra di Parigi contro il duca Carlo di Brunswick e il conte Isouard: dopo un sacrificio di donna diede matto con la sua ultima torre.
 
-Si distinguono due tipi di sacrificio. Un sacrificio *calcolabile* porta con una sequenza chiara al matto o a un guadagno di materiale; in fondo è uno scambio differito. Un sacrificio *vero*, invece, cede materiale per vantaggi che non si possono calcolare fino in fondo: un vantaggio di sviluppo, un re esposto, l’iniziativa. L’attaccante austriaco Rudolf Spielmann, che scrisse un intero libro sul sacrificio, avrebbe osservato di vedere le combinazioni di Aljechin altrettanto bene; solo che non otteneva mai le posizioni in cui erano possibili.
+Si distinguono due tipi di sacrificio. Un sacrificio *calcolabile* porta con una sequenza chiara al matto o a un guadagno di materiale; in fondo è uno scambio differito. Un sacrificio *vero*, invece, cede materiale per vantaggi che non si possono calcolare fino in fondo: un vantaggio di sviluppo, un re esposto, l’iniziativa. L’attaccante austriaco Rudolf Spielmann, che scrisse un intero libro sul sacrificio, avrebbe osservato di vedere le combinazioni di Alekhine altrettanto bene; solo che non otteneva mai le posizioni in cui erano possibili.
 
 ## Il calcolo {calcolo; mosse candidate}
 

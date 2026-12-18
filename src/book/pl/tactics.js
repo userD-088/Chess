@@ -139,7 +139,7 @@ Niektóre motywy matowe powtarzają się tak często, że silny gracz rozpoznaje
 
 *Kombinacja* łączy kilka motywów, często z *ofiarą*: celowo oddaje się materiał, żeby odzyskać więcej albo dać mata. Najsłynniejszy przykład zagrał Paul Morphy w 1858 roku w loży paryskiej opery przeciwko księciu Karolowi Brunszwickiemu i hrabiemu Isouardowi: po ofierze hetmana dał mata ostatnią wieżą.
 
-Rozróżnia się dwa rodzaje ofiar. Ofiara *obliczalna* prowadzi jasną sekwencją do mata albo zysku materiału; w gruncie rzeczy jest to odroczona wymiana. Ofiara *prawdziwa* natomiast oddaje materiał za korzyści, których nie da się przeliczyć do końca: przewagę w rozwoju, odsłoniętego króla, inicjatywę. Austriacki szachista atakujący Rudolf Spielmann, który napisał całą książkę o ofierze, miał zauważyć, że kombinacje Aljechina widzi równie dobrze; tylko nigdy nie dostawał pozycji, w których były możliwe.
+Rozróżnia się dwa rodzaje ofiar. Ofiara *obliczalna* prowadzi jasną sekwencją do mata albo zysku materiału; w gruncie rzeczy jest to odroczona wymiana. Ofiara *prawdziwa* natomiast oddaje materiał za korzyści, których nie da się przeliczyć do końca: przewagę w rozwoju, odsłoniętego króla, inicjatywę. Austriacki szachista atakujący Rudolf Spielmann, który napisał całą książkę o ofierze, miał zauważyć, że kombinacje Alechina widzi równie dobrze; tylko nigdy nie dostawał pozycji, w których były możliwe.
 
 ## Liczenie wariantów {liczenie wariantów; ruchy kandydackie}
 
