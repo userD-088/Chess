@@ -15,7 +15,7 @@ const SX = -18; // the bookcase's front, facing the board
 const CASE_W = 10.6, CASE_D = 3.1, BOARD = 0.28;
 const LOW_Y = TABLE_Y + 0.5 + BOARD, SHELF_Y = 5.25, TOP_Y = 9.75; // the shelves' tops and the top board's underside
 const SPOT = new THREE.Vector3(-13.6, TABLE_Y, 0); // where a book lies open on the table
-const UP = new THREE.Vector3(0, 1, 0), DOWN_UP = new THREE.Vector3(-1, 0, 0); // straight down, page tops away
+const UP = new THREE.Vector3(0, 1, 0);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (t) => t * t * (3 - 2 * t);
 // standing on the shelf: spine to the room, top up; lying on the table: front cover up, top away from the reader
@@ -391,18 +391,6 @@ export class Library {
       shelf: { pos: new THREE.Vector3(SX + 8.6, SHELF_Y + 2.3, zc - 0.4), target: new THREE.Vector3(SX - 0.8, SHELF_Y + 1.75, zc - 0.4), up: UP },
       table: { pos: new THREE.Vector3(SPOT.x + 5.7, 6.6, 0), target: new THREE.Vector3(SPOT.x - 0.3, TABLE_Y, 0), up: UP },
     };
-  }
-
-  // Straight above the open book, so close that its pages show as large as the reader before 1.10 drew them.
-  closePose() {
-    const b = this.out, cam = this.stage.camera, h = this.stage.canvas.clientHeight || innerHeight, w = this.stage.canvas.clientWidth || innerWidth;
-    const s = Math.min((w - 40) / 1140, (h - 96) / 800, 1.7), worldW = 2 * PAGE * b.spec.height;
-    const px = (s * SPREAD_W) / worldW; // screen pixels per table unit
-    const d = h / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * px);
-    const top = SPOT.clone().setY(SPOT.y + b.h0);
-    // the bar below takes some room: the pages sit a little above the middle
-    const shift = (24 / px);
-    return { pos: top.clone().add(new THREE.Vector3(shift, d, 0)), target: top.clone().add(new THREE.Vector3(shift, 0, 0)), up: DOWN_UP };
   }
 
   fly(pose, dur) { return fly(this.stage, pose, dur); }

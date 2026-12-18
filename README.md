@@ -5,11 +5,20 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.17.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.18.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.18
+
+- **Online in jedem Netz:** Kommt keine direkte Verbindung zustande (Mobilfunk, strenge Router, Firmennetze), läuft die Partie nach zehn Sekunden von selbst über die Treffpunkte, also über dieselben öffentlichen Nostr-Relays, über die sich die beiden Computer finden. Jede Nachricht ist mit einem Schlüssel verschlüsselt, den nur diese Partie hat, sie ist nummeriert und wird bestätigt. Was unterwegs verloren geht, wird erneut geschickt. Die Relays sehen nur verschlüsselten Text. Züge brauchen auf diesem Weg etwas länger, und das Spiel sagt Bescheid, wenn es so verbunden ist.
+- **Falsche Uhrzeit:** Geht die Uhr des Computers falsch, lehnen manche Treffpunkte seine Nachrichten ab. Das Spiel sagt das jetzt, statt nur „keine Partie gefunden“ zu melden. Abhilfe: in den Windows-Einstellungen Datum und Uhrzeit automatisch stellen. Die Treffpunkte filtern außerdem nicht mehr nach der Uhrzeit, eine leicht falsche Uhr stört also nicht mehr.
+- **Chat:** In der Online-Partie öffnet die Sprechblase oben rechts den Chat. Schreib eine Nachricht (bis 200 Zeichen, Enter schickt, Esc schließt) oder klick eine Schnellnachricht wie **Viel Glück!** oder **Gut gespielt!**, die beim Gegner in seiner Sprache erscheint. Ist der Chat zu, zeigt eine rote Zahl neue Nachrichten an. **Stummschalten** blendet die Nachrichten des Gegners aus und bleibt gespeichert. Der Chat kennt nur Text, höchstens sechs Nachrichten in zehn Sekunden.
+- **Material:** In jeder Partie steht unter der Uhr das Material auf dem Brett (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9). Die Seite, die mehr hat, ist hervorgehoben.
+- **Statistik und Bibliothek:** Im Arbeitszimmer steht die Kamera in der Übersicht näher am Tisch. In der Bibliothek ist der fehlerhafte Knopf **Nahansicht** aus der Leiste des aufgeschlagenen Buchs entfernt.
+- **Versionen:** Beide Spieler brauchen 1.18. Trifft 1.18 auf 1.17, meldet das Spiel die andere Version.
 
 ## Neu in 1.17
 

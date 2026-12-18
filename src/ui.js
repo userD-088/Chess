@@ -41,6 +41,7 @@ const ICON = {
   right: svg('<path d="M9 3.5l8.5 8.5L9 20.5"/>'),
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
+  chat: svg('<path d="M4 5h16v10.5h-8.5L7 19.5v-4H4z"/>'),
 };
 
 // The move classes: a coloured badge each (glyphs of our own), a name, and a line on what the class means.
@@ -448,7 +449,7 @@ export class UI {
   // Returns step(name) for the next stage.
   showWaiting(o) {
     const note = h('p', { class: 'net-step', role: 'status' });
-    const step = (k) => { note.textContent = t('net_' + k); note.classList.toggle('warn', k === 'offline'); };
+    const step = (k) => { note.textContent = t('net_' + k); note.classList.toggle('warn', k === 'offline' || k === 'clock'); };
     step(o.step ?? 'relays');
     const copy = async () => { try { await navigator.clipboard.writeText(o.code); this.toast(t('codeCopied')); } catch { this.toast(o.code, 8000); } };
     this.panel(() => h('div', { class: 'page online' },
@@ -1292,7 +1293,7 @@ export class UI {
 
   // ---------- HUD ----------
   // opts: { onMenu, onSheet, onUndo, onHint, onAnalysis, onView, onResign, onAbort (in its place before the first move),
-  // onDraw, showUndo, showHint, showDraw, showResign, replay, analysis }
+  // onDraw, showUndo, showHint, showDraw, showResign, replay, analysis, chat (online: see chat()) }
   showHud(opts) {
     this.hudOpts = opts;
     this.hudRender = () => {
@@ -1303,12 +1304,14 @@ export class UI {
       const keep = prev?.querySelector('.ana-moves')?.scrollTop, keepRep = prev?.querySelector('.rep-body')?.scrollTop, barW = prev?.querySelector('.eval-bar span')?.style.width;
       const score = prev?.querySelector('.ana-eval')?.textContent;
       this.statusEl ??= h('div', { class: 'status', 'aria-live': 'polite' });
-      for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && !c.classList.contains('leave')) c.remove();
+      for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && c !== this.chatEl && !c.classList.contains('leave')) c.remove();
       if (!this.statusEl.isConnected) this.hudEl.prepend(this.statusEl);
       this.hudEl.classList.toggle('ana', !!o.analysis);
       this.statusEl.before(h('button', { class: 'hud-menu', onclick: o.onMenu }, h('span', { class: 'ico', html: ICON.menu }), t('menu')));
       this.statusEl.after(...[
         h('div', { class: 'hud-actions' },
+          o.chat && h('button', { class: 'hud-btn' + (o.chat.open ? ' on' : ''), 'aria-label': t('chat'), 'data-label': t('chat'), onclick: o.chat.onToggle, html: ICON.chat },
+            o.chat.unread > 0 && h('span', { class: 'hud-badge' }, o.chat.unread > 9 ? '9+' : o.chat.unread)),
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, o.undoLabel || t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
@@ -1332,6 +1335,7 @@ export class UI {
         prev.classList.add('leave');
         setTimeout(() => prev.remove(), 320);
       }
+      if (o.chat?.open) this.chat(o.chat); else this.chatGone();
       this.setStatus(this.lastStatus || {});
       // the eval bar grows from where it was; while the new position is being scored, bar and number stay as they were
       const bar = this.hudEl.querySelector('.analysis:not(.leave) .eval-bar span');
@@ -1359,10 +1363,43 @@ export class UI {
   hideHud() {
     this.hudEl.classList.add('hidden');
     this.hudRender = null;
+    this.chatGone();
     this.hudEl.querySelectorAll('.analysis').forEach((el) => el.remove()); // a later game starts without it
   }
 
-  // { text, kind: ''|'check'|'thinking'|'over', turn: 0|8|null, times: [w, b] | null, active }
+  // The chat beside an online game, open in the HUD: what was said (the newest at the bottom), the quick words, a line to
+  // write (Enter sends, Esc closes) and the switch that hides the other side's words. It stays in place when the HUD is
+  // drawn anew, so a line half written stays too. o: { log: [{ who, text, mine }], quick: [key], muted, onSend(text) →
+  // sent?, onQuick(key), onMute, onToggle }
+  chat(o) {
+    this.chatOpts = o;
+    if (this.chatEl?.dataset.lang !== getLang()) { // first, or in another language
+      this.chatEl?.remove();
+      const input = h('input', { class: 'chat-input', maxlength: 200, placeholder: t('chatHint'), 'aria-label': t('chatHint'), autocomplete: 'off' });
+      const send = () => { if (this.chatOpts.onSend(input.value)) input.value = ''; input.focus(); };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); send(); }
+        if (e.key === 'Escape') { e.stopPropagation(); this.chatOpts.onToggle(); } // closes the chat, not the game
+      });
+      this.chatEl = h('div', { class: 'chat', 'data-lang': getLang() },
+        h('div', { class: 'chat-head' }, h('span', { class: 'overline' }, t('chat')),
+          h('button', { class: 'link chat-mute', onclick: () => this.chatOpts.onMute() }),
+          h('button', { class: 'ana-close', onclick: () => this.chatOpts.onToggle(), html: ICON.close, 'aria-label': t('close'), title: t('close') })),
+        h('div', { class: 'chat-log', role: 'log' }),
+        h('div', { class: 'chat-quick' }, o.quick.map((k) => h('button', { class: 'chat-chip', onclick: () => this.chatOpts.onQuick(k) }, t('chat_' + k)))),
+        h('div', { class: 'chat-line' }, input, h('button', { class: 'link', onclick: send }, t('chatSend'))));
+    }
+    const log = this.chatEl.querySelector('.chat-log'), mute = this.chatEl.querySelector('.chat-mute');
+    log.replaceChildren(...o.log.map((x) => h('p', { class: x.mine ? 'mine' : '' }, h('b', {}, x.who), x.text)),
+      o.muted ? h('p', { class: 'chat-muted' }, t('chatMuted')) : '');
+    mute.textContent = t(o.muted ? 'chatUnmute' : 'chatMute');
+    mute.setAttribute('aria-pressed', String(!!o.muted));
+    if (!this.chatEl.isConnected) { this.hudEl.append(this.chatEl); this.chatEl.querySelector('input').focus(); }
+    log.scrollTop = log.scrollHeight;
+  }
+  chatGone() { this.chatEl?.remove(); this.chatEl = null; }
+
+  // { text, kind: ''|'check'|'thinking'|'over', turn: 0|8|null, times: [w, b] | null, active, material: [w, b] points | null }
   setStatus(st) {
     this.lastStatus = st;
     if (!this.statusEl) return;
@@ -1373,6 +1410,11 @@ export class UI {
       const time = (i, color) => h('span', { class: 'time' + (st.active === color ? ' on' : '') + (st.times[i] < 20000 ? ' low' : '') },
         h('i', { class: 'turn-dot ' + (color ? 'b' : 'w') }), formatTime(st.times[i]));
       kids.push(h('div', { class: 'times' }, time(0, 0), time(1, BLACK)));
+    }
+    if (st.material) {
+      const [w, b] = st.material, n = (v, more) => (more ? h('b', {}, v) : v);
+      kids.push(h('div', { class: 'material', title: t('materialOf', { w, b }) }, t('material'), ' ',
+        h('i', { class: 'turn-dot w' }), n(w, w > b), ' : ', n(b, b > w), h('i', { class: 'turn-dot b' })));
     }
     this.statusEl.className = 'status ' + (st.kind || '');
     this.statusEl.replaceChildren(...kids.filter(Boolean));
@@ -1393,8 +1435,8 @@ export class UI {
     this.root.append(this.barEl);
   }
 
-  // The library's bar. o: at the shelf { title, sub, onBack }; with a book open { pos, first, last, zoomed, onPrev,
-  // onNext, onContents, onIndex, onZoom, onShelf }; null: none
+  // The library's bar. o: at the shelf { title, sub, onBack }; with a book open { pos, first, last, onPrev, onNext,
+  // onContents, onIndex, onShelf }; null: none
   libraryBar(o) {
     this.barEl?.remove();
     this.barEl = null;
@@ -1404,7 +1446,7 @@ export class UI {
     this.barEl = o.onShelf
       ? h('div', { class: 'sheet-bar book-bar' },
         b(ICON.left, o.onPrev, t('bookPrev'), o.first), h('span', { class: 'replay-pos' }, o.pos), b(ICON.right, o.onNext, t('bookNext'), o.last),
-        link(t('bookContents'), o.onContents), link(t('bookIndex'), o.onIndex), link(t(o.zoomed ? 'bookTable' : 'bookNear'), o.onZoom),
+        link(t('bookContents'), o.onContents), link(t('bookIndex'), o.onIndex),
         h('button', { class: 'link replay-close', onclick: o.onShelf }, t('bookShelve')))
       : h('div', { class: 'sheet-bar shelf-bar' },
         h('span', { class: 'shelf-label' }, h('b', {}, o.title), o.sub && h('small', {}, o.sub)),

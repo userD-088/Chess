@@ -304,6 +304,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .time .turn-dot { width: 7px; height: 7px; }
 .time.on { color: var(--ivory); }
 .time.on.low { color: var(--red); }
+.material { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; font: 500 10.5px/1.4 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.material b { color: var(--ivory); font-weight: 500; }
+.material .turn-dot { width: 6px; height: 6px; }
 .status.thinking::after {
   content: ''; display: block; width: 150px; height: 1px; margin: 9px auto 0;
   background: linear-gradient(90deg, transparent, var(--ivory), transparent) no-repeat; background-size: 40% 100%; animation: scan 1.4s ease-in-out infinite;
@@ -337,6 +340,31 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .arrange-bar .opt::before { content: '○ '; }
 .arrange-bar .opt.on { color: var(--ivory) !important; border-bottom-color: var(--hair2) !important; }
 .arrange-bar .opt.on::before { content: '● '; }
+/* the chat beside an online game (UI.chat) */
+.hud-badge { position: absolute; top: 5px; right: 3px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--red); color: #fff; font: 600 9.5px/15px var(--sans); text-align: center; pointer-events: none; }
+.chat {
+  position: absolute; left: 24px; top: 76px; width: 300px; max-height: calc(100% - 200px); box-sizing: border-box; padding: 16px 18px 14px;
+  display: flex; flex-direction: column; gap: 12px; pointer-events: auto; background: rgba(9, 9, 10, 0.9); border: 1px solid var(--hair); animation: rise 0.3s var(--ease);
+}
+.chat-head { display: flex; align-items: center; gap: 14px; }
+.chat-mute { margin-left: auto !important; font-size: 10px !important; padding: 4px 0 !important; }
+.chat-log { flex: 1 1 auto; min-height: 48px; max-height: 300px; overflow-y: auto; font: 400 13px/1.5 var(--sans); color: var(--soft); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.chat-log p { margin: 0 0 6px; }
+.chat-log b { font-weight: 500; color: var(--muted); margin-right: 8px; }
+.chat-log .mine b { color: var(--dim); }
+.chat-log .chat-muted { font-style: italic; color: var(--muted); }
+.chat-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-chip {
+  font: 400 12px/1 var(--sans) !important; color: var(--soft) !important; padding: 6px 10px !important; border: 1px solid var(--hair2) !important; border-radius: 13px !important;
+  transition: color 0.15s, border-color 0.15s;
+}
+.chat-chip:hover { color: var(--ivory) !important; border-color: var(--ivory) !important; }
+.chat-line { display: flex; align-items: center; gap: 16px; }
+.chat-input {
+  flex: 1; min-width: 0; font: 400 13.5px/1.3 var(--sans) !important; color: var(--soft) !important; background: none; border: 0; border-bottom: 1px solid var(--hair2);
+  padding: 7px 0; border-radius: 0; user-select: text; -webkit-user-select: text;
+}
+.chat-input:focus { border-bottom-color: var(--ivory); color: var(--ivory) !important; outline: none; } /* the line itself shows the focus */
 .toast {
   position: absolute; left: 28px; bottom: 28px; max-width: min(520px, 80vw); box-sizing: border-box; padding: 14px 20px;
   background: rgba(8, 8, 9, 0.94); border-left: 1px solid var(--ivory); font: 400 14px/1.55 var(--sans); color: var(--ivory);
@@ -1150,7 +1178,6 @@ h3 + .bk-fam { border-top: 0; padding-top: 0; }
 .bk-band { position: absolute; left: 515px; top: 0; width: 10px; height: 740px; pointer-events: none;
   background: linear-gradient(90deg, #6e1a14, #a8352a 45%, #7d2018); box-shadow: 0 0 3px rgba(40, 10, 5, 0.4); }
 #vignette { transition: opacity 0.6s ease; }
-body.close-read #vignette { opacity: 0; } /* up close the pages fill the window, as the book did before 1.10 */
 .book-bar { gap: 6px; }
 .book-bar .replay-pos { min-width: 210px; }
 #ui .book-bar .link { margin-left: 18px; }

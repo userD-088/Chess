@@ -1,15 +1,17 @@
-// Online games: two computers find each other through a one-time code and then play directly, each checking the other.
+// Online games: two computers find each other through a one-time code and then play, each checking the other.
 //
 // The code (16 signs, 80 random bits) is the only secret. From it come (HKDF) a meeting point on public Nostr relays, a
 // tag nobody can guess, and an AES-GCM key that seals what the two leave there: the guest's WebRTC offer and the host's
 // answer. Without the code nobody can find the game, join it, read it or step in between: offer and answer carry the
 // fingerprints of both computers' certificates, so the direct connection that follows (WebRTC, encrypted with DTLS) is
-// with the right computer. The relays pass only sealed text on; the moves never go through them. Whatever arrives is
+// with the right computer. Where the networks allow no direct connection (mobile internet, strict routers), the game
+// goes round through the same relays instead: sealed with a key for this game alone (ECDH, its public halves in the
+// sealed offer and answer), numbered and acknowledged. Either way the relays see only sealed text. Whatever arrives is
 // checked here before the game sees it (parseMessage), and main.js checks every move with its own rules.
 import { schnorr } from '@noble/secp256k1';
 import { fenProblem } from './engine/chess.js';
 
-export const PROTOCOL = 1; // both sides must speak the same one, or the game says so (main.js)
+export const PROTOCOL = 2; // both sides must speak the same one, or the game says so (main.js); 2: the chat
 export const CODE_LENGTH = 16;
 const SIGNS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 signs, without 0, O, 1 and I
 // Where the two meet, and how they find their way through routers (STUN). Tests point these elsewhere.
@@ -29,17 +31,21 @@ export function readCode(text) {
   return c.length === CODE_LENGTH && [...c].every((x) => SIGNS.includes(x)) ? c : null;
 }
 
-const NAME_MAX = 20;
-// A player's name as it may be shown: no control, invisible or direction-changing signs, single spaces, at most 20 signs.
-export const cleanName = (s) => Array.from(typeof s === 'string' ? s.replace(/\s/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/ +/g, ' ').trim() : '')
-  .slice(0, NAME_MAX).join('').trim();
+const NAME_MAX = 20, CHAT_MAX = 200;
+// Text from the other side as it may be shown: no control, invisible or direction-changing signs, single spaces, at most max signs.
+const clean = (s, max) => Array.from(typeof s === 'string' ? s.replace(/\s/g, ' ').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/ +/g, ' ').trim() : '')
+  .slice(0, max).join('').trim();
+export const cleanName = (s) => clean(s, NAME_MAX); // a player's name
+export const cleanChat = (s) => clean(s, CHAT_MAX); // a line of the chat
+// the chat's quick words: each side shows them in its own language
+export const QUICK = ['hi', 'gl', 'nice', 'oops', 'thanks', 'gg'];
 
 // ---------- sealing ----------
 const enc = new TextEncoder(), dec = new TextDecoder();
 const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 const b64 = (b) => btoa(String.fromCharCode(...b));
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const AAD = enc.encode('marble-chess online ' + PROTOCOL);
+const AAD = enc.encode('marble-chess online 1'); // the same in every version: another one still meets, and is told so
 
 // The code's meeting point (64 hex digits) and its sealing key.
 export async function keysOf(code) {
@@ -76,16 +82,30 @@ export async function nostrEvent(keys, topic, content) {
   return { ...ev, id: hex(id), sig: hex(await schnorr.signAsync(id, keys.secret)) };
 }
 
-// All relays at once: whatever the other side leaves under the topic comes to onText, once. onLive(n): relays open.
+// All relays at once. on(topic, fn): whatever the other side leaves under the topic comes to fn, once. onLive(n): relays
+// open. onClock(): a relay turned a note down for its time, so this computer's clock is wrong.
 class Meeting {
-  constructor(topic, onText, onLive) {
+  constructor(onLive, onClock = () => {}) {
     const { secretKey, publicKey } = schnorr.keygen();
-    Object.assign(this, { topic, onText, onLive, seen: new Set(), sockets: [], last: null, closed: false, keys: { secret: secretKey, pub: hex(publicKey) } });
+    Object.assign(this, { onLive, onClock, handlers: new Map(), seen: new Set(), sockets: [], last: null, closed: false, clockOff: false, keys: { secret: secretKey, pub: hex(publicKey) } });
     this.sub = hex(crypto.getRandomValues(new Uint8Array(8)));
     for (const url of config.relays) this.connect(url, 0);
   }
 
   get live() { return this.sockets.filter((ws) => ws.readyState === 1).length; }
+
+  // every note under the topics listened to (each topic is new, so nothing old is there: no time to ask from)
+  ask(ws) { if (this.handlers.size) ws.send(JSON.stringify(['REQ', this.sub, { kinds: [KIND], '#x': [...this.handlers.keys()] }])); }
+  on(topic, fn) {
+    this.handlers.set(topic, fn);
+    for (const ws of this.sockets) if (ws.readyState === 1) this.ask(ws);
+  }
+  // no longer listening under the topic; with none left the meeting is over
+  off(topic) {
+    if (!this.handlers.delete(topic)) return;
+    if (!this.handlers.size) return this.close();
+    for (const ws of this.sockets) if (ws.readyState === 1) this.ask(ws);
+  }
 
   connect(url, tries) {
     if (this.closed) return;
@@ -94,7 +114,7 @@ class Meeting {
     this.sockets.push(ws);
     ws.onopen = () => {
       tries = 0;
-      ws.send(JSON.stringify(['REQ', this.sub, { kinds: [KIND], '#x': [this.topic], since: Math.floor(Date.now() / 1000) - 120 }]));
+      this.ask(ws);
       if (this.last) ws.send(this.last);
       this.onLive(this.live);
     };
@@ -111,24 +131,61 @@ class Meeting {
     if (typeof data !== 'string' || data.length > 100000) return;
     let m;
     try { m = JSON.parse(data); } catch { return; }
-    const ev = Array.isArray(m) && m[0] === 'EVENT' && m[1] === this.sub ? m[2] : null;
-    if (!ev || ev.kind !== KIND || ev.pubkey === this.keys.pub || typeof ev.id !== 'string' || ev.id.length > 64 || this.seen.has(ev.id) ||
-      typeof ev.content !== 'string' || !Array.isArray(ev.tags) || !ev.tags.some((x) => Array.isArray(x) && x[0] === 'x' && x[1] === this.topic)) return;
+    if (!Array.isArray(m)) return;
+    if (m[0] === 'OK' && m[2] === false && typeof m[3] === 'string' && /created_at|too (old|early|late|far)|future|expired/i.test(m[3])) {
+      this.clockOff = true;
+      return this.onClock();
+    }
+    const ev = m[0] === 'EVENT' && m[1] === this.sub ? m[2] : null;
+    const tag = Array.isArray(ev?.tags) ? ev.tags.find((x) => Array.isArray(x) && x[0] === 'x' && this.handlers.has(x[1])) : null;
+    if (!tag || ev.kind !== KIND || ev.pubkey === this.keys.pub || typeof ev.id !== 'string' || ev.id.length > 64 || this.seen.has(ev.id) || typeof ev.content !== 'string') return;
+    if (this.seen.size > 5000) this.seen.clear(); // a long game round the relays: its numbering keeps a late repeat out
     this.seen.add(ev.id);
-    this.onText(ev.content);
+    this.handlers.get(tag[1])(ev.content);
   }
 
-  // Leaves a text for the other side (and again on every relay that opens later).
-  async say(text) {
-    const note = JSON.stringify(['EVENT', await nostrEvent(this.keys, this.topic, text)]);
-    if (this.closed) return;
-    this.last = note;
+  // A text for the other side under the topic: to the relays open now (post), or to every one that opens later too (say).
+  async post(topic, text) {
+    const note = JSON.stringify(['EVENT', await nostrEvent(this.keys, topic, text)]);
+    if (this.closed) return null;
     for (const ws of this.sockets) if (ws.readyState === 1) ws.send(note);
+    return note;
+  }
+  async say(topic, text) {
+    const note = await this.post(topic, text);
+    if (note) this.last = note;
   }
 
   close() {
     this.closed = true;
+    this.handlers.clear();
     for (const ws of this.sockets) ws.close();
+  }
+}
+
+// ---------- the key for this game ----------
+// Each side makes a fresh ECDH key pair for the meeting; the public halves travel in the sealed offer and answer, so only
+// the holders of the code take part. From the shared secret (and the code) come the topic of the way round through the
+// relays and an AES-GCM key for each direction: whoever learns the code later still opens nothing of the game.
+const ECDH = { name: 'ECDH', namedCurve: 'P-256' };
+export async function ecdhPair() {
+  const pair = await crypto.subtle.generateKey(ECDH, false, ['deriveBits']);
+  return { priv: pair.privateKey, pub: b64(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))) };
+}
+const isPub = (x) => typeof x === 'string' && /^[A-Za-z0-9+/]{40,200}={0,2}$/.test(x);
+// role: 'host' or 'guest'. { topic, out: the key this side seals with, in: the other side's }, or null for no key.
+export async function sessionOf(code, priv, theirPub, role) {
+  if (!isPub(theirPub)) return null;
+  try {
+    const pub = await crypto.subtle.importKey('raw', unb64(theirPub), ECDH, false, []);
+    const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+    const base = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveBits', 'deriveKey']);
+    const kdf = (info) => ({ name: 'HKDF', hash: 'SHA-256', salt: enc.encode(code), info: enc.encode(info) });
+    const key = (info) => crypto.subtle.deriveKey(kdf(info), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const [h, g] = await Promise.all([key('host to guest'), key('guest to host')]);
+    return { topic: hex(new Uint8Array(await crypto.subtle.deriveBits(kdf('the way round'), base, 256))), out: role === 'host' ? h : g, in: role === 'host' ? g : h };
+  } catch {
+    return null;
   }
 }
 
@@ -158,52 +215,72 @@ const opened = (dc, ms) => new Promise((resolve, reject) => {
 });
 
 // Waits for the guest with this code. onStep: 'relays' (reaching them), 'waiting', 'connecting' (a guest's offer is
-// answered), 'offline' (no relay reached yet; it keeps trying). Returns { ready: a promise of the Link, cancel() }.
+// answered), 'offline' (no relay reached yet; it keeps trying), 'clock' (a relay says this computer's clock is wrong).
+// Returns { ready: a promise of the Link, cancel() }. The guest's first message decides the way: directly, or round.
 export function hostGame(code, onStep) {
   let meeting = null, tryout = null, stopped = false, fail;
+  const drop = (tr) => {
+    if (!tr) return;
+    clearTimeout(tr.timer);
+    tr.direct?.drop();
+    tr.relay?.drop();
+    tr.pc.close();
+  };
   const ready = new Promise((resolve, reject) => {
     fail = reject;
     keysOf(code).then(({ topic, key }) => {
       if (stopped) return;
       const offline = setTimeout(() => { if (!meeting.live && !stopped) onStep('offline'); }, 12000);
-      meeting = new Meeting(topic, async (text) => {
+      const wait = () => onStep(meeting.clockOff ? 'clock' : 'waiting'); // a wrong clock stays said
+      const again = (tr) => { if (tryout !== tr) return; drop(tr); tryout = null; if (!stopped) wait(); };
+      meeting = new Meeting((live) => { if (live && !tryout && !stopped) wait(); }, () => onStep('clock'));
+      meeting.on(topic, async (text) => {
         const m = await unseal(key, text);
         if (stopped || !m || m.k !== 'offer' || !isId(m.id) || !isSdp(m.sdp)) return;
-        if (tryout?.id === m.id) { if (tryout.answer) meeting.say(tryout.answer); return; } // asked again: the answer got lost
-        if (tryout && Date.now() - tryout.at < 40000) return; // one guest at a time
-        tryout?.pc.close();
+        if (tryout?.id === m.id) { if (tryout.answer) meeting.say(topic, tryout.answer); return; } // asked again: the answer got lost
+        if (tryout && Date.now() - tryout.at < 45000) return; // one guest at a time
+        drop(tryout);
         const tr = tryout = { id: m.id, at: Date.now(), ...peer() };
         onStep('connecting');
+        const decide = (link) => {
+          if (tryout !== tr || stopped) return link.drop();
+          stopped = true;
+          tryout = null; // the connection now belongs to the link: a late cancel() must leave it alone
+          clearTimeout(tr.timer);
+          clearTimeout(offline);
+          if (link.via === 'direct') { tr.relay?.drop(); meeting.close(); } else { tr.direct?.drop(); tr.pc.close(); meeting.last = null; meeting.off(topic); }
+          meeting = null; // the link has it now: a late cancel() must leave it alone
+          resolve(link);
+        };
         try {
+          const mine = m.pub ? await ecdhPair() : null; // an older guest offers no key: directly or not at all
+          const session = mine && await sessionOf(code, mine.priv, m.pub, 'host');
           await tr.pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
           await tr.pc.setLocalDescription(await tr.pc.createAnswer());
           const sdp = await described(tr.pc);
           if (tryout !== tr || stopped) return;
-          tr.answer = await seal(key, { k: 'answer', id: tr.id, sdp });
-          meeting.say(tr.answer);
-          await opened(tr.dc, 30000);
-          if (tryout !== tr || stopped) return;
-          stopped = true;
-          tryout = null; // the connection now belongs to the link: a late cancel() must leave it alone
-          clearTimeout(offline);
-          meeting.close();
-          resolve(new Link(tr.pc, tr.dc));
+          tr.dc.addEventListener('open', () => { if (tryout === tr) { tr.direct = directLink(tr.pc, tr.dc); tr.direct.onfirst = decide; } }, { once: true });
+          if (session) { tr.relay = relayLink(meeting, session); tr.relay.onfirst = decide; }
+          tr.answer = await seal(key, { k: 'answer', id: tr.id, sdp, pub: session ? mine.pub : undefined });
+          meeting.say(topic, tr.answer);
+          tr.timer = setTimeout(() => again(tr), 45000);
         } catch {
-          if (tryout === tr) { tr.pc.close(); tryout = null; if (!stopped) onStep('waiting'); }
+          again(tr);
         }
-      }, (live) => { if (live && !tryout && !stopped) onStep('waiting'); });
+      });
       onStep('relays');
     }, reject);
   });
   return {
     ready,
-    cancel() { stopped = true; meeting?.close(); tryout?.pc.close(); fail(new Error('cancelled')); },
+    cancel() { stopped = true; drop(tryout); meeting?.close(); fail(new Error('cancelled')); },
   };
 }
 
-// Joins the game waiting under this code. onStep: 'relays', 'searching' (the offer is out), 'connecting'. Fails with
-// 'offline' (no relay reached), 'nobody' (no game waits under this code) or 'direct' (the two computers could not
-// connect directly). Returns { ready: a promise of the Link, cancel() }.
+// Joins the game waiting under this code. onStep: 'relays', 'searching' (the offer is out), 'connecting', 'relay' (no
+// direct connection: round through the relays), 'clock'. Fails with 'offline' (no relay reached), 'nobody' (no game waits
+// under this code), 'clock' (the relays turn this computer's notes down for its wrong clock) or 'direct' (no connection,
+// with an older host that knows no way round). Returns { ready: a promise of the Link, cancel() }.
 export function joinGame(code, onStep) {
   let meeting = null, pc = null, tick = null, settled = false, fail;
   const ready = new Promise((resolve, reject) => {
@@ -217,64 +294,62 @@ export function joinGame(code, onStep) {
     };
     (async () => {
       const { topic, key } = await keysOf(code);
-      const p = peer();
+      const p = peer(), mine = await ecdhPair();
       pc = p.pc;
       await pc.setLocalDescription(await pc.createOffer());
       const id = hex(crypto.getRandomValues(new Uint8Array(12)));
-      const offer = await seal(key, { k: 'offer', id, sdp: await described(pc) });
+      const offer = await seal(key, { k: 'offer', id, sdp: await described(pc), pub: mine.pub });
       if (settled) return;
       let answered = false, seconds = 0, everLive = false;
-      meeting = new Meeting(topic, async (text) => {
+      meeting = new Meeting((live) => { if (live && !answered && !settled) { everLive = true; onStep(meeting.clockOff ? 'clock' : 'searching'); } }, () => onStep('clock'));
+      meeting.on(topic, async (text) => {
         const m = await unseal(key, text);
         if (settled || answered || !m || m.k !== 'answer' || m.id !== id || !isSdp(m.sdp)) return;
         answered = true;
         onStep('connecting');
+        const session = m.pub ? await sessionOf(code, mine.priv, m.pub, 'guest') : null;
+        let link;
         try {
           await pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
-          await opened(p.dc, 25000);
+          await opened(p.dc, session ? 10000 : 25000);
+          link = directLink(pc, p.dc);
         } catch {
-          return fail(new Error('direct'));
+          if (!session || settled) return fail(new Error('direct'));
+          pc.close();
+          onStep('relay');
+          link = relayLink(meeting, session);
         }
-        if (settled) return;
+        if (settled) return link.drop();
         settled = true;
         clearInterval(tick);
-        meeting.close();
-        resolve(new Link(pc, p.dc));
-      }, (live) => { if (live && !answered && !settled) { everLive = true; onStep('searching'); } });
+        if (link.via === 'direct') meeting.close(); else { meeting.last = null; meeting.off(topic); }
+        resolve(link);
+      });
       onStep('relays');
-      meeting.say(offer);
+      meeting.say(topic, offer);
       // the offer again every 5 s (a relay may have been late); given up after 25 s without an answer
       tick = setInterval(() => {
         if (answered) return;
-        if (++seconds % 5 === 0) meeting.say(offer);
-        if (seconds >= 25 || (seconds >= 12 && !everLive && !meeting.live)) fail(new Error(everLive ? 'nobody' : 'offline'));
+        if (++seconds % 5 === 0) meeting.say(topic, offer);
+        if (seconds >= 25 || (seconds >= 12 && !everLive && !meeting.live)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
       }, 1000);
     })().catch(() => fail(new Error('direct')));
   });
   return { ready, cancel() { fail(new Error('cancelled')); } };
 }
 
-// The direct connection to the other computer: JSON messages, each checked (parseMessage) before onmessage sees it.
-// onstate(state): 'unstable' (the connection is interrupted), 'ok' (back), 'lost' (gone), 'left' (the other side
-// said goodbye), 'bad' (it sent something Marble Chess never sends: the link is cut), 'closed' (this side left).
-// What comes before listen() waits for it.
+// The link to the other computer: JSON messages, each checked (parseMessage) before onmessage sees it. onstate(state):
+// 'unstable' (the connection is interrupted), 'ok' (back), 'lost' (gone), 'left' (the other side said goodbye), 'bad'
+// (it sent something Marble Chess never sends: the link is cut), 'closed' (this side left). What comes before listen()
+// waits for it. via: 'direct' or 'relay'; put(text) hands a text to the way to the other side, shut() closes the way.
 export class Link {
-  constructor(pc, dc) {
+  constructor(via, put, shut) {
     const queue = [];
-    Object.assign(this, { pc, dc, queue, state: 'ok', over: false, burst: 0, burstAt: 0, onmessage: (m) => queue.push(m), onstate: () => {} });
-    dc.onmessage = (e) => this.receive(e.data);
-    dc.onclose = () => this.end('lost');
-    // the browser's own checks notice a vanished peer (within about half a minute), even while the window is in the background
-    pc.onconnectionstatechange = () => {
-      const s = pc.connectionState;
-      if (s === 'failed' || s === 'closed') this.end('lost');
-      else if (s === 'disconnected' && this.state === 'ok') this.set('unstable');
-      else if (s === 'connected' && this.state === 'unstable') this.set('ok');
-    };
+    Object.assign(this, { via, put, shut, queue, state: 'ok', over: false, listening: false, burst: 0, burstAt: 0, onfirst: null, onmessage: (m) => queue.push(m), onstate: () => {} });
   }
 
   listen(onmessage, onstate) {
-    Object.assign(this, { onmessage, onstate });
+    Object.assign(this, { onmessage, onstate, listening: true });
     for (const m of this.queue.splice(0)) onmessage(m);
     if (this.state !== 'ok') onstate(this.state);
   }
@@ -287,25 +362,95 @@ export class Link {
     if (!m) return this.end('bad');
     if (m.t === 'bye') return this.end('left');
     this.onmessage(m);
+    const first = this.onfirst; // the meeting learns which way the guest took
+    this.onfirst = null;
+    first?.(this);
   }
 
-  send(m) {
-    if (this.over || this.dc.readyState !== 'open') return;
-    try { this.dc.send(JSON.stringify(m)); } catch { /* the channel is closing: onclose follows */ }
-  }
-
+  send(m) { if (!this.over) this.put(JSON.stringify(m)); }
   set(state) { this.state = state; this.onstate(state); }
-
   end(state) {
     if (this.over) return;
     this.over = true;
-    this.dc.close();
-    setTimeout(() => this.pc.close(), 500); // a goodbye still on its way goes out first
+    this.shut();
     this.set(state);
   }
-
+  // Let go without a word: the other way was taken.
+  drop() {
+    if (this.over) return;
+    this.over = true;
+    this.shut();
+  }
   // Leave: the other side hears that this one went on purpose.
   close() { this.send({ t: 'bye' }); this.end('closed'); }
+}
+
+function directLink(pc, dc) {
+  const link = new Link('direct', (text) => {
+    if (dc.readyState !== 'open') return;
+    try { dc.send(text); } catch { /* the channel is closing: onclose follows */ }
+  }, () => { dc.close(); setTimeout(() => pc.close(), 500); }); // a goodbye still on its way goes out first
+  dc.onmessage = (e) => link.receive(e.data);
+  dc.onclose = () => link.end('lost');
+  // the browser's own checks notice a vanished peer (within about half a minute), even while the window is in the background
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState;
+    if (s === 'failed' || s === 'closed') link.end('lost');
+    else if (s === 'disconnected' && link.state === 'ok') link.set('unstable');
+    else if (s === 'connected' && link.state === 'unstable') link.set('ok');
+  };
+  return link;
+}
+
+// The way round: the messages as notes under the game's topic, sealed with this direction's key and numbered (s). Each
+// note says how far the other side's have come in (a); what is not acknowledged goes again, a quiet side gives a sign of
+// life now and then, and the link is unstable after 20 s without a word from the other side, lost after a minute. Every
+// note counts up (n): one copied from the relays and sent again later is no sign of life.
+const AGAIN = 2000, BEAT = 8000, QUIET = 20000, GONE = 60000;
+export function relayLink(meeting, session) {
+  let seq = 0, next = 1, heard = Date.now(), said = 0, ack = 0, notes = 0, newest = 0;
+  const unacked = new Map(), early = new Map();
+  const post = (n, text) => {
+    said = Date.now();
+    seal(session.out, { s: n, a: next - 1, n: ++notes, m: text }).then((box) => meeting.post(session.topic, box)).catch(() => {});
+  };
+  const link = new Link('relay', (text) => {
+    clearTimeout(ack); // this message takes the acknowledgement along
+    unacked.set(++seq, { text, at: Date.now() });
+    post(seq, text);
+  }, () => {
+    clearInterval(timer);
+    clearTimeout(ack);
+    setTimeout(() => meeting.off(session.topic), 500); // a goodbye still on its way goes out first
+  });
+  meeting.on(session.topic, async (box) => {
+    const x = await unseal(session.in, box);
+    if (link.over || !x || !Number.isInteger(x.s) || !Number.isInteger(x.a) || !Number.isInteger(x.n) || x.s < 0 || (x.s > 0 && typeof x.m !== 'string')) return;
+    if (x.n > newest) {
+      newest = x.n;
+      heard = Date.now();
+      if (link.state === 'unstable') link.set('ok');
+    }
+    for (const n of unacked.keys()) if (n <= x.a) unacked.delete(n);
+    if (!x.s || x.s < next || x.s >= next + 500) return; // a sign of life, one seen before, or one far ahead
+    early.set(x.s, x.m);
+    while (early.has(next) && !link.over) {
+      const m = early.get(next);
+      early.delete(next++);
+      link.receive(m);
+    }
+    clearTimeout(ack);
+    ack = setTimeout(() => post(0), 300);
+  });
+  const timer = setInterval(() => {
+    if (link.over || !link.listening) return;
+    const now = Date.now(), quiet = now - heard;
+    if (quiet > GONE) return link.end('lost');
+    if (quiet > QUIET && link.state === 'ok') link.set('unstable');
+    for (const [n, u] of unacked) if (now - u.at >= AGAIN) { u.at = now; post(n, u.text); }
+    if (now - said > BEAT) post(0);
+  }, AGAIN / 2);
+  return link;
 }
 
 // ---------- what the other side may say ----------
@@ -328,6 +473,8 @@ const SHAPE = {
   timeout: () => true, // the sender's own time ran out
   flag: () => true, // the sender says the receiver's time ran out
   abort: () => true, // the sender calls the game off before it has really begun
+  // a line of the chat (cleaned where it is shown) or one of the quick words
+  chat: (m) => (m.say === undefined ? typeof m.text === 'string' && m.text.length <= 2 * CHAT_MAX : m.text === undefined && QUICK.includes(m.say)),
   bye: () => true,
 };
 

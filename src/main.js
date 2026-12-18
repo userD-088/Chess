@@ -30,7 +30,7 @@ import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { applyCursors, figurine, sprite } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
-import { PROTOCOL, newCode, showCode, readCode, cleanName, hostGame, joinGame, config as netConfig } from './online.js';
+import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
@@ -278,7 +278,16 @@ function updateStatus() {
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
   if (S.net) note = netNote(S.net) ?? note;
-  ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
+  ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1,
+    material: S.mode === 'drill' ? null : material((S.past || g).pos.board) });
+}
+
+// The material on the board in the usual points (pawn 1, knight and bishop 3, rook 5, queen 9): [white, black].
+const VALUE = [0, 1, 3, 3, 5, 9, 0];
+function material(board) {
+  const m = [0, 0];
+  for (const p of board) if (p) m[p & BLACK ? 1 : 0] += VALUE[p & 7];
+  return m;
 }
 
 function resultTitle() {
@@ -404,6 +413,7 @@ function showGameHud() {
     showHint: (S.mode === 'drill' || (assist().allowHints && S.mode === 'ai')) && !S.game.result,
     showDraw: (S.mode === 'pvp' || net) && live,
     showResign: live && S.mode !== 'drill',
+    chat: net && chatHud(net),
   });
   stage.setInset(analysis ? panelInset() : 0);
 }
@@ -724,7 +734,8 @@ function showSetup(mode, back = showMainMenu) {
 // Two computers, one game. online.js finds the other one and checks what comes from it; here every move of theirs is
 // checked again with the rules, and each side keeps the game in its own archive. Draws and take-backs are offered while
 // the opponent is to move and answered by them: neither side can move on meanwhile, so the two games never part.
-let match = null; // the opponent: { link, host, name, setup (the host's), pending: this side's offer, down: why the link ended, queue }
+// the opponent: { link, host, name, setup (the host's), pending: this side's offer, down: why the link ended, queue, chat: [{ who, text, mine }], chatOpen, unread }
+let match = null;
 let netTimer = 0;
 const LAG = 1000; // what the opponent's clock may say beyond the time measured here: the way there and back
 const GRACE = 2000; // how far past their time this side waits for the opponent's own word that it ran out
@@ -757,11 +768,11 @@ function joinOnline(code) {
   job = joinGame(code, step);
   job.ready.then((link) => meet(link, showCode(code)), netFailed(code));
 }
-const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline(['offline', 'nobody', 'direct'].includes(e.message) ? e.message : 'lost', code); };
+const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline(['offline', 'nobody', 'clock', 'direct'].includes(e.message) ? e.message : 'lost', code); };
 
 // Both say hello (protocol and name); then the host sends the game it set up, and both sit down to it.
 function meet(link, code, setup = null) {
-  const net = { link, host: !!setup, name: '', setup, pending: null, down: null, queue: Promise.resolve() };
+  const net = { link, host: !!setup, name: '', setup, pending: null, down: null, queue: Promise.resolve(), chat: [], chatOpen: false, unread: 0 };
   let hello = false, over = false;
   const fail = (why) => {
     if (over) return;
@@ -776,8 +787,10 @@ function meet(link, code, setup = null) {
     clearTimeout(timer);
     link.listen((m) => netMessage(net, m), (state) => netMessage(net, null, state));
     openSession(e, net);
+    if (link.via === 'relay') ui.toast(t('net_viaRelay'), 6000);
   };
   ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
+  link.send({ t: 'hello', v: PROTOCOL, name: myName() }); // first: the host may hold the guest's hello already and answer it with the game
   link.listen((m) => {
     if (over) return;
     if (m.t === 'hello' && !hello) {
@@ -792,7 +805,6 @@ function meet(link, code, setup = null) {
     if (m.t === 'game' && hello && !net.host) return start(onlineEntry(net, null, m));
     fail('bad');
   }, (state) => { if (state !== 'ok' && state !== 'unstable') fail(state === 'bad' ? 'bad' : 'lost'); });
-  link.send({ t: 'hello', v: PROTOCOL, name: myName() });
 }
 
 // The game as this side keeps it: the host's from its setup, the guest's from the host's message (under its own id).
@@ -841,8 +853,44 @@ function netHandle(s, net, m, at) {
     case 'offer': return offered(s, net, m);
     case 'answer': return answered(s, net, m);
     case 'game': return !net.host && s.rematch && g.result ? openSession(onlineEntry(net, null, m), net) : bad();
+    case 'chat': return heard(net, m);
     default: return bad(); // a second hello
   }
+}
+
+// The chat: text only, a line of at most 200 signs or one of the quick words, which each side shows in its own language.
+const chatHud = (net) => ({
+  open: net.chatOpen, unread: net.unread, log: net.chat, quick: QUICK, muted: !!settings.chatMuted,
+  onToggle: () => { net.chatOpen = !net.chatOpen; net.unread = 0; showChat(net); },
+  onSend: (text) => chat(net, { text: cleanChat(text) }),
+  onQuick: (say) => chat(net, { say }),
+  onMute: () => { settings.chatMuted = !settings.chatMuted; saveSettings(settings); showChat(net); },
+});
+function showChat(net) { if (S?.net === net && ui.hudRender) ui.updateHud({ chat: chatHud(net) }); }
+function chatLine(net, x) {
+  net.chat.push(x);
+  if (net.chat.length > 100) net.chat.shift();
+  showChat(net);
+}
+// What this side says: false while the link is down, for an empty line, and beyond 6 lines in 10 s (the other side
+// shows 8 at most).
+function chat(net, m) {
+  const now = performance.now();
+  net.saidAt = (net.saidAt ?? []).filter((x) => now - x < 10000);
+  if (match !== net || net.down || (!m.text && !m.say) || net.saidAt.length >= 6) return false;
+  net.saidAt.push(now);
+  net.link.send({ t: 'chat', ...m });
+  chatLine(net, { who: myName() || t('you'), text: m.text || t('chat_' + m.say), mine: true });
+  return true;
+}
+// What the other side says: not shown while hidden, nor beyond 8 lines in 10 s.
+function heard(net, m) {
+  const now = performance.now(), text = m.say ? t('chat_' + m.say) : cleanChat(m.text);
+  net.heardAt = (net.heardAt ?? []).filter((x) => now - x < 10000);
+  if (settings.chatMuted || !text || net.heardAt.push(now) > 8) return;
+  const who = net.name || t('opponent');
+  if (!net.chatOpen) { net.unread++; ui.toast(`${who}: ${text}`, 6000); }
+  chatLine(net, { who, text, mine: false });
 }
 
 // The link was interrupted (the status says so), came back, or ended.
@@ -1259,7 +1307,7 @@ function openPause() {
 // ---------- the library ----------
 // The bookcase stands beside the table. The camera goes over to it; a book is taken out, laid on the table, opened and
 // read there, from the chair or up close (library.js, book.js). A running game waits meanwhile (its clock stops).
-let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovered }
+let lib = null; // { back, waits, pos, target, orbit, view, busy, hovered }
 // the titles on the spines and covers, and on the book lying on the table: the one read last
 let titles = null; // bookInfo, once loaded
 function titleBooks() {
@@ -1310,12 +1358,11 @@ async function reopenBook(b) {
   if (lib.view) showBookBar(); else showShelfBar();
 }
 
-// From a book to the board: the pages fade, the camera flies back to the board (upright again after the close-up),
+// From a book to the board: the pages fade, the camera flies back to the board,
 // and then start() sets up the game; the book goes back to its shelf unseen.
 function bookToBoard(start) {
   const l = lib;
-  Object.assign(l, { busy: true, view: null, zoomed: false }); // the library takes no input on the way out
-  document.body.classList.remove('close-read');
+  Object.assign(l, { busy: true, view: null }); // the library takes no input on the way out
   ui.libraryBar(null);
   library.unmount();
   library.fly({ pos: l.pos, target: l.target }, 1400).then(() => {
@@ -1417,8 +1464,8 @@ const showBookBar = () => {
   if (!lib?.view) return;
   const st = lib.view.status();
   ui.libraryBar({
-    ...st, zoomed: lib.zoomed, onPrev: () => lib.view.flip(lib.view.cur - 1), onNext: () => lib.view.flip(lib.view.cur + 1),
-    onContents: () => lib.view.contents(), onIndex: () => lib.view.index(), onZoom: () => zoomBook(), onShelf: putBookBack,
+    ...st, onPrev: () => lib.view.flip(lib.view.cur - 1), onNext: () => lib.view.flip(lib.view.cur + 1),
+    onContents: () => lib.view.contents(), onIndex: () => lib.view.index(), onShelf: putBookBack,
   });
 };
 
@@ -1432,11 +1479,9 @@ const bookActions = {
 async function switchBook(id, page) {
   const b = library.books.find((x) => x.spec.id === id);
   if (!lib?.view || lib.busy || !b) return;
-  const zoomed = lib.zoomed;
   saveReading({ ...loadReading(), [`${id}:${lib.view.mark.split(':')[1]}`]: Math.floor(page / 2) });
   await putBookBack();
   if (lib) await takeBook(b);
-  if (zoomed && lib?.view) zoomBook(true);
 }
 // A book's quiz joins the training the first time it lies open on the table.
 // shortcut: the question is kept in the language it was read in; look it up in the book instead if that ever matters.
@@ -1499,22 +1544,12 @@ async function putBookBack() {
   if (!lib?.view || lib.busy) return;
   lib.busy = true;
   ui.libraryBar(null);
-  if (lib.zoomed) zoomBook(false, true);
   lib.view = null;
   await library.putBack();
   titleBooks();
   if (!lib) return;
   lib.busy = false;
   showShelfBar();
-}
-
-// From the chair to straight above the pages and back.
-function zoomBook(on = !lib.zoomed, force = false) {
-  if (!lib?.view || (lib.busy && !force) || on === lib.zoomed) return;
-  lib.zoomed = on;
-  document.body.classList.toggle('close-read', on);
-  library.fly(on ? library.closePose() : library.poses().table, 750);
-  showBookBar();
 }
 
 function libraryPointer(e, down) {
@@ -1531,17 +1566,9 @@ function libraryPointer(e, down) {
   showShelfBar();
 }
 
-let wheelAt = 0;
-function libraryWheel(e) {
-  e.preventDefault();
-  if (!lib?.view || e.timeStamp - wheelAt < 350 || Math.abs(e.deltaY) < 2) return;
-  wheelAt = e.timeStamp;
-  zoomBook(e.deltaY < 0);
-}
-library.css.domElement.addEventListener('wheel', (e) => { if (lib) libraryWheel(e); }, { passive: false });
 window.addEventListener('resize', () => {
   if (!lib || lib.busy) return;
-  library.fly(lib.zoomed ? library.closePose() : lib.view ? library.poses().table : library.poses().shelf, 1);
+  library.fly(lib.view ? library.poses().table : library.poses().shelf, 1);
 });
 
 function libraryKey(e) {
@@ -2451,7 +2478,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
   if (arranging) { e.preventDefault(); return arrangeTurn(e); }
-  if (lib) return libraryWheel(e);
+  if (lib) return;
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }
@@ -2535,7 +2562,16 @@ if (settings.updates) checkUpdate();
 // the start screen (index.html) fades once the table's first frame is drawn (its shaders compile behind it)
 requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loading').classList.add('done')));
 
-window.addEventListener('beforeunload', () => leaveOnline()); // closing the window leaves the game (and gives it up)
+// Closing the window leaves the game (and gives it up). Round through the relays the goodbye takes a moment to seal and
+// send: the window waits a second for it, then closes (Electron closes without asking once nothing holds it).
+window.addEventListener('beforeunload', (e) => {
+  const round = match?.link.via === 'relay' && !match.down;
+  leaveOnline();
+  if (!round) return;
+  e.preventDefault();
+  e.returnValue = '';
+  setTimeout(() => window.close(), 1000);
+});
 
 // test/debug hook (used by automated UI tests)
 window.__mc = { netConfig, get match() { return match; }, library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

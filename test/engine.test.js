@@ -10,7 +10,7 @@ import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
-import { newCode, showCode, readCode, cleanName, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH } from '../src/online.js';
+import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink } from '../src/online.js';
 import { schnorr } from '@noble/secp256k1';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
@@ -533,6 +533,8 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(cleanName('♛'.repeat(30)), '♛'.repeat(20));
   assert.equal(cleanName('😀😀'), '😀😀');
   assert.equal(cleanName(42), '');
+  assert.equal(cleanChat(' gut\u202e gespielt\n\n!\u200b '), 'gut gespielt !');
+  assert.equal(cleanChat('😀'.repeat(250)), '😀'.repeat(200));
   // the same code gives the same meeting point and key; another code neither
   const a = await keysOf(c), b = await keysOf(c), other = await keysOf(newCode());
   assert.match(a.topic, /^[0-9a-f]{64}$/);
@@ -560,6 +562,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'move', ply: 0, uci: 'e2e4', left: 299000 }, { t: 'move', ply: 41, uci: 'a7a8q', left: null },
     { t: 'offer', what: 'draw', ply: 12 }, { t: 'answer', what: 'takeback', ply: 3, yes: false },
     { t: 'resign' }, { t: 'timeout' }, { t: 'flag' }, { t: 'abort' }, { t: 'bye' },
+    { t: 'chat', text: 'Viel Glück! <b>x</b>' }, { t: 'chat', text: '😀'.repeat(200) }, { t: 'chat', say: 'gg' }, { t: 'chat', say: 'hi' },
   ];
   // what the host sends for each kind of start: the editor's own positions too
   const ed = new Position('4k3/8/8/8/8/8/8/R3K2R w - - 0 1');
@@ -581,9 +584,50 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'game', fen: START_FEN, start: 'standard', base: 90000, inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: 1500, you: 'w' },
     { t: 'game', fen: START_FEN, start: 'standard', base: 181 * 60000, inc: 0, you: 'w' }, { t: 'move', ply: 20001, uci: 'e2e4', left: 1 },
     { t: 'offer', what: 'everything', ply: 1 }, { t: 'answer', what: 'draw', ply: 1, yes: 'yes' }, { t: 'answer', what: 'draw', ply: 1 },
+    { t: 'chat' }, { t: 'chat', text: 5 }, { t: 'chat', say: 'toString' }, { t: 'chat', say: 'gg', text: 'x' }, { t: 'chat', text: 'x'.repeat(401) },
   ];
   for (const m of bad) assert.equal(parseMessage(typeof m === 'string' ? m : JSON.stringify(m)), null, JSON.stringify(m));
   assert.equal(parseMessage(JSON.stringify({ t: 'hello', v: 1, name: 'x', pad: 'y'.repeat(1000) })), null, 'too long');
+  // the key for one game (ECDH): both sides come to the same topic, each direction has its own key, others open nothing
+  const [hp, gp, xp] = await Promise.all([ecdhPair(), ecdhPair(), ecdhPair()]);
+  const hs = await sessionOf(c, hp.priv, gp.pub, 'host'), gs = await sessionOf(c, gp.priv, hp.pub, 'guest');
+  assert.equal(hs.topic, gs.topic);
+  assert.notEqual(hs.topic, a.topic);
+  assert.deepEqual(await unseal(gs.in, await seal(hs.out, { s: 1 })), { s: 1 });
+  assert.deepEqual(await unseal(hs.in, await seal(gs.out, { s: 2 })), { s: 2 });
+  assert.equal(await unseal(hs.in, await seal(hs.out, { s: 3 })), null, 'a side cannot be made to read its own notes');
+  const xs = await sessionOf(c, xp.priv, hp.pub, 'guest'), ys = await sessionOf(newCode(), gp.priv, hp.pub, 'guest');
+  assert.notEqual(xs.topic, hs.topic); assert.equal(await unseal(xs.in, await seal(hs.out, {})), null, 'another key pair');
+  assert.notEqual(ys.topic, hs.topic); assert.equal(await unseal(ys.in, await seal(hs.out, {})), null, 'another code');
+  for (const junk of [undefined, '', 'abc', 'A'.repeat(88), hp.pub + '!', 7]) assert.equal(await sessionOf(c, gp.priv, junk, 'guest'), null);
+  // the way round through the relays, over a relay that loses, repeats and reorders notes: everything arrives, in order, once
+  {
+    const side = () => ({ fn: null, on(t, fn) { this.fn = fn; }, off() { this.fn = null; } });
+    const ends = [side(), side()];
+    let n = 0;
+    ends.forEach((me, i) => {
+      me.post = async (topic, box) => {
+        const to = ends[1 - i], k = ++n;
+        if (k <= 30 && k % 4 === 3) return box; // lost
+        for (const d of k % 5 === 0 ? [5, 25] : [Math.random() * 30]) setTimeout(() => to.fn?.(box), d); // late, and sometimes twice
+        return box;
+      };
+    });
+    const [lh, lg] = [relayLink(ends[0], hs), relayLink(ends[1], gs)];
+    const got = [[], []], states = [];
+    lh.listen((m) => got[0].push(m.ply), (st) => states.push(st));
+    lg.listen((m) => got[1].push(m.ply), (st) => states.push(st));
+    for (let i = 0; i < 12; i++) { lh.send({ t: 'move', ply: i * 2, uci: 'e2e4', left: null }); lg.send({ t: 'move', ply: i * 2 + 1, uci: 'e7e5', left: null }); }
+    const t0 = Date.now();
+    while ((got[0].length < 12 || got[1].length < 12) && Date.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 50));
+    assert.deepEqual(got[1], Array.from({ length: 12 }, (_, i) => i * 2), 'the guest got every move of the host, in order, once');
+    assert.deepEqual(got[0], Array.from({ length: 12 }, (_, i) => i * 2 + 1), 'and the host every move of the guest');
+    lg.close(); // the goodbye: the host hears that the guest left
+    await new Promise((r) => setTimeout(r, 100));
+    assert.deepEqual(states, ['closed', 'left']);
+    assert.ok(lh.over && lg.over);
+    console.log('relay link ok in', Date.now() - t0, 'ms');
+  }
   // the relays the game talks to are the ones the desktop app lets it reach (electron/main.cjs)
   const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf8');
   assert.deepEqual(JSON.parse(/const RELAYS = (\[[^\]]*\])/.exec(main)?.[1].replace(/'/g, '"') ?? '[]'), config.relays);

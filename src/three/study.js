@@ -393,7 +393,7 @@ export class Study {
   }
 
   // ---------- the camera ----------
-  overview() { return { pos: new THREE.Vector3(1.2, 12.3, 0), target: new THREE.Vector3(16.0, 3.0, 0), up: UP }; }
+  overview() { return { pos: new THREE.Vector3(3.4, 10.9, 0), target: new THREE.Vector3(16.0, 3.0, 0), up: UP }; }
 
   // how far away a w × h thing fills the screen, the bar below left free
   distance(w, h) {
