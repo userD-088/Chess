@@ -71,6 +71,7 @@ function face(w, worldW) {
   el.className = 'sx3d';
   el.style.width = `${w}px`;
   const o = new CSS3DObject(el);
+  el.style.pointerEvents = ''; // three.js lets every CSS3D element take clicks: the paper on the desk would swallow them
   o.scale.setScalar(worldW / w);
   return o;
 }

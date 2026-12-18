@@ -53,13 +53,19 @@ function reportCards(games, side) {
 function milestones(games, side, rating) {
   const won = games.filter((e) => outcome(e) === 'w');
   const firstWin = (elo) => won.find((e) => LEVEL_ELO[e.level] >= elo) ?? null;
-  let run = 0;
-  const streak = games.find((e) => (run = outcome(e) === 'w' ? run + 1 : 0) === 5) ?? null;
-  const reviewed = games.filter(side);
+  const streak = (n) => { let run = 0; return games.find((e) => (run = outcome(e) === 'w' ? run + 1 : 0) === n); };
+  const reached = (elo) => rating.find((x) => x.elo >= elo)?.entry;
+  const reviewed = games.filter(side), acc = (p) => reviewed.find((e) => side(e).acc >= p);
+  // a game on seven days in a row: the first one of the seventh day
+  let days = 0, prev = null;
+  const week = games.find((e) => { const d = Date.parse(dayKey(e.created)) / 864e5; if (d !== prev) { days = d === prev + 1 ? days + 1 : 1; prev = d; } return days === 7; });
   return [
     ['first', games[0]], ['firstWin', won[0]], ['games10', games[9]], ['clean', reviewed.find((e) => !side(e).counts.blunder)],
-    ['win1000', firstWin(1000)], ['acc90', reviewed.find((e) => side(e).acc >= 90)], ['games50', games[49]], ['streak5', streak],
-    ['rating1200', rating.find((x) => x.elo >= 1200)?.entry], ['win1600', firstWin(1600)], ['games100', games[99]], ['win2000', firstWin(2000)],
+    ['win1000', firstWin(1000)], ['mini', won.find((e) => e.moves.length <= 40)], ['acc90', acc(90)], ['games50', games[49]],
+    ['streak5', streak(5)], ['week', week], ['rating1200', reached(1200)], ['brilliant', reviewed.find((e) => side(e).counts.brilliant)],
+    ['win960', won.find((e) => e.setup?.start === '960')], ['win1600', firstWin(1600)], ['rating1500', reached(1500)], ['games100', games[99]],
+    ['acc95', acc(95)], ['win2000', firstWin(2000)], ['streak10', streak(10)], ['rating1800', reached(1800)], ['win2200', firstWin(2200)],
+    ['games250', games[249]], ['win2600', firstWin(2600)],
   ].map(([key, e]) => ({ key, entry: e ?? null }));
 }
 

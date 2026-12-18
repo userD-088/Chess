@@ -328,10 +328,11 @@ export class UI {
         row(t('volume'), volume(settings.volume, set('volume'), t('volume'))),
         row(t('penSound'), check(t('penSound'), settings.penSound, set('penSound'))),
         row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
-        row(t('fullscreen') + ' · F11', check(t('fullscreen'), !!settings.fullscreen, set('fullscreen'))),
+        row(t('fullscreen') + ' · F11', Object.assign(check(t('fullscreen'), !!settings.fullscreen, set('fullscreen')), { id: 'fullscreen-check' })),
         row(t('updates'), check(t('updates'), settings.updates, set('updates'))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
+        row(t('cursor'), choice([['normal', t('cur_normal')], ['chess', t('cur_chess')], ['system', t('cur_system')]], settings.cursor, set('cursor'))),
         ...['better', 'next'].map((kind) => row(t(kind === 'better' ? 'arrowBetter' : 'arrowNext'), choice(ARROW_STYLES.map((v) => [v, v === 'off' ? t('arr_off') : '']),
           settings.arrows[kind], (v) => onChange('arrows', { ...settings.arrows, [kind]: v }),
           { cls: 'arrows ' + kind, deco: (v) => v !== 'off' && h('i', { html: arrowIcon(v) }), label: (v) => t('arr_' + v) }))),
@@ -798,13 +799,15 @@ export class UI {
 
   // ---------- training: a worksheet ----------
   // The puzzles from the player's own games, six to a sheet as diagrams on paper, the way a chess trainer hands them
-  // out; a click plays one on the board. o: { page, pages, items: [{ no, fen, white, stars, sign, solved, onOpen }],
-  // dates, quiz (a book's quiz among them), total, solved, unanalysed, progress: [done, total] while games are analysed, onPage(i), onNext, onAnalyse,
-  // onStop, onBack }
+  // out; a click plays one on the board. Sheets solved alone throughout, and those put away by hand, lie in a cabinet.
+  // o: { cabinet: it is open, page: the sheet's number from 0, sheets: [{ k: number, n: solved, size }] to turn through,
+  // stored: sheets in the cabinet, filed: this one put there by hand, items: [{ no, fen, white, stars, sign, solved, onOpen }],
+  // dates, quiz (a book's quiz among them), total, solved, unanalysed, progress: [done, total] while games are analysed,
+  // onPage(k), onNext, onFile, onRestore, onCabinet(open), onAnalyse, onStop, onBack }
   showTraining(o) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
-    const can = (d) => o.page + d >= 0 && o.page + d < o.pages;
-    const turn = (d) => { if (can(d)) { this.wsTurn = d; o.onPage(o.page + d); } };
+    const pos = o.sheets.findIndex((x) => x.k === o.page), can = (d) => pos >= 0 && pos + d >= 0 && pos + d < o.sheets.length;
+    const turn = (d) => { if (can(d)) { this.wsTurn = d; o.onPage(o.sheets[pos + d].k); } };
     let from = this.wsTurn || 0; // the sheet just turned to slides in from that side (only on the first drawing)
     this.wsTurn = 0;
     this.panel(() => {
@@ -830,15 +833,22 @@ export class UI {
         html: '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M3 8h33M28 2.5 36 8l-8 5.5"/></svg>',
         'aria-label': t(d < 0 ? 'prevSheet' : 'nextSheet'), title: t(d < 0 ? 'prevSheet' : 'nextSheet'),
       });
+      const pick = () => {
+        const el = h('select', { class: 'ws-pick', 'aria-label': t('pickSheet') },
+          o.sheets.map((x) => h('option', { value: x.k, selected: x.k === o.page }, `${t('sheetN', { n: x.k + 1 })} · ${x.n}/${x.size}`)));
+        el.addEventListener('change', () => { const k = +el.value; this.wsTurn = Math.sign(k - o.page); o.onPage(k); });
+        return el;
+      };
       const paper = h('div', { class: 'ws-paper' + (came ? (came > 0 ? ' in-next' : ' in-prev') : '') },
         h('header', { class: 'ws-head' },
           h('div', { class: 'ws-kicker' }, 'Marble Chess · ' + t('training')),
           h('h2', {}, t('sheetN', { n: o.page + 1 })),
-          o.dates && h('p', { class: 'ws-sub' }, t(o.quiz ? 'sheetOf' : 'sheetFrom', { d: o.dates })), // a book's quiz on it: not just the player's games
+          o.dates && h('p', { class: 'ws-sub' }, t(o.quiz ? 'sheetDates' : 'sheetFrom', { d: o.dates })), // a book's quiz on it: not just the player's games
+          o.cabinet && o.items.length > 0 && h('span', { class: 'ws-stamp' }, t(o.filed ? 'wsFiled' : 'wsDone')),
           done > 0 && h('span', { class: 'ws-score', 'aria-label': t('trainingCount', { n: done, m: o.items.length }) }, `${done}/${o.items.length}`)),
         // an empty sheet: the frames still blank, and a note stuck on it saying where the puzzles come from
         o.items.length ? h('div', { class: 'ws-grid' }, o.items.map(cell))
-          : h('div', { class: 'ws-grid blank' }, Array.from({ length: 6 }, () => h('i', { class: 'ws-slot' })), h('p', { class: 'ws-postit' }, t('trainingNone'))),
+          : h('div', { class: 'ws-grid blank' }, Array.from({ length: 6 }, () => h('i', { class: 'ws-slot' })), h('p', { class: 'ws-postit' }, t(o.stored ? 'trainingAllDone' : 'trainingNone'))),
         h('footer', { class: 'ws-foot' },
           h('span', {}, h('i', { class: 'ws-turn' }), t('wsBlack')),
           h('span', {}, star(true), t('wsStars')),
@@ -846,25 +856,29 @@ export class UI {
           h('span', {}, h('i', { class: 'ws-key', html: TICK }), t('solvedAlone')),
           h('span', {}, h('i', { class: 'ws-key help', html: TICK }), t('solvedWithHelp')),
           o.items.some((it) => it.due) && h('span', {}, h('b', { class: 'ws-again-key hand' }, t('again')), t('trainingDueKey')),
-          o.pages < 2 && h('span', { class: 'ws-pg' }, o.page + 1)),
-        o.pages > 1 && h('div', { class: 'ws-turns' }, pageArrow(-1), h('span', {}, t('sheetOf', { n: o.page + 1, m: o.pages })), pageArrow(1)));
+          o.sheets.length < 2 && h('span', { class: 'ws-pg' }, o.page + 1)),
+        // the arrows turn one sheet; the list between them jumps to any, each with how much of it is solved
+        o.sheets.length > 1 && h('div', { class: 'ws-turns' }, pageArrow(-1), pick(), pageArrow(1)));
       // the next sheet lies under this one, its edge showing: a click pulls it out
       const stack = h('div', { class: 'ws-stack' },
         can(1) && h('button', { class: 'ws-under', onclick: () => turn(1), 'aria-label': t('nextSheet'), title: t('nextSheet') }),
         paper);
       return h('div', { class: 'ws' + (came ? ' still' : '') },
         h('div', { class: 'ws-side' },
-          h('div', { class: 'overline' }, 'Marble Chess'),
-          h('h1', { class: 'title' }, t('training')),
-          h('p', { class: 'ed-hint' }, t('trainingIntro')),
-          o.total > 0 && h('p', { class: 'ws-count' }, t('trainingCount', { n: o.solved, m: o.total }), o.helped > 0 && [h('br'), t('trainingHelped', { n: o.helped })], o.due > 0 && [h('br'), t('trainingDue', { n: o.due })]),
-          o.progress ? h('p', { class: 'ws-note' }, t('st_analysing', { n: o.progress[0], m: o.progress[1] }), h('button', { class: 'link', onclick: o.onStop }, t('st_stop')))
+          h('div', { class: 'overline' }, o.cabinet ? t('training') : 'Marble Chess'),
+          h('h1', { class: 'title' }, t(o.cabinet ? 'cabinet' : 'training')),
+          h('p', { class: 'ed-hint' }, t(o.cabinet ? 'cabinetIntro' : 'trainingIntro')),
+          !o.cabinet && o.total > 0 && h('p', { class: 'ws-count' }, t('trainingCount', { n: o.solved, m: o.total }), o.helped > 0 && [h('br'), t('trainingHelped', { n: o.helped })], o.due > 0 && [h('br'), t('trainingDue', { n: o.due })]),
+          o.cabinet ? null : o.progress ? h('p', { class: 'ws-note' }, t('st_analysing', { n: o.progress[0], m: o.progress[1] }), h('button', { class: 'link', onclick: o.onStop }, t('st_stop')))
             : o.unanalysed > 0 && h('p', { class: 'ws-note' }, t('wsUnanalysed', { n: o.unanalysed }), h('button', { class: 'link', onclick: o.onAnalyse }, t('trainingAnalyse'))),
           h('div', { class: 'actions' },
             o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('nextOpen')),
-            h('button', { class: 'link', onclick: o.onBack }, t('back'))),
+            o.onFile && h('button', { class: 'link', onclick: o.onFile }, t('fileSheet')),
+            o.onRestore && h('button', { class: 'link', onclick: o.onRestore }, t('unfileSheet')),
+            !o.cabinet && o.stored > 0 && h('button', { class: 'link', onclick: () => o.onCabinet(true) }, t('toCabinet', { n: o.stored })),
+            h('button', { class: 'link', onclick: o.onBack }, t(o.cabinet ? 'toFolder' : 'mainMenu'))),
           // the opening trainer: the repertoire picked in the lexicon, asked again when due
-          h('div', { class: 'ws-rep' },
+          !o.cabinet && h('div', { class: 'ws-rep' },
             h('div', { class: 'overline' }, t('dr_title')),
             h('p', { class: 'ws-count' }, o.repertoire.n ? t('dr_count', { n: o.repertoire.n, d: o.repertoire.due }) : t('dr_none'), o.repertoire.next && [h('br'), t('dr_back', { d: o.repertoire.next })]),
             h('div', { class: 'actions' },
@@ -886,7 +900,7 @@ export class UI {
   // report card, the opening notebook and the certificate folder. Here is the paper on them, as HTML: a function for
   // each thing that draws it (anew after a month turned or a day picked: cb.onRedraw), the data the trophies and the
   // balance show, and what the bar says about each thing. st: gameStats(); cb: { progress: [done, total] while games
-  // are being analysed, onAnalyse, onStop, onOpen(entry), onRedraw }. this.statsView keeps the month shown and the day
+  // are being analysed, onAnalyse, onStop, onOpen(entry), onRedraw, onHang(milestone) }. this.statsView keeps the month shown and the day
   // picked; the caller clears it when the study opens.
   statsThings(st, cb) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
@@ -902,7 +916,7 @@ export class UI {
     const ABOUT = {
       passport: ['st_passport', 'st_ratingHint'], cross: ['st_cross', 'st_crossSub'], trophies: ['st_trophies', 'st_trophySub'],
       calendar: ['st_calendar', 'st_calSub'], openings: ['st_openBook', 'st_openSub'], report: ['st_report', 'st_reportSub'],
-      balance: ['st_balance', 'st_balanceSub'], certs: ['st_certs', 'st_certsSub'], cert: ['st_cert', 'st_certsSub'],
+      balance: ['st_balance', 'st_balanceSub'], certs: ['st_certs', 'st_certsSub'], cert: ['st_cert', 'sx_frameSub'],
     };
 
     // the player's passport: figures and a stamp for every new best on the left, the rating on graph paper on the right
@@ -1067,11 +1081,15 @@ export class UI {
     const side2 = (x, k) => `${t(k)} ${pct(x.score)}${x.n ? ` (${wdl(x)})` : ''}`;
 
     // certificates for milestones; those still to come are blank, saying what earns them
-    const got = st.milestones.filter((m) => m.entry), newest = st.cert;
-    // a book's certificate opens the book
-    const cert = (m, big) => m.entry
+    const got = st.milestones.filter((m) => m.entry);
+    // the one in the frame (st.cert: the one hung up last, else the newest); ‹ › hang up another
+    const hung = () => got.indexOf(st.cert);
+    const hang = (d) => { st.cert = got[hung() + d]; cb.onHang(st.cert); redraw(); };
+    const longTitle = (text) => (text.length > 22 ? 'long' : ''); // in the frame: three lines would push the seal off the paper
+    // in the folder a click replays the game it was earned in (a book's certificate opens the book)
+    const cert = (m, big, head = h('small', {}, t('st_cert'))) => m.entry
       ? h(big ? 'button' : 'div', { class: 'ce got', onclick: big ? () => cb.onOpen(m.entry) : null, title: big ? m.book ?? t('st_openGame') : null },
-        h('small', {}, t('st_cert')), h('b', {}, t('ms_' + m.key, { book: m.book })),
+        head, h('b', { class: big ? '' : longTitle(t('ms_' + m.key, { book: m.book })) }, t('ms_' + m.key, { book: m.book })),
         h('span', { class: 'ce-date' }, t('st_awarded'), ' ', h('span', { class: 'hand' }, date(m.entry, { day: 'numeric', month: 'long', year: 'numeric' }))),
         h('span', { class: 'ce-foot' }, h('span', { class: 'ce-sign hand' }, 'M. Chess'), h('i', { class: 'ce-seal' })))
       : h('div', { class: 'ce' }, h('small', {}, t('st_certOpen')), h('b', {}, t('ms_' + m.key, { book: m.book })));
@@ -1098,7 +1116,9 @@ export class UI {
     return {
       passport, cross: crossPaper, openings: notebook, report: () => report(true), certs: folder,
       calendar: () => h('div', { class: 'cal-wall' }, calendar(true), dayNote()),
-      cert: () => (newest ? cert(newest, true) : h('div', { class: 'ce' }, h('small', {}, t('st_cert')), h('b', {}, t('sx_noCert')))),
+      cert: () => (st.cert ? cert(st.cert, false, h('div', { class: 'ce-head' }, got.length > 1 && nav(-1, hang, hung() <= 0, t('sx_hang')),
+        h('small', {}, t('st_cert')), got.length > 1 && nav(1, hang, hung() >= got.length - 1, t('sx_hang'))))
+        : h('div', { class: 'ce' }, h('small', {}, t('st_cert')), h('b', {}, t('sx_noCert')))),
       trophies: st.trophies, elo: LEVEL_ELO, shelf: { classic: t('st_classic'), c960: t('chess960') }, balance: { lean },
       titles: { passport: t('st_passport'), openings: t('st_openBook'), certs: t('st_certs') }, dayPicked: () => !!v.day,
       // the bar: the whole study, or the thing in hand
@@ -1112,11 +1132,12 @@ export class UI {
             : key === 'calendar' && !v.day ? `${t(ABOUT[key][1])} ${t('sx_dayHint')}` : t(ABOUT[key][1]);
         return { title: t(ABOUT[key][0]), sub, links: key === 'cert' ? [[t('st_certs'), () => cb.onPick('certs')]] : [] };
       },
-      // the arrow keys turn the month in hand
+      // the arrow keys turn the month in hand, or hang up another certificate
       key: (ev, key) => {
         const d = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
         if (d && key === 'calendar' && canMonth(d)) { turnMonth(d); return true; }
         if (d && key === 'report' && st.reports[v.rep - d]) { turnReport(d); return true; }
+        if (d && key === 'cert' && got[hung() + d]) { hang(d); return true; }
         return false;
       },
     };
@@ -1203,7 +1224,8 @@ export class UI {
   }
 
   // ---------- HUD ----------
-  // opts: { onMenu, onSheet, onUndo, onHint, onAnalysis, onView, onResign, onDraw, showUndo, showHint, showDraw, showResign, replay, analysis }
+  // opts: { onMenu, onSheet, onUndo, onHint, onAnalysis, onView, onResign, onAbort (in its place before the first move),
+  // onDraw, showUndo, showHint, showDraw, showResign, replay, analysis }
   showHud(opts) {
     this.hudOpts = opts;
     this.hudRender = () => {
@@ -1226,7 +1248,7 @@ export class UI {
           btn(ICON.chart, t('analysis') + ' (A)', o.onAnalysis, !!o.onAnalysis, !!o.analysis),
           btn(ICON.view, t('resetView'), o.onView, true),
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
-          btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
+          o.onAbort ? btn(ICON.close, t('abort'), o.onAbort, true) : btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.replay && this.replayBar(o.replay),
         o.training && this.trainingBar(o.training),
       ].filter(Boolean));
@@ -1630,7 +1652,8 @@ function select(options, value, onChange, label) {
 
 function check(label, value, onChange) {
   const b = h('button', { class: 'check', role: 'switch', 'aria-checked': String(value), 'aria-label': label, html: ICON.tick });
-  b.addEventListener('click', () => { value = !value; b.setAttribute('aria-checked', String(value)); onChange(value); });
+  // the state as shown: F11 can change the fullscreen one from outside (setFullscreenFlag in main.js)
+  b.addEventListener('click', () => { value = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(value)); onChange(value); });
   return b;
 }
 

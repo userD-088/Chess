@@ -5,11 +5,22 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.14.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.15.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.15
+
+- **Arbeitszimmer wieder klickbar:** Kreuztabelle, Monatszeugnis und Wandkalender lassen sich wieder anklicken und ansehen. Das Papier darauf hatte die Klicks geschluckt. Die Urkunde im Rahmen öffnet beim ersten Klick nicht mehr gleich das Buch.
+- **Urkunde im Rahmen wählbar:** Nimm den Rahmen an der Wand in die Hand und hänge mit ‹ › oder den Pfeiltasten eine andere deiner Urkunden auf. Die Wahl bleibt gespeichert und hängt auch neben dem Brett.
+- **Elf neue Urkunden:** Sieg in höchstens 20 Zügen, ein brillanter Zug (!!), sieben Tage in Folge gespielt, Sieg in Schach960, Wertung 1500 und 1800, 95 % Genauigkeit, zehn Siege in Folge, Sieg gegen 2200 und 2600 sowie 250 Partien. Das Album fasst jetzt 30 Urkunden, vier in einer Reihe.
+- **Waage ohne Nahansicht:** Die Waage zeigt sich ganz, eine Nahansicht gibt es für sie nicht mehr.
+- **Schrank im Training:** Ein Blatt, dessen sechs Aufgaben du alle allein gelöst hast, kommt von selbst in den Schrank und trägt dort den Stempel „Erledigt“. Mit **Blatt in den Schrank legen** legst du auch ein anderes Blatt weg („Abgelegt“), mit **Wieder herausnehmen** holst du es zurück. Im Schrank lassen sich alle Aufgaben weiter üben. Unten auf dem Blatt springt eine Liste direkt zu jedem Blatt und zeigt, wie viel darauf gelöst ist. Der Knopf **Zurück** heißt jetzt **Hauptmenü**.
+- **Partie abbrechen:** Solange du noch nicht gezogen hast, steht statt **Aufgeben** der Knopf **Partie abbrechen**. Bei zwei Spielern gilt das, solange nicht beide gezogen haben. Die Partie wird gelöscht und zählt nicht.
+- **Mauszeiger wählbar:** In den Einstellungen unter **Mauszeiger** wählst du **Normal** (der bisherige Pfeil), **Schach** (ein Springer, rot über allem Anklickbaren) oder **System** (der Zeiger von Windows).
+- **Kleinere Fehler behoben:** F11 setzt jetzt auch den Haken bei **Vollbild** in den Einstellungen. Der graue Balken unten im Hauptmenü beim Überfahren der Knöpfe ist weg. Eine neue Schach960-Partie aus dem Esc-Menü zeigt ihre Aufstellung wieder auf dem großen Brett. Blätter mit Buch-Quiz zeigen ihre Datumszeile richtig. Das Eröffnungslexikon steht im Regal schmaler.
 
 ## Neu in 1.14
 

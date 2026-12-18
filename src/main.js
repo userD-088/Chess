@@ -29,10 +29,11 @@ import { openBook, bookInfo, searchBooks, motifPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { t, setLang, getLang } from './i18n.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
+document.documentElement.dataset.cursors = settings.cursor; // style.css picks the pointer images by it
 if (!window.desktop) settings.fullscreen = false; // a browser always starts windowed
 else if (settings.fullscreen) window.desktop.setFullscreen(true);
 const canvas = document.getElementById('scene');
@@ -223,6 +224,7 @@ const showSheetBar = () => ui.sheetBar({
 // ---------- marks & status ----------
 function refresh() {
   if (!S) { stage.setMarks([]); return; }
+  if (S.hudAbort !== undefined && S.hudAbort !== abortable()) showGameHud();
   const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
   if (S.selected >= 0) {
@@ -370,6 +372,7 @@ function openSession(entry) {
 
 function showGameHud() {
   const analysis = S.anaOpen ? (S.anaView = analysisView()) : null;
+  S.hudAbort = abortable(); // refresh() swaps the button once a first move is made or taken back
   ui.showHud({
     onMenu: openPause,
     onAnalysis: assist().liveAnalysis || S.game.result ? toggleLiveAnalysis : null,
@@ -379,6 +382,7 @@ function showGameHud() {
     onHint: hint,
     onView: () => lookFromSeat(),
     onResign: resign,
+    onAbort: S.hudAbort ? abortGame : null,
     onDraw: agreeDraw,
     showUndo: assist().allowUndo && !S.game.result && S.mode !== 'drill',
     showHint: (S.mode === 'drill' || (assist().allowHints && S.mode === 'ai')) && !S.game.result,
@@ -579,6 +583,23 @@ async function hint() {
   refresh();
 }
 
+// A game the player (with two players: either of them) has not moved in yet is called off and deleted, not lost.
+function abortable() {
+  if (!S || S.game.result || (S.mode !== 'ai' && S.mode !== 'pvp')) return false;
+  const first = S.game.startFen.split(' ')[1] === 'b' ? BLACK : WHITE;
+  return S.game.moves.length < (S.mode === 'ai' && S.human === first ? 1 : 2);
+}
+async function abortGame() {
+  if (!abortable() || S.busy) return;
+  pause();
+  const ok = await ui.confirm(t('confirmAbort'));
+  resume();
+  if (!ok || !abortable()) return;
+  S.entry.gone = true; // the computer's first move saved it: nothing more is
+  deleteEntries([S.entry.id]);
+  goMainMenu();
+}
+
 async function resign() {
   if (!S || S.mode === 'replay' || S.game.result || S.busy) return;
   pause();
@@ -604,7 +625,7 @@ async function agreeDraw() {
 function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed && e.mode !== 'import'); }
 
 function goMainMenu(view = true) {
-  if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length) { save(); ui.toast(t('saved')); }
+  if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length && !S.entry?.gone) { save(); ui.toast(t('saved')); }
   closeReader(false);
   ai.cancel();
   stopAutoplay();
@@ -634,7 +655,7 @@ function showMainMenu() {
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
     onStats: () => { ui.statsView = null; showStats(showMainMenu); },
-    onTraining: () => showTraining(showMainMenu),
+    onTraining: () => { cabinet = false; showTraining(showMainMenu); },
     onBook: () => openLibrary(),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
@@ -642,11 +663,14 @@ function showMainMenu() {
 }
 
 function showSetup(mode, back = showMainMenu) {
-  // from the menu the 3D board shows the chosen start position (a running game keeps its own)
-  const preview = (fen) => { if (!S) stage.setPosition(new Position(fen).board); };
+  // the 3D board shows the chosen start position; a running game (paused under the menu) gets its own back
+  const preview = (fen) => { stage.setPosition(new Position(fen).board); stage.setMarks([]); };
   ui.showSetup(mode, settings.setup, {
     onPreview: preview,
-    onBack: () => { preview(START_FEN); back(); },
+    onBack: () => {
+      if (S) { const g = S.past || S.game; stage.setPosition(g.pos.board, capturedOf(g)); refresh(); } else preview(START_FEN);
+      back();
+    },
     onStart: (setup) => {
       settings.setup = { ...settings.setup, ...setup };
       saveSettings(settings);
@@ -668,6 +692,7 @@ function showSettings(back) {
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
+    if (key === 'cursor') document.documentElement.dataset.cursors = value;
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
   }, back, () => arrangeTable(() => showSettings(back)));
 }
@@ -719,6 +744,9 @@ function playerSide(e) {
 }
 // the library's books, each with when it was read through (bookInfo: their titles), for the reading certificates
 const shelfBooks = (info) => { const read = loadReading().read ?? {}; return BOOKS.filter((b) => !b.register).map((b) => ({ id: b.id, title: info[b.id].title, read: read[b.id] ?? null })); };
+// the certificate on the wall, in the study and beside the board: the one hung up in the study, else the newest
+const certId = (m) => (m.key === 'read' ? `read:${m.entry.book}` : m.key);
+const framed = (st) => { st.cert = st.milestones.find((m) => m.entry && certId(m) === settings.frameCert) ?? st.cert; return st; };
 // ---------- the study ----------
 // The statistics as things on a desk and a wall unit across the table from the library (three/study.js; the paper on
 // them: ui.statsThings). A thing on the desk is picked up and looked at in front of the chair, the camera walks up to
@@ -727,7 +755,7 @@ let den = null; // { back, things, pos, target, fit, orbit, busy, item, hovered 
 function showStats(back) {
   const stop = () => { batch?.cancel(); batch = null; };
   Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => {
-    const things = ui.statsThings(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info)), {
+    const things = ui.statsThings(framed(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info))), {
       progress: batch && [batch.done, batch.total],
       onAnalyse: () => {
         batch = analyseMissing((finished) => { if (finished) batch = null; showStats(back); });
@@ -739,6 +767,7 @@ function showStats(back) {
       onOpen: (e) => studyToBoard(() => { if (e.book) { back(); openLibrary(e.book); } else openReplay(e); }),
       onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.zoomPose(), 700); }, // a day's note under it, or none
       onPick: (key) => pickThing(key),
+      onHang: (m) => { settings.frameCert = certId(m); saveSettings(settings); },
     });
     if (den) { den.things = things; study.set(things); studyBar(); } else openStudy(back, things);
   });
@@ -829,15 +858,16 @@ async function putThingBack() {
 function studyBar() {
   if (!den) return;
   const o = !den.item && den.hovered ? { ...den.things.bar(den.hovered.key), links: [] } : den.things.bar(den.item);
-  if (den.item && !study.things[den.item].book) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
+  if (den.item && zoomable(den.item)) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
   ui.studyBar({ ...o, back: den.item ? [t('sx_toDesk'), putThingBack] : [t('back'), leaveStudy] });
 }
 
 // The thing in hand nearer: the close-up from the bar (towards the middle), the wheel (towards the pointer, up to four
 // times); zoomed in, a drag moves the view (studyPan below) and Esc steps back out. Not the booklets: open in front of
 // the chair they are read as they are, and up close only their fold would show.
+const zoomable = (key) => !study.things[key].book && key !== 'balance'; // the balance is seen whole as it comes
 function studyZoom(k = study.zoomed ? 1 : 2.2, x, y) {
-  if (!den?.item || den.busy || study.things[den.item].book) return;
+  if (!den?.item || den.busy || !zoomable(den.item)) return;
   const was = study.zoomed;
   study.zoomTo(k, x, y);
   if (study.zoomed !== was) studyBar();
@@ -1244,7 +1274,11 @@ function toggleFullscreen(on = !settings.fullscreen) {
   if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   if (!on && document.fullscreenElement) document.exitFullscreen?.();
 }
-const setFullscreenFlag = (on) => { settings.fullscreen = on; saveSettings(settings); };
+const setFullscreenFlag = (on) => {
+  settings.fullscreen = on;
+  saveSettings(settings);
+  document.getElementById('fullscreen-check')?.setAttribute('aria-checked', String(on)); // F11 with the settings open
+};
 desktop?.onFullscreen?.(setFullscreenFlag);
 document.addEventListener('fullscreenchange', () => setFullscreenFlag(!!document.fullscreenElement));
 
@@ -1681,7 +1715,9 @@ function closeReplay() {
 // good solves the puzzle (unless the solution was shown first).
 const SHEET = 6;
 const DUE_AFTER = 3 * 864e5; // a puzzle solved with help comes back three days later, to be solved alone
-let sheetAt = null; // the sheet last looked at; at first the earliest with an open puzzle
+// the sheet last looked at in the folder (at first the earliest with an open puzzle) and in the cabinet, where the
+// sheets solved alone throughout lie and those put there by hand; whether the cabinet is open
+let sheetAt = null, cabinetAt = null, cabinet = false;
 // every puzzle, numbered as on the sheets
 function trainingList() {
   const all = puzzles(loadArchive(), loadQuiz());
@@ -1689,14 +1725,23 @@ function trainingList() {
   return all;
 }
 function showTraining(back) {
-  const all = trainingList(), solved = loadSolved(), pages = Math.ceil(all.length / SHEET);
+  const all = trainingList(), solved = loadSolved(), filed = loadFiled();
   const due = (p) => !!solved[p.key]?.help && Date.now() - solved[p.key].at >= DUE_AFTER;
-  const open = (p) => !solved[p.key] || due(p), sheetOf = (k) => all.slice(k * SHEET, k * SHEET + SHEET);
-  if (sheetAt == null || sheetAt >= pages) sheetAt = Math.max(0, Math.floor(all.findIndex(open) / SHEET));
-  const sheet = sheetOf(sheetAt), days = sheet.map((p) => p.created);
-  const next = [...all.slice(sheetAt * SHEET), ...all.slice(0, sheetAt * SHEET)].find(open); // from this sheet on
+  const open = (p) => !solved[p.key] || due(p);
+  const sheets = Array.from({ length: Math.ceil(all.length / SHEET) }, (_, k) => all.slice(k * SHEET, k * SHEET + SHEET));
+  const done = (s) => s.length === SHEET && s.every((p) => solved[p.key] && !solved[p.key].help);
+  const away = (s) => done(s) || s.every((p) => filed[p.key]); // in the cabinet
+  const shown = sheets.map((_, k) => k).filter((k) => away(sheets[k]) === cabinet);
+  if (cabinet && !shown.length) { cabinet = false; return showTraining(back); } // the last one taken out
+  let at = cabinet ? cabinetAt : sheetAt;
+  if (!shown.includes(at)) at = shown.find((k) => sheets[k].some(open)) ?? shown[0] ?? 0;
+  const go = (k) => { if (cabinet) cabinetAt = k; else sheetAt = k; };
+  go(at);
+  const sheet = shown.includes(at) ? sheets[at] : [], days = sheet.map((p) => p.created), pos = shown.indexOf(at);
+  const next = cabinet ? null : [...shown.slice(pos), ...shown.slice(0, pos)].flatMap((k) => sheets[k]).find(open); // from this sheet on
   const stop = () => { batch?.cancel(); batch = null; };
-  const play = (k, i) => { stop(); sheetAt = k; openPuzzle(sheetOf(k), i); };
+  const play = (k, i) => { stop(); go(k); openPuzzle(sheets[k], i); };
+  const neighbour = () => shown[pos + 1] ?? shown[pos - 1] ?? null; // shown once this sheet has gone to the other side
   const rep = Object.values(loadRepertoire()), dueNow = drillList();
   ui.showTraining({
     repertoire: {
@@ -1705,15 +1750,21 @@ function showTraining(back) {
       onDrill: rep.length ? () => { stop(); openDrill(dueNow.length ? dueNow : drillList(true), 0, !dueNow.length); } : null, // none due: practice, the dates stay
       onLexicon: () => { stop(); openLibrary('openings'); },
     },
-    page: sheetAt, pages, total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
-    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(sheetAt, i) })),
+    cabinet, page: at, sheets: shown.map((k) => ({ k, n: sheets[k].filter((p) => !open(p)).length, size: sheets[k].length })),
+    stored: sheets.filter(away).length, filed: sheet.length > 0 && !done(sheet),
+    total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
+    items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(at, i) })),
     quiz: sheet.some((p) => p.sol), dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
     unanalysed: loadArchive().filter(unreviewed(TRAIN_MODES)).length, progress: batch && [batch.done, batch.total],
-    onPage: (k) => { sheetAt = k; sound.page(); showTraining(back); },
+    onPage: (k) => { go(k); sound.page(); showTraining(back); },
     onNext: next ? () => play(Math.floor((next.no - 1) / SHEET), (next.no - 1) % SHEET) : null,
+    // a sheet put away by hand, or taken out again (one solved alone throughout stays in the cabinet)
+    onFile: !cabinet && sheet.length ? () => { saveFiled({ ...filed, ...Object.fromEntries(sheet.map((p) => [p.key, Date.now()])) }); go(neighbour()); showTraining(back); } : null,
+    onRestore: cabinet && sheet.length && !done(sheet) ? () => { const f = { ...filed }; for (const p of sheet) delete f[p.key]; saveFiled(f); go(neighbour()); showTraining(back); } : null,
+    onCabinet: (on) => { cabinet = on; sound.page(); showTraining(back); },
     onAnalyse: () => { batch = analyseMissing((finished) => { if (finished) batch = null; showTraining(back); }, TRAIN_MODES); if (!batch.total) batch = null; showTraining(back); },
     onStop: () => { stop(); showTraining(back); },
-    onBack: () => { stop(); back(); },
+    onBack: () => { stop(); if (cabinet) { cabinet = false; showTraining(back); } else back(); },
   });
 }
 const TRAIN_MODES = ['ai', 'pvp'];
@@ -1895,7 +1946,7 @@ function applyLayout() {
 function showDecor() {
   for (const k in decor) decor[k].visible = (!!S || !!arranging) && layoutOf(k)[3];
   if (decor.cert.visible) Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => { // the reviews behind some certificates mark the opening's moves
-    const m = gameStats(loadArchive(), undefined, playerSide, shelfBooks(info)).cert;
+    const m = framed(gameStats(loadArchive(), undefined, playerSide, shelfBooks(info))).cert;
     decor.cert.setCert({ head: t('st_cert'), title: t(m ? 'ms_' + m.key : 'st_certOpen', { book: m?.book }), awarded: t('st_awarded'),
       date: m && new Date(m.entry.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) });
   });

@@ -374,6 +374,12 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual(st2.reports[0].grades, { opening: 1, middlegame: 2, endgame: null, tactics: 3, strategy: 1 });
   const got = Object.fromEntries(st2.milestones.map((m) => [m.key, m.entry?.id ?? null]));
   assert.deepEqual([got.first, got.firstWin, got.clean, got.win1000, got.games10], ['1', '1', '1', '3', null]); // game 3: black beat the 1000 level
+  assert.deepEqual([got.mini, got.acc90, got.brilliant, got.week], ['1', null, null, null]);
+  // seven days in a row with a game (two on the third day), the certificate in the seventh day's first game
+  const day = (d, h = 12) => g(String(new Date(2026, 0, d, h).getTime()), 2, 0, '1-0', null);
+  const week = (list) => Object.fromEntries(gameStats(list).milestones.map((m) => [m.key, m.entry?.created ?? null])).week;
+  assert.equal(week([1, 2, 3, 3, 4, 5, 6, 7].map((d) => day(d)).concat(day(7, 20))), new Date(2026, 0, 7, 12).getTime());
+  assert.equal(week([1, 2, 3, 4, 5, 6, 8].map((d) => day(d))), null); // a day left out starts again
   // a book read through earns its certificate, the newest of all here
   const st3 = gameStats(entries, () => null, side, [{ id: 'rules', title: 'Rules', read: 9e12 }, { id: 'basics', title: 'Basics', read: null }]);
   assert.deepEqual(st3.milestones.filter((m) => m.key === 'read').map((m) => [m.book, m.entry?.book ?? null]), [['Rules', 'rules'], ['Basics', null]]);

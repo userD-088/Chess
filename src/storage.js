@@ -7,7 +7,7 @@ const ARCHIVE_KEY = 'marblechess.archive.v1';
 // what a game helps with: chosen for each game in the new-game dialog, the last choice is kept for the next
 const ASSIST = { showMoves: true, showLast: true, allowUndo: false, allowHints: false, liveAnalysis: true };
 export const DEFAULT_SETTINGS = {
-  lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true,
+  lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true, cursor: 'normal',
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed' }, // how the analysis draws the better and the next move
   setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
@@ -71,6 +71,10 @@ export function deleteEntries(ids) {
 const TRAINING_KEY = 'marblechess.training.v1';
 export const loadSolved = () => read(TRAINING_KEY, {});
 export const saveSolved = (solved) => localStorage.setItem(TRAINING_KEY, JSON.stringify(solved));
+// the training sheets put in the cabinet by hand: { puzzle key: when }
+const FILED_KEY = 'marblechess.filed.v1';
+export const loadFiled = () => read(FILED_KEY, {});
+export const saveFiled = (filed) => localStorage.setItem(FILED_KEY, JSON.stringify(filed));
 
 // Quiz tasks from the books, since they were first open on the table: { 'quiz:FEN': { fen, sol, ask, from, at } }.
 const QUIZ_KEY = 'marblechess.quiz.v1';
