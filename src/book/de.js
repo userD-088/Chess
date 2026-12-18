@@ -6,7 +6,7 @@ export default {
   diagram: 'Diagramm',
   volume: 'Band',
   lines: 'Varianten: {n}',
-  pieces: 'KDTLS',
+  pieces: 'K D T L S',
   play: 'Gegen den Computer ausspielen',
   replay: 'Auf dem Brett nachspielen',
   solve: 'Lösen',

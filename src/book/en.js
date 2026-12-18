@@ -7,7 +7,7 @@ export default {
   diagram: 'Diagram',
   volume: 'Volume',
   lines: 'Variations: {n}',
-  pieces: 'KQRBN',
+  pieces: 'K Q R B N', // as written in the books: K Q R B N, each one capital and perhaps a small letter
   play: 'Play it out against the computer',
   replay: 'Replay it on the board',
   solve: 'Solve',

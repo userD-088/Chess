@@ -470,15 +470,19 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     Object.values(lang.books).forEach((b) => assert.ok(b.short, b.title));
   }
   let cited = 0;
-  for (const [lang, letters] of [[bookDe, 'KDTLS'], [bookEn, 'KQRBN']]) {
+  for (const lang of [bookDe, bookEn]) {
     for (const para of Object.values(lang.books).flatMap((b) => parse(b.text)).filter((b) => b.type === 'p')) {
-      const c = citedLine(para.src, letters);
+      const c = citedLine(para.src, lang.pieces);
       if (!c) continue;
       assert.equal(openingOf(START_FEN, c.ucis, table)?.eco, c.eco, `${para.src.slice(0, 50)} is ${c.eco}`);
       cited++;
     }
   }
   assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
+  // other letters for the pieces: Russian (Кр the king, К the knight), Turkish
+  assert.deepEqual(citedLine('**Итальянская партия** (C50): 1.e4 e5 2.Кf3 Кc6 3.Сc4 Сc5 4.0-0 Кf6 5.d3 0-0 6.Крh1', 'Кр Ф Л С К')?.ucis,
+    ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'e1h1', 'g8f6', 'd2d3', 'e8h8', 'g1h1']);
+  assert.deepEqual(citedLine('**İtalyan Oyunu** (C50): 1.e4 e5 2.Af3 Ac6 3.Fc4', 'Ş V K F A')?.ucis, ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4']);
   // every line in the lexicon's appendix is legal and ends in the opening it is listed under
   for (const [eco, name, line] of JSON.parse(readFileSync(new URL('../src/book/lines.json', import.meta.url), 'utf8'))) {
     const p = new Position(START_FEN), ucis = line.split(' ').map((san) => { const m = sanMove(p, san); assert.ok(m, `${name}: ${san}`); p.make(m); return toUci(m); });

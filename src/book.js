@@ -86,7 +86,7 @@ const plain = (html) => {
 
 // ---------- layout ----------
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const localMoves = (line, pieces) => nobreak(line.replace(/[KQRBN]/g, (c) => pieces['KQRBN'.indexOf(c)]));
+const localMoves = (line, pieces) => nobreak(line.replace(/[KQRBN]/g, (c) => pieces.split(' ')['KQRBN'.indexOf(c)]));
 const ucisOf = (sans) => { const p = new Position(START_FEN); return sans.map((san) => { const m = sanMove(p, san); p.make(m); return toUci(m); }); };
 // a line's moves from where it leaves `root` (or all of them when it never passes there), numbered: 3…Nd4 4.c3
 const movesFrom = (root, sans) => {

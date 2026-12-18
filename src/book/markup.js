@@ -84,7 +84,8 @@ export function parse(src) {
 
 // An opening cited as "**Name** (C60): 1.e4 e5 2.Sf3 …" in a book with these piece letters: its code and its moves as
 // UCI (they end where the words begin, or at a full stop or comma); null for any other paragraph.
-const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?([KQRBNDTLS]?[a-h]?[1-8]?x?[a-h][1-8]|[O0]-[O0](?:-[O0])?)[+#]?([.,]?)$/;
+// (a piece's letters: one capital and perhaps a small letter, as the Russian Кр)
+const CITE = /^\*\*[^*]+\*\* \(([A-E]\d\d)\): (1\..*)/, MOVE = /^(?:\d+\.)?((?:\p{Lu}\p{Ll}?)?[a-h]?[1-8]?x?[a-h][1-8]|[O0]-[O0](?:-[O0])?)[+#]?([.,]?)$/u;
 // A diagram's position to look at on the board: from the start with the moves to it (a game's after n plies), or a
 // FEN. The book's FEN diagrams name no side to move: white's, unless that cannot be. null: nothing to play there
 // (no kings, a game already over).
@@ -97,14 +98,17 @@ export function boardPos(pos) {
   return fen && !fenProblem(fen) ? { start: fen, ucis: [] } : null;
 }
 
-export function citedLine(src, letters = 'KQRBN') {
+export function citedLine(src, letters = 'K Q R B N') {
   const m = CITE.exec(src);
   if (!m) return null;
   const pos = new Position(START_FEN), ucis = [];
+  // the book's letters for K Q R B N, the longest first (Кр before К)
+  const own = letters.split(' ').map((x, i) => [x, 'KQRBN'[i]]).sort((a, b) => b[0].length - a[0].length);
   for (const tok of m[2].split(' ')) {
     const t = MOVE.exec(tok);
     if (!t) break;
-    const mv = sanMove(pos, t[1].replace(/0/g, 'O').replace(/^[A-Z]/, (c) => 'KQRBN'[letters.indexOf(c)] ?? c));
+    const san = t[1].replace(/0/g, 'O'), p = own.find(([x]) => san.startsWith(x));
+    const mv = sanMove(pos, p ? p[1] + san.slice(p[0].length) : san);
     if (!mv) throw new Error(`book: ${tok} in "${m[2]}"`);
     ucis.push(toUci(mv));
     pos.make(mv);
