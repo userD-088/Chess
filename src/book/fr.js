@@ -1,6 +1,7 @@
 // The library's books in French (markup: parse() in markup.js); each book is a file of its own, src/book/fr/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import tactics from './fr/tactics.js';
 import basics from './fr/basics.js';
 import rules from './fr/rules.js';
 
@@ -22,7 +23,7 @@ export default {
   see: 'voir', seeAlso: 'voir aussi',
   aliases: {},
   books: {
-    ...en.books, basics, rules,
+    ...en.books, tactics, basics, rules,
     register: {
       title: 'Index général',
       subtitle: 'Tous les livres de A à Z',

@@ -1,6 +1,7 @@
 // The library's books in Russian (markup: parse() in markup.js); each book is a file of its own, src/book/ru/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import tactics from './ru/tactics.js';
 import basics from './ru/basics.js';
 import rules from './ru/rules.js';
 
@@ -22,7 +23,7 @@ export default {
   see: 'см.', seeAlso: 'см. также',
   aliases: {},
   books: {
-    ...en.books, basics, rules,
+    ...en.books, tactics, basics, rules,
     register: {
       title: 'Общий указатель',
       subtitle: 'Все книги от А до Я',
