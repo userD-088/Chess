@@ -1,15 +1,24 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo) oder zu zweit an einem PC, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, einer Bibliothek mit acht Schachbüchern, Schach960 und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo), zu zweit an einem PC oder online gegen einen Freund, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, einer Bibliothek mit acht Schachbüchern, Schach960 und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.16.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.17.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.17
+
+- **Online spielen:** Im Hauptmenü unter **Online spielen** → **Partie erstellen** wählst du Farbe, Schachuhr und Startstellung und bekommst einen Code wie `K7F4-QX9P-M2W8-T3NH`. Den gibst du deinem Gegner weiter (**Code kopieren**), er tippt ihn bei sich unter **Online spielen** ein und klickt **Beitreten**. Ein Konto braucht ihr nicht. Unter **Dein Name** kannst du eintragen, was auf dem Partieformular deines Gegners steht.
+- **In der Partie:** **Remis anbieten** und **Zurücknahme erbitten** gehen, nachdem du gezogen hast, und der Gegner muss zustimmen. Zieht er stattdessen, ist das Angebot erledigt. Solange nicht beide gezogen haben, steht **Partie abbrechen** bereit, danach **Aufgeben**. Nach der Partie gibt es eine **Revanche** mit getauschten Farben. Tipps und Live-Analyse sind online aus.
+- **Verbindung weg:** Reißt die Verbindung mitten in der Partie ab, halten beide Uhren an, und du wählst **Sieg beanspruchen** oder **Ohne Ergebnis verlassen**. Wer das Fenster schließt oder die Partie über das Menü verlässt, gibt sie auf.
+- **Archiv und Analyse:** Die Partie landet bei beiden im Archiv, mit dem Namen des Gegners auf dem Formular. Sie lässt sich danach analysieren, kommt ins Training und zählt in der Statistik zu den Partien gegen Menschen.
+- **Sicherheit:** Jeder Code ist zufällig und gilt nur für eine Partie. Die beiden Computer finden sich über öffentliche Nostr-Relays, verschlüsselt mit dem Code: Ohne ihn kann dort niemand die Partie finden, mitlesen oder sich dazwischenschalten. Danach spielen sie direkt und verschlüsselt miteinander, ohne eigenen Server. Jeder Computer prüft jeden Zug selbst nach den Regeln und misst die Zeit selbst. Eine ungültige oder verfälschte Nachricht beendet die Verbindung, und was vom Gegner kommt, wird nur als Text angezeigt. Die App lädt außerdem nur noch ihre eigenen Dateien, verbindet sich nur mit diesen Relays und der Update-Prüfung, öffnet keine Webseiten und bekommt keinen Zugriff auf Kamera, Mikrofon oder Standort.
+- **Grenzen:** Wie bei jeder direkten Verbindung sieht dein Gegner deine IP-Adresse. In manchen Firmen- oder Mobilfunknetzen kommt die direkte Verbindung nicht zustande, das Spiel sagt dann Bescheid. Ob jemand nebenher auf einem zweiten Gerät eine Engine fragt, kann kein Programm erkennen. Fragt die Windows-Firewall beim ersten Online-Spiel nach, wähle **Zugriff zulassen**.
 
 ## Neu in 1.16
 
