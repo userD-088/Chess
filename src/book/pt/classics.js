@@ -5,7 +5,7 @@ export default {
   preface: `
 # Prefácio
 
-Vinte partidas que fizeram a história do xadrez, da *partida imortal* de 1851 à obra-prima de Kasparov de 1999. Cada uma aparece aqui com todos os lances e notas curtas; diagramas mostram os momentos decisivos.
+Vinte e três partidas que fizeram a história do xadrez, da *partida imortal* de 1851 à partida de Kasparov contra o mundo inteiro, de 1999. Cada uma aparece aqui com todos os lances e notas curtas; diagramas mostram os momentos decisivos.
 
 *Reproduzir a partida no tabuleiro* coloca a partida no tabuleiro. Lá você pode percorrê-la lance a lance, ver a avaliação do computador e experimentar seus próprios lances. Quando você fecha a partida, o livro volta a ficar aberto sobre a mesa.
 `,
@@ -196,6 +196,26 @@ Pelo cavalo as pretas têm dois peões e uma torre na segunda fileira. Com 25…
 
 ! replay zugzwang
 
+## A Imortal Peruana {imortal peruana; Esteban Canal; sacrifício de torre; mate de Boden}
+
+*Esteban Canal – NN, Budapeste 1934*
+
+O mestre peruano Esteban Canal jogou esta partida em Budapeste, durante uma sessão de simultâneas; o nome de seu adversário, um amador, não chegou até nós com certeza. Em apenas quatorze lances, Canal entregou as duas torres e a dama.
+
+= peruvian 0-20
+
+Com 10…O-O-O??, as pretas levam o rei para c8, onde os bispos e a dama brancos logo lhe serão fatais.
+
+@ peruvian 20 | | a3b4 | Depois de 10…O-O-O??, as brancas tomam o bispo: 11.axb4!!, embora a dama preta capture então a torre de a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | A posição final depois de 14.Ba6#.
+
+As pretas têm dama, duas torres e dois cavalos, as brancas só dois bispos e um cavalo, e mesmo assim o rei preto leva mate: o bispo de a6 dá xeque e cobre b7, o bispo de f4 cobre b8 e c7, e em d7 e d8 estão as próprias peças pretas. Esse mate com dois bispos se chama *mate de Boden*.
+
+! replay peruvian
+
 ## A obra-prima de Botvinnik {Botvinnik; Capablanca; torneio AVRO}
 
 *Mikhail Botvinnik – José Raúl Capablanca, Roterdã 1938*
@@ -282,6 +302,22 @@ Depois de 21…Dd7 Byrne abandonou. Os grandes mestres que comentavam a partida 
 
 ! replay brilliancy
 
+## O sacrifício de torre de Belgrado {sacrifício de torre; Bent Larsen; Boris Spassky; URSS contra o Resto do Mundo}
+
+*Bent Larsen – Boris Spassky, Belgrado 1970*
+
+Em março de 1970, a equipe da União Soviética enfrentou em Belgrado uma seleção do resto do mundo. No primeiro tabuleiro sentaram-se o campeão mundial Boris Spassky e o dinamarquês Bent Larsen, que a seleção mundial havia colocado até mesmo à frente de Bobby Fischer. A segunda partida entre eles durou só dezessete lances.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Depois de 14.Tg1, Spassky sacrifica a torre: 14…Th1!!
+
+= belgrade 27-34
+
+Se as brancas tomam a torre com 15.Txh1, o peão avança para g2 e ameaça capturar em h1 e virar dama. Depois de 16.Tf1 Dh4+ 17.Rd1, ele captura a torre em f1 e promove com xeque: 17…gxf1=D+. Aqui Larsen abandonou, pois depois de 18.Bxf1 Bxg4+ 19.Rc1 De1+ 20.Dd1 Dxd1# leva mate.
+
+! replay belgrade
+
 ## O match do século {Bobby Fischer; Boris Spassky; match do século}
 
 *Robert James Fischer – Boris Spassky, Reykjavík 1972*
@@ -361,5 +397,25 @@ Kasparov abandonou depois do 19.º lance. Deep Blue venceu o match por 3½ a 2½
 Depois do sacrifício de torre, o rei preto, caçado pela dama e pela torre, vagueia de a7 até e1. Kasparov teve de calcular o sacrifício muitos lances adiante, e ele é considerado uma das combinações mais belas da história do xadrez.
 
 ! replay topalov
+
+## Kasparov contra o Mundo {Kasparov contra o Mundo; Kasparov; Irina Krush; Levy Rozman; sacrifício de torre}
+
+*Garry Kasparov – o Mundo, Internet 1999*
+
+Em junho de 1999, o campeão mundial começou a jogar pela internet contra todos que quisessem participar. Cada lance do Mundo era decidido por votação; mais de 50 mil pessoas de mais de 75 países participaram. Jovens mestres os aconselhavam, sobretudo Irina Krush, de 15 anos. A partida durou quatro meses.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Depois de 10.Cde2, o Mundo encontra uma novidade: 10…De6.
+
+= world 19-123
+
+O Mundo resistiu por muito tempo. Só no final de damas cometeu o primeiro erro, 54…b4?, e Kasparov venceu. Mais tarde ele disse que nunca havia analisado nenhuma outra partida por tanto tempo e a chamou de a maior partida da história do xadrez.
+
+@ world 123 | | | Depois de 62.g7, o peão já não pode ser detido, e o Mundo abandona.
+
+Uns 26 anos depois, em 2025, o mestre internacional americano Levy Rozman enfrentou o Mundo da mesma forma, desta vez no Chess.com e com mais de 225 mil participantes. Como *GothamChess*, ele é um dos youtubers de xadrez mais conhecidos, e com seus vídeos curtos transformou o sacrifício de torre em um meme da internet: “The rooook!”. No 21º lance, ele de fato deixou uma torre atacada onde estava, e o Mundo a capturou com 22.gxh5. Mesmo assim Rozman venceu: em 30 de novembro de 2025 deu mate no Mundo.
+
+! replay world
 `,
 };

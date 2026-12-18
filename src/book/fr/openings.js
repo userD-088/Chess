@@ -23,9 +23,11 @@ L’ouverture est la phase où les deux camps mettent leurs pièces en jeu. Plus
 
 Chaque ouverture a un code de l’*Encyclopaedia of Chess Openings* (ECO), par exemple C60 pour la partie espagnole. Les chapitres suivants présentent les ouvertures les plus importantes avec leurs lignes principales et leurs plans ; l’annexe donne toutes les ouvertures avec un diagramme et leurs coups.
 
-## Comment apprendre une ouverture {répertoire}
+## Comment apprendre une ouverture {répertoire; entraînement aux ouvertures}
 
 Un *répertoire* est le choix des ouvertures que vous jouez vous-même : avec les Blancs, un premier coup et ses suites, et avec les Noirs une réponse à 1.e4 et une à 1.d4. Pour chaque ouverture, apprenez d’abord les idées : où vont les pièces, quelle poussée de pion libère le jeu, où attaquez-vous ? Rejouez ensuite des parties de maîtres dans votre ouverture, et après chacune de vos parties, vérifiez où vous avez quitté la théorie. Qui comprend les plans a bien moins à apprendre par cœur.
+
+L’*entraînement aux ouvertures* vous y aide. Sous chaque ligne de ce livre figure *Jouer avec* : une partie contre l’ordinateur commence avec exactement ces coups. *S’entraîner avec* lance l’entraînement. Il vous montre sur l’échiquier les coups de votre camp, vous les rejouez, puis il vous les demande aussitôt sans aide ; le livre joue les réponses de l’adversaire. La ligne entre dans votre répertoire, une coche la signale ici dans le livre, et elle revient à l’entraînement : jouée sans faute, après un jour, puis trois jours, une semaine et de plus en plus tard ; après une faute, dès le lendemain. Ce qui est à réviser apparaît dans l’entraînement, sous *Entraînement aux ouvertures*.
 
 # Les parties ouvertes {parties ouvertes}
 

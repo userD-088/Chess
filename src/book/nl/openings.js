@@ -23,9 +23,11 @@ De opening is de fase waarin beide partijen hun stukken in het spel brengen. Bel
 
 Elke opening heeft een code uit de *Encyclopaedia of Chess Openings* (ECO), bijvoorbeeld C60 voor de Spaanse opening. De volgende hoofdstukken stellen de belangrijkste openingen voor met hun hoofdvarianten en plannen; de bijlage geeft alle openingen met een diagram en hun zetten.
 
-## Hoe leer je een opening {repertoire}
+## Hoe leer je een opening {repertoire; openingstrainer}
 
 Een *repertoire* is de keuze van openingen die je zelf speelt: met Wit een eerste zet met de vervolgen, en met Zwart telkens één antwoord op 1.e4 en op 1.d4. Leer bij elke opening eerst de ideeën: waar horen de stukken, welke pionbreuk maakt het spel vrij, waar val je aan? Speel daarna meesterpartijen in je opening na en controleer na elke eigen partij waar je de theorie hebt verlaten. Wie de plannen begrijpt, hoeft veel minder te onthouden.
+
+Daarbij helpt de *openingstrainer*. Onder elke variant in dit boek staat *Spelen met*: dat begint een partij tegen de computer met precies deze zetten. *Oefenen met* start de trainer. Hij laat je op het bord de zetten van jouw kant zien, jij speelt ze na, en meteen daarna vraagt hij ze zonder hulp op; de antwoorden van de tegenstander speelt het boek. De variant komt in je repertoire, een vinkje markeert hem hier in het boek, en hij keert terug in de training: foutloos gespeeld na een dag, dan na drie dagen, een week en steeds later; na een fout al de volgende dag. Wat aan de beurt is, toont de training onder *Openingstrainer*.
 
 # Open spelen {open spelen}
 

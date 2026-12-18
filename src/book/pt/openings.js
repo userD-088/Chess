@@ -23,9 +23,11 @@ A abertura é a fase em que os dois lados colocam suas peças em jogo. Mais impo
 
 Cada abertura tem um código da *Encyclopaedia of Chess Openings* (ECO), por exemplo C60 para a abertura espanhola. Os capítulos seguintes apresentam as aberturas mais importantes com suas linhas principais e seus planos; o apêndice traz todas as aberturas com um diagrama e seus lances.
 
-## Como aprender uma abertura {repertório}
+## Como aprender uma abertura {repertório; treino de aberturas}
 
 Um *repertório* é a seleção de aberturas que você mesmo joga: com as brancas, um primeiro lance com suas continuações, e com as pretas uma resposta a 1.e4 e outra a 1.d4. Em cada abertura, aprenda primeiro as ideias: para onde vão as peças, qual ruptura de peão libera o jogo, onde você ataca? Depois reproduza partidas de mestres na sua abertura e, após cada partida sua, confira onde você saiu da teoria. Quem entende os planos precisa decorar muito menos.
+
+Nisso ajuda o *treino de aberturas*. Sob cada linha deste livro aparece *Jogar de*: começa uma partida contra o computador exatamente com esses lances. *Treinar de* abre o treino. Ele mostra no tabuleiro os lances do seu lado, você os repete, e logo depois ele pergunta por eles sem ajuda; as respostas do adversário, quem joga é o livro. A linha entra no seu repertório, um visto a marca aqui no livro, e ela volta no treino: jogada sem erros, depois de um dia, depois de três dias, uma semana e cada vez mais tarde; depois de um erro, já no dia seguinte. O que está para revisar aparece no treino, em *Treino de aberturas*.
 
 # As aberturas abertas {aberturas abertas}
 

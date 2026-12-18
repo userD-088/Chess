@@ -5,7 +5,7 @@ export default {
   preface: `
 # Przedmowa
 
-Dwadzieścia partii, które przeszły do historii szachów, od *nieśmiertelnej partii* z 1851 roku po arcydzieło Kasparowa z 1999 roku. Każda jest tu podana ze wszystkimi posunięciami i krótkimi uwagami; diagramy pokazują decydujące momenty.
+Dwadzieścia trzy partie, które przeszły do historii szachów, od *nieśmiertelnej partii* z 1851 roku po partię Kasparowa z całym światem z 1999 roku. Każda jest tu podana ze wszystkimi posunięciami i krótkimi uwagami; diagramy pokazują decydujące momenty.
 
 *Odtwórz partię na szachownicy* stawia partię na szachownicy. Możesz ją tam przechodzić ruch po ruchu, oglądać ocenę komputera i próbować własnych posunięć. Gdy zamkniesz partię, książka znów leży otwarta na stole.
 `,
@@ -196,6 +196,26 @@ Za skoczka czarne mają dwa piony i wieżę na drugiej linii. Posunięciem 25…
 
 ! replay zugzwang
 
+## Peruwiańska nieśmiertelna {peruwiańska nieśmiertelna; Esteban Canal; poświęcenie wieży; mat Bodena}
+
+*Esteban Canal – NN, Budapeszt 1934*
+
+Peruwiański mistrz Esteban Canal rozegrał tę partię w Budapeszcie podczas seansu gry symultanicznej; nazwisko jego przeciwnika, amatora, nie jest pewnie znane. W zaledwie czternastu posunięciach Canal oddał obie wieże i hetmana.
+
+= peruvian 0-20
+
+Posunięciem 10…O-O-O?? czarne przenoszą króla na c8, gdzie białe gońce i hetman wkrótce okażą się dla niego zgubne.
+
+@ peruvian 20 | | a3b4 | Po 10…O-O-O?? białe biją gońca: 11.axb4!!, choć czarny hetman bierze wtedy wieżę na a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | Pozycja końcowa po 14.Ga6#.
+
+Czarne mają hetmana, dwie wieże i dwa skoczki, białe tylko dwa gońce i skoczka, a mimo to czarny król dostaje mata: goniec a6 daje szach i pilnuje b7, goniec f4 pilnuje b8 i c7, a na d7 i d8 stoją własne bierki czarnych. Ten obraz mata z dwoma gońcami nazywa się *mat Bodena*.
+
+! replay peruvian
+
 ## Arcydzieło Botwinnika {Botwinnik; Capablanca; turniej AVRO}
 
 *Michaił Botwinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -282,6 +302,22 @@ Po 21…Hd7 Byrne się poddał. Arcymistrzowie komentujący partię w sali praso
 
 ! replay brilliancy
 
+## Poświęcenie wieży w Belgradzie {poświęcenie wieży; Bent Larsen; Borys Spasski; ZSRR kontra reszta świata}
+
+*Bent Larsen – Borys Spasski, Belgrad 1970*
+
+Wiosną 1970 roku drużyna Związku Radzieckiego zmierzyła się w Belgradzie z reprezentacją reszty świata. Przy pierwszej szachownicy zasiedli mistrz świata Borys Spasski i Duńczyk Bent Larsen, którego reprezentacja świata ustawiła nawet przed Bobbym Fischerem. Ich druga partia trwała tylko siedemnaście posunięć.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Po 14.Wg1 Spasski poświęca wieżę: 14…Wh1!!
+
+= belgrade 27-34
+
+Jeśli białe wezmą wieżę posunięciem 15.Wxh1, pion idzie na g2 i grozi biciem na h1 z przemianą w hetmana. Po 16.Wf1 Hh4+ 17.Kd1 bije wieżę na f1 i promuje z szachem: 17…gxf1=H+. Tu Larsen poddał partię, bo po 18.Gxf1 Gxg4+ 19.Kc1 He1+ 20.Hd1 Hxd1# dostaje mata.
+
+! replay belgrade
+
 ## Mecz stulecia {Bobby Fischer; Borys Spasski; mecz stulecia}
 
 *Robert James Fischer – Borys Spasski, Reykjavík 1972*
@@ -361,5 +397,25 @@ Kasparow poddał się po 19. posunięciu. Deep Blue wygrał mecz 3½ do 2½; po 
 Po ofierze wieży czarny król, ścigany przez hetmana i wieżę, wędruje z a7 aż na e1. Kasparow musiał obliczyć ofiarę wiele posunięć naprzód; uchodzi ona za jedną z najpiękniejszych kombinacji w historii szachów.
 
 ! replay topalov
+
+## Kasparow kontra świat {Kasparow kontra świat; Kasparow; Irina Krush; Levy Rozman; poświęcenie wieży}
+
+*Garri Kasparow – Świat, Internet 1999*
+
+Latem 1999 roku mistrz świata grał przez Internet z każdym, kto chciał wziąć udział. Nad każdym posunięciem Świata głosowano; wzięło w tym udział ponad 50 000 osób z ponad 75 krajów. Doradzali im młodzi mistrzowie, przede wszystkim piętnastoletnia Irina Krush. Partia trwała cztery miesiące.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Po 10.Sde2 Świat znajduje nowość: 10…He6.
+
+= world 19-123
+
+Świat długo dotrzymywał kroku. Dopiero w końcówce hetmańskiej popełnił pierwszy błąd, 54…b4?, i Kasparow wygrał. Później powiedział, że żadnej innej partii nie analizował tak długo, i nazwał ją największą partią w historii szachów.
+
+@ world 123 | | | Po 62.g7 piona nie da się już zatrzymać i Świat się poddaje.
+
+Około 26 lat później, jesienią 2025 roku, amerykański mistrz międzynarodowy Levy Rozman zmierzył się w ten sam sposób ze Światem, tym razem na Chess.com, a uczestników było ponad 225 000. Jako *GothamChess* jest jednym z najbardziej znanych szachowych youtuberów, a swoimi krótkimi filmami zrobił z poświęcenia wieży internetowy mem: „The rooook!” W 21. posunięciu naprawdę zostawił zaatakowaną wieżę na miejscu, a Świat zabrał ją posunięciem 22.gxh5. Mimo to wygrał Rozman: 30 listopada 2025 roku dał Światu mata.
+
+! replay world
 `,
 };

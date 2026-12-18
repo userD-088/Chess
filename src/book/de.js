@@ -14,7 +14,7 @@ export default {
   peek: 'Diagramm zeigen',
   // what the analysis names in a move: the book and the index term that explain it (book.js motifPage)
   motifs: { mate: ['tactics', 'Mattbild'], fork: ['tactics', 'Gabel'], loose: ['tactics', 'lose Figur'], hung: ['basics', 'hängende Figur'] },
-  mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Lernen mit', white: 'Weiß', black: 'Schwarz' },
+  mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Üben mit', playHint: 'Eine Partie gegen den Computer, die mit dieser Eröffnung beginnt', learnHint: 'Der Eröffnungstrainer zeigt dir die Züge und fragt sie dann ab. Die Linie kommt in dein Repertoire und kehrt im Training wieder.', drop: 'Im Repertoire – anklicken, um die Linie herauszunehmen', white: 'Weiß', black: 'Schwarz' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related
   // ones ("siehe auch"); each target is a term of some book (test/engine.test.js)
@@ -1036,9 +1036,11 @@ Die Eröffnung ist die Phase, in der beide Seiten ihre Figuren ins Spiel bringen
 
 Jede Eröffnung hat einen Code der *Encyclopaedia of Chess Openings* (ECO), etwa C60 für die Spanische Partie. Die folgenden Kapitel stellen die wichtigsten Eröffnungen mit ihren Hauptvarianten und Plänen vor; im Anhang stehen alle Eröffnungen mit Diagramm und Zügen.
 
-## Wie man eine Eröffnung lernt {Repertoire}
+## Wie man eine Eröffnung lernt {Repertoire; Eröffnungstrainer}
 
 Ein *Repertoire* ist die Auswahl an Eröffnungen, die man selbst spielt: als Weiß ein erster Zug mit seinen Fortsetzungen, als Schwarz je eine Antwort auf 1.e4 und auf 1.d4. Lerne zu jeder Eröffnung zuerst die Ideen: Wohin gehören die Figuren, welcher Bauernhebel befreit das Spiel, wo greift man an? Spiele dann Meisterpartien in deiner Eröffnung nach und schaue nach jeder eigenen Partie nach, wo du die Theorie verlassen hast. Wer Pläne versteht, muss viel weniger auswendig lernen.
+
+Dabei hilft der *Eröffnungstrainer*. Unter jeder Linie in diesem Buch steht *Spielen mit*: Das beginnt eine Partie gegen den Computer mit genau diesen Zügen. *Üben mit* startet den Trainer. Er zeigt dir auf dem Brett die Züge deiner Seite, du spielst sie nach, und gleich danach fragt er sie ohne Hilfe ab; die Antworten des Gegners zieht das Buch. Die Linie kommt in dein Repertoire, ein Häkchen markiert sie hier im Buch, und im Training kehrt sie wieder: fehlerfrei gespielt nach einem Tag, dann nach drei Tagen, einer Woche und immer später, nach einem Fehler schon am nächsten Tag. Was fällig ist, zeigt das Training unter *Eröffnungstrainer*.
 
 # Offene Spiele {Offene Spiele}
 
@@ -1263,7 +1265,7 @@ Auf den folgenden Seiten stehen alle {n} Eröffnungsfamilien, die Marble Chess e
       preface: `
 # Vorwort
 
-Zwanzig Partien, die Schachgeschichte geschrieben haben, von der *Unsterblichen Partie* 1851 bis zu Kasparows Meisterwerk 1999. Jede steht hier mit allen Zügen und kurzen Anmerkungen; Diagramme zeigen die entscheidenden Augenblicke.
+Dreiundzwanzig Partien, die Schachgeschichte geschrieben haben, von der *Unsterblichen Partie* 1851 bis zu Kasparows Partie gegen die ganze Welt 1999. Jede steht hier mit allen Zügen und kurzen Anmerkungen; Diagramme zeigen die entscheidenden Augenblicke.
 
 *Auf dem Brett nachspielen* stellt die Partie auf das Brett. Dort gehst du sie Zug um Zug durch, siehst die Bewertung des Computers und probierst eigene Züge aus. Schließt du die Partie, liegt das Buch wieder aufgeschlagen auf dem Tisch.
 `,
@@ -1454,6 +1456,26 @@ Für den Springer hat Schwarz zwei Bauern und einen Turm auf der zweiten Reihe. 
 
 ! replay zugzwang
 
+## Die Peruanische Unsterbliche {Peruanische Unsterbliche; Esteban Canal; Turmopfer; Bodens Matt}
+
+*Esteban Canal – NN, Budapest 1934*
+
+Der peruanische Meister Esteban Canal spielte diese Partie in Budapest bei einer Simultanvorstellung; der Name seines Gegners, eines Amateurs, ist nicht sicher überliefert. In nur vierzehn Zügen gab Canal beide Türme und die Dame her.
+
+= peruvian 0-20
+
+Mit 10…O-O-O?? bringt Schwarz seinen König nach c8, wo ihm die weißen Läufer und die Dame bald zum Verhängnis werden.
+
+@ peruvian 20 | | a3b4 | Nach 10…O-O-O?? schlägt Weiß den Läufer: 11.axb4!!, obwohl die schwarze Dame dann den Turm a1 nimmt.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | Die Schlussstellung nach 14.La6#.
+
+Schwarz hat Dame, zwei Türme und zwei Springer, Weiß nur noch zwei Läufer und einen Springer, und doch ist der schwarze König matt: Der Läufer a6 gibt Schach und deckt b7, der Läufer f4 deckt b8 und c7, und auf d7 und d8 stehen die eigenen Figuren. Dieses Mattbild mit zwei Läufern heißt *Bodens Matt*.
+
+! replay peruvian
+
 ## Botwinniks Meisterstück {Botwinnik; Capablanca; AVRO-Turnier}
 
 *Michail Botwinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -1540,6 +1562,22 @@ Nach 21…Dd7 gab Byrne auf. Die Großmeister, die die Partie im Pressezentrum k
 
 ! replay brilliancy
 
+## Das Turmopfer von Belgrad {Turmopfer; Bent Larsen; Boris Spasski; UdSSR gegen den Rest der Welt}
+
+*Bent Larsen – Boris Spasski, Belgrad 1970*
+
+Im Frühjahr 1970 trat in Belgrad die Mannschaft der Sowjetunion gegen eine Auswahl aus dem Rest der Welt an. Am ersten Brett saßen Weltmeister Boris Spasski und der Däne Bent Larsen, den die Weltauswahl sogar vor Bobby Fischer gesetzt hatte. Ihre zweite Partie dauerte nur siebzehn Züge.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Nach 14.Tg1 opfert Spasski den Turm: 14…Th1!!
+
+= belgrade 27-34
+
+Schlägt Weiß den Turm mit 15.Txh1, rückt der Bauer nach g2 vor und droht, auf h1 zu schlagen und dabei Dame zu werden. Nach 16.Tf1 Dh4+ 17.Kd1 schlägt er den Turm auf f1 und wird mit Schach zur Dame: 17…gxf1=D+. Hier gab Larsen auf, denn nach 18.Lxf1 Lxg4+ 19.Kc1 De1+ 20.Dd1 Dxd1# ist er matt.
+
+! replay belgrade
+
 ## Der Wettkampf des Jahrhunderts {Bobby Fischer; Boris Spasski; Wettkampf des Jahrhunderts}
 
 *Robert James Fischer – Boris Spasski, Reykjavík 1972*
@@ -1619,6 +1657,26 @@ Kasparow gab nach dem 19. Zug auf. Deep Blue gewann den Wettkampf mit 3½ zu 2½
 Nach dem Turmopfer wandert der schwarze König, gejagt von Dame und Turm, von a7 bis nach e1. Kasparow musste das Opfer viele Züge tief berechnen; es gilt als eine der schönsten Kombinationen der Schachgeschichte.
 
 ! replay topalov
+
+## Kasparow gegen die Welt {Kasparow gegen die Welt; Kasparow; Irina Krush; Levy Rozman; Turmopfer}
+
+*Garri Kasparow – die Welt, Internet 1999*
+
+Im Sommer 1999 spielte der Weltmeister im Internet gegen alle, die mitmachen wollten. Über jeden Zug der Welt wurde abgestimmt; mehr als 50.000 Menschen aus über 75 Ländern nahmen teil. Junge Meister berieten sie, allen voran die 15-jährige Irina Krush. Die Partie zog sich vier Monate hin.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Nach 10.Sde2 findet die Welt eine Neuerung: 10…De6.
+
+= world 19-123
+
+Die Welt hielt lange mit. Erst im Damenendspiel unterlief ihr mit 54…b4? der erste Fehler, und Kasparow gewann. Später sagte er, keine andere Partie habe er so lange analysiert, und nannte sie die größte Partie in der Geschichte des Schachs.
+
+@ world 123 | | | Nach 62.g7 ist der Bauer nicht mehr aufzuhalten, und die Welt gibt auf.
+
+Gut 26 Jahre später, im Herbst 2025, trat der amerikanische Internationale Meister Levy Rozman auf dieselbe Weise gegen die Welt an, diesmal auf Chess.com und mit mehr als 225.000 Mitspielern. Als *GothamChess* ist er einer der bekanntesten Schach-YouTuber, und mit seinen Kurzvideos hat er das Turmopfer zum Internet-Meme gemacht: „The rooook!“ Im 21. Zug ließ er tatsächlich einen angegriffenen Turm stehen, und die Welt schlug ihn mit 22.gxh5. Gewonnen hat Rozman trotzdem: Am 30. November 2025 setzte er die Welt matt.
+
+! replay world
 `,
     },
     history: {

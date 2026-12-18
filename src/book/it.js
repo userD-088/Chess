@@ -22,7 +22,7 @@ export default {
   board: 'Vedi sulla scacchiera',
   peek: 'Mostra la scacchiera',
   motifs: { mate: ['tactics', 'schema di matto'], fork: ['tactics', 'forchetta'], loose: ['tactics', 'pezzo indifeso'], hung: ['basics', 'pezzo in presa'] },
-  mine: { games: 'Le tue partite: {n} · {p}%', none: 'Non ancora giocata', play: 'Gioca con il', learn: 'Impara con il', white: 'Bianco', black: 'Nero' },
+  mine: { games: 'Le tue partite: {n} · {p}%', none: 'Non ancora giocata', play: 'Gioca con il', learn: 'Allenati con il', playHint: 'Una partita contro il computer che inizia con questa apertura', learnHint: 'L’allenamento aperture ti mostra le mosse e poi te le chiede. La linea entra nel tuo repertorio e torna nell’allenamento.', drop: 'Nel tuo repertorio – clicca per togliere la linea', white: 'Bianco', black: 'Nero' },
   see: 'vedi', seeAlso: 'vedi anche',
   aliases: {
     'matto': 'scacco matto', 'orologio da scacchi': 'orologio', 'isolani': 'pedone isolato', 'pezzo inchiodato': 'inchiodatura',

@@ -23,9 +23,11 @@ Debiut to faza, w której obie strony wprowadzają do gry swoje figury. Ważniej
 
 Każdy debiut ma kod z *Encyclopaedia of Chess Openings* (ECO), na przykład C60 dla partii hiszpańskiej. Kolejne rozdziały przedstawiają najważniejsze debiuty z ich wariantami głównymi i planami; dodatek podaje wszystkie debiuty z diagramem i posunięciami.
 
-## Jak uczyć się debiutu {repertuar}
+## Jak uczyć się debiutu {repertuar; trening debiutów}
 
 *Repertuar* to wybór debiutów, które grasz sam: białymi pierwsze posunięcie z jego kontynuacjami, a czarnymi po jednej odpowiedzi na 1.e4 i na 1.d4. W każdym debiucie najpierw poznaj idee: gdzie należą figury, które pchnięcie piona uwalnia grę, gdzie atakujesz? Potem odtwarzaj partie mistrzów w swoim debiucie, a po każdej własnej partii sprawdzaj, w którym miejscu opuściłeś teorię. Kto rozumie plany, musi zapamiętywać znacznie mniej.
+
+Pomaga w tym *trening debiutów*. Pod każdym wariantem w tej książce jest *Graj*: zaczyna partię z komputerem dokładnie od tych ruchów. *Ćwicz* uruchamia trening. Pokazuje na szachownicy ruchy twojej strony, ty je powtarzasz, a zaraz potem pyta o nie bez pomocy; odpowiedzi przeciwnika gra książka. Wariant trafia do twojego repertuaru, ptaszek oznacza go tutaj w książce, i wraca na treningu: zagrany bez błędu po dniu, potem po trzech dniach, tygodniu i coraz później; po błędzie już następnego dnia. Co jest do powtórki, pokazuje trening w części *Trening debiutów*.
 
 # Debiuty otwarte {debiuty otwarte}
 

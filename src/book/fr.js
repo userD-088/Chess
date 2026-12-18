@@ -22,7 +22,7 @@ export default {
   board: 'Voir sur l’échiquier',
   peek: 'Montrer l’échiquier',
   motifs: { mate: ['tactics', 'motif de mat'], fork: ['tactics', 'fourchette'], loose: ['tactics', 'pièce non défendue'], hung: ['basics', 'pièce en prise'] },
-  mine: { games: 'Vos parties : {n} · {p} %', none: 'Pas encore jouée', play: 'Jouer avec', learn: 'Apprendre avec', white: 'les Blancs', black: 'les Noirs' },
+  mine: { games: 'Vos parties : {n} · {p} %', none: 'Pas encore jouée', play: 'Jouer avec', learn: 'S’entraîner avec', playHint: 'Une partie contre l’ordinateur qui commence par cette ouverture', learnHint: 'L’entraînement aux ouvertures vous montre les coups, puis vous les demande. La ligne entre dans votre répertoire et revient à l’entraînement.', drop: 'Dans votre répertoire – cliquez pour retirer la ligne', white: 'les Blancs', black: 'les Noirs' },
   see: 'voir', seeAlso: 'voir aussi',
   aliases: {
     'mat': 'échec et mat', 'pendule d’échecs': 'pendule', 'isolani': 'pion isolé', 'pièce clouée': 'clouage', 'sacrifice de dame': 'sacrifice',

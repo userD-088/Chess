@@ -22,7 +22,7 @@ export default {
   board: 'Zobacz na szachownicy',
   peek: 'Pokaż szachownicę',
   motifs: { mate: ['tactics', 'motyw matowy'], fork: ['tactics', 'widełki'], loose: ['tactics', 'niebroniona bierka'], hung: ['basics', 'wisząca bierka'] },
-  mine: { games: 'Twoje partie: {n} · {p}%', none: 'Jeszcze nie grane', play: 'Graj', learn: 'Ucz się', white: 'białymi', black: 'czarnymi' },
+  mine: { games: 'Twoje partie: {n} · {p}%', none: 'Jeszcze nie grane', play: 'Graj', learn: 'Ćwicz', playHint: 'Partia z komputerem, która zaczyna się od tego debiutu', learnHint: 'Trening debiutów pokazuje ruchy, a potem o nie pyta. Wariant trafia do twojego repertuaru i wraca na treningu.', drop: 'W twoim repertuarze – kliknij, aby usunąć wariant', white: 'białymi', black: 'czarnymi' },
   see: 'zob.', seeAlso: 'zob. też',
   aliases: {
     'szach-mat': 'mat', 'zegar': 'zegar szachowy', 'izolak': 'pion izolowany', 'związana figura': 'związanie', 'ofiara hetmana': 'ofiara',

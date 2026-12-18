@@ -416,7 +416,7 @@ export class UI {
       h('div', { class: 'actions' },
         o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('dr_next')),
         h('button', { class: o.onNext ? 'link' : 'primary', onclick: o.onAgain }, t('dr_again')),
-        h('button', { class: 'link', onclick: o.onBack }, t('dr_toTraining'))),
+        h('button', { class: 'link', onclick: o.onBack }, t(o.toBook ? 'toBook' : 'dr_toTraining'))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: o.onClose, html: ICON.close })),
     'band');
   }

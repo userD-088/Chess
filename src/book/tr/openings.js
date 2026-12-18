@@ -23,9 +23,11 @@ Açılış, iki tarafın da taşlarını oyuna soktuğu evredir. Ezberlenmiş ha
 
 Her açılışın *Encyclopaedia of Chess Openings* (ECO) içinde bir kodu vardır, örneğin İspanyol Açılışı için C60. Sonraki bölümler en önemli açılışları ana varyantları ve planlarıyla tanıtır; ek bölüm tüm açılışları bir diyagram ve hamleleriyle birlikte verir.
 
-## Bir açılış nasıl öğrenilir {repertuvar}
+## Bir açılış nasıl öğrenilir {repertuvar; açılış antrenmanı}
 
 *Repertuvar*, kendi oynadığınız açılışların seçkisidir: Beyaz’la devamlarıyla birlikte bir ilk hamle, Siyah’la da 1.e4’e ve 1.d4’e birer cevap. Her açılışta önce fikirleri öğrenin: taşlar nereye aittir, hangi piyon kırılması oyunu açar, nereden saldırırsınız? Sonra açılışınızdaki usta oyunlarını yeniden oynayın ve her oyununuzdan sonra teoriden nerede ayrıldığınızı kontrol edin. Planları anlayan çok daha az ezberlemek zorunda kalır.
+
+Bunda *açılış antrenmanı* yardım eder. Bu kitaptaki her varyantın altında *Oyna:* yazar: bilgisayara karşı tam bu hamlelerle başlayan bir oyun açar. *Çalış:* antrenmanı başlatır. Tahtada senin tarafının hamlelerini gösterir, sen onları tekrarlarsın ve hemen ardından yardımsız sorar; rakibin cevaplarını kitap oynar. Varyant repertuvarına girer, burada kitapta bir onay işareti onu gösterir ve antrenmanda yeniden karşına çıkar: hatasız oynanırsa bir gün sonra, sonra üç gün, bir hafta sonra ve giderek daha seyrek; bir hatadan sonra hemen ertesi gün. Sırası gelenleri antrenman, *Açılış antrenmanı* bölümünde gösterir.
 
 # Açık oyunlar {açık oyunlar}
 

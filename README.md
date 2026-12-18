@@ -5,11 +5,20 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.18.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.19.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.19
+
+- **Gesamtregister:** Sein Inhaltsverzeichnis führt von A bis Z direkt zu jedem Buchstaben. Das Register ist deutlich gewachsen (auf Deutsch 19 statt 12 Seiten): Es nennt jeden Begriff auf allen Seiten, auf denen er in einem Buch vorkommt, nicht nur dort, wo er erklärt wird, und es enthält alle Eröffnungsfamilien aus dem Anhang des Lexikons, also die Haupteröffnungen ohne Varianten.
+- **Register der Bücher:** Auch die Register der einzelnen Bücher führen einen Begriff jetzt auf allen Seiten auf, auf denen er steht (bis zu zehn); fett ist die Seite, die ihn erklärt. Im Eröffnungslexikon stehen alle 146 Eröffnungsfamilien des Anhangs im Register.
+- **Inhaltsverzeichnisse:** Jeder Abschnitt hat eine eigene Zeile mit Seitenzahl, statt dass alle in einem Absatz hintereinanderstehen. Ein Kapitel bleibt mit seinen Abschnitten möglichst auf einer Seite, so stehen in *Taktik und Strategie* die beiden Teile geordnet untereinander.
+- **Eröffnungstrainer:** Unter jeder Linie im Lexikon steht jetzt **Üben mit Weiß · Schwarz** statt „Lernen mit“. Ein Klick startet den Trainer sofort: Er zeigt die Züge deiner Seite auf dem Brett (**Spiele den markierten Zug**) und fragt sie danach ohne Hilfe ab (**Welcher Zug kommt jetzt?**); die Züge des Gegners macht das Buch. Die Linie kommt dabei in dein Repertoire (ein Häkchen im Lexikon zeigt es, ein Klick auf das Häkchen nimmt sie wieder heraus) und kehrt im Training wieder: nach einem Tag, nach drei Tagen, nach einer Woche und immer später, nach einem Fehler schon am nächsten Tag. **Zurück zum Buch** führt danach wieder zur selben Seite. Das Kapitel „Wie man eine Eröffnung lernt“ im Lexikon erklärt das ebenfalls. **Spielen mit** beginnt wie bisher eine Partie gegen den Computer mit dieser Eröffnung.
+- **Neue unsterbliche Partien:** In der *Peruanischen Unsterblichen* (Canal – NN, Budapest 1934) opfert Weiß beide Türme und die Dame. Beim *Turmopfer von Belgrad* (Larsen – Spasski 1970) entscheidet 14…Th1!!. Bei *Kasparow gegen die Welt* (1999) stimmten über 50.000 Menschen im Internet über die Züge ab. Dort steht auch das Turmopfer-Meme von Levy Rozman (GothamChess): Er opferte im November 2025 auf Chess.com gegen über 225.000 Gegner tatsächlich einen Turm und gewann. Das Buch hat jetzt 23 Partien, alle mit **Auf dem Brett nachspielen**.
+- **Behoben:** Nach dem Eröffnungstrainer meldete das Spiel fälschlich „Partie gespeichert“.
 
 ## Neu in 1.18
 

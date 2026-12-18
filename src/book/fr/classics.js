@@ -5,7 +5,7 @@ export default {
   preface: `
 # Préface
 
-Vingt parties qui ont marqué l’histoire des échecs, de la *partie immortelle* de 1851 au chef-d’œuvre de Kasparov en 1999. Chacune est donnée ici avec tous ses coups et de courtes notes ; des diagrammes montrent les moments décisifs.
+Vingt-trois parties qui ont marqué l’histoire des échecs, de la *partie immortelle* de 1851 à la partie de Kasparov contre le monde entier, en 1999. Chacune est donnée ici avec tous ses coups et de courtes notes ; des diagrammes montrent les moments décisifs.
 
 *Rejouer la partie sur l’échiquier* place la partie sur l’échiquier. Vous pouvez alors la parcourir coup par coup, voir l’évaluation de l’ordinateur et essayer vos propres coups. Quand vous fermez la partie, le livre est de nouveau ouvert sur la table.
 `,
@@ -196,6 +196,26 @@ Pour le cavalier, les Noirs ont deux pions et une tour sur la deuxième rangée.
 
 ! replay zugzwang
 
+## L’immortelle péruvienne {immortelle péruvienne; Esteban Canal; sacrifice de tour; mat de Boden}
+
+*Esteban Canal – NN, Budapest 1934*
+
+Le maître péruvien Esteban Canal joua cette partie à Budapest lors d’une séance de simultanées ; le nom de son adversaire, un amateur, ne nous est pas parvenu avec certitude. En quatorze coups seulement, Canal donna ses deux tours et sa dame.
+
+= peruvian 0-20
+
+Par 10…O-O-O??, les Noirs mettent leur roi en c8, où les fous et la dame blancs lui seront bientôt fatals.
+
+@ peruvian 20 | | a3b4 | Après 10…O-O-O??, les Blancs prennent le fou : 11.axb4!!, bien que la dame noire prenne alors la tour a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | La position finale après 14.Fa6#.
+
+Les Noirs ont une dame, deux tours et deux cavaliers, les Blancs seulement deux fous et un cavalier, et pourtant le roi noir est mat : le fou a6 donne échec et couvre b7, le fou f4 couvre b8 et c7, et les pièces noires occupent elles-mêmes d7 et d8. Ce mat à deux fous s’appelle le *mat de Boden*.
+
+! replay peruvian
+
 ## Le chef-d’œuvre de Botvinnik {Botvinnik; Capablanca; tournoi AVRO}
 
 *Mikhaïl Botvinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -282,6 +302,22 @@ Après 21…Dd7, Byrne abandonna. Les grands maîtres qui commentaient la partie
 
 ! replay brilliancy
 
+## Le sacrifice de tour de Belgrade {sacrifice de tour; Bent Larsen; Boris Spassky; URSS contre le Reste du monde}
+
+*Bent Larsen – Boris Spassky, Belgrade 1970*
+
+Au printemps 1970, l’équipe d’Union soviétique affronta à Belgrade une sélection du reste du monde. Au premier échiquier s’assirent le champion du monde Boris Spassky et le Danois Bent Larsen, que la sélection mondiale avait placé devant Bobby Fischer lui-même. Leur deuxième partie ne dura que dix-sept coups.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Après 14.Tg1, Spassky sacrifie la tour : 14…Th1!!
+
+= belgrade 27-34
+
+Si les Blancs prennent la tour par 15.Txh1, le pion avance en g2 et menace de prendre en h1 en devenant dame. Après 16.Tf1 Dh4+ 17.Rd1, il prend la tour en f1 et se promeut avec échec : 17…gxf1=D+. Larsen abandonna alors, car après 18.Fxf1 Fxg4+ 19.Rc1 De1+ 20.Dd1 Dxd1# il est mat.
+
+! replay belgrade
+
 ## Le match du siècle {Bobby Fischer; Boris Spassky; match du siècle}
 
 *Robert James Fischer – Boris Spassky, Reykjavík 1972*
@@ -361,5 +397,25 @@ Kasparov abandonna après le 19e coup. Deep Blue gagna le match 3½ à 2½ ; po
 Après le sacrifice de tour, le roi noir, traqué par la dame et la tour, erre de a7 jusqu’en e1. Kasparov dut calculer le sacrifice de nombreux coups à l’avance ; il passe pour l’une des plus belles combinaisons de l’histoire des échecs.
 
 ! replay topalov
+
+## Kasparov contre le monde {Kasparov contre le monde; Kasparov; Irina Krush; Levy Rozman; sacrifice de tour}
+
+*Garry Kasparov – le Monde, Internet 1999*
+
+À l’été 1999, le champion du monde joua sur Internet contre tous ceux qui voulaient participer. Chaque coup du Monde était soumis au vote ; plus de 50 000 personnes de plus de 75 pays y prirent part. De jeunes maîtres les conseillaient, en premier lieu Irina Krush, alors âgée de 15 ans. La partie dura quatre mois.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Après 10.Cde2, le Monde trouve une nouveauté : 10…De6.
+
+= world 19-123
+
+Le Monde tint tête longtemps. Ce n’est que dans la finale de dames qu’il commit sa première faute, 54…b4?, et Kasparov gagna. Il dit plus tard n’avoir consacré autant de temps à l’analyse d’aucune autre partie et la qualifia de plus grande partie de l’histoire des échecs.
+
+@ world 123 | | | Après 62.g7, plus rien n’arrête le pion, et le Monde abandonne.
+
+Quelque 26 ans plus tard, à l’automne 2025, le maître international américain Levy Rozman affronta le Monde de la même façon, cette fois sur Chess.com et avec plus de 225 000 joueurs. Sous le nom de *GothamChess*, il est l’un des youtubeurs d’échecs les plus connus, et ses vidéos courtes ont fait du sacrifice de tour un mème d’Internet : « The rooook! » Au 21e coup, il laissa vraiment une tour attaquée en place, et le Monde la prit par 22.gxh5. Rozman gagna malgré tout : le 30 novembre 2025, il mata le Monde.
+
+! replay world
 `,
 };

@@ -5,7 +5,7 @@ export default {
   preface: `
 # Prefazione
 
-Venti partite che hanno fatto la storia degli scacchi, dalla *partita immortale* del 1851 al capolavoro di Kasparov del 1999. Ognuna è riportata qui con tutte le mosse e brevi note; i diagrammi mostrano i momenti decisivi.
+Ventitré partite che hanno fatto la storia degli scacchi, dalla *partita immortale* del 1851 alla partita di Kasparov contro il mondo intero del 1999. Ognuna è riportata qui con tutte le mosse e brevi note; i diagrammi mostrano i momenti decisivi.
 
 *Rivedi la partita sulla scacchiera* mette la partita sulla scacchiera. Lì puoi scorrerla mossa per mossa, vedere la valutazione del computer e provare mosse tue. Quando chiudi la partita, il libro è di nuovo aperto sul tavolo.
 `,
@@ -196,6 +196,26 @@ Per il cavallo il Nero ha due pedoni e una torre in seconda traversa. Con 25…h
 
 ! replay zugzwang
 
+## L’immortale peruviana {immortale peruviana; Esteban Canal; sacrificio di torre; matto di Boden}
+
+*Esteban Canal – NN, Budapest 1934*
+
+Il maestro peruviano Esteban Canal giocò questa partita a Budapest durante una simultanea; il nome del suo avversario, un dilettante, non ci è giunto con certezza. In sole quattordici mosse Canal cedette entrambe le torri e la donna.
+
+= peruvian 0-20
+
+Con 10…O-O-O?? il Nero porta il re in c8, dove gli alfieri e la donna bianchi gli saranno presto fatali.
+
+@ peruvian 20 | | a3b4 | Dopo 10…O-O-O?? il Bianco prende l’alfiere: 11.axb4!!, anche se poi la donna nera cattura la torre in a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | La posizione finale dopo 14.Aa6#.
+
+Il Nero ha donna, due torri e due cavalli, il Bianco soltanto due alfieri e un cavallo, eppure il re nero è matto: l’alfiere a6 dà scacco e controlla b7, l’alfiere f4 controlla b8 e c7, e in d7 e d8 stanno i pezzi neri stessi. Questo matto con due alfieri si chiama *matto di Boden*.
+
+! replay peruvian
+
 ## Il capolavoro di Botvinnik {Botvinnik; Capablanca; torneo AVRO}
 
 *Michail Botvinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -282,6 +302,22 @@ Dopo 21…Dd7 Byrne abbandonò. I grandi maestri che commentavano la partita in 
 
 ! replay brilliancy
 
+## Il sacrificio di torre di Belgrado {sacrificio di torre; Bent Larsen; Boris Spasskij; URSS contro il Resto del mondo}
+
+*Bent Larsen – Boris Spasskij, Belgrado 1970*
+
+Nella primavera del 1970 la squadra dell’Unione Sovietica affrontò a Belgrado una selezione del resto del mondo. In prima scacchiera sedevano il campione del mondo Boris Spasskij e il danese Bent Larsen, che la selezione mondiale aveva messo perfino davanti a Bobby Fischer. La loro seconda partita durò solo diciassette mosse.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Dopo 14.Tg1 Spasskij sacrifica la torre: 14…Th1!!
+
+= belgrade 27-34
+
+Se il Bianco prende la torre con 15.Txh1, il pedone avanza in g2 e minaccia di catturare in h1 diventando donna. Dopo 16.Tf1 Dh4+ 17.Rd1 cattura la torre in f1 e promuove con scacco: 17…gxf1=D+. Qui Larsen abbandonò, perché dopo 18.Axf1 Axg4+ 19.Rc1 De1+ 20.Dd1 Dxd1# è matto.
+
+! replay belgrade
+
 ## Il match del secolo {Bobby Fischer; Boris Spasskij; match del secolo}
 
 *Robert James Fischer – Boris Spasskij, Reykjavík 1972*
@@ -361,5 +397,25 @@ Kasparov abbandonò dopo la 19ª mossa. Deep Blue vinse il match per 3½ a 2½; 
 Dopo il sacrificio di torre il re nero, braccato da donna e torre, vaga da a7 fino in e1. Kasparov dovette calcolare il sacrificio con molte mosse d’anticipo; è considerato una delle più belle combinazioni della storia degli scacchi.
 
 ! replay topalov
+
+## Kasparov contro il mondo {Kasparov contro il mondo; Kasparov; Irina Krush; Levy Rozman; sacrificio di torre}
+
+*Garri Kasparov – il Mondo, Internet 1999*
+
+Nell’estate del 1999 il campione del mondo giocò su Internet contro chiunque volesse partecipare. Ogni mossa del Mondo veniva messa ai voti; parteciparono più di 50.000 persone da oltre 75 paesi. Li consigliavano giovani maestri, prima fra tutti la quindicenne Irina Krush. La partita durò quattro mesi.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Dopo 10.Cde2 il Mondo trova una novità: 10…De6.
+
+= world 19-123
+
+Il Mondo resistette a lungo. Solo nel finale di donne commise il primo errore, 54…b4?, e Kasparov vinse. Più tardi disse di non aver mai analizzato così a lungo nessun’altra partita e la definì la più grande partita della storia degli scacchi.
+
+@ world 123 | | | Dopo 62.g7 il pedone non si può più fermare, e il Mondo abbandona.
+
+Circa 26 anni dopo, nell’autunno del 2025, il maestro internazionale americano Levy Rozman sfidò il Mondo allo stesso modo, questa volta su Chess.com e con più di 225.000 giocatori. Come *GothamChess* è uno degli youtuber di scacchi più noti, e con i suoi video brevi ha trasformato il sacrificio di torre in un meme di Internet: «The rooook!». Alla 21ª mossa lasciò davvero una torre attaccata dov’era, e il Mondo la prese con 22.gxh5. Rozman vinse comunque: il 30 novembre 2025 diede scacco matto al Mondo.
+
+! replay world
 `,
 };

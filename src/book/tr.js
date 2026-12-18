@@ -22,7 +22,7 @@ export default {
   board: 'Tahtada göster',
   peek: 'Tahtayı göster',
   motifs: { mate: ['tactics', 'mat kalıbı'], fork: ['tactics', 'çatal'], loose: ['tactics', 'korumasız taş'], hung: ['basics', 'asılı taş'] },
-  mine: { games: 'Oyunların: {n} · %{p}', none: 'Henüz oynanmadı', play: 'Oyna:', learn: 'Öğren:', white: 'Beyaz', black: 'Siyah' },
+  mine: { games: 'Oyunların: {n} · %{p}', none: 'Henüz oynanmadı', play: 'Oyna:', learn: 'Çalış:', playHint: 'Bu açılışla başlayan, bilgisayara karşı bir oyun', learnHint: 'Açılış antrenmanı hamleleri gösterir, sonra sorar. Varyant repertuvarına girer ve antrenmanda yeniden karşına çıkar.', drop: 'Repertuvarında – varyantı çıkarmak için tıkla', white: 'Beyaz', black: 'Siyah' },
   see: 'bkz.', seeAlso: 'ayrıca bkz.',
   aliases: {
     'mat': 'şah mat', 'saat': 'satranç saati', 'yalnız piyon': 'izole piyon', 'açmazdaki taş': 'açmaz', 'vezir fedası': 'feda',

@@ -5,7 +5,7 @@ export default {
   preface: `
 # Voorwoord
 
-Twintig partijen die schaakgeschiedenis schreven, van de *onsterfelijke partij* van 1851 tot het meesterwerk van Kasparov uit 1999. Elke partij staat hier met alle zetten en korte aantekeningen; diagrammen tonen de beslissende momenten.
+Drieëntwintig partijen die schaakgeschiedenis schreven, van de *onsterfelijke partij* van 1851 tot de partij van Kasparov tegen de hele wereld uit 1999. Elke partij staat hier met alle zetten en korte aantekeningen; diagrammen tonen de beslissende momenten.
 
 *Speel de partij na op het bord* zet de partij op het bord. Daar kun je haar zet voor zet doorlopen, de beoordeling van de computer zien en eigen zetten proberen. Als je de partij sluit, ligt het boek weer open op tafel.
 `,
@@ -196,6 +196,26 @@ Voor het paard heeft Zwart twee pionnen en een toren op de tweede rij. Met 25…
 
 ! replay zugzwang
 
+## De Peruaanse onsterfelijke {Peruaanse onsterfelijke; Esteban Canal; torenoffer; mat van Boden}
+
+*Esteban Canal – NN, Boedapest 1934*
+
+De Peruaanse meester Esteban Canal speelde deze partij in Boedapest tijdens een simultaan; de naam van zijn tegenstander, een amateur, is niet met zekerheid overgeleverd. In slechts veertien zetten gaf Canal beide torens en zijn dame weg.
+
+= peruvian 0-20
+
+Met 10…O-O-O?? zet zwart zijn koning op c8, waar de witte lopers en de dame hem al snel fataal worden.
+
+@ peruvian 20 | | a3b4 | Na 10…O-O-O?? slaat wit de loper: 11.axb4!!, hoewel de zwarte dame daarna de toren op a1 neemt.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | De slotstelling na 14.La6#.
+
+Zwart heeft een dame, twee torens en twee paarden, wit nog maar twee lopers en een paard, en toch staat de zwarte koning mat: de loper op a6 geeft schaak en bestrijkt b7, de loper op f4 bestrijkt b8 en c7, en op d7 en d8 staan zwarts eigen stukken. Dit matbeeld met twee lopers heet *mat van Boden*.
+
+! replay peruvian
+
 ## Het meesterwerk van Botvinnik {Botvinnik; Capablanca; AVRO-toernooi}
 
 *Michail Botvinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -282,6 +302,22 @@ Na 21…Dd7 gaf Byrne op. De grootmeesters die de partij in de perskamer becomme
 
 ! replay brilliancy
 
+## Het torenoffer van Belgrado {torenoffer; Bent Larsen; Boris Spasski; USSR tegen de rest van de wereld}
+
+*Bent Larsen – Boris Spasski, Belgrado 1970*
+
+In het voorjaar van 1970 speelde in Belgrado het team van de Sovjet-Unie tegen een selectie uit de rest van de wereld. Aan het eerste bord zaten wereldkampioen Boris Spasski en de Deen Bent Larsen, die de wereldselectie zelfs vóór Bobby Fischer had gezet. Hun tweede partij duurde maar zeventien zetten.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Na 14.Tg1 offert Spasski de toren: 14…Th1!!
+
+= belgrade 27-34
+
+Slaat wit de toren met 15.Txh1, dan rukt de pion op naar g2 en dreigt op h1 te slaan en dame te worden. Na 16.Tf1 Dh4+ 17.Kd1 slaat hij de toren op f1 en promoveert met schaak: 17…gxf1=D+. Hier gaf Larsen op, want na 18.Lxf1 Lxg4+ 19.Kc1 De1+ 20.Dd1 Dxd1# staat hij mat.
+
+! replay belgrade
+
 ## De match van de eeuw {Bobby Fischer; Boris Spasski; match van de eeuw}
 
 *Robert James Fischer – Boris Spasski, Reykjavik 1972*
@@ -361,5 +397,25 @@ Kasparov gaf op na de 19e zet. Deep Blue won de match met 3½–2½; voor het ee
 Na het torenoffer zwerft de zwarte koning, opgejaagd door dame en toren, van a7 helemaal naar e1. Kasparov moest het offer vele zetten diep doorrekenen; het geldt als een van de mooiste combinaties uit de schaakgeschiedenis.
 
 ! replay topalov
+
+## Kasparov tegen de wereld {Kasparov tegen de wereld; Kasparov; Irina Krush; Levy Rozman; torenoffer}
+
+*Garri Kasparov – de Wereld, internet 1999*
+
+In de zomer van 1999 speelde de wereldkampioen via internet tegen iedereen die mee wilde doen. Over elke zet van de Wereld werd gestemd; meer dan 50.000 mensen uit ruim 75 landen deden mee. Jonge meesters adviseerden hen, vooral de vijftienjarige Irina Krush. De partij duurde vier maanden.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Na 10.Pde2 vindt de Wereld een nieuwtje: 10…De6.
+
+= world 19-123
+
+De Wereld hield lang stand. Pas in het damesendspel maakte ze met 54…b4? haar eerste fout, en Kasparov won. Later zei hij dat hij geen andere partij zo lang had geanalyseerd, en hij noemde haar de grootste partij in de geschiedenis van het schaken.
+
+@ world 123 | | | Na 62.g7 is de pion niet meer te stoppen, en de Wereld geeft op.
+
+Zo’n 26 jaar later, in de herfst van 2025, nam de Amerikaanse internationaal meester Levy Rozman het op dezelfde manier op tegen de Wereld, dit keer op Chess.com en met meer dan 225.000 deelnemers. Als *GothamChess* is hij een van de bekendste schaak-YouTubers, en met zijn korte video’s maakte hij van het torenoffer een internetmeme: ‘The rooook!’ In de 21e zet liet hij werkelijk een aangevallen toren staan, en de Wereld sloeg hem met 22.gxh5. Toch won Rozman: op 30 november 2025 zette hij de Wereld mat.
+
+! replay world
 `,
 };

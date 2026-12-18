@@ -22,7 +22,7 @@ export default {
   board: 'Ver en el tablero',
   peek: 'Mostrar el tablero',
   motifs: { mate: ['tactics', 'patrón de mate'], fork: ['tactics', 'horquilla'], loose: ['tactics', 'pieza indefensa'], hung: ['basics', 'pieza colgada'] },
-  mine: { games: 'Tus partidas: {n} · {p} %', none: 'Aún sin jugar', play: 'Jugar con', learn: 'Aprender con', white: 'blancas', black: 'negras' },
+  mine: { games: 'Tus partidas: {n} · {p} %', none: 'Aún sin jugar', play: 'Jugar con', learn: 'Practicar con', playHint: 'Una partida contra el ordenador que empieza con esta apertura', learnHint: 'El entrenador de aperturas te muestra las jugadas y luego te las pregunta. La línea entra en tu repertorio y vuelve en el entrenamiento.', drop: 'En tu repertorio: haz clic para quitar la línea', white: 'blancas', black: 'negras' },
   see: 'véase', seeAlso: 'véase también',
   aliases: {
     'mate': 'jaque mate', 'reloj': 'reloj de ajedrez', 'isolani': 'peón aislado', 'pieza clavada': 'clavada', 'sacrificio de dama': 'sacrificio',

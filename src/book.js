@@ -38,16 +38,24 @@ export async function openBook(id, cb = {}) {
   return new BookView(cache[`${id}:${lang}`], spec, lang, cb);
 }
 
-// The register's entries: every term of the other books with its pages in each, [[term, [{ book, title, pages }]]]
+// The register's entries: every term of the other books with its pages in each, [[term, [{ book, title, pages, main }]]]
 // (laying them all out once, which the first look into the register waits for).
 async function everyTerm(all, lang) {
   const map = new Map();
   for (const b of BOOKS.filter((x) => !x.register)) {
     const doc = (cache[`${b.id}:${lang}`] ??= await layout({ ...all, ...all.books[b.id], glyph: b.glyph }, lang));
-    for (const [term, pages] of doc.terms) map.set(term, [...(map.get(term) ?? []), { book: b.id, title: all.books[b.id].short, pages }]);
+    for (const [term, pages] of doc.refs) map.set(term, [...(map.get(term) ?? []), { book: b.id, title: all.books[b.id].short, pages, main: doc.terms.get(term) ?? [] }]);
   }
   return [...map];
 }
+
+// Every index term the books declare in this language (their headings' {…}): the words looked for in each book's text.
+const declared = {};
+const termsOf = (all, lang) => (declared[lang] ??= [...new Set(Object.values(all.books)
+  .flatMap((b) => [...parse(b.preface ?? ''), ...parse(b.text ?? '')]).flatMap((x) => x.terms ?? []))]);
+// A term where it stands in a page's text: at a word's start, with at most three letters more (plurals, cases).
+const termRe = (term) => new RegExp(`(?<![\\p{L}\\p{N}])${fold(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\p{L}{0,3}(?![\\p{L}\\p{N}])`, 'u');
+const MENTIONS = 10; // pages at most for a term in a book's index, its main ones first
 
 // Where a book explains what the analysis found in a move (the texts' motifs: the book and its index term):
 // { book, title, page, lang }, or null. Lays that book out once, as the register does.
@@ -272,18 +280,45 @@ async function layout(text, lang) {
       b.rows.forEach((r, k) => place(h('div', { class: 'bk-tr' + (k ? '' : ' th keep'), style: `grid-template-columns:${tpl}` }, r.map((c) => h('span', { html: c })))));
     }
   });
+  // the contents: each chapter, under it each section on a line of its own; the register lists its letters instead
   const contents = (num) => {
     head = '';
     place(h('h2', { class: 'bk-toc-title' }, text.contents));
+    if (text.register) {
+      place(h('div', { class: 'bk-toc-letters' }, indexKeys().letters.map((L) =>
+        h('div', { class: 'bk-toc-ch', 'data-goto': num(`L${L}`) }, h('span', { class: 't' }, L), h('span', { class: 'lead' }), h('span', { class: 'pg' }, num(`L${L}`))))));
+      return newPage('text');
+    }
+    // a chapter stays on one page with its sections where it can; the index, unnumbered at the end, with the last one
+    const blocks = [];
     for (const c of outline.filter((x) => x.listed)) {
-      if (c.part) place(h('div', { class: 'bk-toc-part keep' }, c.no)); // the appendix gets a heading, not a number
-      place(h('div', { class: 'bk-toc-ch keep', 'data-goto': num(c.anchor) },
-        h('span', { class: 'no' }, c.part ? '' : c.no), h('span', { class: 't' }, c.title), h('span', { class: 'lead' }), h('span', { class: 'pg' }, num(c.anchor))));
-      if (c.sections.length) {
-        placeText(c.sections.map((x, k) => `<a data-goto="${num(x.anchor)}">${esc(x.title)}&nbsp;<span class="pg">${num(x.anchor)}</span></a>${k < c.sections.length - 1 ? ' ·' : ''}`), 'bk-toc-secs');
-      }
+      const lines = [
+        c.part && h('div', { class: 'bk-toc-part keep' }, c.no), // the appendix gets a heading, not a number
+        h('div', { class: 'bk-toc-ch' + (c.sections.length ? ' keep' : ''), 'data-goto': num(c.anchor) },
+          h('span', { class: 'no' }, c.part ? '' : c.no), h('span', { class: 't' }, c.title), h('span', { class: 'lead' }), h('span', { class: 'pg' }, num(c.anchor))),
+        ...c.sections.map((x) => h('div', { class: 'bk-toc-sec', 'data-goto': num(x.anchor) },
+          h('span', { class: 't' }, x.title), h('span', { class: 'lead' }), h('span', { class: 'pg' }, num(x.anchor)))),
+      ].filter(Boolean);
+      if (!c.no && !c.sections.length && blocks.length) blocks.at(-1).push(...lines); else blocks.push(lines);
+    }
+    for (const lines of blocks) {
+      const box = h('div', {}, lines);
+      place(box);
+      if (over()) { box.remove(); lines.forEach(place); } // longer than a page: line by line
     }
     newPage('text');
+  };
+  // the index's terms in the language's alphabetical order, with their initial letters (the register's: known at once,
+  // so its contents can list the letters; a book's once its pages are laid out)
+  const initial = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '')[0].toUpperCase();
+  let keys = null;
+  const indexKeys = () => {
+    if (keys) return keys;
+    const entries = new Map(text.register ?? [...refs].map(([term, pages]) => [term, [{ pages, main: terms.get(term) ?? [] }]]));
+    const see = new Map(Object.entries(text.aliases ?? {}).map(([w, to]) => [w, to.split(';').map((x) => x.trim()).filter((x) => entries.has(x))]).filter(([, to]) => to.length));
+    for (const w of see.keys()) if (!entries.has(w)) entries.set(w, []);
+    const sorted = [...entries.keys()].sort((a, b) => a.localeCompare(b, lang));
+    return (keys = { entries, see, sorted, letters: [...new Set(sorted.map(initial))] });
   };
 
   // title page, preface, contents (first with room for the page numbers, then filled in), chapters, appendix, index
@@ -294,6 +329,21 @@ async function layout(text, lang) {
   contents(() => '000');
   const tocPages = pages.length - tocStart + 1;
   flow(main);
+  newPage();
+  // every term of the books where it stands in this one's text (the appendix aside), unless it stands nearly everywhere
+  const refs = new Map([...terms].map(([term, list]) => [term, [...list]]));
+  if (!text.register) {
+    const texts = pages.map((p, i) => (p.kind === 'text' && i >= tocStart - 1 ? fold(plain(p.html)) : ''));
+    const most = Math.max(5, 0.3 * texts.filter(Boolean).length);
+    for (const term of termsOf(text, lang)) {
+      if (fold(term).length < 3) continue;
+      const re = termRe(term), at = [];
+      texts.forEach((x, i) => { if (x && re.test(x)) at.push(i + 1); });
+      if (!at.length || at.length > most) continue;
+      const main = terms.get(term) ?? [];
+      refs.set(term, [...new Set([...main, ...at.filter((n) => !main.includes(n)).slice(0, Math.max(0, MENTIONS - main.length))])].sort((a, b) => a - b));
+    }
+  }
   if (eco.length) {
     // every family with the board of its root position, under it each named line with its moves from there on
     const heads = eco.filter((b) => b.type === 'h2'), lines = new Map();
@@ -310,31 +360,32 @@ async function layout(text, lang) {
         .filter(([, nm, sans]) => nm || sans.length > root.length) // the root itself is the heading
         .sort((a, b) => a[0].localeCompare(b[0]) || a[2].join(' ').localeCompare(b[2].join(' ')));
       const rootPos = ucisOf(root).join(' ') || START_FEN;
-      place(h('div', { class: 'bk-fam' + (own.length ? ' keep' : '') }, // a heading stays with its first line
+      place(h('div', { class: 'bk-fam' + (own.length ? ' keep' : ''), 'data-terms': name }, // a heading stays with its first line
         h('div', { html: diagram({ pos: rootPos }), 'data-pos': rootPos, 'data-name': name, title: text.board }),
         h('div', {}, h('span', { class: 'eco' }, eco1 === eco2 ? eco1 : `${eco1}–${eco2}`), h('b', {}, name),
           line && h('span', { class: 'mv' }, localMoves(line, text.pieces)), h('span', { class: 'n' }, text.lines.replace('{n}', n)))));
       placeAll(own.map(([e, nm, sans]) => h('div', { class: 'bk-var', 'data-sans': sans.join(' '), 'data-name': nm ? `${name}: ${nm}` : name, title: text.peek },
         h('span', { class: 'eco' }, e), nm, ' ', h('span', { class: 'mv' }, localMoves(movesFrom(root, sans), text.pieces)))));
     }
+    newPage();
+    for (const [term, list] of terms) refs.set(term, [...new Set([...(refs.get(term) ?? []), ...list])].sort((a, b) => a - b)); // the families' pages
   }
   // the index: its terms (the register's: every book's, each with the book) in the language's alphabetical order, under
   // their initial letters; a word that is no term points to the terms it is under ("see"), a term to related ones ("see also")
   newPage('index');
   head = text.index;
   place(h('h2', { class: 'bk-toc-title', 'data-anchor': 'index' }, text.index));
-  const addTerm = columns(), initial = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '')[0].toUpperCase();
-  const entries = new Map(text.register ?? [...terms].map(([term, pages]) => [term, [{ pages }]]));
-  const see = new Map(Object.entries(text.aliases ?? {}).map(([w, to]) => [w, to.split(';').map((x) => x.trim()).filter((x) => entries.has(x))]).filter(([, to]) => to.length));
-  for (const w of see.keys()) if (!entries.has(w)) entries.set(w, []);
+  const addTerm = columns(), { entries, see, sorted } = indexKeys();
   let letter = '';
-  for (const term of [...entries.keys()].sort((a, b) => a.localeCompare(b, lang))) {
-    if (initial(term) !== letter) { letter = initial(term); addTerm(h('div', { class: 'bk-letter keep' }, letter)); }
-    const refs = entries.get(term), to = see.get(term);
+  for (const term of sorted) {
+    if (initial(term) !== letter) { letter = initial(term); addTerm(h('div', { class: 'bk-letter keep', 'data-anchor': `L${letter}` }, letter)); }
+    const list = entries.get(term), to = see.get(term);
+    // the pages where a term is explained stand out from those where it is only mentioned
     addTerm(h('div', { class: 'bk-term' }, term, ' ',
-      refs.map((r, i) => [i ? ' · ' : '', r.title && [h('span', { class: 'bk-in' }, r.title), ' '], r.pages.map((n, k) => [k ? ', ' : '', h('a', { 'data-goto': n, 'data-book': r.book }, n)])]),
+      list.map((r, i) => [i ? ' · ' : '', r.title && [h('span', { class: 'bk-in' }, r.title), ' '],
+        r.pages.map((n, k) => [k ? ', ' : '', h('a', { 'data-goto': n, 'data-book': r.book, class: r.main.includes(n) ? 'main' : null }, n)])]),
       // in a book a reference leads to the page; in the register the term is listed right there
-      to && [refs.length ? ' · ' : '', h('i', {}, refs.length ? text.seeAlso : text.see), ' ', to.map((x, k) => [k ? '; ' : '', text.register ? x : h('a', { class: 'bk-see', 'data-goto': entries.get(x)[0].pages[0] }, x)])]));
+      to && [list.length ? ' · ' : '', h('i', {}, list.length ? text.seeAlso : text.see), ' ', to.map((x, k) => [k ? '; ' : '', text.register ? x : h('a', { class: 'bk-see', 'data-goto': entries.get(x)[0].main[0] ?? entries.get(x)[0].pages[0] }, x)])]));
   }
   newPage();
   // the contents again with the real page numbers; never longer than with the placeholders, a page shorter at most
@@ -344,7 +395,7 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, board: text.board, terms };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, board: text.board, terms, refs };
 }
 
 // ---------- the open book ----------
@@ -389,13 +440,15 @@ class BookView {
     for (const box of el.querySelectorAll('.bk-mine')) {
       this.records ??= this.cb.records?.() ?? (() => ({ n: 0 }));
       const line = box.dataset.line, r = this.records(line.split(' '));
-      const as = (color) => h('a', { 'data-start': line, 'data-color': color }, m[color]);
-      // into the repertoire the opening trainer asks (a side with no move in the line has nothing to learn)
+      const as = (color) => h('a', { 'data-start': line, 'data-color': color, title: m.playHint }, m[color]);
+      // the opening trainer at once: it shows the line's moves, then asks them, and keeps it in the repertoire for the
+      // training (✓: in it, a click on the tick takes it out); a side with no move in the line has nothing to learn
       this.rep ??= this.cb.repertoire?.() ?? new Set();
-      const learn = (color) => { const on = this.rep.has(`${color}:${line}`); return h('a', { 'data-rep': line, 'data-color': color, class: on ? 'on' : null }, (on ? '✓ ' : '') + m[color]); };
+      const learn = (color) => [this.rep.has(`${color}:${line}`) && [h('a', { 'data-rep': line, 'data-color': color, class: 'on', title: m.drop }, '✓'), ' '],
+        h('a', { 'data-drill': line, 'data-color': color, title: m.learnHint }, m[color])];
       const sides = ['white', 'black'].filter((c, i) => line.split(' ').length > i);
       box.replaceChildren(h('span', {}, r.n ? m.games.replace('{n}', r.n).replace('{p}', r.score) : m.none),
-        h('span', {}, h('span', {}, `${m.play} `, as('white'), ' · ', as('black')), this.cb.onRepertoire && h('span', {}, `${m.learn} `, sides.map((c, i) => [i ? ' · ' : '', learn(c)]))));
+        h('span', {}, h('span', {}, `${m.play} `, as('white'), ' · ', as('black')), this.cb.onDrill && h('span', {}, `${m.learn} `, sides.map((c, i) => [i ? ' · ' : '', learn(c)]))));
     }
   }
 
@@ -450,8 +503,10 @@ class BookView {
   click(e) {
     const quiz = e.target.closest('[data-quiz]'), all = quiz && this.quiz(), i = all ? all.findIndex((x) => x.fen === quiz.dataset.quiz) : -1;
     if (quiz) return i >= 0 && this.cb.onQuiz?.(all, i); // not on a leaf turning over
-    const rep = e.target.closest('[data-rep]'); // into the repertoire or out, the boxes then show it
+    const rep = e.target.closest('[data-rep]'); // out of the repertoire, the boxes then show it
     if (rep) return this.cb.onRepertoire?.(rep.dataset.rep.split(' '), rep.dataset.color).then(() => { this.rep = null; this.fill(this.el); });
+    const drill = e.target.closest('[data-drill]');
+    if (drill) return this.cb.onDrill?.(drill.dataset.drill.split(' '), drill.dataset.color);
     const act = e.target.closest('[data-play], [data-replay], [data-start]');
     if (act?.dataset.start) return this.cb.onOpening?.(act.dataset.start.split(' '), act.dataset.color);
     if (act) return act.dataset.play ? this.cb.onPlay?.(act.dataset.play) : this.cb.onReplay?.(act.dataset.replay);

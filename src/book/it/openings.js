@@ -23,9 +23,11 @@ L’apertura è la fase in cui entrambi i giocatori mettono in gioco i loro pezz
 
 Ogni apertura ha un codice dell’*Encyclopaedia of Chess Openings* (ECO), per esempio C60 per la partita spagnola. I capitoli seguenti presentano le aperture più importanti con le loro linee principali e i loro piani; l’appendice elenca tutte le aperture con un diagramma e le loro mosse.
 
-## Come imparare un’apertura {repertorio}
+## Come imparare un’apertura {repertorio; allenamento aperture}
 
 Un *repertorio* è la scelta di aperture che giochi tu stesso: col Bianco una prima mossa con i suoi seguiti, e col Nero una risposta a 1.e4 e una a 1.d4. Per ogni apertura impara prima le idee: dove vanno i pezzi, quale spinta di pedone libera il gioco, dove attacchi? Poi rigioca partite di maestri nella tua apertura, e dopo ogni tua partita controlla dove hai lasciato la teoria. Chi capisce i piani deve imparare a memoria molto meno.
+
+In questo aiuta l’*allenamento aperture*. Sotto ogni linea di questo libro trovi *Gioca con il*: inizia una partita contro il computer proprio con queste mosse. *Allenati con il* avvia l’allenamento. Ti mostra sulla scacchiera le mosse del tuo colore, tu le ripeti, e subito dopo te le chiede senza aiuto; le risposte dell’avversario le gioca il libro. La linea entra nel tuo repertorio, un segno di spunta la indica qui nel libro, e torna nell’allenamento: giocata senza errori dopo un giorno, poi dopo tre giorni, una settimana e sempre più tardi; dopo un errore già il giorno seguente. Ciò che è da ripassare compare nell’allenamento, sotto *Allenamento aperture*.
 
 # Le aperture aperte {aperture aperte}
 

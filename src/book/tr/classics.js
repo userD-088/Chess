@@ -5,7 +5,7 @@ export default {
   preface: `
 # Önsöz
 
-1851’deki *Ölümsüz Oyun* ile başlayıp Kasparov’un 1999’daki başyapıtına uzanan, satranç tarihine geçmiş yirmi oyun. Her biri burada tüm hamleleri ve kısa notlarıyla veriliyor; diyagramlar belirleyici anları gösteriyor.
+1851’deki *Ölümsüz Oyun* ile başlayıp Kasparov’un 1999’da tüm dünyaya karşı oynadığı oyuna uzanan, satranç tarihine geçmiş yirmi üç oyun. Her biri burada tüm hamleleri ve kısa notlarıyla veriliyor; diyagramlar belirleyici anları gösteriyor.
 
 *Oyunu tahtada yeniden oynat* düğmesi oyunu tahtaya koyar. Orada oyunu hamle hamle izleyebilir, bilgisayarın değerlendirmesini görebilir ve kendi hamlelerinizi deneyebilirsiniz. Oyunu kapattığınızda kitap yine masanın üzerinde açık durur.
 `,
@@ -196,6 +196,26 @@ Siyah’ın at karşılığında iki piyonu ve ikinci yatayda bir kalesi vardır
 
 ! replay zugzwang
 
+## Perulu Ölümsüz {Perulu Ölümsüz; Esteban Canal; kale fedası; Boden matı}
+
+*Esteban Canal – NN, Budapeşte 1934*
+
+Perulu usta Esteban Canal bu oyunu Budapeşte’de bir simultane gösterisinde oynadı; rakibi bir amatördü ve adı kesin olarak bilinmiyor. Canal yalnızca on dört hamlede iki kalesini de, vezirini de verdi.
+
+= peruvian 0-20
+
+Siyah 10…O-O-O?? ile şahını c8’e götürür; orada beyaz filler ve vezir çok geçmeden ona ölümcül olacaktır.
+
+@ peruvian 20 | | a3b4 | 10…O-O-O?? sonrasında Beyaz fili alır: 11.axb4!!, oysa siyah vezir ardından a1’deki kaleyi alacaktır.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | 14.Fa6# sonrasındaki son konum.
+
+Siyahın veziri, iki kalesi ve iki atı var, Beyazın ise yalnızca iki fili ve bir atı; yine de siyah şah mat olur: a6’daki fil şah çeker ve b7’yi tutar, f4’teki fil b8 ile c7’yi tutar, d7 ve d8’de ise Siyahın kendi taşları durur. İki filin verdiği bu mat kalıbına *Boden matı* denir.
+
+! replay peruvian
+
 ## Botvinnik’in başyapıtı {Botvinnik; Capablanca; AVRO turnuvası}
 
 *Mihail Botvinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -282,6 +302,22 @@ Rigalı Mihail Tal, çoğu zaman anlaşılması zor olan cesur fedalarıyla ünl
 
 ! replay brilliancy
 
+## Belgrad’daki kale fedası {kale fedası; Bent Larsen; Boris Spasski; SSCB-Dünya Karması maçı}
+
+*Bent Larsen – Boris Spasski, Belgrad 1970*
+
+1970 baharında Belgrad’da Sovyetler Birliği takımı, dünyanın geri kalanından oluşan bir karmayla karşılaştı. Birinci masada dünya şampiyonu Boris Spasski ile Danimarkalı Bent Larsen oturuyordu; Dünya Karması, Larsen’i Bobby Fischer’in bile önüne koymuştu. İkinci oyunları yalnızca on yedi hamle sürdü.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | 14.Kg1 sonrasında Spasski kaleyi feda eder: 14…Kh1!!
+
+= belgrade 27-34
+
+Beyaz kaleyi 15.Kxh1 ile alırsa piyon g2’ye ilerler ve h1’de alıp vezire terfi etmekle tehdit eder. 16.Kf1 Vh4+ 17.Şd1 sonrasında kaleyi f1’de alır ve şah çekerek terfi eder: 17…gxf1=V+. Larsen burada terk etti, çünkü 18.Fxf1 Fxg4+ 19.Şc1 Ve1+ 20.Vd1 Vxd1# ile mat olur.
+
+! replay belgrade
+
 ## Yüzyılın Maçı {Bobby Fischer; Boris Spasski; Yüzyılın Maçı}
 
 *Robert James Fischer – Boris Spasski, Reykjavik 1972*
@@ -361,5 +397,25 @@ Kasparov 19. hamleden sonra terk etti. Deep Blue maçı 3½’e 2½ kazandı; bi
 Kale fedasından sonra vezir ve kale tarafından kovalanan siyah şah a7’den e1’e kadar dolaşır. Kasparov fedayı birçok hamle ilerisine kadar hesaplamak zorundaydı; bu feda satranç tarihinin en güzel kombinasyonlarından biri sayılır.
 
 ! replay topalov
+
+## Kasparov dünyaya karşı {Kasparov dünyaya karşı; Kasparov; Irina Krush; Levy Rozman; kale fedası}
+
+*Garri Kasparov – Dünya, İnternet 1999*
+
+1999 yazında dünya şampiyonu, katılmak isteyen herkese karşı İnternet üzerinden oynadı. Dünya’nın her hamlesi oylamayla seçildi; 75’ten fazla ülkeden 50.000’i aşkın kişi katıldı. Onlara genç ustalar, özellikle de 15 yaşındaki Irina Krush danışmanlık etti. Oyun dört ay sürdü.
+
+= world 0-19
+
+@ world 19 | | d7e6 | 10.Ade2 sonrasında Dünya bir yenilik bulur: 10…Ve6.
+
+= world 19-123
+
+Dünya uzun süre direndi. İlk hatasını, 54…b4?, ancak vezir oyun sonunda yaptı ve Kasparov kazandı. Kasparov sonradan hiçbir oyunu bu kadar uzun incelemediğini söyledi ve onu satranç tarihinin en büyük oyunu olarak nitelendirdi.
+
+@ world 123 | | | 62.g7 sonrasında piyon artık durdurulamaz ve Dünya terk eder.
+
+Yaklaşık 26 yıl sonra, 2025 sonbaharında, Amerikalı uluslararası usta Levy Rozman da aynı şekilde Dünya’ya karşı oynadı; bu kez Chess.com’da ve 225.000’i aşkın katılımcıyla. *GothamChess* adıyla en tanınmış satranç YouTuber’larından biri olan Rozman, kısa videolarıyla kale fedasını bir internet memine dönüştürmüştü: “The rooook!” 21. hamlede gerçekten de saldırı altındaki bir kalesini yerinde bıraktı ve Dünya onu 22.gxh5 ile aldı. Rozman yine de kazandı: 30 Kasım 2025’te Dünya’ya mat verdi.
+
+! replay world
 `,
 };

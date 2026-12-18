@@ -82,4 +82,16 @@ export const GAMES = {
     white: 'Nigel Short', black: 'Jan Timman', site: 'Tilburg', date: '1991.10.??', result: '1-0',
     moves: '1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 g6 5.Bc4 Nb6 6.Bb3 Bg7 7.Qe2 Nc6 8.O-O O-O 9.h3 a5 10.a4 dxe5 11.dxe5 Nd4 12.Nxd4 Qxd4 13.Re1 e6 14.Nd2 Nd5 15.Nf3 Qc5 16.Qe4 Qb4 17.Bc4 Nb6 18.b3 Nxc4 19.bxc4 Re8 20.Rd1 Qc5 21.Qh4 b6 22.Be3 Qc6 23.Bh6 Bh8 24.Rd8 Bb7 25.Rad1 Bg7 26.R8d7 Rf8 27.Bxg7 Kxg7 28.R1d4 Rae8 29.Qf6+ Kg8 30.h4 h5 31.Kh2 Rc8 32.Kg3 Rce8 33.Kf4 Bc8 34.Kg5',
   },
+  peruvian: {
+    white: 'Esteban Canal', black: 'NN', site: 'Budapest', date: '1934.??.??', result: '1-0',
+    moves: '1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 c6 5.Nf3 Bg4 6.Bf4 e6 7.h3 Bxf3 8.Qxf3 Bb4 9.Be2 Nd7 10.a3 O-O-O 11.axb4 Qxa1+ 12.Kd2 Qxh1 13.Qxc6+ bxc6 14.Ba6#',
+  },
+  belgrade: {
+    white: 'Bent Larsen', black: 'Boris Spassky', site: 'Belgrade', date: '1970.03.31', result: '0-1',
+    moves: '1.b3 e5 2.Bb2 Nc6 3.c4 Nf6 4.Nf3 e4 5.Nd4 Bc5 6.Nxc6 dxc6 7.e3 Bf5 8.Qc2 Qe7 9.Be2 O-O-O 10.f4 Ng4 11.g3 h5 12.h3 h4 13.hxg4 hxg3 14.Rg1 Rh1 15.Rxh1 g2 16.Rf1 Qh4+ 17.Kd1 gxf1=Q+',
+  },
+  world: { // the World's moves chosen by vote, 21 June to 22 October 1999
+    white: 'Garry Kasparov', black: 'The World', site: 'Internet', date: '1999.06.21', result: '1-0',
+    moves: '1.e4 c5 2.Nf3 d6 3.Bb5+ Bd7 4.Bxd7+ Qxd7 5.c4 Nc6 6.Nc3 Nf6 7.O-O g6 8.d4 cxd4 9.Nxd4 Bg7 10.Nde2 Qe6 11.Nd5 Qxe4 12.Nc7+ Kd7 13.Nxa8 Qxc4 14.Nb6+ axb6 15.Nc3 Ra8 16.a4 Ne4 17.Nxe4 Qxe4 18.Qb3 f5 19.Bg5 Qb4 20.Qf7 Be5 21.h3 Rxa4 22.Rxa4 Qxa4 23.Qxh7 Bxb2 24.Qxg6 Qe4 25.Qf7 Bd4 26.Qb3 f4 27.Qf7 Be5 28.h4 b5 29.h5 Qc4 30.Qf5+ Qe6 31.Qxe6+ Kxe6 32.g3 fxg3 33.fxg3 b4 34.Bf4 Bd4+ 35.Kh1 b3 36.g4 Kd5 37.g5 e6 38.h6 Ne7 39.Rd1 e5 40.Be3 Kc4 41.Bxd4 exd4 42.Kg2 b2 43.Kf3 Kc3 44.h7 Ng6 45.Ke4 Kc2 46.Rh1 d3 47.Kf5 b1=Q 48.Rxb1 Kxb1 49.Kxg6 d2 50.h8=Q d1=Q 51.Qh7 b5 52.Kf6+ Kb2 53.Qh2+ Ka1 54.Qf4 b4 55.Qxb4 Qf3+ 56.Kg7 d5 57.Qd4+ Kb1 58.g6 Qe4 59.Qg1+ Kb2 60.Qf2+ Kc1 61.Kf6 d4 62.g7',
+  },
 };

@@ -5,7 +5,7 @@ export default {
   preface: `
 # Prefacio
 
-Veinte partidas que hicieron historia en el ajedrez, desde la *partida inmortal* de 1851 hasta la obra maestra de Kasparov de 1999. Cada una aparece aquí con todas sus jugadas y breves notas; los diagramas muestran los momentos decisivos.
+Veintitrés partidas que hicieron historia en el ajedrez, desde la *partida inmortal* de 1851 hasta la partida de Kasparov contra el mundo entero, en 1999. Cada una aparece aquí con todas sus jugadas y breves notas; los diagramas muestran los momentos decisivos.
 
 *Reproducir la partida en el tablero* coloca la partida en el tablero. Allí puedes recorrerla jugada a jugada, ver la evaluación del ordenador y probar tus propias jugadas. Cuando cierras la partida, el libro vuelve a estar abierto sobre la mesa.
 `,
@@ -196,6 +196,26 @@ Por el caballo las negras tienen dos peones y una torre en la segunda fila. Con 
 
 ! replay zugzwang
 
+## La inmortal peruana {inmortal peruana; Esteban Canal; sacrificio de torre; mate de Boden}
+
+*Esteban Canal – NN, Budapest 1934*
+
+El maestro peruano Esteban Canal jugó esta partida en Budapest, en una sesión de simultáneas; el nombre de su rival, un aficionado, no se conoce con certeza. En solo catorce jugadas Canal entregó las dos torres y la dama.
+
+= peruvian 0-20
+
+Con 10…O-O-O?? las negras llevan su rey a c8, donde los alfiles y la dama blancos pronto le resultarán fatales.
+
+@ peruvian 20 | | a3b4 | Tras 10…O-O-O?? las blancas toman el alfil: 11.axb4!!, aunque la dama negra captura entonces la torre de a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | La posición final tras 14.Aa6#.
+
+Las negras tienen dama, dos torres y dos caballos, y las blancas solo dos alfiles y un caballo; aun así, el rey negro recibe mate: el alfil de a6 da jaque y cubre b7, el de f4 cubre b8 y c7, y en d7 y d8 están las propias piezas negras. Este mate con dos alfiles se llama *mate de Boden*.
+
+! replay peruvian
+
 ## La obra maestra de Botvinnik {Botvinnik; Capablanca; torneo AVRO}
 
 *Mijaíl Botvinnik – José Raúl Capablanca, Róterdam 1938*
@@ -282,6 +302,22 @@ Tras 21…Dd7 Byrne abandonó. Los grandes maestros que comentaban la partida en
 
 ! replay brilliancy
 
+## El sacrificio de torre de Belgrado {sacrificio de torre; Bent Larsen; Boris Spassky; URSS contra el Resto del Mundo}
+
+*Bent Larsen – Boris Spassky, Belgrado 1970*
+
+En la primavera de 1970, el equipo de la Unión Soviética se enfrentó en Belgrado a una selección del resto del mundo. En el primer tablero se sentaron el campeón del mundo Boris Spassky y el danés Bent Larsen, a quien la selección mundial había colocado incluso por delante de Bobby Fischer. Su segunda partida duró solo diecisiete jugadas.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | Tras 14.Tg1 Spassky sacrifica la torre: 14…Th1!!
+
+= belgrade 27-34
+
+Si las blancas toman la torre con 15.Txh1, el peón avanza a g2 y amenaza con capturar en h1 y convertirse en dama. Tras 16.Tf1 Dh4+ 17.Rd1 captura la torre en f1 y corona con jaque: 17…gxf1=D+. Aquí abandonó Larsen, porque tras 18.Axf1 Axg4+ 19.Rc1 De1+ 20.Dd1 Dxd1# recibe mate.
+
+! replay belgrade
+
 ## El match del siglo {Bobby Fischer; Boris Spassky; match del siglo}
 
 *Robert James Fischer – Boris Spassky, Reikiavik 1972*
@@ -361,5 +397,25 @@ Kasparov abandonó tras la jugada 19. Deep Blue ganó el match por 3½ a 2½; po
 Tras el sacrificio de torre, el rey negro, perseguido por la dama y la torre, vaga desde a7 hasta e1. Kasparov tuvo que calcular el sacrificio con muchas jugadas de antelación; se considera una de las combinaciones más bellas de la historia del ajedrez.
 
 ! replay topalov
+
+## Kasparov contra el Mundo {Kasparov contra el Mundo; Kasparov; Irina Krush; Levy Rozman; sacrificio de torre}
+
+*Garri Kasparov – el Mundo, Internet 1999*
+
+En el verano de 1999, el campeón del mundo jugó por internet contra todo el que quisiera participar. Cada jugada del Mundo se sometía a votación; participaron más de 50 000 personas de más de 75 países. Los aconsejaban jóvenes maestros, sobre todo Irina Krush, de 15 años. La partida se prolongó cuatro meses.
+
+= world 0-19
+
+@ world 19 | | d7e6 | Tras 10.Cde2 el Mundo encuentra una novedad: 10…De6.
+
+= world 19-123
+
+El Mundo resistió mucho tiempo. Solo en el final de damas cometió su primer error, 54…b4?, y Kasparov ganó. Más tarde dijo que no había analizado tanto ninguna otra partida y la llamó la mayor partida de la historia del ajedrez.
+
+@ world 123 | | | Tras 62.g7 ya no hay forma de detener el peón, y el Mundo abandona.
+
+Unos 26 años después, en el otoño de 2025, el maestro internacional estadounidense Levy Rozman se enfrentó al Mundo de la misma manera, esta vez en Chess.com y con más de 225 000 participantes. Como *GothamChess* es uno de los youtubers de ajedrez más conocidos, y con sus vídeos cortos ha convertido el sacrificio de torre en un meme de internet: «The rooook!». En la jugada 21 dejó de verdad una torre atacada en su sitio, y el Mundo la capturó con 22.gxh5. Aun así ganó Rozman: el 30 de noviembre de 2025 dio mate al Mundo.
+
+! replay world
 `,
 };

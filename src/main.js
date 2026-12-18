@@ -272,8 +272,8 @@ function updateStatus() {
   else if (S.promo) text = t('promoteTo');
   else if (S.drill?.done) { text = S.drill.done; note = `${S.drill.line.eco} ${S.drill.line.name}`; }
   else {
-    text = S.mode === 'drill' && g.turn !== S.human ? t('dr_bookMove') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
-      : S.mode === 'ai' || S.mode === 'drill' || S.mode === 'online' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
+    text = S.mode === 'drill' ? t(g.turn !== S.human ? 'dr_bookMove' : S.hint || S.drill?.learn ? 'dr_playMarked' : 'dr_recall') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
+      : S.mode === 'ai' || S.mode === 'online' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
     if (S.drill) note = `${S.drill.line.eco} ${S.drill.line.name}`;
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
@@ -675,7 +675,7 @@ function latestOngoing() { return loadArchive().find((e) => !e.result && !e.tras
 
 function goMainMenu(view = true) {
   leaveOnline();
-  if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length && !S.entry?.gone) { save(); ui.toast(t('saved')); }
+  if (S && S.mode !== 'replay' && S.mode !== 'drill' && !S.game.result && S.game.moves.length && !S.entry?.gone) { save(); ui.toast(t('saved')); } // a drill is never saved
   closeReader(false);
   ai.cancel();
   stopAutoplay();
@@ -1473,7 +1473,7 @@ const bookActions = {
   onTurn: () => sound.page(), onChange: () => showBookBar(), onPlay: (fen) => playFromBook(fen), onReplay: (id) => replayFromBook(id), onBoard: boardFromBook,
   onOpening: (ucis, color) => playOpening(ucis, color), records: () => openingRecords(), onQuizSeen: (tasks) => collectQuiz(tasks), onQuiz: (tasks, i) => quizFromBook(tasks, i),
   onBookPage: (id, page) => switchBook(id, page),
-  repertoire: () => new Set(Object.keys(loadRepertoire())), onRepertoire: (ucis, color) => toggleRepertoire(ucis, color),
+  repertoire: () => new Set(Object.keys(loadRepertoire())), onRepertoire: (ucis, color) => toggleRepertoire(ucis, color), onDrill: drillFromBook,
 };
 // From the register into a book: the register back on the shelf, that book out and open at the page (its ribbon there).
 async function switchBook(id, page) {
@@ -2121,17 +2121,28 @@ async function toggleRepertoire(ucis, color) {
   }
   saveRepertoire(r);
 }
+// from the lexicon: the line into the repertoire (unless it is in it) and asked at once; one not due yet only as practice
+async function drillFromBook(ucis, color) {
+  const l = lib, key = `${color}:${ucis.join(' ')}`;
+  if (!l?.view || l.busy) return;
+  const book = l.view.id;
+  l.busy = true; // one click: a second one would take the line out again
+  if (!loadRepertoire()[key]) await toggleRepertoire(ucis, color);
+  const x = loadRepertoire()[key];
+  bookToBoard(() => openDrill([x], 0, x.box >= 0 && x.due > Date.now(), book));
+}
 // the lines due now, the longest waiting first (all: every line, the soonest due first)
 const drillList = (all = false) => Object.values(loadRepertoire()).filter((x) => all || x.due <= Date.now()).sort((a, b) => a.due - b.due);
 // practice: asked again at once, the line's next date stays as it is
-function openDrill(list, i, practice = false) {
+// (book: the lexicon it was started from, to go back to it)
+function openDrill(list, i, practice = false, book = null) {
   const x = list[i], now = Date.now();
   if (!x) return endDrill();
   openSession({ id: 'drill', mode: 'drill', level: null, human: x.color === 'black' ? BLACK : WHITE, startFen: START_FEN, moves: [], result: null, reason: null,
-    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard' }, drill: { line: x, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
+    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard', book: book ?? false }, drill: { line: x, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
 }
 function endDrill() { goMainMenu(); fromArchive = false; showTraining(showMainMenu); }
-const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); };
+const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); updateStatus(); };
 // after every move: the book plays the other side's, a new line marks the player's, the end of the line ends it
 async function drillStep() {
   const s = S, n = s.game.moves.length, line = s.drill.line.ucis;
@@ -2169,7 +2180,8 @@ function finishDrill() {
     ui.showDrillDone({
       ok: clean || d.learn, title: d.done,
       subtitle: [`${x.eco} ${x.name}`, when && t('dr_back', { d: when })].filter(Boolean).join(' · '),
-      onNext: next.length ? () => openDrill(next, 0, d.practice) : null, onAgain: () => openDrill([x], 0, !d.learn), onBack: endDrill, onClose: () => ui.closePanel(),
+      onNext: next.length ? () => openDrill(next, 0, d.practice, bookOf(s)) : null, onAgain: () => openDrill([x], 0, !d.learn, bookOf(s)),
+      toBook: !!bookOf(s), onBack: bookOf(s) ? () => backToBook(bookOf(s)) : endDrill, onClose: () => ui.closePanel(),
     });
   }, 500);
 }

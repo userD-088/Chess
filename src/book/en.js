@@ -15,7 +15,7 @@ export default {
   peek: 'Show the board',
   // what the analysis names in a move: the book and the index term that explain it (book.js motifPage)
   motifs: { mate: ['tactics', 'mating pattern'], fork: ['tactics', 'fork'], loose: ['tactics', 'loose piece'], hung: ['basics', 'hanging piece'] },
-  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Learn as', white: 'White', black: 'Black' },
+  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Practise as', playHint: 'A game against the computer that starts with this opening', learnHint: 'The opening trainer shows you the moves, then asks them. The line goes into your repertoire and comes back in the training.', drop: 'In your repertoire – click to take the line out', white: 'White', black: 'Black' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones
   // ("see also"); each target is a term of some book (test/engine.test.js)
@@ -1036,9 +1036,11 @@ The opening is the phase in which both sides bring their pieces into play. More 
 
 Every opening has a code from the *Encyclopaedia of Chess Openings* (ECO), for example C60 for the Ruy Lopez. The following chapters present the most important openings with their main lines and plans; the appendix lists all openings with a diagram and their moves.
 
-## How to Learn an Opening {repertoire}
+## How to Learn an Opening {repertoire; opening trainer}
 
 A *repertoire* is the selection of openings you play yourself: a first move with its follow-ups as White, and as Black one answer each to 1.e4 and to 1.d4. For each opening, learn the ideas first: where do the pieces belong, which pawn break frees the game, where do you attack? Then replay master games in your opening, and after each of your own games check where you left the theory. Whoever understands the plans needs to memorize far less.
+
+The *opening trainer* helps with this. Under every line in this book you find *Play as*: it starts a game against the computer with exactly these moves. *Practise as* starts the trainer. It shows you the moves of your side on the board, you play them after it, and right away it asks them again without help; the book plays the opponent’s replies. The line goes into your repertoire, a tick marks it here in the book, and it comes back in the training: played without a mistake after a day, then after three days, a week and later and later, after a mistake the very next day. What is due is shown in the training under *Opening trainer*.
 
 # Open Games {open games}
 
@@ -1263,7 +1265,7 @@ The following pages list all {n} opening families that Marble Chess recognizes: 
       preface: `
 # Preface
 
-Twenty games that made chess history, from the *Immortal Game* of 1851 to Kasparov's masterpiece of 1999. Each one is given here with all its moves and short notes; diagrams show the decisive moments.
+Twenty-three games that made chess history, from the *Immortal Game* of 1851 to Kasparov's game against the whole world in 1999. Each one is given here with all its moves and short notes; diagrams show the decisive moments.
 
 *Replay it on the board* puts the game on the board. There you can step through it move by move, see the computer's evaluation and try moves of your own. When you close the game, the book lies open on the table again.
 `,
@@ -1454,6 +1456,26 @@ For the knight Black has two pawns and a rook on the second rank. With 25…h6!!
 
 ! replay zugzwang
 
+## The Peruvian Immortal {Peruvian Immortal; Esteban Canal; rook sacrifice; Boden's mate}
+
+*Esteban Canal – NN, Budapest 1934*
+
+The Peruvian master Esteban Canal played this game in Budapest in a simultaneous exhibition; the name of his opponent, an amateur, has not come down to us for certain. In just fourteen moves Canal gave up both rooks and his queen.
+
+= peruvian 0-20
+
+With 10…O-O-O?? Black brings his king to c8, where White's bishops and queen will soon prove fatal.
+
+@ peruvian 20 | | a3b4 | After 10…O-O-O?? White takes the bishop: 11.axb4!!, although the black queen then captures the rook on a1.
+
+= peruvian 20-27
+
+@ peruvian 27 | | | The final position after 14.Ba6#.
+
+Black has a queen, two rooks and two knights, White only two bishops and a knight, and yet the black king is mated: the bishop on a6 gives check and covers b7, the bishop on f4 covers b8 and c7, and Black's own pieces stand on d7 and d8. This mating pattern with two bishops is called *Boden's mate*.
+
+! replay peruvian
+
 ## Botvinnik's Masterpiece {Botvinnik; Capablanca; AVRO tournament}
 
 *Mikhail Botvinnik – José Raúl Capablanca, Rotterdam 1938*
@@ -1540,6 +1562,22 @@ After 21…Qd7 Byrne resigned. The grandmasters commenting on the game in the pr
 
 ! replay brilliancy
 
+## The Rook Sacrifice of Belgrade {rook sacrifice; Bent Larsen; Boris Spassky; USSR vs. Rest of the World}
+
+*Bent Larsen – Boris Spassky, Belgrade 1970*
+
+In the spring of 1970 the team of the Soviet Union met a selection from the rest of the world in Belgrade. On first board sat World Champion Boris Spassky and the Dane Bent Larsen, whom the World team had placed even ahead of Bobby Fischer. Their second game lasted only seventeen moves.
+
+= belgrade 0-27
+
+@ belgrade 27 | | h8h1 | After 14.Rg1 Spassky sacrifices the rook: 14…Rh1!!
+
+= belgrade 27-34
+
+If White takes the rook with 15.Rxh1, the pawn advances to g2 and threatens to capture on h1 and become a queen. After 16.Rf1 Qh4+ 17.Kd1 it takes the rook on f1 and promotes with check: 17…gxf1=Q+. Here Larsen resigned, for after 18.Bxf1 Bxg4+ 19.Kc1 Qe1+ 20.Qd1 Qxd1# he is mated.
+
+! replay belgrade
+
 ## The Match of the Century {Bobby Fischer; Boris Spassky; Match of the Century}
 
 *Robert James Fischer – Boris Spassky, Reykjavík 1972*
@@ -1619,6 +1657,26 @@ Kasparov resigned after the 19th move. Deep Blue won the match 3½ to 2½; for t
 After the rook sacrifice the black king, hunted by queen and rook, wanders from a7 all the way to e1. Kasparov had to calculate the sacrifice many moves deep; it is regarded as one of the finest combinations in the history of chess.
 
 ! replay topalov
+
+## Kasparov versus the World {Kasparov versus the World; Kasparov; Irina Krush; Levy Rozman; rook sacrifice}
+
+*Garry Kasparov – the World, Internet 1999*
+
+In the summer of 1999 the World Champion played on the internet against anyone who wanted to join in. Every move of the World was put to a vote; more than 50,000 people from over 75 countries took part. Young masters advised them, above all the 15-year-old Irina Krush. The game went on for four months.
+
+= world 0-19
+
+@ world 19 | | d7e6 | After 10.Nde2 the World finds a novelty: 10…Qe6.
+
+= world 19-123
+
+The World held its own for a long time. Only in the queen endgame did it make its first mistake, 54…b4?, and Kasparov won. He later said he had spent more time analysing this game than any other, and called it the greatest game in the history of chess.
+
+@ world 123 | | | After 62.g7 the pawn can no longer be stopped, and the World resigns.
+
+Some 26 years later, in the autumn of 2025, the American International Master Levy Rozman took on the World in the same way, this time on Chess.com and with more than 225,000 players. As *GothamChess* he is one of the best-known chess YouTubers, and with his short videos he has turned the rook sacrifice into an internet meme: “The rooook!” On move 21 he really did leave an attacked rook where it stood, and the World took it with 22.gxh5. Rozman won all the same: on 30 November 2025 he checkmated the World.
+
+! replay world
 `,
     },
     history: {
