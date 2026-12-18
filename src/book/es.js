@@ -1,6 +1,5 @@
 // The library's books in Spanish (markup: parse() in markup.js); each book is a file of its own, src/book/es/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './es/history.js';
 import classics from './es/classics.js';
 import openings from './es/openings.js';
@@ -22,12 +21,20 @@ export default {
   solve: 'Resolver',
   board: 'Ver en el tablero',
   peek: 'Mostrar el tablero',
-  motifs: {},
+  motifs: { mate: ['tactics', 'patrón de mate'], fork: ['tactics', 'horquilla'], loose: ['tactics', 'pieza indefensa'], hung: ['basics', 'pieza colgada'] },
   mine: { games: 'Tus partidas: {n} · {p} %', none: 'Aún sin jugar', play: 'Jugar con', learn: 'Aprender con', white: 'blancas', black: 'negras' },
   see: 'véase', seeAlso: 'véase también',
-  aliases: {},
+  aliases: {
+    'mate': 'jaque mate', 'reloj': 'reloj de ajedrez', 'isolani': 'peón aislado', 'pieza clavada': 'clavada', 'sacrificio de dama': 'sacrificio',
+    'medio juego': 'táctica; estrategia', 'patrones de mate': 'mates básicos; mate del pasillo; mate de la coz', 'Ruy López': 'apertura española',
+    'enroque': 'enroque corto; enroque largo', 'repetición': 'triple repetición', 'ataque doble': 'horquilla',
+    'rey': 'seguridad del rey; caza del rey', 'dama': 'mate de dama', 'torre': 'final de torres; mate de torre',
+    'alfil': 'pareja de alfiles; alfil malo; alfil del color equivocado', 'caballo': 'horquilla; puesto avanzado',
+    'peón': 'peón pasado; peones doblados; peón aislado; peón retrasado; peón de torre', 'Luis Ramírez de Lucena': 'posición de Lucena',
+    'Philidor': 'posición de Philidor', 'Ruy López de Segura': 'apertura española',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Índice general',
       subtitle: 'Todos los libros de la A a la Z',

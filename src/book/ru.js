@@ -1,6 +1,5 @@
 // The library's books in Russian (markup: parse() in markup.js); each book is a file of its own, src/book/ru/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './ru/history.js';
 import classics from './ru/classics.js';
 import openings from './ru/openings.js';
@@ -22,12 +21,20 @@ export default {
   solve: 'Решить',
   board: 'Показать на доске',
   peek: 'Показать доску',
-  motifs: {},
+  motifs: { mate: ['tactics', 'матовая картина'], fork: ['tactics', 'вилка'], loose: ['tactics', 'незащищённая фигура'], hung: ['basics', 'висящая фигура'] },
   mine: { games: 'Ваши партии: {n} · {p} %', none: 'Ещё не сыграно', play: 'Играть за', learn: 'Изучать за', white: 'белых', black: 'чёрных' },
   see: 'см.', seeAlso: 'см. также',
-  aliases: {},
+  aliases: {
+    'шах и мат': 'мат', 'часы': 'шахматные часы', 'связанная фигура': 'связка', 'жертва ферзя': 'жертва', 'миттельшпиль': 'тактика; стратегия',
+    'матовые картины': 'элементарные маты; мат на последней горизонтали; спёртый мат', 'Руй Лопес': 'испанская партия',
+    'рокировка': 'короткая рокировка; длинная рокировка', 'повторение': 'троекратное повторение', 'двойной удар': 'вилка',
+    'король': 'безопасность короля; охота на короля', 'ферзь': 'мат ферзём', 'ладья': 'ладейный эндшпиль; мат ладьёй',
+    'слон': 'два слона; плохой слон; слон не того цвета', 'конь': 'вилка; форпост',
+    'пешка': 'проходная пешка; сдвоенные пешки; изолированная пешка; отсталая пешка; ладейная пешка', 'Луис Рамирес де Лусена': 'позиция Лусены',
+    'Филидор': 'позиция Филидора', 'Руй Лопес де Сегура': 'испанская партия',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Общий указатель',
       subtitle: 'Все книги от А до Я',

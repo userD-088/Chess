@@ -481,17 +481,20 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     for (const [w, to] of Object.entries(lang.aliases)) to.split(';').forEach((x) => assert.ok(terms.has(x.trim()) && x.trim() !== w, `${w} → ${x}`));
     Object.values(lang.books).forEach((b) => assert.ok(b.short, b.title));
   }
-  let cited = 0;
-  for (const lang of Object.values(LIBS)) {
-    // TRANSITION: books still read in English are checked there
-    for (const para of Object.entries(lang.books).filter(([id, b]) => lang === bookEn || b !== bookEn.books[id]).flatMap(([, b]) => parse(b.text)).filter((b) => b.type === 'p')) {
+  // every language cites as many openings as English, each with its own piece letters
+  const cites = {};
+  for (const [k, lang] of Object.entries(LIBS)) {
+    cites[k] = 0;
+    for (const para of Object.values(lang.books).flatMap((b) => parse(b.text)).filter((b) => b.type === 'p')) {
       const c = citedLine(para.src, lang.pieces);
       if (!c) continue;
-      assert.equal(openingOf(START_FEN, c.ucis, table)?.eco, c.eco, `${para.src.slice(0, 50)} is ${c.eco}`);
-      cited++;
+      assert.equal(openingOf(START_FEN, c.ucis, table)?.eco, c.eco, `${k}: ${para.src.slice(0, 50)} is ${c.eco}`);
+      cites[k]++;
     }
+    assert.equal(cites[k], cites.en, `${k}: the openings cited with moves`);
   }
-  assert.ok(cited >= 40, `the openings cited with moves: ${cited}`);
+  const cited = Object.values(cites).reduce((a, b) => a + b, 0);
+  assert.ok(cites.en >= 40, `the openings cited with moves: ${cites.en}`);
   // other letters for the pieces: Russian (Кр the king, К the knight), Turkish
   assert.deepEqual(citedLine('**Итальянская партия** (C50): 1.e4 e5 2.Кf3 Кc6 3.Сc4 Сc5 4.0-0 Кf6 5.d3 0-0 6.Крh1', 'Кр Ф Л С К')?.ucis,
     ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'e1h1', 'g8f6', 'd2d3', 'e8h8', 'g1h1']);

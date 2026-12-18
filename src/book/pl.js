@@ -1,6 +1,5 @@
 // The library's books in Polish (markup: parse() in markup.js); each book is a file of its own, src/book/pl/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './pl/history.js';
 import classics from './pl/classics.js';
 import openings from './pl/openings.js';
@@ -22,12 +21,20 @@ export default {
   solve: 'Rozwiąż',
   board: 'Zobacz na szachownicy',
   peek: 'Pokaż szachownicę',
-  motifs: {},
+  motifs: { mate: ['tactics', 'motyw matowy'], fork: ['tactics', 'widełki'], loose: ['tactics', 'niebroniona bierka'], hung: ['basics', 'wisząca bierka'] },
   mine: { games: 'Twoje partie: {n} · {p}%', none: 'Jeszcze nie grane', play: 'Graj', learn: 'Ucz się', white: 'białymi', black: 'czarnymi' },
   see: 'zob.', seeAlso: 'zob. też',
-  aliases: {},
+  aliases: {
+    'szach-mat': 'mat', 'zegar': 'zegar szachowy', 'izolak': 'pion izolowany', 'związana figura': 'związanie', 'ofiara hetmana': 'ofiara',
+    'gra środkowa': 'taktyka; strategia', 'motywy matowe': 'maty elementarne; mat na ostatniej linii; mat zduszony', 'Ruy Lopez': 'partia hiszpańska',
+    'roszada': 'krótka roszada; długa roszada', 'powtórzenie': 'trzykrotne powtórzenie', 'podwójny atak': 'widełki',
+    'król': 'bezpieczeństwo króla; polowanie na króla', 'hetman': 'mat hetmanem', 'wieża': 'końcówka wieżowa; mat wieżą',
+    'goniec': 'para gońców; zły goniec; niewłaściwy goniec', 'skoczek': 'widełki; forpost',
+    'pion': 'wolny pion; piony zdwojone; pion izolowany; pion zacofany; pion wieżowy', 'Luis Ramírez de Lucena': 'pozycja Luceny',
+    'Philidor': 'pozycja Philidora', 'Ruy López de Segura': 'partia hiszpańska',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Indeks ogólny',
       subtitle: 'Wszystkie książki od A do Z',

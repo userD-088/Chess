@@ -1,6 +1,5 @@
 // The library's books in French (markup: parse() in markup.js); each book is a file of its own, src/book/fr/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './fr/history.js';
 import classics from './fr/classics.js';
 import openings from './fr/openings.js';
@@ -22,12 +21,20 @@ export default {
   solve: 'Résoudre',
   board: 'Voir sur l’échiquier',
   peek: 'Montrer l’échiquier',
-  motifs: {},
+  motifs: { mate: ['tactics', 'motif de mat'], fork: ['tactics', 'fourchette'], loose: ['tactics', 'pièce non défendue'], hung: ['basics', 'pièce en prise'] },
   mine: { games: 'Vos parties : {n} · {p} %', none: 'Pas encore jouée', play: 'Jouer avec', learn: 'Apprendre avec', white: 'les Blancs', black: 'les Noirs' },
   see: 'voir', seeAlso: 'voir aussi',
-  aliases: {},
+  aliases: {
+    'mat': 'échec et mat', 'pendule d’échecs': 'pendule', 'isolani': 'pion isolé', 'pièce clouée': 'clouage', 'sacrifice de dame': 'sacrifice',
+    'milieu de partie': 'tactique; stratégie', 'motifs de mat': 'mats élémentaires; mat du couloir; mat à l’étouffée',
+    'Ruy López': 'partie espagnole', 'roque': 'petit roque; grand roque', 'répétition': 'triple répétition', 'attaque double': 'fourchette',
+    'roi': 'sécurité du roi; chasse au roi', 'dame': 'mat avec la dame', 'tour': 'finale de tours; mat avec la tour',
+    'fou': 'paire de fous; mauvais fou; fou de la mauvaise couleur', 'cavalier': 'fourchette; avant-poste',
+    'pion': 'pion passé; pions doublés; pion isolé; pion arriéré; pion-tour', 'Luis Ramírez de Lucena': 'position de Lucena',
+    'Philidor': 'position de Philidor', 'Ruy López de Segura': 'partie espagnole',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Index général',
       subtitle: 'Tous les livres de A à Z',

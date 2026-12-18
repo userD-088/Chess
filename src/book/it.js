@@ -1,6 +1,5 @@
 // The library's books in Italian (markup: parse() in markup.js); each book is a file of its own, src/book/it/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './it/history.js';
 import classics from './it/classics.js';
 import openings from './it/openings.js';
@@ -22,12 +21,21 @@ export default {
   solve: 'Risolvi',
   board: 'Vedi sulla scacchiera',
   peek: 'Mostra la scacchiera',
-  motifs: {},
+  motifs: { mate: ['tactics', 'schema di matto'], fork: ['tactics', 'forchetta'], loose: ['tactics', 'pezzo indifeso'], hung: ['basics', 'pezzo in presa'] },
   mine: { games: 'Le tue partite: {n} · {p}%', none: 'Non ancora giocata', play: 'Gioca con il', learn: 'Impara con il', white: 'Bianco', black: 'Nero' },
   see: 'vedi', seeAlso: 'vedi anche',
-  aliases: {},
+  aliases: {
+    'matto': 'scacco matto', 'orologio da scacchi': 'orologio', 'isolani': 'pedone isolato', 'pezzo inchiodato': 'inchiodatura',
+    'sacrificio di donna': 'sacrificio', 'mediogioco': 'tattica; strategia',
+    'schemi di matto': 'matti elementari; matto del corridoio; matto affogato', 'Ruy López': 'partita spagnola',
+    'arrocco': 'arrocco corto; arrocco lungo', 'ripetizione': 'triplice ripetizione', 'attacco doppio': 'forchetta',
+    're': 'sicurezza del re; caccia al re', 'donna': 'matto di donna', 'torre': 'finale di torre; matto di torre',
+    'alfiere': 'coppia degli alfieri; alfiere cattivo; alfiere sbagliato', 'cavallo': 'forchetta; avamposto',
+    'pedone': 'pedone passato; pedoni doppiati; pedone isolato; pedone arretrato; pedone di torre', 'Luis Ramírez de Lucena': 'posizione di Lucena',
+    'Philidor': 'posizione di Philidor', 'Ruy López de Segura': 'partita spagnola',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Indice generale',
       subtitle: 'Tutti i libri dalla A alla Z',

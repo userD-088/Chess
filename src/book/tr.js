@@ -1,6 +1,5 @@
 // The library's books in Turkish (markup: parse() in markup.js); each book is a file of its own, src/book/tr/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './tr/history.js';
 import classics from './tr/classics.js';
 import openings from './tr/openings.js';
@@ -22,12 +21,19 @@ export default {
   solve: 'Çöz',
   board: 'Tahtada göster',
   peek: 'Tahtayı göster',
-  motifs: {},
+  motifs: { mate: ['tactics', 'mat kalıbı'], fork: ['tactics', 'çatal'], loose: ['tactics', 'korumasız taş'], hung: ['basics', 'asılı taş'] },
   mine: { games: 'Oyunların: {n} · %{p}', none: 'Henüz oynanmadı', play: 'Oyna:', learn: 'Öğren:', white: 'Beyaz', black: 'Siyah' },
   see: 'bkz.', seeAlso: 'ayrıca bkz.',
-  aliases: {},
+  aliases: {
+    'mat': 'şah mat', 'saat': 'satranç saati', 'yalnız piyon': 'izole piyon', 'açmazdaki taş': 'açmaz', 'vezir fedası': 'feda',
+    'oyun ortası': 'taktik; strateji', 'mat kalıpları': 'temel matlar; koridor matı; boğulmuş mat', 'Ruy Lopez': 'İspanyol Açılışı',
+    'rok': 'kısa rok; uzun rok', 'tekrar': 'üç kez tekrar', 'çifte saldırı': 'çatal', 'şah': 'şah güvenliği; şah avı', 'vezir': 'vezirle mat',
+    'kale': 'kale oyun sonu; kaleyle mat', 'fil': 'fil çifti; kötü fil; yanlış fil', 'at': 'çatal; ileri karakol',
+    'piyon': 'geçer piyon; katmerli piyonlar; izole piyon; geri kalmış piyon; kale piyonu', 'Luis Ramírez de Lucena': 'Lucena konumu',
+    'Philidor': 'Philidor konumu', 'Ruy López de Segura': 'İspanyol Açılışı',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Genel Dizin',
       subtitle: 'A’dan Z’ye bütün kitaplar',

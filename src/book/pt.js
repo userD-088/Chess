@@ -1,6 +1,5 @@
 // The library's books in Portuguese (markup: parse() in markup.js); each book is a file of its own, src/book/pt/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './pt/history.js';
 import classics from './pt/classics.js';
 import openings from './pt/openings.js';
@@ -22,12 +21,19 @@ export default {
   solve: 'Resolver',
   board: 'Ver no tabuleiro',
   peek: 'Mostrar o tabuleiro',
-  motifs: {},
+  motifs: { mate: ['tactics', 'padrão de mate'], fork: ['tactics', 'garfo'], loose: ['tactics', 'peça desprotegida'], hung: ['basics', 'peça pendurada'] },
   mine: { games: 'Suas partidas: {n} · {p}%', none: 'Ainda não jogada', play: 'Jogar de', learn: 'Aprender de', white: 'brancas', black: 'pretas' },
   see: 'ver', seeAlso: 'ver também',
-  aliases: {},
+  aliases: {
+    'mate': 'xeque-mate', 'relógio': 'relógio de xadrez', 'isolani': 'peão isolado', 'peça cravada': 'cravada', 'sacrifício de dama': 'sacrifício',
+    'meio-jogo': 'tática; estratégia', 'padrões de mate': 'mates básicos; mate do corredor; mate sufocado', 'Ruy López': 'abertura espanhola',
+    'roque': 'roque pequeno; roque grande', 'repetição': 'tripla repetição', 'ataque duplo': 'garfo', 'rei': 'segurança do rei; caça ao rei',
+    'dama': 'mate com a dama', 'torre': 'final de torres; mate com a torre', 'bispo': 'par de bispos; bispo ruim; bispo da cor errada',
+    'cavalo': 'garfo; posto avançado', 'peão': 'peão passado; peões dobrados; peão isolado; peão atrasado; peão de torre',
+    'Luis Ramírez de Lucena': 'posição de Lucena', 'Philidor': 'posição de Philidor', 'Ruy López de Segura': 'abertura espanhola',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Índice geral',
       subtitle: 'Todos os livros de A a Z',

@@ -1,6 +1,5 @@
 // The library's books in Dutch (markup: parse() in markup.js); each book is a file of its own, src/book/nl/.
 // A book not translated yet is read in English.
-import en from './en.js';
 import history from './nl/history.js';
 import classics from './nl/classics.js';
 import openings from './nl/openings.js';
@@ -22,12 +21,20 @@ export default {
   solve: 'Oplossen',
   board: 'Bekijk op het bord',
   peek: 'Toon het bord',
-  motifs: {},
+  motifs: { mate: ['tactics', 'matpatroon'], fork: ['tactics', 'vork'], loose: ['tactics', 'ongedekt stuk'], hung: ['basics', 'hangend stuk'] },
   mine: { games: 'Jouw partijen: {n} · {p}%', none: 'Nog niet gespeeld', play: 'Spelen met', learn: 'Leren met', white: 'wit', black: 'zwart' },
   see: 'zie', seeAlso: 'zie ook',
-  aliases: {},
+  aliases: {
+    'mat': 'schaakmat', 'klok': 'schaakklok', 'isolani': 'geïsoleerde pion', 'gepend stuk': 'penning', 'damesoffer': 'offer',
+    'middenspel': 'tactiek; strategie', 'matpatronen': 'basismatten; mat op de achterste rij; stikmat', 'Ruy Lopez': 'Spaanse opening',
+    'rokade': 'korte rokade; lange rokade', 'herhaling': 'drievoudige herhaling', 'dubbele aanval': 'vork',
+    'koning': 'koningsveiligheid; koningsjacht', 'dame': 'mat met de dame', 'toren': 'toreneindspel; mat met de toren',
+    'loper': 'loperpaar; slechte loper; verkeerde loper', 'paard': 'vork; voorpost',
+    'pion': 'vrijpion; dubbelpionnen; geïsoleerde pion; achtergebleven pion; randpion', 'Luis Ramírez de Lucena': 'stelling van Lucena',
+    'Philidor': 'stelling van Philidor', 'Ruy López de Segura': 'Spaanse opening',
+  },
   books: {
-    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
+    rules, basics, tactics, endgame, openings, classics, history,
     register: {
       title: 'Algemeen register',
       subtitle: 'Alle boeken van A tot Z',
