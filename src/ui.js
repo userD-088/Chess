@@ -332,7 +332,7 @@ export class UI {
         row(t('updates'), check(t('updates'), settings.updates, set('updates'))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
-        row(t('cursor'), choice([['normal', t('cur_normal')], ['chess', t('cur_chess')], ['system', t('cur_system')]], settings.cursor, set('cursor'))),
+        row(t('cursor'), cursorPick(settings, onChange)),
         ...['better', 'next'].map((kind) => row(t(kind === 'better' ? 'arrowBetter' : 'arrowNext'), choice(ARROW_STYLES.map((v) => [v, v === 'off' ? t('arr_off') : '']),
           settings.arrows[kind], (v) => onChange('arrows', { ...settings.arrows, [kind]: v }),
           { cls: 'arrows ' + kind, deco: (v) => v !== 'off' && h('i', { html: arrowIcon(v) }), label: (v) => t('arr_' + v) }))),
@@ -1649,6 +1649,19 @@ function startPicker(s, nameEl, onPreview, onEdit) {
     (v) => { s.start = v; if (v === '960') s.n960 = roll960(); show(); }), tools), photoBox);
   show();
   return el;
+}
+
+// The pointer sets in a row; each chess set with the piece it is drawn around, picked in a list beside its name (picking one
+// also switches to that set).
+function cursorPick(settings, onChange) {
+  const c = choice([['normal', t('cur_normal')], ['chess', t('cur_chess')], ['3d', t('cur_3d')], ['system', t('cur_system')]], settings.cursor, (v) => onChange('cursor', v));
+  const name = (n) => { const s = t('pc_' + n); return s[0].toUpperCase() + s.slice(1); };
+  const btns = [...c.children];
+  [['chess', 'cursorChess'], ['3d', 'cursor3d']].forEach(([v, k], i) => {
+    const btn = btns[i + 1];
+    btn.after(select([6, 5, 4, 3, 2, 1].map((n) => [n, name(n)]), settings[k], (n) => { onChange(k, +n); if (settings.cursor !== v) btn.click(); }, `${t('cursor')}: ${t('cur_' + v)}`));
+  });
+  return c;
 }
 
 function select(options, value, onChange, label) {

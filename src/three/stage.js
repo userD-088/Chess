@@ -355,6 +355,50 @@ export class Stage {
     this.invalidate();
   }
 
+  // One white piece of the set in play alone on a clear ground, its foot at the middle of the lower edge: a PNG data URL
+  // (the 3D mouse pointers). Drawn by a renderer of its own, at twice the size, then cut to the piece.
+  pieceSprite(type, px = 96) {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), big = px * 2;
+    try {
+      r.setSize(big, big, false);
+      r.toneMapping = this.renderer.toneMapping;
+      r.toneMappingExposure = this.renderer.toneMappingExposure;
+      const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r);
+      scene.environment = pm.fromEquirectangular(this.assets.hdr).texture;
+      pm.dispose();
+      const key = new THREE.DirectionalLight(0xfff0dc, 1.3);
+      key.position.set(-4, 10, 6);
+      const mesh = new THREE.Mesh(this.shape().geometries[type], this.mats.white);
+      mesh.rotation.y = type === KNIGHT ? 1.94 : 0; // the knight in profile, facing left like the figurines
+      scene.add(key, mesh);
+      const box = new THREE.Box3().setFromObject(mesh), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 100), d = 0.65 * Math.max(size.x, size.y, size.z) / Math.tan(THREE.MathUtils.degToRad(10));
+      cam.position.set(mid.x, mid.y + d * 0.3, mid.z + d);
+      cam.lookAt(mid);
+      r.render(scene, cam);
+      const c = document.createElement('canvas');
+      c.width = c.height = big;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(r.domElement, 0, 0);
+      const a = g.getImageData(0, 0, big, big).data;
+      let x0 = big, y0 = big, x1 = 0, y1 = 0;
+      for (let i = 3; i < a.length; i += 4) {
+        if (a[i] < 8) continue;
+        const p = (i - 3) / 4, x = p % big, y = (p - x) / big;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      const out = document.createElement('canvas'), w = x1 - x0 + 1, h = y1 - y0 + 1, s = (px * 0.92) / Math.max(w, h);
+      out.width = out.height = px;
+      const o = out.getContext('2d');
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(c, x0, y0, w, h, (px - w * s) / 2, px - h * s, w * s, h * s);
+      return out.toDataURL('image/png');
+    } finally {
+      r.dispose();
+      r.forceContextLoss();
+    }
+  }
+
   // Place all pieces without animation. capturedList: piece codes in capture order.
   setPosition(board, capturedList = []) {
     this.cancelTweens();

@@ -28,12 +28,12 @@ import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, searchBooks, motifPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
+import { applyCursors, figurine, sprite } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
-document.documentElement.dataset.cursors = settings.cursor; // style.css picks the pointer images by it
 if (!window.desktop) settings.fullscreen = false; // a browser always starts windowed
 else if (settings.fullscreen) window.desktop.setFullscreen(true);
 const canvas = document.getElementById('scene');
@@ -52,8 +52,11 @@ for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['boar
   if (!list.includes(settings[k])) settings[k] = DEFAULT_SETTINGS[k];
 }
 stage.design = { style: settings.style, pieces: settings.pieces, board: settings.board, table: settings.table };
+const sprites = new Map();
+applyCursor();
 await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
+if (settings.cursor === '3d') applyCursor();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const library = new Library(stage, BOOKS);
 const study = new Study(stage);
@@ -679,6 +682,24 @@ function showSetup(mode, back = showMainMenu) {
   });
 }
 
+// The mouse pointers of the settings (style.css draws them). The 3D set needs the stage's pieces: until they are loaded,
+// or if its picture fails, it is drawn around the flat figurine. sprites: the pictures made, by piece set and piece.
+function applyCursor() {
+  const set = settings.cursor, root = document.documentElement;
+  root.dataset.cursors = set;
+  if (set !== 'chess' && set !== '3d') return applyCursors(root, null);
+  const type = set === '3d' ? settings.cursor3d : settings.cursorChess;
+  let p = figurine(type);
+  if (set === '3d' && stage.mats) {
+    const key = [stage.design.style, stage.design.pieces, type].join();
+    try {
+      if (!sprites.has(key)) sprites.set(key, stage.pieceSprite(type));
+      p = sprite(sprites.get(key));
+    } catch (e) { console.warn(e); }
+  }
+  applyCursors(root, p);
+}
+
 function showSettings(back) {
   ui.showSettings(settings, (key, value) => {
     if (key === 'fullscreen') return toggleFullscreen(value);
@@ -692,7 +713,7 @@ function showSettings(back) {
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
-    if (key === 'cursor') document.documentElement.dataset.cursors = value;
+    if (key.startsWith('cursor') || ((key === 'style' || key === 'pieces') && settings.cursor === '3d')) applyCursor();
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
   }, back, () => arrangeTable(() => showSettings(back)));
 }

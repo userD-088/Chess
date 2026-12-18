@@ -21,14 +21,14 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* the mouse pointer: our drawn set, the chess set (a knight, red where a click does something) or the system's own
-   (settings: cursor, set on the root as data-cursors) */
+/* the mouse pointer: our drawn set or the system's own (settings: cursor, set on the root as data-cursors); the two chess
+   sets are put on the root by main.js (cursors.js), the same properties drawn around a piece */
 :root {
   --cur-arrow: url(./cursors/arrow.svg) 4 3, default; --cur-point: url(./cursors/point.svg) 4 3, pointer;
   --cur-grab: url(./cursors/grab.svg) 16 15, grab; --cur-grabbing: url(./cursors/grabbing.svg) 16 16, grabbing; --cur-zoom: url(./cursors/zoom.svg) 12 12, zoom-in;
+  --cur-text: url(./cursors/text.svg) 16 16, text; --cur-no: url(./cursors/no.svg) 16 16, not-allowed; --cur-wait: url(./cursors/wait.svg) 16 16, wait;
 }
-:root[data-cursors=chess] { --cur-arrow: url(./cursors/knight.svg) 3 15, default; --cur-point: url(./cursors/knight-point.svg) 3 15, pointer; }
-:root[data-cursors=system] { --cur-arrow: default; --cur-point: pointer; --cur-grab: grab; --cur-grabbing: grabbing; --cur-zoom: zoom-in; }
+:root[data-cursors=system] { --cur-arrow: default; --cur-point: pointer; --cur-grab: grab; --cur-grabbing: grabbing; --cur-zoom: zoom-in; --cur-text: text; --cur-no: not-allowed; --cur-wait: wait; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cursor: var(--cur-arrow); }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(0, 0, 0, 0.6) 100%); }
@@ -36,7 +36,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 #ui button, #ui input, #ui select { pointer-events: auto; font: inherit; color: inherit; }
 #ui button { background: none; border: 0; padding: 0; margin: 0; text-align: inherit; border-radius: 0; }
 #ui button, #ui select, #ui input[type=range], #scene[data-cursor=pointer] { cursor: var(--cur-point); }
-#ui button:disabled { cursor: inherit; }
+#ui button:disabled { cursor: var(--cur-no); }
+#ui input:not([type=range]), #ui textarea { cursor: var(--cur-text); }
 #scene[data-cursor=grab] { cursor: var(--cur-grab); }
 #scene[data-cursor=grabbing] { cursor: var(--cur-grabbing); }
 #scene[data-cursor=zoom] { cursor: var(--cur-zoom); }
@@ -227,6 +228,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
   background-position: right 7px center, right 2px center; background-size: 5px 5px; background-repeat: no-repeat;
 }
 .select option { background: #131313; color: var(--ivory); }
+.choice .select { margin-left: -10px; padding: 2px 22px 2px 0; font-size: 14px; border-bottom-color: transparent; } /* the piece of a pointer set */
 button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--hair2) !important; display: grid !important; place-items: center; color: transparent !important; transition: background 0.15s; }
 .check svg { width: 14px; height: 14px; stroke-width: 2; }
 .check[aria-checked="true"] { background: var(--ivory) !important; border-color: var(--ivory) !important; color: #0b0b0c !important; }
@@ -337,7 +339,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 
 /* ---------- loading: the start screen (index.html) and the note while books are laid out (UI.busy) ---------- */
 #loading {
-  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; background: #060607; color: var(--ivory);
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; background: #060607; color: var(--ivory); cursor: var(--cur-wait);
   transition: opacity 0.7s var(--ease), visibility 0s 0.7s;
 }
 #loading.done { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -432,7 +434,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ana-line.better { color: #82d692; }
 .ana-line.next { flex: none; color: #8cc2ff; }
 /* the arrow's picture in its style (a button: a click changes the style), also in the settings */
-.swatch { all: unset; display: inline-grid; place-items: center; width: 30px; height: 18px; margin: 0 6px 0 -4px; vertical-align: -4px; cursor: pointer; }
+.swatch { all: unset; display: inline-grid; place-items: center; width: 30px; height: 18px; margin: 0 6px 0 -4px; vertical-align: -4px; cursor: var(--cur-point); }
 .swatch:hover { background: rgba(236, 230, 218, 0.08); }
 .swatch:focus-visible { outline: 1px solid currentColor; }
 .arr { display: block; width: 24px; height: 10px; overflow: visible; }
@@ -622,11 +624,11 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .desk-search { flex: 0 1 230px; min-width: 120px; align-self: center; margin-left: auto; padding: 6px 2px 5px 24px; border: 0; border-bottom: 1px solid rgba(236, 230, 218, 0.25);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a59c8e' stroke-width='1.3' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.6'/%3E%3Cpath d='m10.3 10.3 4 4'/%3E%3C/svg%3E") 2px 50% / 14px no-repeat;
   color: var(--ivory); font: 400 13.5px var(--sans); outline: none; transition: border-color 0.2s; }
-.desk-search::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: pointer; }
+.desk-search::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: var(--cur-point); }
 .desk-search::placeholder { color: var(--dim); }
 .desk-search:focus { border-bottom-color: rgba(236, 230, 218, 0.7); }
 .desk-search + .link, .desk-search ~ .link { margin-left: 0; }
-.cab-year[draggable], .day[draggable] .day-tab { cursor: grab; }
+.cab-year[draggable], .day[draggable] .day-tab { cursor: var(--cur-grab); }
 .desk > .empty { margin-top: 40px; }
 /* days sit side by side while they are short; a busy day takes a row and its sheets wrap */
 .days { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 26px; }
@@ -766,7 +768,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .cal-foot .cal-n { margin-left: auto; }
 #study3d .sx-nav { width: 1.5em; height: 1.5em; display: inline-grid; place-items: center; border-radius: 50%; font: 500 1.8em/1 var(--serif); color: inherit; cursor: var(--cur-point); }
 #study3d .sx-nav:hover:not(:disabled) { background: rgba(60, 40, 20, 0.1); }
-#study3d .sx-nav:disabled { opacity: 0.2; cursor: default; }
+#study3d .sx-nav:disabled { opacity: 0.2; cursor: var(--cur-no); }
 
 .sx3d .cal.big { display: flex; flex-direction: column; height: 79cqh; box-shadow: none; }
 .sx3d .cal-foot { margin-top: auto; }
