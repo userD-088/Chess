@@ -115,7 +115,8 @@ export class UI {
     this.hudEl = h('div', { class: 'hud hidden' });
     this.toastEl = h('div', { class: 'toast', role: 'status' });
     this.dialogEl = h('div', { class: 'dialog-layer hidden' });
-    root.append(this.hudEl, this.layer, this.dialogEl, this.toastEl);
+    this.busyEl = h('div', { class: 'busy', role: 'status' });
+    root.append(this.hudEl, this.layer, this.dialogEl, this.toastEl, this.busyEl);
     this.render = null;
     this.keys = null;
   }
@@ -1183,6 +1184,16 @@ export class UI {
   }
 
   get dialogOpen() { return !this.dialogEl.classList.contains('hidden'); }
+
+  // While `work` (a promise) runs, a note in the corner says that something loads (after a moment, style.css). Returns work.
+  busy(work) {
+    this.busyEl.replaceChildren(h('i', { class: 'ld-line' }), t('loading'));
+    this.busyEl.classList.add('show');
+    this.busyN = (this.busyN ?? 0) + 1;
+    const done = () => { if (!--this.busyN) this.busyEl.classList.remove('show'); };
+    work.then(done, done);
+    return work;
+  }
 
   toast(text, ms = 3200) {
     this.toastEl.textContent = text;

@@ -430,6 +430,7 @@ const S = {
     charHint_attacker: 'brings its pieces against your king',
     charHint_defender: 'keeps its king covered and waits',
     charHint_endgame: 'likes to trade and push passed pawns',
+    loading: 'Loading …',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -861,6 +862,7 @@ const S = {
     charHint_attacker: 'zieht seine Figuren gegen deinen König',
     charHint_defender: 'hält seinen König dicht und wartet ab',
     charHint_endgame: 'tauscht gern ab und schiebt Freibauern',
+    loading: 'Lädt …',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
@@ -1292,6 +1294,7 @@ const S = {
     charHint_attacker: 'lance ses pièces contre votre roi',
     charHint_defender: 'garde son roi à l’abri et attend',
     charHint_endgame: 'aime échanger et pousser ses pions passés',
+    loading: 'Chargement …',
   },
   es: {
     name: 'Español', tagline: 'Ajedrez 3D de alto brillo', playComputer: 'Contra el ordenador', twoPlayers: 'Dos jugadores', continueGame: 'Continuar',
@@ -1723,6 +1726,7 @@ const S = {
     charHint_attacker: 'lanza sus piezas contra tu rey',
     charHint_defender: 'protege a su rey y espera',
     charHint_endgame: 'le gusta cambiar y empujar peones pasados',
+    loading: 'Cargando …',
   },
   it: {
     name: 'Italiano', tagline: 'Scacchi 3D ad alta lucentezza', playComputer: 'Contro il computer', twoPlayers: 'Due giocatori', continueGame: 'Continua',
@@ -2154,6 +2158,7 @@ const S = {
     charHint_attacker: 'porta i pezzi contro il tuo re',
     charHint_defender: 'tiene il re al riparo e aspetta',
     charHint_endgame: 'ama cambiare e spingere i pedoni passati',
+    loading: 'Caricamento …',
   },
   pt: {
     name: 'Português', tagline: 'Xadrez 3D de alto brilho', playComputer: 'Contra o computador', twoPlayers: 'Dois jogadores', continueGame: 'Continuar',
@@ -2585,6 +2590,7 @@ const S = {
     charHint_attacker: 'lança as peças contra o seu rei',
     charHint_defender: 'protege o rei e espera',
     charHint_endgame: 'gosta de trocar e avançar peões passados',
+    loading: 'Carregando …',
   },
   pl: {
     name: 'Polski', tagline: 'Szachy 3D w wysokim połysku', playComputer: 'Gra z komputerem', twoPlayers: 'Dwóch graczy', continueGame: 'Kontynuuj',
@@ -3016,6 +3022,7 @@ const S = {
     charHint_attacker: 'kieruje figury przeciw twojemu królowi',
     charHint_defender: 'osłania króla i czeka',
     charHint_endgame: 'chętnie wymienia i pcha wolne piony',
+    loading: 'Wczytywanie …',
   },
   tr: {
     name: 'Türkçe', tagline: 'Parlak cilalı 3D satranç', playComputer: 'Bilgisayara karşı', twoPlayers: 'İki oyuncu', continueGame: 'Devam et',
@@ -3447,6 +3454,7 @@ const S = {
     charHint_attacker: 'taşlarını şahına karşı yöneltir',
     charHint_defender: 'şahını korur ve bekler',
     charHint_endgame: 'değişimi sever, geçer piyonları ilerletir',
+    loading: 'Yükleniyor …',
   },
   ru: {
     name: 'Русский', tagline: 'Глянцевые 3D-шахматы', playComputer: 'Игра с компьютером', twoPlayers: 'Два игрока', continueGame: 'Продолжить',
@@ -3878,6 +3886,7 @@ const S = {
     charHint_attacker: 'направляет фигуры против вашего короля',
     charHint_defender: 'прикрывает короля и выжидает',
     charHint_endgame: 'любит размены и проходные пешки',
+    loading: 'Загрузка …',
   },
   nl: {
     name: 'Nederlands', tagline: 'Hoogglans 3D-schaak', playComputer: 'Tegen de computer', twoPlayers: 'Twee spelers', continueGame: 'Doorgaan',
@@ -4309,6 +4318,7 @@ const S = {
     charHint_attacker: 'stuurt zijn stukken op je koning af',
     charHint_defender: 'houdt zijn koning gedekt en wacht af',
     charHint_endgame: 'ruilt graag en duwt vrijpionnen op',
+    loading: 'Laden …',
   },
 };
 

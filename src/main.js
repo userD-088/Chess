@@ -42,6 +42,7 @@ try {
   stage = new Stage(canvas);
 } catch (e) {
   // no WebGL 2 (blocked or outdated graphics driver): say so instead of leaving a black window
+  document.getElementById('loading').remove();
   ui.showMessage(t('noWebgl'));
   throw e;
 }
@@ -659,7 +660,7 @@ function showSettings(back) {
     if (key === 'fullscreen') return toggleFullscreen(value);
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'lang') { setLang(value); ui.refresh(); titleBooks(); showDecor(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
+    if (key === 'lang') { setLang(value); ui.refresh(); ui.busy(titleBooks()); showDecor(); if (S) { drawSheet(); if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); } }
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
@@ -950,7 +951,7 @@ let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovere
 // the titles on the spines and covers, and on the book lying on the table: the one read last
 let titles = null; // bookInfo, once loaded
 function titleBooks() {
-  bookInfo().then((info) => {
+  return bookInfo().then((info) => {
     titles = info;
     library.setTitles(Object.fromEntries(Object.entries(info).map(([id, b]) => [id, b.title])));
     decor.books.setTitle(info[loadReading().last ?? 'basics'].title);
@@ -984,7 +985,7 @@ function openLibrary(bookId) {
 async function reopenBook(b) {
   library.lay(b);
   try {
-    const [view] = await Promise.all([openBook(b.spec.id, bookActions), library.fly(library.poses().table, 1600)]);
+    const [view] = await Promise.all([ui.busy(openBook(b.spec.id, bookActions)), library.fly(library.poses().table, 1600)]);
     if (!lib) return;
     lib.view = view;
     library.mount(view.el);
@@ -1085,7 +1086,7 @@ function openSearch() {
   lib.hovered = null;
   library.hover(null);
   ui.libraryBar(null);
-  ui.showBookSearch({ q: lib.q ?? '', onSearch: (q) => { lib.q = q; return searchBooks(q); }, onPick: pickHit, onBack: closeSearch });
+  ui.showBookSearch({ q: lib.q ?? '', onSearch: (q) => { lib.q = q; return ui.busy(searchBooks(q)); }, onPick: pickHit, onBack: closeSearch });
 }
 function closeSearch() {
   if (!lib?.search) return;
@@ -1169,7 +1170,7 @@ async function takeBook(b) {
   ui.libraryBar(null);
   saveReading({ ...loadReading(), last: b.spec.id });
   try {
-    const [view] = await Promise.all([openBook(b.spec.id, bookActions), library.takeOut(b)]);
+    const [view] = await Promise.all([ui.busy(openBook(b.spec.id, bookActions)), library.takeOut(b)]);
     if (!lib) return;
     lib.view = view;
     library.mount(view.el);
@@ -2177,6 +2178,8 @@ drawSheet();
 stage.orbiting = true;
 showMainMenu();
 if (settings.updates) checkUpdate();
+// the start screen (index.html) fades once the table's first frame is drawn (its shaders compile behind it)
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loading').classList.add('done')));
 
 // test/debug hook (used by automated UI tests)
 window.__mc = { library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };

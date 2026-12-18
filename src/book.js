@@ -107,6 +107,7 @@ function hyphenates(lang) {
 
 async function layout(text, lang) {
   await Promise.all(FONTS.map((f) => document.fonts.load(f).catch(() => {})));
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); // the note that something loads (UI.busy) is drawn first
   const ragged = !hyphenates(lang);
   // the outline first: the contents need it before any page exists
   // the opening lexicon ends with all the openings Marble Chess knows
