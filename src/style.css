@@ -604,6 +604,9 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .boxfile:hover .boxfile-art { transform: translateY(-2px); }
 .boxfile.on .basket-name { border-bottom-color: var(--ivory); }
 .boxfile.on .bf-front { filter: brightness(1.25); }
+/* the training sheets: a green binder beside it */
+.binder .bf-front { background: linear-gradient(rgba(30, 70, 45, 0.15), rgba(4, 18, 9, 0.6)), #2d5b3d; }
+.binder .bf-label { padding: 0 6px; font-size: 12px; letter-spacing: 0; line-height: 1.25; }
 @keyframes gulp { 35% { transform: scale(1.14, 0.88); } 70% { transform: scale(0.96, 1.05); } }
 
 /* the desk: a leather pad; a manila folder per day with the games' sheets laid out in it */
@@ -707,7 +710,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 /* ---------- statistics: the paper in the study (three/study.js) ---------- */
 /* Each thing's HTML lies in a box 1000 px high: its sizes in cqh are tenths of a percent of that. It takes clicks only
    while the thing is in hand (.live). */
-#study3d { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; user-select: none; } /* up close a drag moves the view */
+#study3d { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; user-select: none; }
 #study3d.on { opacity: 1; }
 .sx3d { height: 1000px; container-type: size; display: grid; place-items: center; pointer-events: none; }
 .sx3d.live > * { pointer-events: auto; }
@@ -889,11 +892,12 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .ce-grid .ce:not(.got) small { color: #6b6155; }
 .ce-grid .ce-date .hand { display: block; } /* the date under "awarded on": four across leave no room beside it */
 
-/* the games of the day picked: a note pinned under the calendar */
-.sx-day { position: absolute; left: calc(50% - 25cqh); top: calc(100% + 4cqh); width: 50cqh; box-sizing: border-box; padding: 3cqh 2.6cqh; display: flex; flex-direction: column; gap: 1cqh;
-  color: #2b2219; background: linear-gradient(#fbf8ef, #f2ead8); box-shadow: 0 1.4cqh 2.4cqh rgba(0, 0, 0, 0.55); transform: rotate(1.5deg); }
+/* the games of the day picked: a note pinned under the calendar, six of them in view (more scroll) */
+.sx-day { position: absolute; left: calc(50% - 25cqh); top: calc(100% + 4cqh); width: 50cqh; max-height: 40cqh; overflow-y: auto; box-sizing: border-box; padding: 2.6cqh 2.6cqh;
+  display: flex; flex-direction: column; gap: 0.8cqh; color: #2b2219; background: linear-gradient(#fbf8ef, #f2ead8); box-shadow: 0 1.4cqh 2.4cqh rgba(0, 0, 0, 0.55); transform: rotate(1.5deg);
+  scrollbar-width: thin; scrollbar-color: rgba(138, 100, 24, 0.5) transparent; }
 .sx-day .overline { margin-bottom: 0.6cqh; font-size: 1.3cqh; color: #8a6418; }
-#study3d .sx-game { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 1.4cqh; padding: 1cqh 1.2cqh; text-align: left;
+#study3d .sx-game { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 1.4cqh; padding: 0.8cqh 1.2cqh; text-align: left;
   font: 400 1.5cqh var(--sans); color: #4d3f31; border-left: 0.3cqh solid rgba(142, 43, 33, 0.45); transition: background 0.15s; }
 #study3d .sx-game:hover { background: rgba(176, 140, 74, 0.14); }
 .sx-game .hand { font-size: 2.2cqh; }

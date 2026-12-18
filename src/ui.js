@@ -564,6 +564,10 @@ export class UI {
       const box = h('button', { class: 'boxfile' + (view === 'import' ? ' on' : ''), onclick: () => setView('import') },
         h('span', { class: 'boxfile-art' }, h('span', { class: 'bf-papers' }), h('span', { class: 'bf-front' }, h('span', { class: 'bf-label' }, 'PGN'))),
         h('span', { class: 'basket-label' }, h('span', { class: 'basket-name' }, t('imported')), h('b', {}, k || '')));
+      // the training sheets: those put away first (the cabinet), the open ones a step further
+      const binder = cb.onTraining && h('button', { class: 'boxfile binder', onclick: cb.onTraining, title: t('cabinetIntro') },
+        h('span', { class: 'boxfile-art' }, h('span', { class: 'bf-papers' }), h('span', { class: 'bf-front' }, h('span', { class: 'bf-label' }, '♞'))),
+        h('span', { class: 'basket-label' }, h('span', { class: 'basket-name' }, t('training')), h('b', {}, cb.stored || '')));
       const n = trashed().length;
       basketEl = h('button', {
         class: 'basket' + (n ? ' full' : '') + (view === 'trash' ? ' on' : ''), onclick: () => setView('trash'),
@@ -580,7 +584,7 @@ export class UI {
         },
           h('div', { class: 'cab-plate' }, String(y)),
           h('div', { class: 'cab-drawers' }, Array.from({ length: 12 }, (_, m) => drawer(y, m)))))),
-        box, basketEl);
+        box, binder, basketEl);
     };
 
     // ----- the desk: one folder per day, the games laid out in it -----
@@ -803,7 +807,8 @@ export class UI {
   // o: { cabinet: it is open, page: the sheet's number from 0, sheets: [{ k: number, n: solved, size }] to turn through,
   // stored: sheets in the cabinet, filed: this one put there by hand, items: [{ no, fen, white, stars, sign, solved, onOpen }],
   // dates, quiz (a book's quiz among them), total, solved, unanalysed, progress: [done, total] while games are analysed,
-  // onPage(k), onNext, onFile, onRestore, onCabinet(open), onAnalyse, onStop, onBack }
+  // archive: opened from the archive (Back goes there, from the cabinet too), onPage(k), onNext, onFile, onRestore,
+  // onCabinet(open), onAnalyse, onStop, onBack }
   showTraining(o) {
     if (!document.getElementById('bk-defs')) document.body.insertAdjacentHTML('beforeend', defs());
     const pos = o.sheets.findIndex((x) => x.k === o.page), can = (d) => pos >= 0 && pos + d >= 0 && pos + d < o.sheets.length;
@@ -876,7 +881,8 @@ export class UI {
             o.onFile && h('button', { class: 'link', onclick: o.onFile }, t('fileSheet')),
             o.onRestore && h('button', { class: 'link', onclick: o.onRestore }, t('unfileSheet')),
             !o.cabinet && o.stored > 0 && h('button', { class: 'link', onclick: () => o.onCabinet(true) }, t('toCabinet', { n: o.stored })),
-            h('button', { class: 'link', onclick: o.onBack }, t(o.cabinet ? 'toFolder' : 'mainMenu'))),
+            o.cabinet && o.archive && h('button', { class: 'link', onclick: () => o.onCabinet(false) }, t('toFolder')),
+            h('button', { class: 'link', onclick: o.onBack }, t(o.archive ? 'archive' : o.cabinet ? 'toFolder' : 'mainMenu'))),
           // the opening trainer: the repertoire picked in the lexicon, asked again when due
           !o.cabinet && h('div', { class: 'ws-rep' },
             h('div', { class: 'overline' }, t('dr_title')),
@@ -1120,7 +1126,7 @@ export class UI {
         h('small', {}, t('st_cert')), got.length > 1 && nav(1, hang, hung() >= got.length - 1, t('sx_hang'))))
         : h('div', { class: 'ce' }, h('small', {}, t('st_cert')), h('b', {}, t('sx_noCert')))),
       trophies: st.trophies, elo: LEVEL_ELO, shelf: { classic: t('st_classic'), c960: t('chess960') }, balance: { lean },
-      titles: { passport: t('st_passport'), openings: t('st_openBook'), certs: t('st_certs') }, dayPicked: () => !!v.day,
+      titles: { passport: t('st_passport'), openings: t('st_openBook'), certs: t('st_certs') },
       // the bar: the whole study, or the thing in hand
       bar: (key) => {
         if (!key) {

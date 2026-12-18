@@ -3,7 +3,7 @@
 // in a gilt frame, the calendar and the balance of white against black; on the desk in front of it lie the passport,
 // the cross table on a clipboard, the report card, the opening notebook and the certificate folder, under a banker's
 // lamp. Paper is HTML (ui.statsThings), laid onto the things with CSS 3D transforms as the library lays its pages:
-// sharp, and clickable up close. A thing from the desk is taken to the free place in front of the chair and looked
+// sharp, and clickable while in hand. A thing from the desk is taken to the free place in front of the chair and looked
 // at from above (a booklet opens there); the camera walks up to a thing on the wall.
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
@@ -85,7 +85,6 @@ export class Study {
     this.things = {}; // key -> { key, root, hits, face, book, home, desk, pose() }
     this.hovered = null;
     this.held = null;
-    this.zoom = { k: 1, off: new THREE.Vector3() }; // the thing in hand looked at k times nearer, off: the view moved
     this.buildUnit();
     this.buildDesk();
     // a warm light from above and the lamp's on the desk; dark outside the study
@@ -213,8 +212,11 @@ export class Study {
     calFace.position.set(-0.012, 0, 0);
     calFace.rotation.y = -Math.PI / 2;
     cal.add(sheet, nail, calFace);
-    // with a day picked, its note hangs under the calendar and the camera steps back to show both
-    this.calendar = this.thing('calendar', cal, false, () => (this.o?.dayPicked() ? this.wallPose(new THREE.Vector3(BACK, cy - 0.35, cz), 3.2, 3.9) : this.wallPose(new THREE.Vector3(BACK, cy, cz), 3.2, 3.0)));
+    // with a day picked, its note hangs under the calendar and the camera steps back to show both, the note as long as it is
+    this.calendar = this.thing('calendar', cal, false, () => {
+      const note = (calFace.element.querySelector('.sx-day')?.offsetHeight ?? 0) * (2.0 / 640), top = cy + 1.32, low = note ? cy - 1.36 - note - 0.06 : cy - 1.3;
+      return this.wallPose(new THREE.Vector3(BACK, (top + low) / 2, cz), 3.2, top - low + 0.4);
+    });
     this.calendar.face = calFace;
     this.calendar.hits = [sheet];
     // the balance on the counter: white's king in the left pan, black's in the right, the beam towards the better
@@ -416,58 +418,6 @@ export class Study {
     return { pos: new THREE.Vector3(c.x - d, c.y - s, z), target: new THREE.Vector3(c.x, c.y - s, z), up: UP };
   }
 
-  // ---------- looking closer ----------
-  // The thing in hand k times nearer (the mouse wheel, the close-up), the view moved by `off` on the plane its pose
-  // looks at, never past what the pose itself shows.
-  get zoomed() { return this.zoom.k > 1; }
-  frameOf(base) {
-    const dir = base.target.clone().sub(base.pos), d = dir.length();
-    dir.normalize();
-    const right = new THREE.Vector3().crossVectors(dir, base.up).normalize(), up = new THREE.Vector3().crossVectors(right, dir);
-    return { dir, d, right, up, tan: Math.tan(THREE.MathUtils.degToRad(this.stage.camera.fov / 2)) };
-  }
-  zoomPose() {
-    const base = this.held.pose(), { k, off } = this.zoom;
-    if (k === 1) return base;
-    const target = base.target.clone().add(off);
-    return { pos: target.clone().sub(base.target.clone().sub(base.pos).divideScalar(k)), target, up: base.up };
-  }
-  clampZoom(base) {
-    const z = this.zoom;
-    if (z.k <= 1) { z.k = 1; z.off.set(0, 0, 0); return; }
-    const f = this.frameOf(base), hy = f.d * f.tan * (1 - 1 / z.k), hx = hy * this.stage.camera.aspect;
-    const a = THREE.MathUtils.clamp(z.off.dot(f.right), -hx, hx), b = THREE.MathUtils.clamp(z.off.dot(f.up), -hy, hy);
-    z.off.copy(f.right).multiplyScalar(a).addScaledVector(f.up, b);
-  }
-  // to k (1 to 4), the point under the pointer (x, y) staying where it is; without a pointer, the middle. Nearly back
-  // out it snaps to 1, but only on the way out: a touchpad zooms in by many small steps.
-  zoomTo(k, x, y) {
-    if (!this.held) return null;
-    const base = this.held.pose(), z = this.zoom, T = base.target.clone().add(z.off);
-    let k1 = THREE.MathUtils.clamp(k, 1, 4);
-    if (k1 < z.k && k1 < 1.03) k1 = 1;
-    let P = T;
-    if (x != null) {
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(this.stage.ndc(x, y), this.stage.camera);
-      P = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.frameOf(base).dir, base.target), new THREE.Vector3()) ?? T;
-    }
-    z.off.copy(P).sub(P.clone().sub(T).multiplyScalar(z.k / k1)).sub(base.target);
-    z.k = k1;
-    this.clampZoom(base);
-    return this.fly(this.zoomPose(), 260);
-  }
-  // dragged by (dx, dy) screen pixels: the paper follows the pointer
-  pan(dx, dy) {
-    if (!this.held || !this.zoomed) return;
-    const base = this.held.pose(), f = this.frameOf(base), H = this.stage.canvas.clientHeight || innerHeight;
-    const s = (2 * (f.d / this.zoom.k) * f.tan) / H;
-    this.zoom.off.addScaledVector(f.right, -dx * s).addScaledVector(f.up, dy * s);
-    this.clampZoom(base);
-    this.fly(this.zoomPose(), 1);
-  }
-  unzoom() { this.zoom.k = 1; this.zoom.off.set(0, 0, 0); }
-
   // ---------- things in hand ----------
   // the thing under the pointer: the nearest of the boxes around them (their triangles, some 60000 in the cups alone,
   // would be tested at every move of the mouse)
@@ -501,7 +451,6 @@ export class Study {
   // A thing from the desk to the place in front of the chair (a booklet opens there), or the camera to one on the wall.
   async take(key) {
     const t = this.things[key];
-    this.unzoom();
     this.hovered = null;
     this.held = t;
     this.away(t, true);
@@ -538,7 +487,6 @@ export class Study {
   async putBack() {
     const t = this.held;
     if (!t) return;
-    this.unzoom();
     t.face?.element.classList.remove('live');
     this.away(t, false);
     if (!t.desk) { this.held = null; await fly(this.stage, this.overview(), 1100); return; }
@@ -564,7 +512,6 @@ export class Study {
 
   // everything back in its place at once (leaving the study)
   restore() {
-    this.unzoom();
     const t = this.held;
     this.held = null;
     this.hovered = null;

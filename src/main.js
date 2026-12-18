@@ -121,7 +121,7 @@ function seatColor() {
 }
 
 function lookFromSeat(animate = true) {
-  if (reading || arranging || lib) return; // the camera is at the score sheet / above the table / at the books
+  if (away()) return;
   const c = seatColor();
   stage.setView(c, animate);
   sheet.face(c, animate);
@@ -129,7 +129,7 @@ function lookFromSeat(animate = true) {
 }
 
 function applyCameraMode() {
-  stage.controls.enabled = settings.camera !== 'fixed';
+  applyControls();
   if (S) lookFromSeat();
 }
 
@@ -207,7 +207,7 @@ function closeReader(back = true) {
   canvas.dataset.cursor = '';
   drawSheet();
   if (!back) { applyControls(); return; }
-  stage.flyTo(r.pos, r.target).then(() => { if (!reading) applyControls(); });
+  stage.flyTo(r.pos, r.target).then(applyControls);
   r.restore?.();
 }
 
@@ -638,7 +638,7 @@ function goMainMenu(view = true) {
   sheet.visible = false; // the menu shows only the board
   showDecor();
   drawSheet(false);
-  if (view) stage.setView(WHITE, true, 1200).then(() => { if (!S && !lib) stage.orbiting = true; });
+  if (view) stage.setView(WHITE, true, 1200).then(() => orbit(true));
   showMainMenu();
 }
 
@@ -655,7 +655,7 @@ function showMainMenu() {
     onFriend: () => showSetup('pvp'),
     onArchive: () => showArchive(showMainMenu),
     onStats: () => { ui.statsView = null; showStats(showMainMenu); },
-    onTraining: () => { cabinet = false; showTraining(showMainMenu); },
+    onTraining: () => { cabinet = fromArchive = false; showTraining(showMainMenu); },
     onBook: () => openLibrary(),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
@@ -708,6 +708,8 @@ function showArchive(back) {
     onBack: back,
     onOpen: (e) => (e.result || e.mode === 'import' ? openReplay(e) : openSession(e)),
     onImport: importGames,
+    onTraining: () => { cabinet = fromArchive = true; showTraining(() => showArchive(back)); },
+    stored: (({ sheets, stored }) => sheets.filter(stored).length)(trainingSheets()),
     onMark: (ids, on) => change(ids, { marked: on }),
     onTrash: (ids) => change(ids, { trashed: Date.now() }),
     onRestore: (ids) => change(ids, { trashed: undefined }),
@@ -765,7 +767,7 @@ function showStats(back) {
       onStop: () => { stop(); showStats(back); },
       // a book's certificate opens the book in the library (from the menu, where the library goes back to)
       onOpen: (e) => studyToBoard(() => { if (e.book) { back(); openLibrary(e.book); } else openReplay(e); }),
-      onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.zoomPose(), 700); }, // a day's note under it, or none
+      onRedraw: () => { study.refresh(); studyBar(); if (den?.item === 'calendar' && !den.busy) study.fly(study.calendar.pose(), 700); }, // a day's note under it, or none
       onPick: (key) => pickThing(key),
       onHang: (m) => { settings.frameCert = certId(m); saveSettings(settings); },
     });
@@ -805,8 +807,8 @@ function leaveStudy() {
     study.show(false);
     stage.held = false;
     if (stage.fit !== d.fit) { stage.camera.position.sub(d.target).multiplyScalar(stage.fit / d.fit).add(d.target); stage.invalidate(); }
-    if (!lib && !reading && !arranging) applyControls();
-    stage.orbiting = d.orbit && !S;
+    applyControls();
+    orbit(d.orbit);
   });
   d.back();
 }
@@ -854,52 +856,15 @@ async function putThingBack() {
   studyBar();
 }
 
-// the bar: the whole study (or the thing pointed at), or the thing in hand (with its close-up)
+// the bar: the whole study (or the thing pointed at), or the thing in hand
 function studyBar() {
   if (!den) return;
   const o = !den.item && den.hovered ? { ...den.things.bar(den.hovered.key), links: [] } : den.things.bar(den.item);
-  if (den.item && zoomable(den.item)) o.links = [...o.links, [t(study.zoomed ? 'sx_whole' : 'bookNear'), () => studyZoom()]];
   ui.studyBar({ ...o, back: den.item ? [t('sx_toDesk'), putThingBack] : [t('back'), leaveStudy] });
 }
 
-// The thing in hand nearer: the close-up from the bar (towards the middle), the wheel (towards the pointer, up to four
-// times); zoomed in, a drag moves the view (studyPan below) and Esc steps back out. Not the booklets: open in front of
-// the chair they are read as they are, and up close only their fold would show.
-const zoomable = (key) => !study.things[key].book && key !== 'balance'; // the balance is seen whole as it comes
-function studyZoom(k = study.zoomed ? 1 : 2.2, x, y) {
-  if (!den?.item || den.busy || !zoomable(den.item)) return;
-  const was = study.zoomed;
-  study.zoomTo(k, x, y);
-  if (study.zoomed !== was) studyBar();
-}
-function studyWheel(e) {
-  e.preventDefault();
-  if (!e.deltaY) return;
-  // a touchpad's pinch comes as the wheel with Ctrl, in steps of a pixel or less
-  studyZoom(study.zoom.k * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 0.01 : 0.003)), e.clientX, e.clientY);
-}
-study.css.domElement.addEventListener('wheel', (e) => { if (den) studyWheel(e); }, { passive: false });
-let pan = null, panned = false; // a drag that moved the view is no click on what it began on
-window.addEventListener('pointerdown', (e) => { panned = false; pan = den?.item && study.zoomed && !den.busy && e.button === 0 ? { x: e.clientX, y: e.clientY, moved: false } : null; }, true);
-window.addEventListener('pointermove', (e) => {
-  if (!pan) return;
-  if (!(e.buttons & 1)) { pan = null; return; } // let go outside the window
-  if (!pan.moved && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 5) return;
-  pan.moved = true;
-  canvas.dataset.cursor = 'grabbing';
-  study.pan(e.clientX - pan.x, e.clientY - pan.y);
-  pan.x = e.clientX; pan.y = e.clientY;
-}, true);
-window.addEventListener('pointerup', () => { if (pan?.moved) { panned = true; canvas.dataset.cursor = 'grab'; } pan = null; }, true);
-window.addEventListener('click', (e) => { if (panned) { panned = false; e.stopPropagation(); e.preventDefault(); } }, true);
-
 function studyPointer(e, down) {
   if (den.busy) { canvas.dataset.cursor = ''; return; }
-  if (study.zoomed) { // up close the view is dragged around: no other thing is taken, and a click beside it does not put it back
-    if (down && e.button === 2) leaveStudy();
-    else if (!pan?.moved) canvas.dataset.cursor = 'grab';
-    return;
-  }
   const th = study.thingAt(e.clientX, e.clientY);
   if (down) {
     if (e.button === 2) leaveStudy();
@@ -916,12 +881,11 @@ function studyPointer(e, down) {
 }
 
 function studyKey(e) {
-  if (e.key === 'Escape') { e.preventDefault(); if (study.zoomed && !den.busy) studyZoom(1); else leaveStudy(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); leaveStudy(); return; }
   if (den.item && !den.busy && den.things.key(e, den.item)) e.preventDefault();
 }
 window.addEventListener('resize', () => {
   if (!den || den.busy) return;
-  if (study.zoomed) { study.unzoom(); studyBar(); }
   study.fly(den.item ? study.things[den.item].pose() : study.overview(), 1);
 });
 
@@ -1097,8 +1061,8 @@ function leaveLibrary() {
     stage.held = false;
     // the window may have changed meanwhile: frame the board as fitView would have
     if (stage.fit !== l.fit) { stage.camera.position.sub(l.target).multiplyScalar(stage.fit / l.fit).add(l.target); stage.invalidate(); }
-    if (!reading && !arranging) applyControls();
-    stage.orbiting = l.orbit && !S;
+    applyControls();
+    orbit(l.orbit);
   });
   if (S) { if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); }
   l.back?.();
@@ -1716,22 +1680,27 @@ function closeReplay() {
 const SHEET = 6;
 const DUE_AFTER = 3 * 864e5; // a puzzle solved with help comes back three days later, to be solved alone
 // the sheet last looked at in the folder (at first the earliest with an open puzzle) and in the cabinet, where the
-// sheets solved alone throughout lie and those put there by hand; whether the cabinet is open
-let sheetAt = null, cabinetAt = null, cabinet = false;
+// sheets solved alone throughout lie and those put there by hand; whether the cabinet is open, and whether the sheets
+// were opened from the archive (which Back returns to)
+let sheetAt = null, cabinetAt = null, cabinet = false, fromArchive = false;
 // every puzzle, numbered as on the sheets
 function trainingList() {
   const all = puzzles(loadArchive(), loadQuiz());
   all.forEach((p, i) => { p.no = i + 1; });
   return all;
 }
-function showTraining(back) {
+// the puzzles on their sheets; done: solved alone throughout, stored: in the cabinet (done, or put there by hand)
+function trainingSheets() {
   const all = trainingList(), solved = loadSolved(), filed = loadFiled();
-  const due = (p) => !!solved[p.key]?.help && Date.now() - solved[p.key].at >= DUE_AFTER;
-  const open = (p) => !solved[p.key] || due(p);
   const sheets = Array.from({ length: Math.ceil(all.length / SHEET) }, (_, k) => all.slice(k * SHEET, k * SHEET + SHEET));
   const done = (s) => s.length === SHEET && s.every((p) => solved[p.key] && !solved[p.key].help);
-  const away = (s) => done(s) || s.every((p) => filed[p.key]); // in the cabinet
-  const shown = sheets.map((_, k) => k).filter((k) => away(sheets[k]) === cabinet);
+  return { all, solved, filed, sheets, done, stored: (s) => done(s) || s.every((p) => filed[p.key]) };
+}
+function showTraining(back) {
+  const { all, solved, filed, sheets, done, stored } = trainingSheets();
+  const due = (p) => !!solved[p.key]?.help && Date.now() - solved[p.key].at >= DUE_AFTER;
+  const open = (p) => !solved[p.key] || due(p);
+  const shown = sheets.map((_, k) => k).filter((k) => stored(sheets[k]) === cabinet);
   if (cabinet && !shown.length) { cabinet = false; return showTraining(back); } // the last one taken out
   let at = cabinet ? cabinetAt : sheetAt;
   if (!shown.includes(at)) at = shown.find((k) => sheets[k].some(open)) ?? shown[0] ?? 0;
@@ -1750,8 +1719,8 @@ function showTraining(back) {
       onDrill: rep.length ? () => { stop(); openDrill(dueNow.length ? dueNow : drillList(true), 0, !dueNow.length); } : null, // none due: practice, the dates stay
       onLexicon: () => { stop(); openLibrary('openings'); },
     },
-    cabinet, page: at, sheets: shown.map((k) => ({ k, n: sheets[k].filter((p) => !open(p)).length, size: sheets[k].length })),
-    stored: sheets.filter(away).length, filed: sheet.length > 0 && !done(sheet),
+    cabinet, archive: fromArchive, page: at, sheets: shown.map((k) => ({ k, n: sheets[k].filter((p) => !open(p)).length, size: sheets[k].length })),
+    stored: sheets.filter(stored).length, filed: sheet.length > 0 && !done(sheet),
     total: all.length, solved: all.filter((p) => solved[p.key]).length, helped: all.filter((p) => solved[p.key]?.help).length, due: all.filter(due).length,
     items: sheet.map((p, i) => ({ no: p.no, fen: p.fen, white: p.white, stars: p.stars, sign: p.sign, solved: !open(p), help: !!solved[p.key]?.help, due: due(p), onOpen: () => play(at, i) })),
     quiz: sheet.some((p) => p.sol), dates: sheet.length ? new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(Math.min(...days), Math.max(...days)).replace(/\s*[–—]\s*/g, '-') : null, // a plain hyphen, as written by hand
@@ -1764,7 +1733,7 @@ function showTraining(back) {
     onCabinet: (on) => { cabinet = on; sound.page(); showTraining(back); },
     onAnalyse: () => { batch = analyseMissing((finished) => { if (finished) batch = null; showTraining(back); }, TRAIN_MODES); if (!batch.total) batch = null; showTraining(back); },
     onStop: () => { stop(); showTraining(back); },
-    onBack: () => { stop(); if (cabinet) { cabinet = false; showTraining(back); } else back(); },
+    onBack: () => { stop(); if (cabinet && !fromArchive) { cabinet = false; showTraining(back); } else back(); },
   });
 }
 const TRAIN_MODES = ['ai', 'pvp'];
@@ -1775,7 +1744,7 @@ function openPuzzle(list, i) {
   if (!entry) return list.length > 1 && p ? openPuzzle(list.filter((x) => x !== p), Math.min(i, list.length - 2)) : endTraining();
   openReplay(entry, { list, i, color: p.white ? WHITE : BLACK, solved: false, peeked: false });
 }
-function endTraining() { const book = S?.entry.book; closeReplay(); if (!book) showTraining(showMainMenu); }
+function endTraining() { const book = S?.entry.book; closeReplay(); fromArchive = false; if (!book) showTraining(showMainMenu); }
 
 function checkPuzzle(s) {
   const tr = s.training, p = tr.list[tr.i], v = s.vari;
@@ -1815,7 +1784,7 @@ function openDrill(list, i, practice = false) {
   openSession({ id: 'drill', mode: 'drill', level: null, human: x.color === 'black' ? BLACK : WHITE, startFen: START_FEN, moves: [], result: null, reason: null,
     clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard' }, drill: { line: x, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
 }
-function endDrill() { goMainMenu(); showTraining(showMainMenu); }
+function endDrill() { goMainMenu(); fromArchive = false; showTraining(showMainMenu); }
 const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); };
 // after every move: the book plays the other side's, a new line marks the player's, the end of the line ends it
 async function drillStep() {
@@ -2005,7 +1974,7 @@ function endArrange() {
   clock3d.visible = a.clock;
   sheet.visible = a.sheet;
   applyLayout();
-  stage.flyTo(a.pos, a.target).then(() => { if (!arranging && !reading) { applyControls(); stage.orbiting = a.orbit && !S; } });
+  stage.flyTo(a.pos, a.target).then(() => { applyControls(); orbit(a.orbit); });
   if (S) { if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); }
   a.back();
 }
@@ -2152,13 +2121,16 @@ let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
   if (arranging) { e.preventDefault(); return arrangeTurn(e); }
   if (lib) return libraryWheel(e);
-  if (den) return studyWheel(e);
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }
 }, { passive: false });
 
-function applyControls() { stage.controls.enabled = settings.camera !== 'fixed'; }
+// The camera is away from the board: at the study, the books, the score sheet or above the table. A flight back from one
+// of them ends after the next may have begun: neither the controls nor the menu's slow turn may come back on then.
+const away = () => !!(den || lib || reading || arranging);
+function applyControls() { stage.controls.enabled = settings.camera !== 'fixed' && !away(); }
+function orbit(on) { stage.orbiting = on && !S && !away(); }
 
 window.addEventListener('keydown', (e) => {
   sound.unlock();
