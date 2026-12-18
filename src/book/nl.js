@@ -1,6 +1,7 @@
 // The library's books in Dutch (markup: parse() in markup.js); each book is a file of its own, src/book/nl/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import history from './nl/history.js';
 import classics from './nl/classics.js';
 import openings from './nl/openings.js';
 import endgame from './nl/endgame.js';
@@ -26,7 +27,7 @@ export default {
   see: 'zie', seeAlso: 'zie ook',
   aliases: {},
   books: {
-    ...en.books, classics, openings, endgame, tactics, basics, rules,
+    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
     register: {
       title: 'Algemeen register',
       subtitle: 'Alle boeken van A tot Z',

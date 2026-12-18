@@ -1,6 +1,7 @@
 // The library's books in Spanish (markup: parse() in markup.js); each book is a file of its own, src/book/es/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import history from './es/history.js';
 import classics from './es/classics.js';
 import openings from './es/openings.js';
 import endgame from './es/endgame.js';
@@ -26,7 +27,7 @@ export default {
   see: 'véase', seeAlso: 'véase también',
   aliases: {},
   books: {
-    ...en.books, classics, openings, endgame, tactics, basics, rules,
+    ...en.books, history, classics, openings, endgame, tactics, basics, rules,
     register: {
       title: 'Índice general',
       subtitle: 'Todos los libros de la A a la Z',
