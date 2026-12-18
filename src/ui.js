@@ -156,7 +156,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, update, onComputer, onFriend, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, update, onComputer, onFriend, onOnline, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -167,6 +167,7 @@ export class UI {
           onRead && item(n(), t('readOn'), onRead, readInfo()),
           item(n(), t('playComputer'), onComputer),
           item(n(), t('twoPlayers'), onFriend),
+          item(n(), t('playOnline'), onOnline),
           item(n(), t('training'), onTraining),
           item(n(), t('book'), onBook),
           item(n(), t('archive'), onArchive),
@@ -198,7 +199,7 @@ export class UI {
     });
     // tabs: the game itself · its clock (with the other choices against the computer the page gets too tall for a laptop)
     // · what it helps with; everything is kept for the next game
-    const tabs = mode === 'ai' ? ['game', 'clock', 'assist'] : ['game', 'assist'];
+    const tabs = mode === 'ai' ? ['game', 'clock', 'assist'] : mode === 'online' ? ['game', 'clock'] : ['game', 'assist'];
     this.panel(() => {
       if (!tabs.includes(this.setupTab)) this.setupTab = 'game';
       const on = this.setupTab, fields = [];
@@ -210,9 +211,11 @@ export class UI {
       if (on === 'assist') {
         fields.push(help('showMoves'), help('showLast'), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
       }
-      if (on === 'game' && mode === 'ai') {
+      if (on === 'game' && mode !== 'pvp') {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
           (v) => { s.color = v; }, { deco: (v) => h('span', { class: 'disc ' + v }) })));
+      }
+      if (on === 'game' && mode === 'ai') {
         const band = h('em', {}, levelBand(s.level));
         fields.push(field([h('span', {}, t('difficulty')), band], choice(LEVEL_ELO.slice(1).map((elo, i) => [i + 1, String(elo)]), s.level,
           (v) => { s.level = v; band.textContent = levelBand(v); }, { cls: 'levels', label: (v) => t('level', { n: LEVEL_ELO[v] }) })));
@@ -221,7 +224,7 @@ export class UI {
         fields.push(field([h('span', {}, t('char')), charNote], choice(['balanced', 'attacker', 'defender', 'endgame'].map((k) => [k, t('char_' + k)]), style,
           (v) => { s.style = v; charNote.textContent = t('charHint_' + v); })));
       }
-      if (on === 'clock' || (on === 'game' && mode !== 'ai')) {
+      if (on === 'clock' || (on === 'game' && mode === 'pvp')) {
         const tcName = h('em');
         fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
       }
@@ -230,12 +233,12 @@ export class UI {
         fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
       }
       return h('div', { class: 'page' },
-        h('div', { class: 'overline' }, t('newGame')),
-        h('h1', { class: 'title' }, mode === 'ai' ? t('playComputer') : t('twoPlayers')),
+        h('div', { class: 'overline' }, t(mode === 'online' ? 'online' : 'newGame')),
+        h('h1', { class: 'title' }, t({ ai: 'playComputer', online: 'hostGame' }[mode] ?? 'twoPlayers')),
         h('div', { class: 'tablist set-tabs', role: 'tablist' }, tabs.map(tab)),
         h('div', { class: 'fields' + (on === 'assist' ? ' set-rows' : ''), role: 'tabpanel' }, fields),
         h('div', { class: 'actions' },
-          h('button', { class: 'primary', onclick: () => onStart({ ...s }) }, t('start')),
+          h('button', { class: 'primary', onclick: () => onStart({ ...s }) }, t(mode === 'online' ? 'createGame' : 'start')),
           h('button', { class: 'link', onclick: onBack }, t('back'))));
     }, 'veil', escTo(onBack));
   }
@@ -369,34 +372,35 @@ export class UI {
   }
 
   // ---------- pause ----------
-  showPause({ onResume, onToBook, onSettings, onArchive, onBook, onMainMenu, onNewGame }) {
+  showPause({ title, onResume, onToBook, onSettings, onArchive, onBook, onMainMenu, onNewGame }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page' },
         h('div', { class: 'overline' }, 'Marble Chess'),
-        h('h1', { class: 'title' }, t('paused')),
+        h('h1', { class: 'title' }, title || t('paused')),
         h('nav', { class: 'items' },
           item(n(), t('resume'), onResume),
           onToBook && item(n(), t('toBook'), onToBook),
-          item(n(), t('newGame'), onNewGame),
-          item(n(), t('archive'), onArchive),
-          item(n(), t('book'), onBook),
+          onNewGame && item(n(), t('newGame'), onNewGame),
+          onArchive && item(n(), t('archive'), onArchive),
+          onBook && item(n(), t('book'), onBook),
           item(n(), t('settings'), onSettings),
           item(n(), t('mainMenu'), onMainMenu)));
     });
   }
 
   // ---------- game over: a title card at the bottom, the final position stays in view ----------
-  showGameOver({ title, subtitle, outcome, stamp, onRematch, onToBook, onReview, onMainMenu, onClose }) {
+  showGameOver({ title, subtitle, outcome, stamp, note, onRematch, onToBook, onReview, onMainMenu, onClose }) {
     this.panel(() => h('div', { class: 'band ' + outcome },
       h('div', { class: 'band-text' },
         h('div', { class: 'overline' }, subtitle),
-        h('h1', { class: 'title' }, title)),
+        h('h1', { class: 'title' }, title),
+        note && h('p', { class: 'band-note' }, note)),
       stamp && h('div', { class: 'stamp' }, stamp),
       h('div', { class: 'actions' },
-        h('button', { class: 'primary', onclick: onRematch }, t('rematch')),
+        onRematch && h('button', { class: 'primary', onclick: onRematch }, t('rematch')),
         onToBook && h('button', { class: 'link', onclick: onToBook }, t('toBook')),
-        h('button', { class: 'link', onclick: onReview }, t('analyse')),
+        h('button', { class: onRematch ? 'link' : 'primary', onclick: onReview }, t('analyse')),
         h('button', { class: 'link', onclick: onMainMenu }, t('mainMenu'))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: onClose, html: ICON.close })),
     'band');
@@ -414,6 +418,62 @@ export class UI {
         h('button', { class: 'link', onclick: o.onBack }, t('dr_toTraining'))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: o.onClose, html: ICON.close })),
     'band');
+  }
+
+  // ---------- online ----------
+  // A game with someone elsewhere: create one (and pass its code on) or enter the code you were given.
+  // o: { name, code, error, onName(text), onHost, onJoin(text) → false when it is no code, onBack }
+  showOnline(o) {
+    this.panel(() => {
+      const name = h('input', { class: 'fen-input net-name', maxlength: 20, value: o.name, spellcheck: 'false', placeholder: t('nameHint'), 'aria-label': t('yourName') });
+      name.addEventListener('change', () => o.onName(name.value));
+      const code = h('input', { class: 'fen-input net-input', value: o.code, spellcheck: 'false', autocomplete: 'off', placeholder: 'XXXX-XXXX-XXXX-XXXX', 'aria-label': t('enterCode') });
+      const problem = h('div', { class: 'ed-problem', role: 'alert' }, o.error || '');
+      const join = () => { o.onName(name.value); if (!o.onJoin(code.value)) { problem.textContent = t('codeBad'); code.focus(); } };
+      code.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+      return h('div', { class: 'page online' },
+        h('div', { class: 'overline' }, t('online')),
+        h('h1', { class: 'title' }, t('playOnline')),
+        h('p', { class: 'message' }, t('onlineIntro')),
+        field(t('yourName'), name),
+        h('nav', { class: 'items' }, item('01', t('hostGame'), () => { o.onName(name.value); o.onHost(); }, t('hostGameSub'))),
+        field(t('enterCode'), h('div', { class: 'net-join' }, code, h('button', { class: 'primary', onclick: join }, t('join')))),
+        problem,
+        h('p', { class: 'net-note' }, t('onlinePrivacy')),
+        h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
+    }, 'veil', escTo(o.onBack));
+  }
+
+  // On the way to the other side: the host's code to pass on, and how far it got. o: { code, host, step, onCancel }.
+  // Returns step(name) for the next stage.
+  showWaiting(o) {
+    const note = h('p', { class: 'net-step', role: 'status' });
+    const step = (k) => { note.textContent = t('net_' + k); note.classList.toggle('warn', k === 'offline'); };
+    step(o.step ?? 'relays');
+    const copy = async () => { try { await navigator.clipboard.writeText(o.code); this.toast(t('codeCopied')); } catch { this.toast(o.code, 8000); } };
+    this.panel(() => h('div', { class: 'page online' },
+      h('div', { class: 'overline' }, t('online')),
+      h('h1', { class: 'title' }, t(o.host ? 'waitTitle' : 'joinTitle')),
+      o.host && h('p', { class: 'message' }, t('waitHint')),
+      h('div', { class: 'net-code' }, o.code),
+      o.host && h('div', { class: 'net-copy' }, h('button', { class: 'link', onclick: copy }, t('copyCode'))),
+      h('div', { class: 'net-wait' }, h('i', { class: 'ld-line' }), note),
+      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onCancel }, t('cancel')))),
+    'veil', escTo(o.onCancel));
+    return step;
+  }
+
+  // The link to the opponent is gone in the middle of the game: claim the win, or leave the game without a result.
+  // Esc does not close it: the question stays until it is answered. o: { title, onClaim, onLeave }
+  showNetLost(o) {
+    this.panel(() => h('div', { class: 'band lost' },
+      h('div', { class: 'band-text' },
+        h('div', { class: 'overline' }, t('netLostHint')),
+        h('h1', { class: 'title' }, o.title)),
+      h('div', { class: 'actions' },
+        h('button', { class: 'primary', onclick: o.onClaim }, t('claimWin')),
+        h('button', { class: 'link', onclick: o.onLeave }, t('leaveOpen')))),
+    'band', (e) => e.key === 'Escape');
   }
 
   // ---------- archive: a filing cabinet ----------
@@ -1161,7 +1221,9 @@ export class UI {
   }
 
   // ---------- dialogs ----------
+  // A question with yes and no. One at a time: a new one answers an open one with no (online, an offer can come in).
   confirm(text) {
+    this.cancelDialog?.();
     return new Promise((resolve) => {
       const done = (v) => { this.dialogEl.classList.add('hidden'); this.dialogEl.replaceChildren(); this.cancelDialog = null; resolve(v); };
       const yes = h('button', { class: 'primary', onclick: () => done(true) }, t('yes'));
@@ -1248,11 +1310,11 @@ export class UI {
       this.statusEl.after(...[
         h('div', { class: 'hud-actions' },
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
-          btn(ICON.undo, t('undo'), o.onUndo, o.showUndo),
+          btn(ICON.undo, o.undoLabel || t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
           btn(ICON.chart, t('analysis') + ' (A)', o.onAnalysis, !!o.onAnalysis, !!o.analysis),
           btn(ICON.view, t('resetView'), o.onView, true),
-          o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': t('draw'), 'data-label': t('draw'), onclick: o.onDraw }, '½'),
+          o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': o.drawLabel || t('draw'), 'data-label': o.drawLabel || t('draw'), onclick: o.onDraw }, '½'),
           o.onAbort ? btn(ICON.close, t('abort'), o.onAbort, true) : btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.replay && this.replayBar(o.replay),
         o.training && this.trainingBar(o.training),

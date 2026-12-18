@@ -1172,3 +1172,22 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .bs-where > :last-child { flex: none; }
 .bs-text { font: 400 16.5px/1.45 var(--serif); }
 .bs-text mark { padding: 0 1px; color: var(--ivory); background: rgba(201, 150, 46, 0.32); }
+
+/* ---------- online: the code to pass on, and the way to the other side ---------- */
+.page.online > .title { margin-bottom: 26px; }
+.page.online > .message { margin: 0 0 22px; font-size: 14.5px; }
+.page.online .items { margin-bottom: 10px; }
+.net-join { display: flex; align-items: center; gap: 24px; }
+.net-join .fen-input { font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; }
+.net-name { font: 400 16px/1.3 var(--sans) !important; }
+.net-note { margin: 16px 0 0; max-width: 420px; font: 400 12px/1.6 var(--sans); color: var(--muted); }
+.net-code {
+  font: 400 clamp(26px, 2.7vw, 38px)/1.1 Consolas, ui-monospace, monospace; letter-spacing: 0.04em; color: var(--ivory); white-space: nowrap;
+  margin: 4px 0 12px; user-select: text; -webkit-user-select: text; cursor: var(--cur-text);
+}
+.net-copy { margin-bottom: 30px; }
+.net-wait { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.net-wait .ld-line { width: 60px; flex: none; }
+.net-step { margin: 0; font: 400 14px/1.6 var(--sans); color: var(--soft); }
+.net-step.warn { color: var(--red); }
+.band-note { margin: 12px 0 0; font: 400 14px/1.5 var(--sans); letter-spacing: 0.04em; color: var(--soft); }

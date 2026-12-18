@@ -10,6 +10,8 @@ import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
+import { newCode, showCode, readCode, cleanName, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH } from '../src/online.js';
+import { schnorr } from '@noble/secp256k1';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
 import bookFr from '../src/book/fr.js';
@@ -512,6 +514,80 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.ok(o?.eco === eco && o.name === name, `${eco} ${name}: ${line}`);
   }
   console.log('book ok', cited, 'openings cited,', en.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', en.acts.filter((a) => a[0] === 'play').length, 'positions to play,', en.boards.filter((b) => b[3]).length, 'quiz tasks');
+}
+
+// Online: codes, names, sealing, the relays' notes and every message the other computer may send
+{
+  const codes = new Set(Array.from({ length: 2000 }, newCode));
+  assert.equal(codes.size, 2000, 'codes repeat');
+  for (const c of codes) assert.match(c, /^[2-9A-HJ-NP-Z]{16}$/);
+  const c = [...codes][0];
+  assert.equal(readCode(showCode(c).toLowerCase().replace('-', ' ')), c);
+  assert.equal(readCode(` ${showCode(c)} `), c);
+  assert.equal(readCode(c.slice(1)), null);
+  assert.equal(readCode('O' + c.slice(1)), null); // 0, O, 1 and I are never part of a code
+  assert.equal(readCode('1' + c.slice(1)), null);
+  assert.equal(CODE_LENGTH * 5, 80);
+  // names: no control, invisible or direction-changing signs, single spaces, 20 signs at most (an emoji is one)
+  assert.equal(cleanName('  Anna\u202e\u0000  von\tBerg\u200b '), 'Anna von Berg');
+  assert.equal(cleanName('♛'.repeat(30)), '♛'.repeat(20));
+  assert.equal(cleanName('😀😀'), '😀😀');
+  assert.equal(cleanName(42), '');
+  // the same code gives the same meeting point and key; another code neither
+  const a = await keysOf(c), b = await keysOf(c), other = await keysOf(newCode());
+  assert.match(a.topic, /^[0-9a-f]{64}$/);
+  assert.equal(a.topic, b.topic);
+  assert.notEqual(a.topic, other.topic);
+  const box = await seal(a.key, { k: 'offer', sdp: 'v=0 …' });
+  assert.deepEqual(await unseal(b.key, box), { k: 'offer', sdp: 'v=0 …' });
+  assert.equal(await unseal(other.key, box), null, 'opened with the wrong key');
+  const flip = (s, i) => s.slice(0, i) + (s[i] === 'A' ? 'B' : 'A') + s.slice(i + 1);
+  assert.equal(await unseal(a.key, flip(box, box.length - 5)), null, 'a changed box');
+  for (const junk of ['', '.', 'abc', 'a.b.c', null, 7, 'x'.repeat(50000)]) assert.equal(await unseal(a.key, junk), null);
+  // a relay note: its id is the hash of its content, signed with the throwaway key (NIP-01)
+  const { secretKey, publicKey } = schnorr.keygen();
+  const ev = await nostrEvent({ secret: secretKey, pub: Buffer.from(publicKey).toString('hex') }, a.topic, box);
+  const id = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content])))).toString('hex');
+  assert.equal(ev.id, id);
+  assert.ok(await schnorr.verifyAsync(Buffer.from(ev.sig, 'hex'), Buffer.from(ev.id, 'hex'), Buffer.from(ev.pubkey, 'hex')));
+  assert.ok(ev.kind >= 20000 && ev.kind < 30000, 'an ephemeral kind');
+  assert.deepEqual(ev.tags, [['x', a.topic]]);
+  // messages: what may come in, and what must not
+  const ok = [
+    { t: 'hello', v: 1, name: 'Anna' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: 300000, inc: 3000, you: 'b' },
+    { t: 'game', fen: fen960(0), start: '960', base: 0, inc: 0, you: 'w' },
+    { t: 'move', ply: 0, uci: 'e2e4', left: 299000 }, { t: 'move', ply: 41, uci: 'a7a8q', left: null },
+    { t: 'offer', what: 'draw', ply: 12 }, { t: 'answer', what: 'takeback', ply: 3, yes: false },
+    { t: 'resign' }, { t: 'timeout' }, { t: 'flag' }, { t: 'abort' }, { t: 'bye' },
+  ];
+  // what the host sends for each kind of start: the editor's own positions too
+  const ed = new Position('4k3/8/8/8/8/8/8/R3K2R w - - 0 1');
+  ed.readCastling('KQ');
+  for (const fen of [START_FEN, fen960(518), fen960(959), ...Array.from({ length: 30 }, (_, i) => fen960(i * 31)), ed.fen()]) {
+    ok.push({ t: 'game', fen, start: 'custom', base: 180 * 60000, inc: 60000, you: 'w' });
+  }
+  for (const m of ok) assert.deepEqual(parseMessage(JSON.stringify(m)), m, JSON.stringify(m));
+  const bad = [
+    'null', '[]', '"move"', '{}', '{"t":"toString"}', '{"t":"__proto__"}', '{"t":"constructor"}', 'not json',
+    { t: 'move', ply: 0, uci: 'e2e9', left: 1 }, { t: 'move', ply: 0, uci: 'e2e4<img src=x>', left: 1 }, { t: 'move', ply: -1, uci: 'e2e4', left: 1 },
+    { t: 'move', ply: 0.5, uci: 'e2e4', left: 1 }, { t: 'move', ply: 0, uci: 'e2e4', left: -5 }, { t: 'move', ply: 0, uci: 'e2e4', left: '1' },
+    { t: 'move', ply: 0, uci: 'e2e4' }, { t: 'move', ply: 0, uci: 'e7e8k', left: null }, { t: 'hello', v: '1', name: 'x' }, { t: 'hello', v: 1, name: 'x'.repeat(201) },
+    { t: 'game', fen: '8/8/8/8/8/8/8/8 w - - 0 1', start: 'custom', base: 0, inc: 0, you: 'w' }, // no kings
+    { t: 'game', fen: START_FEN.replace(' w ', ' x '), start: 'standard', base: 0, inc: 0, you: 'w' },
+    { t: 'game', fen: START_FEN + ' extra', start: 'standard', base: 0, inc: 0, you: 'w' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: 1000, inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 0, inc: 2000, you: 'w' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: 0, you: 'white' }, { t: 'game', fen: START_FEN, start: 'odd', base: 0, inc: 0, you: 'w' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: 90000, inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: 1500, you: 'w' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: 181 * 60000, inc: 0, you: 'w' }, { t: 'move', ply: 20001, uci: 'e2e4', left: 1 },
+    { t: 'offer', what: 'everything', ply: 1 }, { t: 'answer', what: 'draw', ply: 1, yes: 'yes' }, { t: 'answer', what: 'draw', ply: 1 },
+  ];
+  for (const m of bad) assert.equal(parseMessage(typeof m === 'string' ? m : JSON.stringify(m)), null, JSON.stringify(m));
+  assert.equal(parseMessage(JSON.stringify({ t: 'hello', v: 1, name: 'x', pad: 'y'.repeat(1000) })), null, 'too long');
+  // the relays the game talks to are the ones the desktop app lets it reach (electron/main.cjs)
+  const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf8');
+  assert.deepEqual(JSON.parse(/const RELAYS = (\[[^\]]*\])/.exec(main)?.[1].replace(/'/g, '"') ?? '[]'), config.relays);
+  console.log('online ok');
 }
 
 console.log('ALL TESTS PASSED');

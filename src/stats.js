@@ -91,7 +91,7 @@ export function gameStats(entries, opening = () => null, side = () => null, book
   const ms = [...milestones(games, side, rating), ...books.map((b) => ({ key: 'read', book: b.title, entry: b.read ? { created: b.read, book: b.id } : null }))];
   return {
     total: tally(games),
-    pvp: entries.filter((e) => e.mode === 'pvp' && e.result && !e.trashed).length,
+    pvp: entries.filter((e) => (e.mode === 'pvp' || e.mode === 'online') && e.result && !e.trashed).length, // against people
     rating,
     // the cross table: every game against a level in the order played
     levels: groups(games, (e) => e.level).sort((a, b) => a[0] - b[0]).map(([level, list]) => ({ level, ...tally(list), games: list.map(outcome) })),

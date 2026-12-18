@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell, session } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -6,6 +6,20 @@ const { pathToFileURL } = require('node:url');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
 const ROOT = path.join(__dirname, '..', 'dist');
+
+// What the game may load and where it may connect: its own files, the release check, and the relays where online
+// players meet (src/online.js; test/engine.test.js keeps the two lists in step). Nothing else, so even text that slipped
+// past every check could neither run code nor send anything anywhere.
+const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr.bitcoiner.social', 'wss://yabu.me', 'wss://relay.snort.social'];
+const CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
+  "media-src 'self' data: blob:", "worker-src 'self' blob:", `connect-src 'self' data: blob: https://api.github.com ${RELAYS.join(' ')}`,
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'",
+].join('; ');
+
+// An online game connects the two computers directly (WebRTC). Their addresses in the home network go only to the other
+// player, sealed: as plain addresses, two computers on the same network find each other even where name lookups fail.
+app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -26,17 +40,25 @@ function createWindow() {
     if (url.startsWith('https://github.com/userD-088/Chess/releases/')) shell.openExternal(url);
     return { action: 'deny' };
   });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://game/')) e.preventDefault(); });
   win.loadURL('app://game/index.html');
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
 app.whenReady().then(() => {
-  protocol.handle('app', (req) => {
+  protocol.handle('app', async (req) => {
     const file = path.normalize(path.join(ROOT, decodeURIComponent(new URL(req.url).pathname)));
     if (!file.startsWith(ROOT + path.sep)) return new Response('Not found', { status: 404 });
-    return net.fetch(pathToFileURL(file).toString());
+    const res = await net.fetch(pathToFileURL(file).toString());
+    const headers = new Headers(res.headers);
+    headers.set('Content-Security-Policy', CSP);
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   });
+  // no camera, microphone, location or the like: only copying to the clipboard (a game as PGN, an online code)
+  const allowed = (permission) => permission === 'clipboard-sanitized-write';
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(allowed(permission)));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => allowed(permission));
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('fullscreen', (_e, on) => win?.setFullScreen(!!on));

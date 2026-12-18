@@ -30,6 +30,7 @@ import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { applyCursors, figurine, sprite } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
+import { PROTOCOL, newCode, showCode, readCode, cleanName, hostGame, joinGame, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
@@ -99,7 +100,7 @@ stage.onFrame((now, dt) => {
 // ---------- helpers ----------
 const capturedOf = (game) => game.moves.filter((m) => m.captured).map((m) => m.captured);
 const sans = (game) => game.moves.map((m) => m.san);
-const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past &&
+const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past && !S.net?.down &&
   (S.mode === 'pvp' || S.game.turn === S.human);
 const ownsPiece = (p) => p && (p & BLACK) === S.game.turn;
 // Where a move is shown and dropped: castling on the king's landing square when that is unambiguous, else on its rook (Chess960).
@@ -118,7 +119,7 @@ const canMove = () => humanTurn() || (S?.mode === 'replay' && !S.busy && !S.prom
 
 function seatColor() {
   if (!S) return WHITE;
-  if (S.mode === 'ai' || S.mode === 'drill') return S.human;
+  if (S.mode === 'ai' || S.mode === 'drill' || S.mode === 'online') return S.human;
   if (S.mode === 'replay') return S.training?.color ?? S.entry.human ?? WHITE;
   return settings.camera === 'auto' ? S.game.turn : WHITE;
 }
@@ -143,11 +144,12 @@ function sheetData(entry, game, current = -1) {
   const tag = (k) => (entry.tags?.[k] && entry.tags[k] !== '?' ? entry.tags[k] : ''); // an imported game's PGN tags
   const imported = entry.mode === 'import';
   const name = (color) => (imported && tag(color === WHITE ? 'White' : 'Black')) ||
+    (entry.mode === 'online' && (entry.human === color ? entry.me || t('you') : entry.opponent || t('opponent'))) ||
     (entry.mode === 'ai' || entry.mode === 'drill' ? (entry.human === color ? t('you') : t(entry.mode === 'ai' ? 'computer' : 'dr_book')) : t(color === WHITE ? 'white' : 'black'));
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
   const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
-    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : t('twoPlayers'),
+    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : entry.mode === 'online' ? t('online') : t('twoPlayers'),
       entry.mode === 'ai' && STYLES[entry.setup?.style] && t('char_' + entry.setup.style), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
@@ -270,10 +272,12 @@ function updateStatus() {
   else if (S.promo) text = t('promoteTo');
   else if (S.drill?.done) { text = S.drill.done; note = `${S.drill.line.eco} ${S.drill.line.name}`; }
   else {
-    text = S.mode === 'drill' && g.turn !== S.human ? t('dr_bookMove') : S.mode === 'ai' || S.mode === 'drill' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
+    text = S.mode === 'drill' && g.turn !== S.human ? t('dr_bookMove') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
+      : S.mode === 'ai' || S.mode === 'drill' || S.mode === 'online' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
     if (S.drill) note = `${S.drill.line.eco} ${S.drill.line.name}`;
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
+  if (S.net) note = netNote(S.net) ?? note;
   ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1 });
 }
 
@@ -281,14 +285,15 @@ function resultTitle() {
   const r = S.game.result;
   if (r.result === '1/2-1/2') return t('drawResult');
   const winner = r.result === '1-0' ? WHITE : BLACK;
-  if (S.mode === 'ai') return winner === S.human ? t('youWin') : t('youLose');
+  if (S.mode === 'ai' || S.mode === 'online') return winner === S.human ? t('youWin') : t('youLose');
   return t(winner === WHITE ? 'whiteWins' : 'blackWins');
 }
 
 // ---------- clock ----------
-function chargeClock() {
+// at: when the move came in (online, a move waits while the last one is still landing)
+function chargeClock(at = performance.now()) {
   if (!S.clock || !S.running || S.paused) return; // paused: pause() has charged up to then, the rest is not play
-  const now = performance.now(), c = S.game.turn ? 1 : 0;
+  const now = Math.max(at, S.lastTick), c = S.game.turn ? 1 : 0;
   S.times[c] -= now - S.lastTick;
   S.lastTick = now;
 }
@@ -301,7 +306,8 @@ stage.onFrame((now) => {
   if (now - lastHudUpdate > 100) { lastHudUpdate = now; updateStatus(); }
   if (!S.running || S.paused || S.game.result) return;
   const c = S.game.turn ? 1 : 0;
-  if (tm[c] <= 0) return flag(S.game.turn);
+  if (S.net) netTick(); else if (tm[c] <= 0) return flag(S.game.turn);
+  if (S.game.result) return;
   // one warning when a player's own time drops under ten seconds
   if (tm[c] < 10000 && !S.warned[c] && (S.mode === 'pvp' || S.game.turn === S.human)) { S.warned[c] = true; sound.lowTime(); }
 });
@@ -316,7 +322,7 @@ function flag(color) {
 }
 
 function pause() {
-  if (!S || S.paused || S.mode === 'replay') return;
+  if (!S || S.paused || S.mode === 'replay' || S.mode === 'online') return; // online the clock goes on, as on a real board
   chargeClock();
   S.paused = true;
 }
@@ -330,19 +336,23 @@ function resume() {
 const whenResumed = (s) => (s.paused ? new Promise((r) => (s.resumeWaiters ||= []).push(r)) : null);
 
 // ---------- sessions ----------
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function newEntry(mode, setup) {
-  const human = mode === 'ai' ? (setup.color === 'random' ? (Math.random() < 0.5 ? WHITE : BLACK) : setup.color === 'black' ? BLACK : WHITE) : null;
+  const human = mode === 'ai' || mode === 'online' ? (setup.color === 'random' ? (Math.random() < 0.5 ? WHITE : BLACK) : setup.color === 'black' ? BLACK : WHITE) : null;
   const tc = parseTc(setup.time);
   const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
   return {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode, level: setup.level, human,
+    id: newId(), mode, level: setup.level, human,
     startFen: setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN,
     moves: [], result: null, reason: null, clock,
     timeLog: clock ? [[clock.base, clock.base]] : null, created: Date.now(), updated: Date.now(), setup,
   };
 }
 
-function openSession(entry) {
+// net: the online opponent this game is played against
+function openSession(entry, net = null) {
+  leaveOnline(net);
+  if (net) { match = net; net.pending = null; netTimer ||= setInterval(netTick, 250); ui.cancelDialog?.(); } // the clock is watched in the background too
   closeReader(false);
   ai.cancel();
   stopAnalysis();
@@ -353,7 +363,7 @@ function openSession(entry) {
     timeLog: entry.timeLog ? entry.timeLog.map((x) => [...x]) : null,
     times: entry.timeLog ? [...entry.timeLog.at(-1)] : null,
     running: false, lastTick: performance.now(), selected: -1, hover: -1, hint: null, busy: false, paused: false, thinking: false,
-    warned: [false, false], drill: entry.drill ?? null,
+    warned: [false, false], drill: entry.drill ?? null, net,
   };
   S.running = !!S.clock && game.moves.length > 0 && !game.result;
   ui.closePanel();
@@ -376,21 +386,24 @@ function openSession(entry) {
 function showGameHud() {
   const analysis = S.anaOpen ? (S.anaView = analysisView()) : null;
   S.hudAbort = abortable(); // refresh() swaps the button once a first move is made or taken back
+  const net = S.net, live = !S.game.result && !net?.down;
   ui.showHud({
     onMenu: openPause,
     onAnalysis: assist().liveAnalysis || S.game.result ? toggleLiveAnalysis : null,
     analysis,
     onSheet: openReader,
-    onUndo: undo,
+    onUndo: net ? () => offer('takeback') : undo,
+    undoLabel: net && t('askTakeback'),
     onHint: hint,
     onView: () => lookFromSeat(),
     onResign: resign,
     onAbort: S.hudAbort ? abortGame : null,
-    onDraw: agreeDraw,
-    showUndo: assist().allowUndo && !S.game.result && S.mode !== 'drill',
+    onDraw: net ? () => offer('draw') : agreeDraw,
+    drawLabel: net && t('offerDraw'),
+    showUndo: net ? live : assist().allowUndo && !S.game.result && S.mode !== 'drill',
     showHint: (S.mode === 'drill' || (assist().allowHints && S.mode === 'ai')) && !S.game.result,
-    showDraw: S.mode === 'pvp' && !S.game.result,
-    showResign: !S.game.result && S.mode !== 'drill',
+    showDraw: (S.mode === 'pvp' || net) && live,
+    showResign: live && S.mode !== 'drill',
   });
   stage.setInset(analysis ? panelInset() : 0);
 }
@@ -406,26 +419,33 @@ function save() {
 }
 
 // ---------- moves ----------
-async function commitMove(uci) {
+// their: an online opponent's move, with the time they say they have left and when it came in
+async function commitMove(uci, their = null) {
   const s = S;
   backToGame();
   s.busy = true;
   s.selected = -1; s.hint = null; s.hover = -1;
   clearNotes();
-  chargeClock();
-  const mover = s.game.turn;
+  chargeClock(their?.at);
+  const mover = s.game.turn, c = mover ? 1 : 0;
   const rec = s.game.play(uci);
   if (s.clock) {
-    if (s.running) s.times[mover ? 1 : 0] += s.clock.inc;
+    if (s.running) s.times[c] += s.clock.inc;
+    // their clock as their computer has it, but never more than the time measured here allows (plus the way there and back)
+    if (their) s.times[c] = Math.min(their.left, s.times[c] + (s.running ? LAG : 0));
     s.timeLog.push([...s.times]);
     s.running = !s.game.result;
-    s.lastTick = performance.now();
+    s.lastTick = their?.at ?? performance.now();
+  }
+  if (s.net && !their) {
+    s.net.link.send({ t: 'move', ply: s.game.moves.length - 1, uci: rec.uci, left: s.clock ? Math.max(0, Math.round(s.times[c])) : null });
+    if (s.asked) ui.cancelDialog?.(); // an offer to this side lapses with its move
   }
   stage.setMarks(lastMarks(rec));
   updateStatus();
   await stage.animateMove(rec);
   if (S !== s) return;
-  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move((s.mode === 'ai' || s.mode === 'drill') && mover !== s.human);
+  if (rec.rook) sound.castle(); else if (rec.captured) sound.capture(); else sound.move((s.mode === 'ai' || s.mode === 'drill' || s.mode === 'online') && mover !== s.human);
   if (rec.promo) sound.promote();
   if (s.game.inCheck() && !s.game.result) sound.check();
   if (s.clock) sound.clockPress();
@@ -461,6 +481,7 @@ async function maybeComputerMove() {
 
 async function tryMove(from, to) {
   const s = S;
+  if (s.mode !== 'replay' && !humanTurn()) { await stage.dropBack(stage.pieces.get(from)); refresh(); return true; } // it ended meanwhile (a flag, a resignation)
   const options = movesTo(s.game.movesFrom(from), to);
   if (!options.length) return false;
   let m = options[0];
@@ -502,10 +523,13 @@ function choosePromotion(from, to) {
 }
 
 function finishGame() {
+  const s = S;
+  if (s.ended) return; // a flag that fell while a move was landing: the game ends once
+  s.ended = true;
   closeReader();
   backToGame();
-  const s = S;
   s.running = false;
+  if (s.net) { s.net.pending = null; if (s.asked && s.asked.what !== 'rematch') ui.cancelDialog?.(); }
   s.thinking = false;
   s.selected = -1;
   ai.cancel();
@@ -515,24 +539,34 @@ function finishGame() {
   const r = s.game.result;
   const winner = r.result === '1-0' ? WHITE : r.result === '0-1' ? BLACK : null;
   if (winner !== null && (r.reason === 'checkmate' || r.reason === 'resign')) stage.topple(s.game.kingSquare(winner ^ BLACK)).then(() => sound.topple());
-  const outcome = winner === null ? 'draw' : s.mode === 'ai' ? (winner === s.human ? 'win' : 'lose') : 'win';
   sound.end();
-  setTimeout(() => {
-    if (S !== s) return;
-    ui.showGameOver({
-      title: resultTitle(), subtitle: t('r_' + r.reason), outcome, stamp: t('s_' + r.reason),
-      onRematch: () => openSession(newEntry(s.mode, { ...s.entry.setup })),
-      onToBook: bookOf(s) && (() => backToBook(bookOf(s))),
-      onReview: () => openReplay(bookOf(s) ? { ...s.entry, book: bookOf(s) } : s.entry), // its analysis closes back to the book
-      onMainMenu: goMainMenu,
-      onClose: () => ui.closePanel(),
-    });
-  }, r.reason === 'checkmate' ? 1400 : 700);
+  setTimeout(() => { if (S === s) showGameOver(s); }, r.reason === 'checkmate' ? 1400 : 700);
+}
+
+function showGameOver(s) {
+  const r = s.game.result, winner = r.result === '1-0' ? WHITE : r.result === '0-1' ? BLACK : null, net = s.net;
+  ui.showGameOver({
+    title: resultTitle(), subtitle: t('r_' + r.reason), stamp: t('s_' + r.reason),
+    outcome: winner === null ? 'draw' : s.mode === 'ai' || net ? (winner === s.human ? 'win' : 'lose') : 'win',
+    // online the opponent is asked first; once they have left, there is no one to ask
+    onRematch: net ? !net.down && (() => offer('rematch')) : () => openSession(newEntry(s.mode, { ...s.entry.setup })),
+    note: net?.down && t(net.down === 'left' ? 'opponentLeft' : 'netLost'),
+    onToBook: bookOf(s) && (() => backToBook(bookOf(s))),
+    onReview: () => openReplay(bookOf(s) ? { ...s.entry, book: bookOf(s) } : s.entry), // its analysis closes back to the book
+    onMainMenu: goMainMenu,
+    onClose: () => ui.closePanel(),
+  });
+  s.band = ui.render; // to draw it again when the opponent leaves
 }
 
 // ---------- actions ----------
-async function undo() {
+function undo() {
   if (!S || !assist().allowUndo || S.mode === 'replay' || S.busy || S.game.result || !S.game.moves.length) return;
+  return takeBack();
+}
+
+// The last move back (against the computer: back to the player's move); online, once both have agreed to it.
+async function takeBack() {
   backToGame();
   ai.cancel();
   const s = S, recs = [];
@@ -588,7 +622,7 @@ async function hint() {
 
 // A game the player (with two players: either of them) has not moved in yet is called off and deleted, not lost.
 function abortable() {
-  if (!S || S.game.result || (S.mode !== 'ai' && S.mode !== 'pvp')) return false;
+  if (!S || S.game.result || !['ai', 'pvp', 'online'].includes(S.mode) || S.net?.down) return false;
   const first = S.game.startFen.split(' ')[1] === 'b' ? BLACK : WHITE;
   return S.game.moves.length < (S.mode === 'ai' && S.human === first ? 1 : 2);
 }
@@ -600,17 +634,19 @@ async function abortGame() {
   if (!ok || !abortable()) return;
   S.entry.gone = true; // the computer's first move saved it: nothing more is
   deleteEntries([S.entry.id]);
+  S.net?.link.send({ t: 'abort' });
   goMainMenu();
 }
 
 async function resign() {
   if (!S || S.mode === 'replay' || S.game.result || S.busy) return;
   pause();
-  const ok = await ui.confirm(t('confirmResign'));
+  const s = S, ok = await ui.confirm(t('confirmResign'));
   resume();
-  if (!ok || !S || S.game.result) return;
-  const loser = S.mode === 'ai' ? S.human : S.game.turn;
-  S.game.finish(loser === WHITE ? '0-1' : '1-0', 'resign');
+  if (!ok || S !== s || s.game.result || s.net?.down) return;
+  const loser = s.mode === 'ai' || s.net ? s.human : s.game.turn;
+  s.game.finish(loser === WHITE ? '0-1' : '1-0', 'resign');
+  s.net?.link.send({ t: 'resign' });
   finishGame();
 }
 
@@ -625,9 +661,10 @@ async function agreeDraw() {
 }
 
 // ---------- menus ----------
-function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed && e.mode !== 'import'); }
+function latestOngoing() { return loadArchive().find((e) => !e.result && !e.trashed && e.mode !== 'import' && e.mode !== 'online'); }
 
 function goMainMenu(view = true) {
+  leaveOnline();
   if (S && S.mode !== 'replay' && !S.game.result && S.game.moves.length && !S.entry?.gone) { save(); ui.toast(t('saved')); }
   closeReader(false);
   ai.cancel();
@@ -656,6 +693,7 @@ function showMainMenu() {
     update: () => update,
     onComputer: () => showSetup('ai'),
     onFriend: () => showSetup('pvp'),
+    onOnline: () => showOnline(),
     onArchive: () => showArchive(showMainMenu),
     onStats: () => { ui.statsView = null; showStats(showMainMenu); },
     onTraining: () => { cabinet = fromArchive = false; showTraining(showMainMenu); },
@@ -677,9 +715,266 @@ function showSetup(mode, back = showMainMenu) {
     onStart: (setup) => {
       settings.setup = { ...settings.setup, ...setup };
       saveSettings(settings);
-      openSession(newEntry(mode, setup));
+      if (mode === 'online') hostOnline(setup); else openSession(newEntry(mode, setup));
     },
   });
+}
+
+// ---------- online ----------
+// Two computers, one game. online.js finds the other one and checks what comes from it; here every move of theirs is
+// checked again with the rules, and each side keeps the game in its own archive. Draws and take-backs are offered while
+// the opponent is to move and answered by them: neither side can move on meanwhile, so the two games never part.
+let match = null; // the opponent: { link, host, name, setup (the host's), pending: this side's offer, down: why the link ended, queue }
+let netTimer = 0;
+const LAG = 1000; // what the opponent's clock may say beyond the time measured here: the way there and back
+const GRACE = 2000; // how far past their time this side waits for the opponent's own word that it ran out
+const ONLINE_ASSIST = { allowUndo: false, allowHints: false, liveAnalysis: false }; // no engine at the board while it is played
+const myName = () => cleanName(settings.onlineName);
+const timeLeft = (s) => s.times[s.game.turn ? 1 : 0] - (s.running ? performance.now() - s.lastTick : 0); // under 0 once it ran out
+const netNote = (net) => (net.down ? null : net.link.state === 'unstable' ? t('netUnstable') : net.pending && t('offered_' + net.pending.what));
+
+function showOnline(error = null, code = '') {
+  ui.showOnline({
+    name: settings.onlineName ?? '', code, error: error && t('err_' + error),
+    onName: (v) => { settings.onlineName = cleanName(v); saveSettings(settings); },
+    onHost: () => showSetup('online', () => showOnline()),
+    onJoin: (text) => { const c = readCode(text); if (c) joinOnline(c); return !!c; },
+    onBack: showMainMenu,
+  });
+}
+
+// The host waits under a new code; the guest looks for the game under the code it was given.
+function hostOnline(setup) {
+  const code = newCode();
+  let job = null;
+  const step = ui.showWaiting({ code: showCode(code), host: true, onCancel: () => { job.cancel(); showOnline(); } });
+  job = hostGame(code, step);
+  job.ready.then((link) => meet(link, showCode(code), setup), netFailed());
+}
+function joinOnline(code) {
+  let job = null;
+  const step = ui.showWaiting({ code: showCode(code), host: false, onCancel: () => { job.cancel(); showOnline(null, code); } });
+  job = joinGame(code, step);
+  job.ready.then((link) => meet(link, showCode(code)), netFailed(code));
+}
+const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline(['offline', 'nobody', 'direct'].includes(e.message) ? e.message : 'lost', code); };
+
+// Both say hello (protocol and name); then the host sends the game it set up, and both sit down to it.
+function meet(link, code, setup = null) {
+  const net = { link, host: !!setup, name: '', setup, pending: null, down: null, queue: Promise.resolve() };
+  let hello = false, over = false;
+  const fail = (why) => {
+    if (over) return;
+    over = true;
+    clearTimeout(timer);
+    link.close();
+    showOnline(why === 'cancelled' ? null : why);
+  };
+  const timer = setTimeout(() => fail('lost'), 20000);
+  const start = (e) => {
+    over = true;
+    clearTimeout(timer);
+    link.listen((m) => netMessage(net, m), (state) => netMessage(net, null, state));
+    openSession(e, net);
+  };
+  ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
+  link.listen((m) => {
+    if (over) return;
+    if (m.t === 'hello' && !hello) {
+      if (m.v !== PROTOCOL) return fail('version');
+      hello = true;
+      net.name = cleanName(m.name);
+      if (!net.host) return;
+      const e = onlineEntry(net, setup);
+      link.send(gameMessage(e));
+      return start(e);
+    }
+    if (m.t === 'game' && hello && !net.host) return start(onlineEntry(net, null, m));
+    fail('bad');
+  }, (state) => { if (state !== 'ok' && state !== 'unstable') fail(state === 'bad' ? 'bad' : 'lost'); });
+  link.send({ t: 'hello', v: PROTOCOL, name: myName() });
+}
+
+// The game as this side keeps it: the host's from its setup, the guest's from the host's message (under its own id).
+function onlineEntry(net, setup, g = null) {
+  const assist = { ...(setup ?? settings.setup).assist, ...ONLINE_ASSIST };
+  const e = newEntry('online', setup ? { ...setup, assist }
+    : { time: g.base ? `${g.base / 60000}+${g.inc / 1000}` : 'none', start: 'custom', fen: g.fen, color: g.you === 'w' ? 'white' : 'black', assist });
+  if (g) e.setup.start = g.start === 'standard' && g.fen !== START_FEN ? 'custom' : g.start; // the variant's name
+  return Object.assign(e, { me: myName(), opponent: net.name, host: net.host });
+}
+const gameMessage = (e) => ({ t: 'game', fen: e.startFen, start: e.setup.start, base: e.clock?.base ?? 0, inc: e.clock?.inc ?? 0, you: e.human === WHITE ? 'b' : 'w' });
+
+// What the opponent's computer says, and what becomes of the link, in the order it happens: one at a time, each once
+// the board is still (a move may still be landing).
+function netMessage(net, m, state = null) {
+  const at = performance.now();
+  net.queue = net.queue.then(async () => {
+    while (match === net && S?.net === net && S.busy && !walking) await sleep(40);
+    if (match !== net) return;
+    if (state) netState(net, state); else if (S?.net === net) netHandle(S, net, m, at);
+  }).catch((e) => console.error(e));
+}
+
+function netHandle(s, net, m, at) {
+  const g = s.game, live = !g.result && !s.entry.gone && !net.down, mine = g.turn === s.human;
+  const bad = () => net.link.end('bad'); // something their game never sends: the link is cut
+  const won = (reason) => { g.finish(s.human === WHITE ? '1-0' : '0-1', reason); finishGame(); };
+  switch (m.t) {
+    case 'move':
+      if (!live) return; // the game ended here first (their flag fell meanwhile)
+      if (mine || m.ply !== g.moves.length || !g.pos.moveFromUci(m.uci) || (s.clock && m.left === null)) return bad();
+      net.pending = null; // a move says no to an offer
+      return commitMove(m.uci, { left: m.left, at });
+    case 'resign': return live && won('resign');
+    case 'timeout': if (live) { if (s.clock) flag(s.human ^ BLACK); else bad(); } return;
+    case 'flag': // they say this side's time ran out: it did, if its own clock agrees (give or take the way over)
+      if (live) { if (mine && s.running && timeLeft(s) <= GRACE) flag(s.human); else bad(); }
+      return;
+    case 'abort':
+      if (!live) return;
+      if (g.moves.length > 2) return won('resign'); // too late to call it off: that is giving up
+      s.entry.gone = true;
+      deleteEntries([s.entry.id]);
+      ui.toast(t('opponentAborted'), 5000);
+      return goMainMenu();
+    case 'offer': return offered(s, net, m);
+    case 'answer': return answered(s, net, m);
+    case 'game': return !net.host && s.rematch && g.result ? openSession(onlineEntry(net, null, m), net) : bad();
+    default: return bad(); // a second hello
+  }
+}
+
+// The link was interrupted (the status says so), came back, or ended.
+function netState(net, state) {
+  if (match !== net) return;
+  const s = S?.net === net ? S : null;
+  if (state === 'ok' || state === 'unstable') { if (s) updateStatus(); return; }
+  net.down = state;
+  if (!s) return;
+  net.pending = null;
+  if (s.asked) ui.cancelDialog?.();
+  if (s.game.result || s.entry.gone) {
+    ui.toast(t(state === 'left' ? 'opponentLeft' : 'netLost'), 5000);
+    if (ui.render === s.band) showGameOver(s); // without the rematch
+    refresh();
+    return;
+  }
+  // before both have moved the game is called off; later the clocks stop and the player may claim the win or leave it open
+  if (s.game.moves.length < 2) {
+    s.entry.gone = true;
+    deleteEntries([s.entry.id]);
+    ui.toast(t(state === 'left' ? 'opponentAborted' : 'netLost'), 5000);
+    goMainMenu();
+    return;
+  }
+  chargeClock();
+  s.running = false;
+  s.selected = -1;
+  closeReader();
+  backToGame();
+  showGameHud();
+  refresh();
+  showNetLost(s);
+}
+
+function showNetLost(s) {
+  const down = s.net.down;
+  ui.showNetLost({
+    title: t(down === 'bad' ? 'netBad' : down === 'left' ? 'opponentLeft' : 'netLost'),
+    onClaim: () => { if (S === s && !s.game.result) { s.game.finish(s.human === WHITE ? '1-0' : '0-1', 'abandon'); finishGame(); } },
+    onLeave: () => goMainMenu(),
+  });
+}
+// back to the game from its menu (online, once the link is gone: to the question what now)
+function backFromMenu() {
+  if (S?.net?.down && !S.game.result && !S.entry.gone) showNetLost(S);
+  else { ui.closePanel(); resume(); }
+}
+
+// Online the clock never stops. This side's flag is reported as it falls; the opponent's is called once their time is
+// well past without word from their computer, which would have said so itself.
+function netTick() {
+  const s = S;
+  if (!s?.net || !s.clock || !s.running || s.game.result || s.net.down) return;
+  const left = timeLeft(s);
+  if (s.game.turn === s.human) { if (left <= 0) { s.net.link.send({ t: 'timeout' }); flag(s.human); } }
+  else if (left <= -GRACE) { s.net.link.send({ t: 'flag' }); flag(s.game.turn); }
+}
+
+// This side offers a draw or to take its last move back, while the opponent is to move; or another game after one.
+function offer(what) {
+  const s = S, net = s?.net, g = s?.game;
+  if (!net || net.down || (what === 'rematch' ? !g.result || s.rematch : g.result)) return;
+  if (what !== 'rematch' && (g.turn === s.human || !g.moves.length)) return ui.toast(t('offerAfterMove'));
+  if (net.pending) return ui.toast(t('offered_' + net.pending.what));
+  net.pending = { what, ply: g.moves.length };
+  net.link.send({ t: 'offer', ...net.pending });
+  ui.toast(t('offered_' + what));
+  updateStatus();
+}
+
+// The opponent offers something while this side is to move: one question at a time.
+async function offered(s, net, m) {
+  const g = s.game;
+  if (m.what === 'rematch') {
+    if (!g.result || s.rematch) return;
+    if (net.pending?.what === 'rematch') return startRematch(s); // both asked at once
+    if (s.noRematch) return net.link.send({ t: 'answer', what: m.what, ply: m.ply, yes: false }); // asked again after a no
+  } else if (g.result || g.turn !== s.human || m.ply !== g.moves.length || (m.what === 'takeback' && !m.ply)) return;
+  if (s.asked) return;
+  s.asked = m;
+  const yes = await ui.confirm(t('ask_' + m.what, { name: net.name || t('theOpponent') }));
+  s.asked = null;
+  if (S !== s || match !== net || net.down) return;
+  const ok = yes && (m.what === 'rematch' ? !!g.result && !s.rematch : !g.result && g.moves.length === m.ply); // a move of its own said no
+  net.link.send({ t: 'answer', what: m.what, ply: m.ply, yes: ok });
+  if (!ok) { if (m.what === 'rematch') s.noRematch = true; return; }
+  if (m.what === 'rematch') return startRematch(s);
+  if (m.what === 'draw') { g.finish('1/2-1/2', 'agreement'); return finishGame(); }
+  return takeBack();
+}
+
+function answered(s, net, m) {
+  const p = net.pending;
+  if (!p || p.what !== m.what || p.ply !== m.ply) return; // to an offer that has lapsed
+  net.pending = null;
+  updateStatus();
+  if (!m.yes) return ui.toast(t('declined_' + m.what));
+  if (m.what === 'rematch') return s.game.result && startRematch(s);
+  if (s.game.result || s.game.moves.length !== m.ply) return;
+  if (m.what === 'draw') { s.game.finish('1/2-1/2', 'agreement'); return finishGame(); }
+  return takeBack();
+}
+
+// Both want another game: the host sets it up as before, with the colours changed over, and sends it.
+function startRematch(s) {
+  const net = s.net;
+  if (s.rematch || net.down) return;
+  s.rematch = true;
+  net.pending = null;
+  if (!net.host) return ui.toast(t('rematchSoon'));
+  const e = onlineEntry(net, { ...s.entry.setup, color: s.human === WHITE ? 'black' : 'white' });
+  net.link.send(gameMessage(e));
+  openSession(e, net);
+}
+
+// Leaving the online game (for the menu, another game, a review, or the window closes): a game still being played is
+// given up, and the other side hears that this one has gone.
+function leaveOnline(keep = null) {
+  const net = match;
+  if (!net || net === keep) return;
+  match = null;
+  clearInterval(netTimer);
+  netTimer = 0;
+  const s = S?.net === net ? S : null;
+  if (s && !s.game.result && !s.entry.gone && !net.down) {
+    s.game.finish(s.human === WHITE ? '0-1' : '1-0', 'resign');
+    s.ended = true;
+    net.link.send({ t: 'resign' });
+    save();
+  }
+  net.link.close();
 }
 
 // The mouse pointers of the settings (style.css draws them). The 3D set needs the stage's pieces: until they are loaded,
@@ -727,7 +1022,7 @@ function showArchive(back) {
   ui.showArchive(loadArchive(), {
     paper: (e) => sheetData(e, gameOf(e)),
     onBack: back,
-    onOpen: (e) => (e.result || e.mode === 'import' ? openReplay(e) : openSession(e)),
+    onOpen: (e) => (e.result || e.mode === 'import' || e.mode === 'online' ? openReplay(e) : openSession(e)), // an online game is not played on alone
     onImport: importGames,
     onTraining: () => { cabinet = fromArchive = true; showTraining(() => showArchive(back)); },
     stored: (({ sheets, stored }) => sheets.filter(stored).length)(trainingSheets()),
@@ -947,15 +1242,17 @@ function openPause() {
   closeReader();
   if (S.mode === 'replay') return closeReplay();
   pause();
-  const back = () => openPause();
+  const back = () => openPause(), s = S, net = s.net;
+  // online the game goes on meanwhile: no other game, archive or book, and leaving gives a running game up
   ui.showPause({
-    onResume: () => { ui.closePanel(); resume(); },
+    title: net && t('menu'),
+    onResume: backFromMenu,
     onToBook: bookOf(S) && (() => backToBook(bookOf(S))),
-    onNewGame: () => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back),
-    onArchive: () => showArchive(back),
-    onBook: () => openLibrary(),
+    onNewGame: !net && (() => showSetup(S.mode === 'pvp' ? 'pvp' : 'ai', back)),
+    onArchive: !net && (() => showArchive(back)),
+    onBook: !net && (() => openLibrary()),
     onSettings: () => showSettings(back),
-    onMainMenu: goMainMenu,
+    onMainMenu: net && !s.game.result && !net.down ? async () => { if (await ui.confirm(t('confirmLeave')) && S === s) goMainMenu(); } : goMainMenu,
   });
 }
 
@@ -975,7 +1272,7 @@ function titleBooks() {
 }
 
 function openLibrary(bookId) {
-  if (lib || den || reading || arranging || drag || S?.promo) return;
+  if (lib || den || reading || arranging || drag || S?.promo || S?.net) return; // online the game would go on unseen
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
   if (waits) pause();
   if (autoplay) stopAutoplay();
@@ -1348,6 +1645,7 @@ function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
 // training: { list, i, color, solved, peeked } opens the game at puzzle i, to find a better move than the one played
 // at: the ply it opens at (a puzzle's own, or 0)
 function openReplay(entry, training = null, at = training ? training.list[training.i].ply : 0) {
+  leaveOnline();
   closeReader(false);
   ai.cancel();
   stopAutoplay();
@@ -1483,7 +1781,7 @@ function motifLine(ucis, played, best, reply, before, after) {
   if (!m) return null;
   const kind = { mated: 'mate', forked: 'fork' }[m.key] ?? m.key, k = `${kind}:${getLang()}`, s = S;
   if (!(k in motifRefs)) { motifRefs[k] = null; motifPage(kind).then((r) => { motifRefs[k] = r; if (S === s) showAnaHud(); }); }
-  const r = motifRefs[k];
+  const r = S.net ? null : motifRefs[k]; // online the library stays shut
   return {
     text: t('mo_' + m.key, { sq: m.sq == null ? '' : sqName(m.sq), piece: m.piece ? t('pc_' + m.piece) : '' }),
     ref: r && t('bookRef', { book: r.title, p: r.page }),
@@ -1757,7 +2055,7 @@ function showTraining(back) {
     onBack: () => { stop(); if (cabinet && !fromArchive) { cabinet = false; showTraining(back); } else back(); },
   });
 }
-const TRAIN_MODES = ['ai', 'pvp'];
+const TRAIN_MODES = ['ai', 'pvp', 'online'];
 
 // a quiz task (sol) is set up as a game of its own, opened from the book (book) or the sheet
 function openPuzzle(list, i) {
@@ -1896,7 +2194,7 @@ function trainingView(s) {
   return {
     n: tr.i + 1, m: tr.list.length, no: p.no, sheet: Math.ceil(p.no / SHEET), solved: tr.solved, help: tr.help,
     // a quiz: its question and its book in place of the game and what was played in it
-    info: p.sol ? p.from : [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t('twoPlayers')].join(' · '),
+    info: p.sol ? p.from : [new Date(e.created).toLocaleDateString(getLang()), e.mode === 'ai' ? t('level', { n: LEVEL_ELO[e.level] }) : t(e.mode === 'online' ? 'online' : 'twoPlayers')].join(' · '),
     played: !p.sol && `${moveLabel(p.ply)} ${localSan(s.full.moves[p.ply].san)}${p.kind === 'blunder' ? '??' : '?'}`, ask: p.ask,
     back: t(p.book ? 'toBook' : 'toSheet'),
     onPrev: tr.i > 0 ? () => openPuzzle(tr.list, tr.i - 1) : null,
@@ -2186,7 +2484,7 @@ window.addEventListener('keydown', (e) => {
     if (S?.training) return endTraining();
     if (S?.retry != null) { S.retry = null; showReplayHud(); refresh(); return; }
     if (S && S.mode === 'replay') return closeReplay();
-    if (S && ui.panelOpen && !S.game.result) { ui.closePanel(); resume(); return; }
+    if (S && ui.panelOpen && !S.game.result) { backFromMenu(); return; }
     if (S && !ui.panelOpen) return openPause();
   }
   if (S && S.mode === 'replay' && !S.training) {
@@ -2205,7 +2503,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && S && S.mode !== 'replay' && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging && !lib) openPause();
+  if (document.hidden && S && S.mode !== 'replay' && !S.net && !S.game.result && S.clock && S.running && !ui.panelOpen && !arranging && !lib) openPause();
 });
 
 // ---------- a newer version ----------
@@ -2237,5 +2535,7 @@ if (settings.updates) checkUpdate();
 // the start screen (index.html) fades once the table's first frame is drawn (its shaders compile behind it)
 requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('loading').classList.add('done')));
 
+window.addEventListener('beforeunload', () => leaveOnline()); // closing the window leaves the game (and gives it up)
+
 // test/debug hook (used by automated UI tests)
-window.__mc = { library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
+window.__mc = { netConfig, get match() { return match; }, library, study, get den() { return den; }, pickThing, openLibrary, leaveLibrary, get lib() { return lib; }, stage, ui, sheet, clock3d, sound, get session() { return S; }, settings, commitMove: (u) => commitMove(u), explore: (u) => explore(u), openSession, newEntry, goMainMenu, openReader, closeReader, turnSheet, openReplay, arrangeTable, endArrange, decor };
