@@ -5,11 +5,21 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.15.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.16.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.16
+
+- **Arbeitszimmer ohne Drehen:** Die Ansicht im Arbeitszimmer dreht sich nicht mehr von selbst und lässt sich nicht mehr verziehen. Das passierte, wenn man schnell aus dem Hauptmenü oder der Bibliothek hineinging. Die Nahansicht ist entfernt.
+- **Kalender ganz sichtbar:** Ist ein Tag gewählt, tritt die Kamera so weit zurück, dass Kalender und Tagesnotiz ganz zu sehen sind. Bei vielen Partien an einem Tag zeigt die Notiz sechs, die übrigen erreichst du mit dem Mausrad.
+- **Trainingsblätter im Archiv:** Neben dem PGN-Kasten steht im Archiv ein grüner Ordner **Training** mit der Zahl der Blätter im Schrank. Er öffnet den Schrank. **Archiv** führt zurück, **Zurück zu den offenen Blättern** zum Ordner.
+- **Lampe auf dem Tisch:** Unter **Einstellungen → Brett & Tisch → Anordnung → Einrichten …** lässt sich jetzt eine Lampe aufstellen, dieselbe wie im Arbeitszimmer. Ein Klick auf die Lampe schaltet sie an und aus, in der Partie wie beim Einrichten, ebenso der Schalter **Licht an** in der Leiste. Ziehen verschiebt sie, das Mausrad dreht sie.
+- **Neue Mauszeiger:** Zur Wahl stehen **Normal**, **Schach**, **3D** und **System**. **Schach** zeichnet jeden Zeiger um eine Figur, die du in der Liste daneben wählst (König bis Bauer). **3D** nimmt dieselbe Figur aus deinem Figurensatz, in Form und Material. Jeder Satz hat jetzt alle Zeigerarten: Pfeil, Anklicken, Greifen, Ziehen, Lupe, Textfeld, „nicht möglich“ über gesperrten Knöpfen und Warten (eine Schachuhr) beim Laden.
+- **Neue Materialien:** Figuren aus **Gold** (gegen Schwarzchrom) und **Jade**, Bretter aus **grünem Marmor** und **Carbon** mit gebürstetem Aluminium, Tische aus **Kirschholz**, **schwarzem Marmor** und **Leder**.
+- **Aufgeräumt:** Ungenutzter Code und ein ungenutzter Text sind entfernt.
 
 ## Neu in 1.15
 
