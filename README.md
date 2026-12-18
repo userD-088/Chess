@@ -5,11 +5,16 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.13.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.14.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.14
+
+- **Alle Bücher in allen Sprachen:** Die Schachregeln, Grundlagen des Schachs, Taktik und Strategie, die Endspiel-Fibel, das Eröffnungslexikon, die Unsterblichen Partien, die Kleine Geschichte des Schachs und das Gesamtregister gibt es jetzt auch auf Französisch, Spanisch, Italienisch, Portugiesisch, Polnisch, Türkisch, Russisch und Niederländisch, nicht mehr nur auf Deutsch und Englisch. Die Züge stehen mit den Figurenbuchstaben der jeweiligen Sprache (auf Russisch etwa Кр für den König, auf Französisch D für die Dame) und lassen sich wie gewohnt aufs Brett stellen und nachspielen. Register, Querverweise und die Buchverweise des Coaches in der Analyse sind mitübersetzt. Die Eröffnungsnamen im Anhang des Lexikons bleiben englisch. Geladen werden nur die Bücher der eingestellten Sprache.
+- **Ladebildschirm:** Beim Start zeigt das Spiel einen Ladebildschirm, bis der Tisch bereit ist. Wenn ein Buch gesetzt wird oder die Sprache wechselt, steht unten rechts ein kleiner Hinweis „Lädt …“.
 
 ## Neu in 1.13
 
