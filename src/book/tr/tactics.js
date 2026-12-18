@@ -263,7 +263,7 @@ Bir fil eksikse çoğu zaman onun rengindeki bütün kareler zayıflar: zayıf b
 
 Kendi piyonları kendi rengindeki karelere sabitlenmiş fil *kötüdür*: granite diş geçirmeye çalışır. Bu yüzden piyonlarınızı tercihen filinizin kontrol etmediği renge yerleştirin. İki fil birlikte, yani *fil çifti*, açık konumlarda çoğu zaman fil ve attan güçlüdür, çünkü birlikte iki renkteki kareleri de kontrol ederler.
 
-*Zıt renkli fillerin* iki yüzü vardır. Oyun ortasında saldıranı kayırırlar, çünkü onun fili, rakip filin asla savunamayacağı karelere saldırır. Oyun sonunda ise iki piyon eksikle bile çoğu zaman beraberliğe götürürler, çünkü savunan, tek renkteki kareleri bir kaleye çevirir.
+*Zıt renkli fillerin* iki yüzü vardır. Oyun ortasında saldıranı kayırırlar, çünkü onun fili, rakip filin asla savunamayacağı karelere saldırır. Oyun sonunda ise iki piyon eksikle bile çoğu zaman beraberliğe götürürler, çünkü savunan, tek renkteki kareleri bir hisara çevirir.
 
 ## At karşısında fil {at karşısında fil}
 

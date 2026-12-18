@@ -1,6 +1,7 @@
 // The library's books in Polish (markup: parse() in markup.js); each book is a file of its own, src/book/pl/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import endgame from './pl/endgame.js';
 import tactics from './pl/tactics.js';
 import basics from './pl/basics.js';
 import rules from './pl/rules.js';
@@ -23,7 +24,7 @@ export default {
   see: 'zob.', seeAlso: 'zob. też',
   aliases: {},
   books: {
-    ...en.books, tactics, basics, rules,
+    ...en.books, endgame, tactics, basics, rules,
     register: {
       title: 'Indeks ogólny',
       subtitle: 'Wszystkie książki od A do Z',

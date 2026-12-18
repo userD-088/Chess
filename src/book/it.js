@@ -1,6 +1,7 @@
 // The library's books in Italian (markup: parse() in markup.js); each book is a file of its own, src/book/it/.
 // A book not translated yet is read in English.
 import en from './en.js';
+import endgame from './it/endgame.js';
 import tactics from './it/tactics.js';
 import basics from './it/basics.js';
 import rules from './it/rules.js';
@@ -23,7 +24,7 @@ export default {
   see: 'vedi', seeAlso: 'vedi anche',
   aliases: {},
   books: {
-    ...en.books, tactics, basics, rules,
+    ...en.books, endgame, tactics, basics, rules,
     register: {
       title: 'Indice generale',
       subtitle: 'Tutti i libri dalla A alla Z',
