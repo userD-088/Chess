@@ -12,6 +12,14 @@ import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/mar
 import { GAMES } from '../src/book/games.js';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
+import bookFr from '../src/book/fr.js';
+import bookEs from '../src/book/es.js';
+import bookIt from '../src/book/it.js';
+import bookPt from '../src/book/pt.js';
+import bookPl from '../src/book/pl.js';
+import bookTr from '../src/book/tr.js';
+import bookRu from '../src/book/ru.js';
+import bookNl from '../src/book/nl.js';
 import { BOOKS } from '../src/book/shelf.js';
 import { readFileSync } from 'node:fs';
 
@@ -418,15 +426,15 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   console.log('training ok');
 }
 
-// The library: every book parses in both languages, every diagram can be drawn, each book has the same chapters,
-// sections and diagrams in both, and every opening cited with a code and moves ("**Name** (C60): 1.e4 e5 …") has that
+// The library: every book parses in every language, every diagram can be drawn, each book has the same chapters,
+// sections and diagrams in all of them, and every opening cited with a code and moves ("**Name** (C60): 1.e4 e5 …") has that
 // code in the table
 {
   const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(bookDe.books), BOOKS.map((b) => b.id), 'the German books are the shelf');
-  assert.deepEqual(Object.keys(bookEn.books), BOOKS.map((b) => b.id), 'the English books are the shelf');
+  const LIBS = { en: bookEn, de: bookDe, fr: bookFr, es: bookEs, it: bookIt, pt: bookPt, pl: bookPl, tr: bookTr, ru: bookRu, nl: bookNl };
+  for (const [k, lang] of Object.entries(LIBS)) assert.deepEqual(Object.keys(lang.books), BOOKS.map((b) => b.id), `the ${k} books are the shelf`);
   // the motifs the analysis names are index terms of headings in the books they point at
-  for (const lang of [bookDe, bookEn]) for (const [id, term] of Object.values(lang.motifs)) {
+  for (const lang of Object.values(LIBS)) for (const [id, term] of Object.values(lang.motifs)) {
     assert.ok([lang.books[id].preface ?? '', lang.books[id].text].flatMap((src) => parse(src)).some((b) => b.terms?.includes(term)), `${id}: ${term}`);
   }
   const shape = (lang) => {
@@ -452,26 +460,31 @@ console.log(`perft ok (${Date.now() - t} ms)`);
       moves: moves.map((b) => [b.game, b.from, b.to]), acts: acts.map((a) => [a.act, a.arg]),
     };
   };
-  const de = shape(bookDe), en = shape(bookEn);
-  assert.equal(de.heads, en.heads, 'the same chapters and sections');
-  assert.deepEqual(de.boards, en.boards, 'the same diagrams');
-  assert.deepEqual(de.moves, en.moves, 'the same moves printed');
-  assert.deepEqual(de.acts, en.acts, 'the same positions to play out and games to replay');
+  const en = shape(bookEn);
+  for (const [k, lang] of Object.entries(LIBS)) {
+    if (lang === bookEn) continue;
+    const x = shape(lang);
+    assert.equal(x.heads, en.heads, `${k}: the same chapters and sections`);
+    assert.deepEqual(x.boards, en.boards, `${k}: the same diagrams`);
+    assert.deepEqual(x.moves, en.moves, `${k}: the same moves printed`);
+    assert.deepEqual(x.acts, en.acts, `${k}: the same positions to play out and games to replay`);
+  }
   // every game is legal to its end, and one that ends in mate is won by the side that gave it
   for (const id of Object.keys(GAMES)) {
     const g = playedGame(id);
     if (g.sans.at(-1).endsWith('#')) assert.equal(g.result, g.ucis.length % 2 ? '1-0' : '0-1', id);
-    assert.ok(de.acts.some(([act, arg]) => act === 'replay' && arg === id), `${id} is replayed somewhere`);
+    assert.ok(en.acts.some(([act, arg]) => act === 'replay' && arg === id), `${id} is replayed somewhere`);
   }
   // the index's cross references point to terms of the books; every book has a short title for the register
-  for (const lang of [bookDe, bookEn]) {
+  for (const lang of Object.values(LIBS)) {
     const terms = new Set(Object.values(lang.books).flatMap((b) => parse(`${b.preface ?? ''}\n\n${b.text}`)).flatMap((b) => b.terms ?? []));
     for (const [w, to] of Object.entries(lang.aliases)) to.split(';').forEach((x) => assert.ok(terms.has(x.trim()) && x.trim() !== w, `${w} → ${x}`));
     Object.values(lang.books).forEach((b) => assert.ok(b.short, b.title));
   }
   let cited = 0;
-  for (const lang of [bookDe, bookEn]) {
-    for (const para of Object.values(lang.books).flatMap((b) => parse(b.text)).filter((b) => b.type === 'p')) {
+  for (const lang of Object.values(LIBS)) {
+    // TRANSITION: books still read in English are checked there
+    for (const para of Object.entries(lang.books).filter(([id, b]) => lang === bookEn || b !== bookEn.books[id]).flatMap(([, b]) => parse(b.text)).filter((b) => b.type === 'p')) {
       const c = citedLine(para.src, lang.pieces);
       if (!c) continue;
       assert.equal(openingOf(START_FEN, c.ucis, table)?.eco, c.eco, `${para.src.slice(0, 50)} is ${c.eco}`);
@@ -489,7 +502,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     const o = openingOf(START_FEN, ucis, table);
     assert.ok(o?.eco === eco && o.name === name, `${eco} ${name}: ${line}`);
   }
-  console.log('book ok', cited, 'openings cited,', de.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', de.acts.filter((a) => a[0] === 'play').length, 'positions to play,', de.boards.filter((b) => b[3]).length, 'quiz tasks');
+  console.log('book ok', cited, 'openings cited,', en.boards.length, 'diagrams,', Object.keys(GAMES).length, 'games,', en.acts.filter((a) => a[0] === 'play').length, 'positions to play,', en.boards.filter((b) => b[3]).length, 'quiz tasks');
 }
 
 console.log('ALL TESTS PASSED');

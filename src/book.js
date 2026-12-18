@@ -1,5 +1,5 @@
-// The books in the library (three/library.js). Each one's text (src/book/de.js, en.js; other languages read the
-// English one) is a light markup, see parse(). Pages are laid out once per book and language at a fixed size, so they
+// The books in the library (three/library.js). Each one's text (src/book/en.js, de.js, and a file per book in the other
+// languages: src/book/fr/ …) is a light markup, see parse(). Pages are laid out once per book and language at a fixed size, so they
 // only scale with the camera and the page numbers never change. A BookView is the open book's two pages: they turn
 // like paper, the contents and the index link to their pages, and the ribbon keeps the place for next time.
 import { h } from './ui.js';
@@ -13,7 +13,11 @@ import { BOOKS } from './book/shelf.js';
 
 export { BOOKS };
 
-const TEXTS = { de: () => import('./book/de.js'), en: () => import('./book/en.js') };
+const TEXTS = {
+  en: () => import('./book/en.js'), de: () => import('./book/de.js'), fr: () => import('./book/fr.js'), es: () => import('./book/es.js'),
+  it: () => import('./book/it.js'), pt: () => import('./book/pt.js'), pl: () => import('./book/pl.js'), tr: () => import('./book/tr.js'),
+  ru: () => import('./book/ru.js'), nl: () => import('./book/nl.js'),
+};
 const bookLang = () => (TEXTS[getLang()] ? getLang() : 'en');
 const loaded = {};
 const texts = async (lang = bookLang()) => (loaded[lang] ??= (await TEXTS[lang]()).default);
@@ -96,7 +100,10 @@ const movesFrom = (root, sans) => {
 
 // Electron ships no hyphenation dictionaries (Chrome downloads them), and justified lines without hyphens gape:
 // where a long word does not break, the book is set ragged right.
-const PROBE = { de: 'Eröffnungsgrundsätze', en: 'extraordinarily' };
+const PROBE = {
+  de: 'Eröffnungsgrundsätze', en: 'extraordinarily', fr: 'extraordinairement', es: 'extraordinariamente', it: 'straordinariamente',
+  pt: 'extraordinariamente', pl: 'nieprawdopodobieństwo', tr: 'olağanüstülükler', ru: 'достопримечательность', nl: 'onwaarschijnlijkheid',
+};
 function hyphenates(lang) {
   const el = h('div', { lang, style: 'position:fixed;visibility:hidden;width:5em;hyphens:auto;-webkit-hyphens:auto' }, PROBE[lang]);
   document.body.append(el);

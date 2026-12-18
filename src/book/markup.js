@@ -23,9 +23,10 @@ export function words(text) {
   for (const part of text.split(/(\*\*|\*|`)/)) {
     const tag = { '**': 'strong', '*': 'em', '`': 'code' }[part];
     if (tag) { open = open.includes(tag) ? open.filter((x) => x !== tag) : [...open, tag]; continue; }
-    for (const w of part.split(/(\s+)/)) {
+    // (a no-break space, as French sets before : ; ? !, keeps its word and the sign together)
+    for (const w of part.split(/([ \t\r\n]+)/)) {
       if (!w) continue;
-      if (/^\s+$/.test(w)) { glue = false; continue; }
+      if (/^[ \t\r\n]+$/.test(w)) { glue = false; continue; }
       const html = open.reduceRight((s, tg) => `<${tg}>${s}</${tg}>`, nobreak(esc(w)));
       if (glue && out.length) out[out.length - 1] += html; else out.push(html);
       glue = true;
