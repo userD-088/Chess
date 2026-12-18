@@ -1,6 +1,6 @@
 // AI: alpha-beta search (PVS, transposition table, null move, LMR, quiescence) + simple tapered evaluation.
 import {
-  Position, WHITE, BLACK, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING,
+  Position, WHITE, BLACK, PAWN, BISHOP, QUEEN, KING,
   F_CAPTURE, mFrom, mTo, mPromo, mFlags, to64,
 } from './chess.js';
 

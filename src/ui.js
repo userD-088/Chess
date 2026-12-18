@@ -449,7 +449,6 @@ export class UI {
     const found = (e) => query.trim().toLowerCase().split(/\s+/).every((w) => textOf(e).includes(w));
     const shown = () => (view === 'trash' ? trashed() : view === 'import' ? imports() : live().filter((e) => monthOf(e) === view)).filter(found);
     const months = () => [...new Set(live().map(monthOf))]; // newest first
-    const byId = (id) => entries.find((e) => e.id === id);
     const pickedList = () => shown().filter((e) => picked.has(e.id));
     if (view === null) view = months()[0] ?? monthOf({ created: Date.now() });
 

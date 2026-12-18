@@ -13,7 +13,7 @@ import { TABLE_Y } from './stage.js';
 import { walnut } from './designs.js';
 import { texCanvas, boxUV, makeLamp } from './props.js';
 import { Book, fly } from './library.js';
-import { KING, BLACK } from '../engine/chess.js';
+import { KING } from '../engine/chess.js';
 import { LEVEL_ELO } from '../engine/search.js';
 
 const FX = 18, DEPTH = 1.5, HALF = 6, TOP = 7.5; // the wall unit: its front, depth, half its width, its top
@@ -22,7 +22,6 @@ const BACK = FX + DEPTH - 0.08; // the back panel's face
 const SPOT = new THREE.Vector3(14.1, TABLE_Y, 0); // the free place in front of the chair
 const UP = new THREE.Vector3(0, 1, 0), AWAY = new THREE.Vector3(1, 0, 0); // from straight above: tops away from the chair
 const Q_DESK = new THREE.Quaternion().setFromAxisAngle(UP, -Math.PI / 2); // a thing's top (its -z) away from the chair
-const CQH = 10; // the HTML is laid out on a 1000 px high container: its sizes in cqh are tenths of that
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const gold = () => new THREE.MeshPhysicalMaterial({ color: 0xe7b54a, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.12, envMapIntensity: 1.2 });
