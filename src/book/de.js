@@ -13,7 +13,18 @@ export default {
   board: 'Auf dem Brett ansehen',
   peek: 'Diagramm zeigen',
   // what the analysis names in a move: the book and the index term that explain it (book.js motifPage)
-  motifs: { mate: ['tactics', 'Mattbild'], fork: ['tactics', 'Gabel'], loose: ['tactics', 'lose Figur'], hung: ['basics', 'hängende Figur'] },
+  motifs: { mate: ['tactics', 'Mattbild'], fork: ['tactics', 'Gabel'], loose: ['tactics', 'lose Figur'], hung: ['basics', 'hängende Figur'],
+    // the endings the analysis names (engine/analysis.js endingOf)
+    pawns: ['endgame', 'Bauernendspiel'], square: ['endgame', 'Quadratregel'], opposition: ['endgame', 'Opposition'],
+    edgePawn: ['endgame', 'Randbauer'], queenMate: ['endgame', 'Damenmatt'], rookMate: ['endgame', 'Turmmatt'], twoBishops: ['endgame', 'Läuferpaar'],
+    twoKnights: ['endgame', 'zwei Springer'], bishopKnight: ['endgame', 'Läufer und Springer'], minor: ['endgame', 'Leichtfigurenendspiel'],
+    bishopVsKnight: ['endgame', 'Läufer gegen Springer'], oppositeBishops: ['endgame', 'ungleichfarbige Läufer'],
+    knights: ['endgame', 'Springerendspiel'], rooks: ['endgame', 'Turmendspiel'], lucena: ['endgame', 'Lucena-Stellung'],
+    philidor: ['endgame', 'Philidor-Stellung'], cutOff: ['endgame', 'abgeschnittener König'], rookPawn: ['endgame', 'Turm gegen Bauer'],
+    rookUp: ['endgame', 'Mehrbauer'], queenPawn: ['endgame', 'Dame gegen Bauer'], queenRook: ['endgame', 'Dame gegen Turm'],
+    rookBishop: ['endgame', 'Turm gegen Läufer'], rookKnight: ['endgame', 'Turm gegen Springer'], wrongBishop: ['endgame', 'falscher Läufer'],
+    insufficient: ['endgame', 'ungenügendes Material'], queens: ['endgame', 'Damenendspiel'],
+  },
   mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Üben mit', playHint: 'Eine Partie gegen den Computer, die mit dieser Eröffnung beginnt', learnHint: 'Der Eröffnungstrainer zeigt dir die Züge und fragt sie dann ab. Die Linie kommt in dein Repertoire und kehrt im Training wieder.', drop: 'Im Repertoire – anklicken, um die Linie herauszunehmen', white: 'Weiß', black: 'Schwarz' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related
@@ -144,6 +155,60 @@ Beim Schach960, auch Fischer-Random-Schach genannt, werden die Figuren der Grund
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Eine der 960 Grundstellungen.
 
 Alle Regeln bleiben gleich, nur die Rochade wird verallgemeinert: Nach der kurzen Rochade stehen König und Turm wie im gewöhnlichen Schach auf g1 und f1, nach der langen auf c1 und d1. Alle Felder zwischen König und Turm und ihren Zielfeldern müssen frei sein, abgesehen von König und Turm selbst, und der König darf weder im Schach stehen noch über ein angegriffenes Feld ziehen.
+
+# Turniere {Turnier}
+
+Wer im Verein oder auf Turnieren spielt, begegnet Regeln, die über das Spiel am Brett hinausgehen: wie gepaart wird, wie man Punkte zählt, was eine Elo-Zahl bedeutet und wie man einen Titel erwirbt.
+
+## Turnierformen {Rundenturnier; Schweizer System; K.-o.-System}
+
+Im *Rundenturnier* spielt jeder gegen jeden, im doppelten Rundenturnier zweimal, einmal mit Weiß und einmal mit Schwarz. So ist auch das Kandidatenturnier aufgebaut, dessen Sieger den Weltmeister herausfordert. Für viele Teilnehmer dauert das zu lange. Dann spielt man nach dem *Schweizer System*, das 1895 in Zürich zum ersten Mal angewandt wurde: Es gibt eine feste Zahl von Runden, und in jeder Runde spielen Spieler mit gleich vielen Punkten gegeneinander. So treffen die Besten bald aufeinander, ohne dass jeder gegen jeden spielen muss.
+
+Beim *K.-o.-System* scheidet aus, wer einen Wettkampf verliert; oft sind es zwei Partien, bei Gleichstand gefolgt von Schnell- und Blitzpartien. So wird der Weltpokal der FIDE ausgetragen.
+
+| Runde | Brett 1 | Brett 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+Die Tabelle zeigt ein Rundenturnier mit vier Spielern; wer zuerst genannt ist, hat Weiß.
+
+## Punkte und Feinwertung {Feinwertung; Buchholz; Sonneborn-Berger}
+
+Für einen Sieg gibt es einen Punkt, für ein Remis einen halben, für eine Niederlage nichts. Haben am Ende mehrere Spieler gleich viele Punkte, entscheidet die *Feinwertung*. Bei der *Buchholz-Wertung* zählt man die Punkte aller Gegner zusammen: Wer gegen stärkere Gegner gespielt hat, liegt vorn. Bei der *Sonneborn-Berger-Wertung* zählt man die Punkte der Gegner, die man besiegt hat, ganz und die der Gegner, gegen die man remis gespielt hat, zur Hälfte. Weitere Wertungen sind der direkte Vergleich und die Zahl der Siege. Geht es um einen Titel, spielt man oft einen Stichkampf mit kürzerer Bedenkzeit.
+
+## Mannschaftskämpfe {Mannschaftskampf; Schacholympiade}
+
+Beim Mannschaftskampf spielen zwei Mannschaften an mehreren Brettern gegeneinander, meist an vier bis acht. Die Spieler sitzen nach ihrer Spielstärke, am ersten Brett der stärkste, und die Farben wechseln von Brett zu Brett. Jede Partie bringt Brettpunkte, und wer mehr Brettpunkte holt, gewinnt den Kampf und erhält die Mannschaftspunkte. In vielen Ländern gibt es Ligen, in denen Vereine eine ganze Saison lang gegeneinander antreten.
+
+Das größte Mannschaftsturnier ist die *Schacholympiade*, die seit 1927 meist alle zwei Jahre stattfindet. Dort spielen Mannschaften aus fast allen Ländern der Welt an vier Brettern, in einer offenen Wertung und einer Wertung der Frauen.
+
+## Die Elo-Zahl {Elo-Zahl; Wertungszahl}
+
+Die Elo-Zahl schätzt die Spielstärke. Aus dem Unterschied zweier Zahlen ergibt sich, wie viele Punkte man im Schnitt gegen den anderen erwarten darf. Wer besser abschneidet als erwartet, steigt, sonst sinkt die Zahl. Wie stark sie sich bewegt, hängt vom Entwicklungsfaktor ab: Neue Spieler gewinnen und verlieren schneller Punkte als erfahrene, damit ihre Zahl bald zu ihrer Stärke passt.
+
+| Unterschied | Erwartung des Stärkeren |
+| 0 | 50 % |
+| 100 | 64 % |
+| 200 | 76 % |
+| 300 | 85 % |
+| 400 | 91 % |
+
+Ein guter Vereinsspieler hat etwa 1800 bis 2000, Großmeister haben meist über 2500, und die Weltspitze liegt über 2750. Auch Marble Chess schätzt deine Stärke nach diesem Prinzip; den Verlauf zeigt der Spielerpass in der Statistik.
+
+## Titel {Großmeister; Internationaler Meister; FIDE-Meister}
+
+Die FIDE vergibt Titel auf Lebenszeit. Den *Großmeister* und den *Internationalen Meister* führte sie 1950 ein. Für diese beiden Titel braucht man eine Mindest-Elo-Zahl und dazu mehrere *Normen*, also besonders starke Ergebnisse in Turnieren mit Titelträgern aus verschiedenen Ländern, zusammen über mindestens 27 Partien. Den FIDE-Meister und den Candidate Master erhält man schon mit der Elo-Zahl. Daneben gibt es eigene Titel für Frauen; alle anderen Titel stehen ihnen ebenso offen.
+
+| Titel | Kürzel | Elo-Zahl |
+| Großmeister | GM | 2500 |
+| Internationaler Meister | IM | 2400 |
+| FIDE-Meister | FM | 2300 |
+| Candidate Master | CM | 2200 |
+| Großmeisterin | WGM | 2300 |
+| Internationale Meisterin | WIM | 2200 |
+| FIDE-Meisterin | WFM | 2100 |
+| Candidate Master der Frauen | WCM | 2000 |
 `,
     },
     basics: {
@@ -235,6 +300,12 @@ Für Tauschgeschäfte rechnet man grob in Bauerneinheiten:
 | König | unbezahlbar |
 
 Wer einen Turm gegen einen Läufer oder Springer gewinnt, gewinnt die *Qualität*. Die Zahlen sind nur ein Anhaltspunkt: Eine aktive Figur kann weit mehr wert sein als eine eingesperrte.
+
+## Figuren im Team {Batterie; Zusammenspiel}
+
+Eine Figur allein richtet selten viel aus; stark werden die Figuren erst gemeinsam. Stehen Dame und Läufer hintereinander auf einer Diagonale oder zwei Türme auf einer Linie, spricht man von einer *Batterie*: Die hintere Figur verstärkt die vordere, und zusammen greifen sie ein Feld zweimal an. So zielen etwa Dame und Läufer gemeinsam auf h7, oder zwei verdoppelte Türme dringen auf einer offenen Linie ein.
+
+Auch in der Verteidigung zählt das Zusammenspiel: Figuren, die einander decken, sind schwer anzugreifen, während eine ungedeckte Figur ein leichtes Ziel ist. Darum gilt als Faustregel: Jede Figur sollte gedeckt sein oder eine Aufgabe haben.
 
 # Besondere Züge
 
@@ -439,6 +510,29 @@ Vor jedem Zug lohnt sich ein kurzer Blick nach festem Schema:
 - Mit großem Materialvorteil patt setzen: Achte darauf, dass der gegnerische König noch einen Zug hat.
 - Zu schnell spielen, obwohl genug Zeit auf der Uhr ist.
 
+## Wann man tauschen sollte {Abtausch}
+
+Ein Tausch ist nie neutral, auch wenn beide Seiten gleich viel hergeben. Einige Faustregeln helfen bei der Entscheidung:
+
+- Wer Material mehr hat, tauscht gern Figuren: Mit weniger Steinen auf dem Brett wiegt der Vorteil schwerer.
+- Wer angegriffen wird, tauscht die angreifenden Figuren ab; wer angreift, vermeidet den Tausch.
+- Tausche keine gute Figur gegen eine schlechte des Gegners, etwa einen aktiven Springer gegen einen Läufer, der hinter den eigenen Bauern eingesperrt ist.
+- Tausche so, dass du danach besser stehst, nicht nur, um die Stellung zu vereinfachen.
+
+Vor jedem Schlagzug lohnt es sich zu zählen: Wie oft ist das Feld angegriffen, wie oft gedeckt, und was ist jede beteiligte Figur wert?
+
+## Mit der Zeit haushalten {Zeiteinteilung; Zeitnot}
+
+Mit Uhr gehört die Bedenkzeit zur Partie wie die Figuren. Wer in der Eröffnung lange über bekannte Züge nachdenkt, gerät später in *Zeitnot* und muss in der schwierigsten Phase schnell ziehen; dann passieren die meisten Fehler. Nimm dir Zeit für die wichtigen Momente: wenn der Gegner etwas Neues droht, wenn ein Tausch die Stellung verändert oder wenn du einen Plan wählst. Einfache Züge, etwa das Zurückschlagen nach einem Tausch, spielt man zügig.
+
+Eine Partie, die du wegen der Zeit verlierst, ist genauso verloren wie eine, in der du mattgesetzt wirst. Schau deshalb regelmäßig auf die Uhr, und gewöhne dich mit Partien mit Inkrement daran, auch in knappen Momenten ruhig zu bleiben.
+
+## Die ersten Endspiele {Grundmatt}
+
+Viele Partien werden im Endspiel entschieden, und schon wenige Kenntnisse bringen dort viele halbe und ganze Punkte. Lerne zuerst die Grundmatts: das Matt mit der Dame und das Matt mit dem Turm. Wer sie sicher beherrscht, verschenkt keinen Sieg mehr, wenn der Gegner nur noch den König hat. Danach folgen König und Bauer gegen König mit der Opposition und die Quadratregel.
+
+Alle diese Stellungen erklärt die *Endspiel-Fibel*. Unter vielen Diagrammen kannst du die Stellung gegen den Computer ausspielen, bis du sie im Schlaf beherrschst.
+
 ## Wie man besser wird {Training}
 
 Am schnellsten wird besser, wer regelmäßig Taktikaufgaben löst, denn die meisten Partien unter Amateuren entscheidet ein taktischer Fehler. Ebenso wichtig ist es, die eigenen Partien nachzuspielen: Wo habe ich etwas übersehen, wo hätte ich einen besseren Plan gehabt? Die Analyse in Marble Chess zeigt dir die wichtigsten Momente, und im *Training* findest du Stellungen aus deinen eigenen Partien.
@@ -553,6 +647,12 @@ Die *Linienunterbrechung* ist das Gegenstück: Man stellt einen Stein zwischen z
 
 Ein *Desperado* schließlich ist ein Stein, der ohnehin verloren ist und sich vorher noch so teuer wie möglich verkauft: Er schlägt, was er kriegen kann, bevor er selbst geschlagen wird.
 
+## Der stille Zug {stiller Zug}
+
+Nicht jede Kombination besteht aus Schachs und Schlagzügen. Manchmal folgt mitten in einer Kombination ein unscheinbarer Zug, der nichts schlägt und kein Schach gibt, aber eine Drohung aufstellt, gegen die es keine Abwehr mehr gibt. Solche *stillen Züge* sind am schwersten zu finden, denn beim Rechnen schaut man zuerst auf die erzwingenden Züge, und der Gegner übersieht sie ebenso leicht.
+
+Typisch ist ein Zug, der dem gegnerischen König das letzte Fluchtfeld nimmt, eine Figur abschneidet oder eine weitere Figur in den Angriff bringt. Wenn eine Kombination fast funktioniert, lohnt sich die Frage: Gibt es einen ruhigen Zug, nach dem der Gegner nichts mehr tun kann? Auch im Endspiel entscheiden stille Züge, etwa Wartezüge, die den Gegner in Zugzwang bringen.
+
 ## Typische Mattbilder {Mattbild; Grundreihenmatt; ersticktes Matt; Arabisches Matt; Anastasias Matt; Bodens Matt; Epaulettenmatt}
 
 Manche Mattbilder kehren so oft wieder, dass ein starker Spieler sie auf einen Blick erkennt. Sie sind das Ziel vieler Kombinationen: Wer das Bild kennt, sucht den Weg dorthin.
@@ -588,6 +688,16 @@ Manche Mattbilder kehren so oft wieder, dass ein starker Spieler sie auf einen B
 Eine *Kombination* verbindet mehrere Motive, oft mit einem *Opfer*: Man gibt Material bewusst her, um mehr zurückzubekommen oder mattzusetzen. Das berühmteste Beispiel spielte Paul Morphy 1858 in einer Loge der Pariser Oper gegen den Herzog Karl von Braunschweig und den Grafen Isouard: Nach einem Damenopfer setzte er mit seinem letzten Turm matt.
 
 Man unterscheidet zwei Arten von Opfern. Ein *berechenbares* Opfer führt in einer überschaubaren Zugfolge zu Matt oder Materialgewinn; es ist eigentlich ein Tausch mit Verzögerung. Ein *echtes* Opfer dagegen gibt Material für Vorteile, die sich nicht bis zum Ende berechnen lassen: Entwicklungsvorsprung, einen offenen König, die Initiative. Der österreichische Angriffsspieler Rudolf Spielmann, der ein ganzes Buch über das Opfer schrieb, soll gesagt haben, er sehe die Kombinationen eines Aljechin genauso gut; nur bekomme er die Stellungen nicht, in denen sie möglich seien.
+
+## Rettung in letzter Not {Dauerschach; Pattfalle}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Weiß am Zug rettet sich: 1.Dg8+! Kxg8, und Weiß ist patt.
+
+Auch wer schlecht steht, hat taktische Mittel. Das wichtigste ist das *Dauerschach*: Kann der gegnerische König den Schachs nicht entkommen, endet die Partie remis. Ebenso rettend ist eine *Pattfalle*. Kann man nur noch mit einer einzigen Figur ziehen, opfert man genau diese Figur so, dass der Gegner sie schlagen muss. Danach hat man keinen Zug mehr und ist patt.
+
+Im Diagramm steht Schwarz mit einem Turm mehr auf Gewinn. Doch der weiße König kann nicht ziehen, und der Bauer h2 ist blockiert. Nach 1.Dg8+! muss Schwarz die Dame schlagen, und Weiß ist patt. Wer im Vorteil ist, prüft deshalb vor jedem Zug, ob er dem Gegner ein Patt oder ein Dauerschach erlaubt. Hier spielst du Weiß.
+
+! play
 
 ## Rechnen {Berechnung; Kandidatenzüge}
 
@@ -661,6 +771,12 @@ In Eröffnung und Mittelspiel ist ein König in der Brettmitte gefährdet. Nach 
 Haben beide Seiten nach verschiedenen Seiten rochiert, entscheidet oft das Tempo: Wer seine Bauern zuerst gegen den gegnerischen König vorwirft, öffnet Linien für Türme und Dame. Ein solcher *Bauernsturm* kostet den Angreifer nichts, denn die stürmenden Bauern schützen nicht seinen eigenen König. Haben beide Seiten auf derselben Seite rochiert, ist ein Bauernsturm dagegen riskant, weil er den eigenen König entblößt.
 
 Eine alte Regel sagt: Greife auf dem Flügel an, auf den deine Bauernkette zeigt. Steht eine weiße Kette d4 und e5, zeigt sie zum Königsflügel, und dort liegen die Chancen von Weiß. Der Gegner sucht sein Gegenspiel auf der anderen Seite.
+
+## Entgegengesetzte Rochaden {entgegengesetzte Rochaden}
+
+Haben die Könige nach verschiedenen Seiten rochiert, der eine kurz und der andere lang, wird die Partie meist scharf. Jede Seite kann ihre Bauern gegen den gegnerischen König vorschieben, ohne den eigenen zu entblößen. Es beginnt ein Wettlauf: Wer zuerst Linien gegen den feindlichen König öffnet, gewinnt oft die Partie.
+
+In solchen Stellungen zählt jedes Tempo mehr als ein Bauer. Man opfert ohne Zögern Material, um eine Linie zu öffnen, und verteidigt sich nur so viel wie nötig, denn jeder Verteidigungszug bremst den eigenen Angriff. Ein bekanntes Beispiel ist der Jugoslawische Angriff gegen die Drachenvariante aus dem *Eröffnungslexikon*: Weiß rochiert lang und stürmt mit den Bauern h und g, Schwarz greift auf dem Damenflügel an.
 
 ## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer; hängende Bauern; Bauernkette}
 
@@ -739,6 +855,12 @@ Nimzowitsch nannte es *Prophylaxe*: Man verhindert die Pläne des Gegners, bevor
 
 Ein kleines Beispiel ist das Luftloch h3, das ein Grundreihenmatt verhindert und zugleich das Feld g4 für die gegnerischen Figuren sperrt. Ein großes Beispiel ist ein Springer, der lange Wege geht, um ein Feld zu besetzen, über das der Gegner sonst einbrechen würde.
 
+## Die schlechteste Figur {schlechteste Figur}
+
+Wenn weder Angriff noch Kombination in Sicht sind, hilft eine einfache Frage: Welche meiner Figuren steht am schlechtesten? Ein Läufer hinter den eigenen Bauern, ein Springer am Rand, ein Turm, der noch nicht mitspielt. Diese Figur bringt man auf ein besseres Feld, und oft ergibt sich daraus schon der Plan für die nächsten Züge.
+
+Dieselbe Frage stellt man für den Gegner: Welche seiner Figuren ist schwach, und wie verhindere ich, dass sie besser wird? Viele Großmeister gewinnen ihre Partien nicht mit spektakulären Opfern, sondern indem sie Zug um Zug ihre Figuren verbessern, bis der Gegner keine guten Züge mehr hat.
+
 ## Tausch und Plan {Abtausch; Plan; Prinzip der zwei Schwächen}
 
 Wer mehr Material hat, sollte Figuren tauschen, aber keine Bauern: Je leerer das Brett, desto deutlicher zählt der Vorteil. Wer im Nachteil ist, vermeidet den Tausch und sucht Verwicklungen. Tausche deine schlechten Figuren gegen gute des Gegners, und tausche die Figuren, die seine Schwächen verteidigen. Behalte dagegen die Figuren, die angreifen.
@@ -748,6 +870,12 @@ Jeder Zug sollte einem Plan dienen: eine Schwäche schaffen und angreifen, eine 
 Eine Schwäche allein lässt sich oft verteidigen. Das *Prinzip der zwei Schwächen* besagt: Wer eine zweite Schwäche auf dem anderen Flügel schafft, überlastet die Verteidigung, denn die gegnerischen Figuren können nicht an zwei Orten zugleich sein. Damit verbunden ist ein Grundsatz, den der Trainer Michail Schereschewski in seinem Buch über Endspielstrategie berühmt gemacht hat: Nicht hetzen! Wer im Vorteil ist, verbessert in Ruhe seine Stellung, bevor er den entscheidenden Schlag führt, und lässt dem Gegner keine Gegenchancen.
 
 > Ein Satz, der Nimzowitsch zugeschrieben wird, lautet: Die Drohung ist stärker als ihre Ausführung. Eine Drohung bindet den Gegner, eine ausgeführte befreit ihn.
+
+## Das Qualitätsopfer {Qualitätsopfer}
+
+Einen Turm für einen Läufer oder Springer herzugeben, heißt ein *Qualitätsopfer*. Taktisch bringt man es, um einen Angriff zu öffnen oder den König zu entblößen. Es gibt aber auch das positionelle Qualitätsopfer: Man gibt die Qualität, weil die Leichtfigur danach stärker ist als der Turm, etwa ein Springer auf einem unangreifbaren Vorposten, oder weil die gegnerische Bauernstellung zerstört wird.
+
+Ein Meister dieser Kunst war Tigran Petrosjan. Im Kandidatenturnier von Zürich 1953 bot er gegen Samuel Reshevsky mit 25…Te6 die Qualität an, um seinen Springer nach d5 zu bringen und die weißen Zentrumsbauern zu blockieren. Seitdem gilt dieser Zug als Musterbeispiel für ein Opfer, das keinen Angriff bringt, sondern eine bessere Stellung.
 
 ## Vom Mittelspiel ins Endspiel {Abwicklung}
 
@@ -881,6 +1009,12 @@ Drei Bauern gegen drei auf benachbarten Linien, und beide Könige weit weg: Die 
 
 Mit einem Bauern auf der a- oder h-Linie helfen diese Regeln nicht weiter: Erreicht der verteidigende König die Ecke vor dem Bauern, ist er nicht mehr zu vertreiben, ohne dass er patt wird. Das Endspiel ist remis. Es genügt sogar, dass der verteidigende König die Felder vor dem Bauern beherrscht, etwa auf c7 oder c8 gegen einen Bauern auf a5.
 
+## Der geschützte Freibauer {geschützter Freibauer}
+
+Ein Freibauer, den ein eigener Bauer deckt, heißt *geschützter Freibauer*. Im Bauernendspiel ist er Gold wert: Der gegnerische König kann ihn nicht schlagen, denn das Feld ist gedeckt, und doch darf er sich nie weit von ihm entfernen, weil der Bauer sonst losläuft. Er ist an ihn gebunden wie an eine Kette.
+
+Der eigene König hat dagegen freie Hand. Er geht auf den anderen Flügel und schlägt dort die Bauern, während der gegnerische König nur zusehen kann. Darum ist ein geschützter Freibauer oft mehr wert als ein Bauer mehr an anderer Stelle. Wer ihn gegen sich hat, muss den deckenden Bauern angreifen oder selbst einen Freibauern schaffen, bevor der gegnerische König bei den eigenen Bauern ankommt.
+
 ## Die Réti-Studie {Réti-Studie; Studie}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Weiß am Zug hält remis, obwohl er den schwarzen Bauern nicht einholen kann.
@@ -915,9 +1049,21 @@ Stehen alle Bauern auf einem Flügel oder ist die Stellung geschlossen, wird der
 
 Hat jede Seite nur einen Läufer, und laufen sie auf verschiedenen Farben, ist das Endspiel oft selbst mit zwei Bauern weniger remis. Der Verteidiger stellt König und Läufer auf die Felder vor den Bauern, die sein Läufer beherrscht, und dort kommt kein gegnerischer Stein vorbei. Gewinnchancen hat die stärkere Seite vor allem mit zwei Freibauern, die weit voneinander entfernt sind: Dann kann ein Läufer nicht beide aufhalten und der König nicht überall zugleich sein.
 
+## Gleichfarbige Läufer {gleichfarbige Läufer}
+
+Laufen beide Läufer auf derselben Farbe, kämpfen sie um dieselben Felder, und ein Bauer mehr gewinnt viel öfter als mit ungleichfarbigen Läufern. Ein Läufer greift die gegnerischen Bauern an, die auf seiner Farbe stehen; deshalb stellt man die eigenen Bauern auf die andere Farbe, wo der gegnerische Läufer sie nicht erreicht.
+
+Mit Läufer und einem Bauern gegen Läufer hält der Verteidiger meist remis, wenn sein König vor dem Bauern auf einem Feld steht, das der gegnerische Läufer nicht angreifen kann: Von dort lässt er sich nicht vertreiben. Steht der König nicht vor dem Bauern, versucht der Angreifer, den gegnerischen Läufer von der Diagonale zu verdrängen, auf der er den Bauern aufhält, oft indem er ihm den eigenen Läufer in den Weg stellt.
+
 ## Springerendspiele {Springerendspiel}
 
 Michail Botwinnik sagte, Springerendspiele seien eigentlich Bauernendspiele. Gemeint ist: Wie im Bauernendspiel entscheiden Königsstellung, Tempo und Freibauern, und ein Bauer mehr gewinnt meist. Ein Springer braucht viele Züge, um die Seite zu wechseln, und gegen einen weit vorgerückten Freibauern ist er oft machtlos. Dafür lassen sich mit Springern überraschende Gabeln finden, die man in keiner anderen Figurenkombination hat.
+
+## Springer gegen Bauern {Springer gegen Bauer}
+
+Ein Springer hält einen einzelnen Freibauern auf, wenn er rechtzeitig ein Feld vor ihm erreicht; steht er erst einmal vor dem Bauern, ist er schwer zu vertreiben. Am schwersten tut er sich mit einem Randbauern: Am Rand hat er nur wenige Felder, und ein Bauer auf der siebten Reihe, gestützt von seinem König, ist oft nicht mehr zu halten.
+
+Gegen zwei verbundene Freibauern ist ein Springer allein meist machtlos, gegen zwei weit getrennte erst recht. Hier muss der König helfen. Umgekehrt gilt: Wer gegen einen Springer spielt, schafft Freibauern auf beiden Flügeln oder am Rand, wo der Springer am langsamsten ist. Für den Weg von einem Flügel zum anderen braucht er viele Züge, und gerade diese Züge fehlen ihm im Endspiel.
 
 # Turmendspiele {Turmendspiel}
 
@@ -953,6 +1099,12 @@ Ein Bauer teilt das Brett in eine kurze und eine lange Seite. Ein Bauer auf der 
 
 Ein Turm hinter einem Freibauern wird mit jedem Schritt des Bauern stärker, ein Turm vor ihm immer schwächer. Das gilt für die eigenen Freibauern wie für die gegnerischen; nach dem Lehrmeister Siegbert Tarrasch heißt es die *Tarrasch-Regel*. Außerdem gilt: Ein aktiver Turm, der angreift und Schach gibt, ist im Endspiel oft einen Bauern wert. Ein passiver Turm, der nur noch einen Bauern deckt, verliert dagegen häufig die ganze Partie.
 
+## Der Turm auf der siebten Reihe {siebte Reihe}
+
+Ein Turm, der auf die siebte Reihe eindringt, ist im Endspiel eine der stärksten Waffen. Dort stehen die gegnerischen Bauern, die noch nicht gezogen haben, und er greift sie von der Seite an, wo sie sich nur gegenseitig decken können. Zugleich sperrt er den gegnerischen König auf der Grundreihe ein. Zwei Türme auf der siebten Reihe sind oft entscheidend: Sie schlagen die Bauern der Reihe nach, erzwingen ein Dauerschach oder setzen den eingesperrten König matt.
+
+Deshalb lohnt es sich oft, einen Bauern zu geben, wenn der Turm dafür auf die siebte Reihe kommt. Der Verteidiger versucht umgekehrt, die siebte Reihe mit seinem Turm oder seinem König zu sichern, bevor der Gegner dort ankommt.
+
 ## Turm gegen Bauer {Turm gegen Bauer}
 
 Ein Turm schlägt einen einzelnen Bauern fast immer, wenn der eigene König rechtzeitig kommt. Problematisch wird es, wenn der Bauer schon weit vorgerückt ist und sein König ihn begleitet, während der eigene König weit weg steht. Dann zählt jedes Tempo. Ein nützlicher Kniff ist das Abdrängen: Der Turm gibt Schach und zwingt den gegnerischen König, zur Seite auszuweichen, weg von dem Feld, auf das der eigene König zusteuert.
@@ -981,6 +1133,20 @@ Die Dame gewinnt gegen den Turm, aber es ist eine der schwierigsten Aufgaben des
 ## Turm gegen Leichtfigur {Turm gegen Läufer; Turm gegen Springer}
 
 Ein Turm gegen einen Läufer oder Springer allein ist meist remis. Gegen den Läufer flieht der König in die Ecke, deren Farbe der Läufer nicht beherrscht: In der anderen Ecke droht Matt. Gegen den Springer bleibt der König möglichst im Zentrum, und der Springer hält sich nahe bei ihm; am Rand oder in der Ecke wird der Springer leicht gefangen.
+
+# Damenendspiele {Damenendspiel}
+
+Bleiben nur die Damen und einige Bauern übrig, geht es vor allem um zwei Dinge: Freibauern und die Sicherheit der Könige. Die Dame ist so beweglich, dass sie fast überall eingreifen kann; schon ein einziger weit vorgerückter Freibauer bindet die gegnerische Dame. Wichtiger als ein Bauer mehr ist oft, wessen Freibauer weiter vorn steht und wessen König besser geschützt ist.
+
+## Dauerschach {Dauerschach}
+
+Die stärkste Waffe des Verteidigers im Damenendspiel ist das *Dauerschach*: Die Dame gibt Schach um Schach, und der gegnerische König findet keinen Unterschlupf. Kann er den Schachs nicht entkommen, endet die Partie remis, denn früher oder später wiederholt sich die Stellung. Wer im Vorteil ist, kümmert sich deshalb zuerst um seinen König. Ein paar eigene Bauern, hinter denen er Schutz findet, sind im Damenendspiel mehr wert als ein Bauer mehr auf dem Brett.
+
+## Dame und Bauer gegen Dame {Kreuzschach}
+
+Mit Dame und Bauer gegen Dame entscheidet die Stellung des verteidigenden Königs. Steht er vor dem Bauern, ist die Partie meist remis. Ist er weit entfernt, hat die stärkere Seite gute Gewinnchancen, doch der Weg ist lang: Bei jedem Schritt des Bauern muss der König den Schachs entkommen. Dabei hilft das *Kreuzschach*: Ein Schach wird abgewehrt, indem die eigene Dame dazwischenzieht und dabei selbst Schach gibt. Dann muss die gegnerische Dame tauschen oder das Schachgeben aufgeben.
+
+Überraschend ist, wo der König Schutz sucht: oft nicht beim eigenen Bauern, sondern in der Nähe des gegnerischen Königs. Dort kann die gegnerische Dame kaum noch Schach geben, ohne ein Kreuzschach zu erlauben.
 
 # Kleine Festungen {Festung}
 
@@ -1827,17 +1993,35 @@ Die Ungarin Judit Polgár wurde 1991 mit 15 Jahren Großmeisterin, jünger als e
 
 Auch diese Tabelle nennt das Jahr, in dem der Titel gewonnen wurde.
 
+## Wunderkinder {Wunderkind; jüngster Großmeister}
+
+Kaum ein Spiel bringt so viele Wunderkinder hervor wie Schach. José Raúl Capablanca soll die Regeln mit vier Jahren gelernt haben, als er seinem Vater zusah; 1901, zwei Tage vor seinem 13. Geburtstag, begann er einen Wettkampf gegen den kubanischen Meister Juan Corzo und gewann ihn. Samuel Reshevsky gab schon mit acht Jahren Simultanvorstellungen gegen Erwachsene.
+
+Bobby Fischer wurde 1958 mit 15 Jahren Großmeister, jünger als jeder vor ihm. Seitdem ist die Marke immer weiter gesunken: Sergei Karjakin schaffte es 2002 mit 12 Jahren und 7 Monaten, Abhimanyu Mishra aus den USA 2021 mit 12 Jahren und 4 Monaten. Kinder lernen heute mit Computern und Online-Partien schneller als jede Generation vor ihnen, und einige der besten Spieler der Welt sind kaum zwanzig Jahre alt.
+
 ## Mensch und Maschine {Computerschach; Deep Blue; AlphaZero}
 
 Schon 1912 baute der spanische Ingenieur Leonardo Torres Quevedo eine Maschine, die das Endspiel König und Turm gegen König selbstständig gewann. Um 1950 beschrieben Claude Shannon und Alan Turing, wie ein Computer Schach spielen könnte; Turing rechnete sein Programm noch von Hand auf Papier durch. 1996 verlor der IBM-Rechner Deep Blue noch gegen Garri Kasparow, 1997 gewann er den Rückkampf über sechs Partien mit 3½ zu 2½.
 
 Heute spielen Schachprogramme weit stärker als jeder Mensch. Seit AlphaZero (2017) lernen sie mit neuronalen Netzen, und das frei verfügbare Programm Stockfish verbindet seit 2020 die klassische Suche mit einem kleinen neuronalen Netz. Endspiele mit bis zu sieben Steinen sind vollständig durchgerechnet: Für jede dieser Stellungen weiß man, ob sie gewonnen, verloren oder remis ist. Für Spieler aller Stärken sind Programme unentbehrliche Trainingspartner geworden, so wie die Analyse in Marble Chess.
 
+## Blindschach {Blindschach}
+
+Beim *Blindschach* spielt man, ohne das Brett zu sehen: Die Züge werden angesagt, und der Spieler behält die Stellung im Kopf. Schon Philidor verblüffte im 18. Jahrhundert seine Zeitgenossen, als er zwei und drei Partien gleichzeitig blind spielte. Paul Morphy spielte 1858 in Paris acht Partien gleichzeitig blind und verlor keine einzige.
+
+Später wurde daraus eine Jagd nach Rekorden. Miguel Najdorf spielte 1947 in São Paulo 45 Partien gleichzeitig blind und gewann 39 davon. Erst 2011 übertraf ihn Marc Lang mit 46 Partien, und 2016 spielte Timur Gareyev in Las Vegas gegen 48 Gegner zugleich. Auch für das Training ist Blindschach nützlich: Wer Stellungen im Kopf behält, rechnet am Brett tiefer.
+
 ## Fernschach und Problemschach {Fernschach; Schachproblem}
 
 Schach lässt sich auch über große Entfernungen spielen. Beim *Fernschach* schickten sich die Spieler früher ihre Züge per Post, heute über das Internet. Eine Partie dauert Monate, Bücher und sogar Computer dürfen zu Rate gezogen werden, und gewonnen wird durch tiefe Planung. Seit 1951 organisiert der Weltfernschachbund ICCF die Wettbewerbe.
 
 Eine eigene Kunst ist das *Problemschach*: Aufgaben wie »Weiß setzt in zwei Zügen matt« werden komponiert, nicht gespielt, und belohnen überraschende, schöne Lösungen. Verwandt damit sind die *Studien*, kunstvolle Endspiele mit nur einer Lösung, wie die Réti-Studie oder die Saavedra-Stellung aus der Endspiel-Fibel.
+
+## Schach in Kunst und Literatur {Schachnovelle}
+
+Schach hat Dichter, Maler und Filmemacher immer wieder angezogen. In Lewis Carrolls »Alice hinter den Spiegeln« (1871) ist die ganze Geschichte eine Schachpartie: Alice beginnt als weißer Bauer und wird auf der letzten Reihe zur Königin. Vladimir Nabokov schrieb mit »Lushins Verteidigung« (1930) den Roman eines Schachgenies, das an seinem Spiel zerbricht.
+
+Die berühmteste Schachgeschichte in deutscher Sprache ist Stefan Zweigs *Schachnovelle*. Zweig schrieb sie im brasilianischen Exil; sie erschien im Dezember 1942, zehn Monate nach seinem Tod. Darin lernt ein Gefangener der Gestapo in der Einzelhaft Schach aus einem gestohlenen Buch und spielt später auf einem Schiff gegen den Weltmeister. In Ingmar Bergmans Film »Das siebente Siegel« (1957) spielt ein Ritter Schach mit dem Tod, und der Maler Marcel Duchamp spielte so gut, dass er bei mehreren Schacholympiaden für Frankreich antrat.
 
 ## Schach heute {Schach960; Online-Schach}
 

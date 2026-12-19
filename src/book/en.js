@@ -14,7 +14,18 @@ export default {
   board: 'View on the board',
   peek: 'Show the board',
   // what the analysis names in a move: the book and the index term that explain it (book.js motifPage)
-  motifs: { mate: ['tactics', 'mating pattern'], fork: ['tactics', 'fork'], loose: ['tactics', 'loose piece'], hung: ['basics', 'hanging piece'] },
+  motifs: { mate: ['tactics', 'mating pattern'], fork: ['tactics', 'fork'], loose: ['tactics', 'loose piece'], hung: ['basics', 'hanging piece'],
+    // the endings the analysis names (engine/analysis.js endingOf)
+    pawns: ['endgame', 'pawn ending'], square: ['endgame', 'rule of the square'], opposition: ['endgame', 'opposition'],
+    edgePawn: ['endgame', "rook's pawn"], queenMate: ['endgame', 'queen mate'], rookMate: ['endgame', 'rook mate'],
+    twoBishops: ['endgame', 'bishop pair'], twoKnights: ['endgame', 'two knights'], bishopKnight: ['endgame', 'bishop and knight'],
+    minor: ['endgame', 'minor piece ending'], bishopVsKnight: ['endgame', 'bishop against knight'],
+    oppositeBishops: ['endgame', 'opposite-colored bishops'], knights: ['endgame', 'knight ending'], rooks: ['endgame', 'rook ending'],
+    lucena: ['endgame', 'Lucena position'], philidor: ['endgame', 'Philidor position'], cutOff: ['endgame', 'king cut off'],
+    rookPawn: ['endgame', 'rook against pawn'], rookUp: ['endgame', 'extra pawn'], queenPawn: ['endgame', 'queen against pawn'],
+    queenRook: ['endgame', 'queen against rook'], rookBishop: ['endgame', 'rook against bishop'], rookKnight: ['endgame', 'rook against knight'],
+    wrongBishop: ['endgame', 'wrong bishop'], insufficient: ['endgame', 'insufficient material'], queens: ['endgame', 'queen ending'],
+  },
   mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Practise as', playHint: 'A game against the computer that starts with this opening', learnHint: 'The opening trainer shows you the moves, then asks them. The line goes into your repertoire and comes back in the training.', drop: 'In your repertoire – click to take the line out', white: 'White', black: 'Black' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones
@@ -144,6 +155,60 @@ In Chess960, also called Fischer Random Chess, the pieces on the back rank are d
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | One of the 960 starting positions.
 
 All rules stay the same; only castling is generalized: after castling short, king and rook stand on g1 and f1 as in ordinary chess, after castling long on c1 and d1. All squares between the king and rook and their destination squares must be empty, apart from the king and rook themselves, and the king may not be in check or pass over an attacked square.
+
+# Tournaments {tournament}
+
+Anyone who plays in a club or at tournaments meets rules that go beyond the game on the board: how players are paired, how points are counted, what a rating means and how a title is earned.
+
+## Tournament Systems {round robin; Swiss system; knockout}
+
+In a *round robin* everyone plays everyone, in a double round robin twice, once with White and once with Black. The Candidates Tournament, whose winner challenges the world champion, is played this way. With many participants that takes too long. Then the *Swiss system* is used, first applied at Zurich in 1895: there is a fixed number of rounds, and in each round players with the same score meet. So the best soon face each other without everyone having to play everyone.
+
+In a *knockout* event, whoever loses a match is out; a match is often two games, followed by rapid and blitz games if it is tied. The FIDE World Cup is played this way.
+
+| Round | Board 1 | Board 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+The table shows a round robin with four players; the one named first has White.
+
+## Points and Tiebreaks {tiebreak; Buchholz; Sonneborn-Berger}
+
+A win scores one point, a draw half a point, a loss nothing. If several players finish on the same score, the *tiebreak* decides. For the *Buchholz* score you add up the points of all your opponents: whoever met stronger opponents comes first. For the *Sonneborn-Berger* score you count the points of the opponents you beat in full and those of the opponents you drew with by half. Other tiebreaks are the direct encounter and the number of wins. When a title is at stake, a playoff with a shorter time control is often played.
+
+## Team Matches {team match; Chess Olympiad}
+
+In a team match two teams play each other on several boards, usually four to eight. The players sit in order of strength, the strongest on board one, and the colors alternate from board to board. Each game brings board points, and the team with more board points wins the match and receives the match points. Many countries have leagues in which clubs meet over a whole season.
+
+The largest team event is the *Chess Olympiad*, held since 1927, mostly every two years. Teams from nearly every country in the world play there on four boards, in an open section and a women's section.
+
+## The Elo Rating {Elo rating; rating}
+
+The Elo rating estimates playing strength. The difference between two ratings tells how many points one may expect on average against the other. Whoever scores better than expected rises; otherwise the rating falls. How much it moves depends on the development coefficient: new players gain and lose points faster than experienced ones, so that their rating soon matches their strength.
+
+| Difference | expected score of the stronger |
+| 0 | 50% |
+| 100 | 64% |
+| 200 | 76% |
+| 300 | 85% |
+| 400 | 91% |
+
+A good club player is rated around 1800 to 2000, grandmasters usually above 2500, and the world's elite above 2750. Marble Chess estimates your strength on the same principle; the player's passport in the statistics shows its course.
+
+## Titles {grandmaster; international master; FIDE master}
+
+FIDE awards titles for life. It introduced the *grandmaster* and *international master* titles in 1950. For these two titles you need a minimum rating and several *norms*: particularly strong results in tournaments with titled players from different countries, over at least 27 games in all. The FIDE master and candidate master titles come with the rating alone. There are also titles for women; all the other titles are open to them as well.
+
+| Title | Abbreviation | Rating |
+| Grandmaster | GM | 2500 |
+| International Master | IM | 2400 |
+| FIDE Master | FM | 2300 |
+| Candidate Master | CM | 2200 |
+| Woman Grandmaster | WGM | 2300 |
+| Woman International Master | WIM | 2200 |
+| Woman FIDE Master | WFM | 2100 |
+| Woman Candidate Master | WCM | 2000 |
 `,
     },
     basics: {
@@ -235,6 +300,12 @@ For trades, players reckon roughly in pawns:
 | King | priceless |
 
 Winning a rook for a bishop or a knight is called winning *the exchange*. The numbers are only a guide: an active piece can be worth far more than a trapped one.
+
+## Pieces as a Team {battery; coordination}
+
+A piece on its own rarely achieves much; pieces become strong together. When a queen and a bishop stand one behind the other on a diagonal, or two rooks on a file, it is called a *battery*: the rear piece backs up the front one, and together they attack a square twice. For example, queen and bishop aim at h7 together, or two doubled rooks break in along an open file.
+
+Teamwork counts in defense too: pieces that protect each other are hard to attack, while an unprotected piece is an easy target. Hence the rule of thumb: every piece should be protected or have a job to do.
 
 # Special Moves
 
@@ -439,6 +510,29 @@ Before every move a quick look by a fixed routine pays off:
 - Stalemating with a big material advantage: make sure the enemy king still has a move.
 - Playing too fast although there is enough time on the clock.
 
+## When to Trade {trading pieces}
+
+A trade is never neutral, even when both sides give up the same amount. A few rules of thumb help with the decision:
+
+- When you are ahead in material, trade pieces: with fewer men on the board, the advantage weighs more.
+- When you are under attack, trade off the attacking pieces; when you are attacking, avoid trades.
+- Do not trade a good piece for a bad one of your opponent's, such as an active knight for a bishop locked in behind its own pawns.
+- Trade so that you stand better afterwards, not just to simplify the position.
+
+Before every capture it pays to count: how often is the square attacked, how often defended, and what is each piece involved worth?
+
+## Managing Your Time {time management; time trouble}
+
+With a clock, thinking time is as much a part of the game as the pieces. Whoever spends a long time over familiar moves in the opening gets into *time trouble* later and must move quickly in the hardest phase; that is when most mistakes happen. Take your time at the important moments: when your opponent threatens something new, when a trade changes the position or when you choose a plan. Play simple moves, such as recapturing after a trade, briskly.
+
+A game lost on time is just as lost as one in which you are mated. So look at the clock regularly, and get used to staying calm in tight moments by playing games with an increment.
+
+## Your First Endgames {basic mates}
+
+Many games are decided in the endgame, and even a little knowledge brings many half and whole points there. Learn the basic mates first: mate with the queen and mate with the rook. Once you have mastered them, you will never again throw away a win when your opponent has only his king left. Next come king and pawn against king, with the opposition and the rule of the square.
+
+The *Endgame Primer* explains all these positions. Under many diagrams you can play the position out against the computer until you could do it in your sleep.
+
 ## How to Improve {training}
 
 You improve fastest by solving tactics puzzles regularly, for most games between amateurs are decided by a tactical mistake. Just as important is replaying your own games: where did I overlook something, where would a better plan have been possible? The analysis in Marble Chess shows you the most important moments, and *Training* has positions from your own games.
@@ -553,6 +647,12 @@ In a *clearance*, a piece moves away, often with check or as a sacrifice, to fre
 
 A *desperado*, finally, is a piece that is lost anyway and sells itself as dearly as possible first: it takes whatever it can before it is taken itself.
 
+## The Quiet Move {quiet move}
+
+Not every combination consists of checks and captures. Sometimes, in the middle of a combination, comes an inconspicuous move that takes nothing and gives no check, but sets up a threat against which there is no longer any defense. Such *quiet moves* are the hardest to find, because when calculating you look at the forcing moves first, and the opponent overlooks them just as easily.
+
+Typical is a move that takes away the enemy king's last flight square, cuts off a piece or brings one more piece into the attack. When a combination almost works, it is worth asking: is there a calm move after which the opponent can do nothing? Quiet moves decide endgames too, for example waiting moves that put the opponent in zugzwang.
+
 ## Typical Mating Patterns {mating pattern; back-rank mate; smothered mate; Arabian mate; Anastasia's mate; Boden's mate; epaulette mate}
 
 Some mating patterns recur so often that a strong player recognizes them at a glance. They are the goal of many combinations: whoever knows the picture looks for the way to it.
@@ -588,6 +688,16 @@ Some mating patterns recur so often that a strong player recognizes them at a gl
 A *combination* links several motifs, often with a *sacrifice*: you give up material on purpose to get more back or to give mate. The most famous example was played by Paul Morphy in 1858 in a box of the Paris Opera against the Duke Karl of Brunswick and Count Isouard: after a queen sacrifice he mated with his last rook.
 
 Two kinds of sacrifice are distinguished. A *calculable* sacrifice leads in a clear sequence to mate or a gain of material; it is really an exchange with a delay. A *real* sacrifice, by contrast, gives material for advantages that cannot be calculated to the end: a lead in development, an open king, the initiative. The Austrian attacking player Rudolf Spielmann, who wrote a whole book on the sacrifice, is said to have remarked that he saw Alekhine's combinations just as well; he only never got the positions in which they were possible.
+
+## Rescue at the Last Moment {perpetual check; stalemate trap}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | White to move saves himself: 1.Qg8+! Kxg8, and White is stalemated.
+
+Even a player in a bad position has tactical resources. The most important is *perpetual check*: if the enemy king cannot escape the checks, the game is drawn. Just as saving is a *stalemate trap*. If only one of your pieces can still move, you sacrifice exactly that piece so that the opponent must take it. After that you have no move left and are stalemated.
+
+In the diagram Black is a rook up and winning. But the white king cannot move, and the pawn on h2 is blocked. After 1.Qg8+! Black must take the queen, and White is stalemated. Whoever is ahead should therefore check before every move whether it allows the opponent a stalemate or a perpetual check. Here you play White.
+
+! play
 
 ## Calculation {calculation; candidate moves}
 
@@ -661,6 +771,12 @@ In the opening and middlegame a king in the center of the board is in danger. Af
 If the sides have castled on opposite wings, tempo often decides: whoever throws his pawns at the enemy king first opens lines for rooks and queen. Such a *pawn storm* costs the attacker nothing, because the storming pawns do not protect his own king. If both sides have castled on the same wing, a pawn storm is risky, because it exposes your own king.
 
 An old rule says: attack on the wing your pawn chain points to. A white chain d4 and e5 points to the kingside, and there lie White's chances. The opponent looks for counterplay on the other side.
+
+## Opposite-side Castling {opposite-side castling}
+
+When the kings have castled to different sides, one short and the other long, the game usually becomes sharp. Each side can push its pawns against the enemy king without exposing its own. A race begins: whoever first opens lines against the enemy king often wins the game.
+
+In such positions every tempo counts for more than a pawn. You sacrifice material without hesitation to open a file, and you defend only as much as necessary, because every defensive move slows your own attack. A well-known example is the Yugoslav Attack against the Dragon Variation from the *Opening Lexicon*: White castles long and storms with the h- and g-pawns, while Black attacks on the queenside.
 
 ## The Pawn Structure {pawn structure; doubled pawns; isolated pawn; backward pawn; passed pawn; hanging pawns; pawn chain}
 
@@ -739,6 +855,12 @@ Nimzowitsch called it *prophylaxis*: preventing the opponent's plans before he c
 
 A small example is the flight square h3, which prevents a back-rank mate and at the same time denies the square g4 to the enemy pieces. A large example is a knight that takes a long road to occupy a square through which the opponent would otherwise break in.
 
+## The Worst Piece {worst piece}
+
+When neither an attack nor a combination is in sight, a simple question helps: which of my pieces stands worst? A bishop behind its own pawns, a knight on the rim, a rook that is not yet in play. Bring that piece to a better square, and often the plan for the next moves follows from it.
+
+Ask the same question about your opponent: which of his pieces is weak, and how do I keep it from improving? Many grandmasters win their games not with spectacular sacrifices but by improving their pieces move by move until the opponent has no good moves left.
+
 ## Exchanges and the Plan {trading pieces; plan; principle of two weaknesses}
 
 Whoever has more material should exchange pieces, but not pawns: the emptier the board, the more clearly the advantage counts. Whoever is at a disadvantage avoids exchanges and seeks complications. Trade your bad pieces for your opponent's good ones, and trade the pieces that defend his weaknesses. Keep the pieces that attack.
@@ -748,6 +870,12 @@ Every move should serve a plan: create a weakness and attack it, open a file, im
 A single weakness can often be defended. The *principle of two weaknesses* says: whoever creates a second weakness on the other wing overloads the defense, for the enemy pieces cannot be in two places at once. Connected with it is a principle made famous by the trainer Mikhail Shereshevsky in his book on endgame strategy: do not hurry! Whoever has the advantage improves his position calmly before striking the decisive blow and gives the opponent no counterchances.
 
 > A saying attributed to Nimzowitsch runs: the threat is stronger than its execution. A threat ties the opponent down; a threat carried out sets him free.
+
+## The Exchange Sacrifice {exchange sacrifice}
+
+Giving up a rook for a bishop or knight is called an *exchange sacrifice*. Tactically it serves to open an attack or to strip the king of its cover. But there is also the positional exchange sacrifice: you give the exchange because the minor piece will then be stronger than the rook, for instance a knight on an outpost that cannot be attacked, or because the enemy pawn structure is wrecked.
+
+A master of this art was Tigran Petrosian. In the Candidates Tournament at Zurich in 1953, against Samuel Reshevsky, he offered the exchange with 25…Re6 in order to bring his knight to d5 and blockade the white center pawns. Ever since, the move has been a model of a sacrifice that brings not an attack but a better position.
 
 ## From Middlegame to Endgame {simplification}
 
@@ -881,6 +1009,12 @@ Three pawns against three on neighboring files, and both kings far away: the sid
 
 With a pawn on the a- or h-file these rules no longer help: if the defending king reaches the corner in front of the pawn, it cannot be driven out without being stalemated. The endgame is a draw. It is even enough for the defending king to control the squares in front of the pawn, say on c7 or c8 against a pawn on a5.
 
+## The Protected Passed Pawn {protected passed pawn}
+
+A passed pawn defended by a pawn of its own is called a *protected passed pawn*. In a pawn ending it is worth its weight in gold: the enemy king cannot take it, because the square is covered, and yet it may never stray far from it, or the pawn runs. The king is tied to it as if by a chain.
+
+Your own king, meanwhile, is free. It walks over to the other wing and takes the pawns there while the enemy king can only watch. That is why a protected passed pawn is often worth more than an extra pawn elsewhere. Whoever faces one must attack the pawn that guards it or create a passed pawn of their own before the enemy king reaches their pawns.
+
 ## The Réti Study {Réti study; study}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | White to move draws, although he cannot catch the black pawn.
@@ -915,9 +1049,21 @@ If all pawns are on one wing or the position is closed, the knight becomes equal
 
 If each side has only one bishop, and they run on different colors, the endgame is often drawn even two pawns down. The defender puts king and bishop on the squares in front of the pawns that his bishop controls, and no enemy piece gets past them. The stronger side has winning chances mainly with two passed pawns far apart: then one bishop cannot stop both and the king cannot be everywhere at once.
 
+## Same-colored Bishops {same-colored bishops}
+
+When both bishops run on the same color, they fight for the same squares, and an extra pawn wins far more often than with opposite-colored bishops. A bishop attacks the enemy pawns that stand on its color; so you put your own pawns on the other color, where the enemy bishop cannot reach them.
+
+With bishop and one pawn against bishop, the defender usually draws if his king stands in front of the pawn on a square the enemy bishop cannot attack: from there it cannot be driven away. If the king is not in front of the pawn, the attacker tries to push the enemy bishop off the diagonal on which it stops the pawn, often by putting his own bishop in its way.
+
 ## Knight Endgames {knight ending}
 
 Mikhail Botvinnik said that knight endgames are really pawn endgames. What he meant: as in pawn endgames, king position, tempo and passed pawns decide, and an extra pawn usually wins. A knight needs many moves to switch sides, and against a far-advanced passed pawn it is often helpless. In return, knights allow surprising forks that no other combination of pieces offers.
+
+## Knight against Pawns {knight against pawn}
+
+A knight stops a lone passed pawn if it reaches a square in front of it in time; once it stands in front of the pawn, it is hard to drive away. It has the most trouble with a rook's pawn: on the edge it has few squares, and a pawn on the seventh rank supported by its king often cannot be held.
+
+Against two connected passed pawns a knight on its own is usually helpless, against two widely separated ones even more so. Here the king must help. The reverse also holds: against a knight, create passed pawns on both wings or on the edge, where the knight is slowest. It needs many moves to get from one wing to the other, and in the endgame those are exactly the moves it lacks.
 
 # Rook Endgames {rook ending}
 
@@ -953,6 +1099,12 @@ A pawn divides the board into a short side and a long side. A pawn on the e-file
 
 A rook behind a passed pawn gets stronger with every step of the pawn, a rook in front of it weaker and weaker. That holds for your own passed pawns as well as for the opponent's; after the teacher Siegbert Tarrasch it is called the *Tarrasch rule*. In addition: an active rook that attacks and gives check is often worth a pawn in the endgame. A passive rook that only defends a pawn, on the other hand, often loses the whole game.
 
+## The Rook on the Seventh Rank {seventh rank}
+
+A rook that breaks into the seventh rank is one of the strongest weapons in the endgame. There stand the enemy pawns that have not yet moved, and it attacks them from the side, where they can only defend one another. At the same time it shuts the enemy king in on the back rank. Two rooks on the seventh rank are often decisive: they win the pawns one after another, force a perpetual check or mate the trapped king.
+
+That is why it often pays to give up a pawn if your rook reaches the seventh rank in return. The defender, for his part, tries to secure the seventh rank with his rook or king before the opponent gets there.
+
 ## Rook against Pawn {rook against pawn}
 
 A rook almost always beats a lone pawn if its own king arrives in time. It becomes problematic when the pawn has already advanced far and its king escorts it while one's own king stands far away. Then every tempo counts. A useful trick is shouldering away: the rook gives check and forces the enemy king to step aside, away from the square one's own king is heading for.
@@ -981,6 +1133,20 @@ The queen wins against the rook, but it is one of the hardest tasks of the endga
 ## Rook against a Minor Piece {rook against bishop; rook against knight}
 
 A rook against a lone bishop or knight is usually a draw. Against the bishop the king flees into the corner whose color the bishop does not control: in the other corner mate threatens. Against the knight the king stays in the center if possible, and the knight keeps close to it; at the edge or in the corner the knight is easily trapped.
+
+# Queen Endgames {queen ending}
+
+When only the queens and a few pawns remain, two things matter above all: passed pawns and the safety of the kings. The queen is so mobile that it can intervene almost anywhere; a single far-advanced passed pawn ties down the enemy queen. More important than an extra pawn is often whose passed pawn is further advanced and whose king is better sheltered.
+
+## Perpetual Check {perpetual check}
+
+The defender's strongest weapon in a queen ending is *perpetual check*: the queen gives check after check, and the enemy king finds no shelter. If it cannot escape the checks, the game is drawn, because sooner or later the position repeats. Whoever is ahead therefore looks after his king first. A few pawns of your own to hide behind are worth more in a queen ending than an extra pawn on the board.
+
+## Queen and Pawn against Queen {cross-check}
+
+With queen and pawn against queen, the position of the defending king decides. If it stands in front of the pawn, the game is usually drawn. If it is far away, the stronger side has good winning chances, but the road is long: with every step of the pawn the king must escape the checks. The *cross-check* helps here: a check is blocked by the queen, which gives check itself as it steps in between. Then the enemy queen must exchange or stop checking.
+
+Surprisingly, the king often seeks shelter not beside its own pawn but near the enemy king. There the enemy queen can hardly give check any more without allowing a cross-check.
 
 # Small Fortresses {fortress}
 
@@ -1827,17 +1993,35 @@ The Hungarian Judit Polgár became a grandmaster in 1991 at the age of 15, young
 
 This table, too, gives the year in which the title was won.
 
+## Child Prodigies {child prodigy; youngest grandmaster}
+
+Hardly any game produces as many child prodigies as chess. José Raúl Capablanca is said to have learned the rules at four by watching his father; in 1901, two days before his 13th birthday, he began a match against the Cuban master Juan Corzo and won it. Samuel Reshevsky was giving simultaneous exhibitions against adults at the age of eight.
+
+Bobby Fischer became a grandmaster in 1958 at 15, younger than anyone before him. Since then the mark has kept falling: Sergey Karjakin managed it in 2002 at 12 years and 7 months, Abhimanyu Mishra of the United States in 2021 at 12 years and 4 months. Children today learn with computers and online games faster than any generation before them, and some of the best players in the world are barely twenty.
+
 ## Humans and Machines {computer chess; Deep Blue; AlphaZero}
 
 As early as 1912 the Spanish engineer Leonardo Torres Quevedo built a machine that won the endgame of king and rook against king on its own. Around 1950 Claude Shannon and Alan Turing described how a computer could play chess; Turing still worked through his program by hand, on paper. In 1996 IBM's Deep Blue still lost to Garry Kasparov, but in 1997 it won the six-game return match 3½ to 2½.
 
 Today chess programs play far better than any human. Since AlphaZero (2017) they have learned with neural networks, and since 2020 the freely available program Stockfish has combined classical search with a small neural network. Endgames with up to seven pieces have been solved completely: for every such position it is known whether it is won, lost or drawn. Programs have become indispensable training partners for players of every level, just like the analysis in Marble Chess.
 
+## Blindfold Chess {blindfold chess}
+
+In *blindfold chess* you play without seeing the board: the moves are called out, and the player keeps the position in his head. Philidor amazed his contemporaries in the 18th century by playing two and three games at once blindfold. In 1858 in Paris, Paul Morphy played eight blindfold games simultaneously and did not lose a single one.
+
+Later this turned into a hunt for records. In 1947 in São Paulo, Miguel Najdorf played 45 blindfold games at once and won 39 of them. Only in 2011 did Marc Lang surpass him with 46 games, and in 2016 Timur Gareyev took on 48 opponents at once in Las Vegas. Blindfold chess is useful for training too: whoever can keep positions in his head calculates more deeply at the board.
+
 ## Correspondence Chess and Problems {correspondence chess; chess problem}
 
 Chess can also be played over great distances. In *correspondence chess* the players used to send each other their moves by post, and today they do so over the internet. A game lasts months, books and even computers may be consulted, and games are won by deep planning. Since 1951 the International Correspondence Chess Federation, ICCF, has organized the competitions.
 
 *Problem chess* is an art of its own: tasks such as “White mates in two moves” are composed, not played, and reward surprising, beautiful solutions. Related to them are *studies*, artful endgames with only one solution, such as the Réti study or the Saavedra position from the endgame primer.
+
+## Chess in Art and Literature {Chess Story}
+
+Chess has attracted poets, painters and filmmakers again and again. In Lewis Carroll's "Through the Looking-Glass" (1871) the whole story is a game of chess: Alice starts as a white pawn and becomes a queen on the last rank. Vladimir Nabokov's "The Defense" (1930) is the novel of a chess genius who is broken by his game.
+
+The most famous chess story in German is Stefan Zweig's *Chess Story*, also published as *The Royal Game*. Zweig wrote it in exile in Brazil; it appeared in December 1942, ten months after his death. In it a prisoner of the Gestapo learns chess in solitary confinement from a stolen book and later plays the world champion aboard a ship. In Ingmar Bergman's film "The Seventh Seal" (1957) a knight plays chess with Death, and the painter Marcel Duchamp played so well that he represented France at several Chess Olympiads.
 
 ## Chess Today {Chess960; online chess}
 

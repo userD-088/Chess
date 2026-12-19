@@ -123,6 +123,12 @@ Tres peones contra tres en columnas vecinas y ambos reyes lejos: gana el bando c
 
 Con un peón en la columna a o h estas reglas ya no sirven: si el rey defensor llega a la esquina delante del peón, no se le puede expulsar sin ahogarlo. El final es tablas. Basta incluso con que el rey defensor controle las casillas delante del peón, por ejemplo en c7 o c8 contra un peón en a5.
 
+## El peón pasado protegido {peón pasado protegido}
+
+Un peón pasado defendido por un peón propio se llama *peón pasado protegido*. En un final de peones vale su peso en oro: el rey rival no puede capturarlo, porque la casilla está defendida, y aun así nunca puede alejarse mucho de él, o el peón corre a coronar. Queda atado a él como por una cadena.
+
+Tu propio rey, en cambio, tiene las manos libres. Va al otro flanco y captura allí los peones mientras el rey rival solo puede mirar. Por eso un peón pasado protegido vale a menudo más que un peón de más en otro lugar. Quien lo tiene en contra debe atacar el peón que lo protege o crear un peón pasado propio antes de que el rey rival llegue a sus peones.
+
 ## El estudio de Réti {estudio de Réti; estudio}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Juegan las blancas y hacen tablas, aunque no pueden alcanzar el peón negro.
@@ -157,9 +163,21 @@ Si todos los peones están en un flanco o la posición está cerrada, el caballo
 
 Si a cada bando solo le queda un alfil y corren por colores distintos, el final suele ser tablas incluso con dos peones menos. El defensor coloca el rey y el alfil en las casillas delante de los peones que controla su alfil, y ninguna pieza rival pasa. El bando fuerte tiene posibilidades de ganar sobre todo con dos peones pasados muy separados: entonces un solo alfil no puede detener a ambos y el rey no puede estar en todas partes a la vez.
 
+## Alfiles del mismo color {alfiles del mismo color}
+
+Cuando los dos alfiles corren por el mismo color, luchan por las mismas casillas, y un peón de más gana mucho más a menudo que con alfiles de distinto color. Un alfil ataca los peones rivales que están en su color; por eso pones tus peones en el otro color, donde el alfil rival no llega.
+
+Con alfil y un peón contra alfil, el defensor suele hacer tablas si su rey está delante del peón en una casilla que el alfil rival no puede atacar: desde allí no hay forma de expulsarlo. Si el rey no está delante del peón, el atacante intenta desalojar al alfil rival de la diagonal desde la que detiene el peón, a menudo interponiendo su propio alfil.
+
 ## Los finales de caballos {final de caballos}
 
 Mijaíl Botvinnik dijo que los finales de caballos son en realidad finales de peones. Lo que quería decir: como en los finales de peones, deciden la posición del rey, el tiempo y los peones pasados, y un peón de más suele ganar. Un caballo necesita muchas jugadas para cambiar de flanco, y contra un peón pasado muy avanzado a menudo está indefenso. A cambio, los caballos permiten horquillas sorprendentes que ninguna otra combinación de piezas ofrece.
+
+## Caballo contra peones {caballo contra peón}
+
+Un caballo detiene a un peón pasado solitario si llega a tiempo a una casilla delante de él; una vez plantado delante del peón, es difícil de desalojar. Donde más sufre es contra un peón de torre: en el borde tiene pocas casillas, y un peón en séptima fila apoyado por su rey a menudo ya no se puede detener.
+
+Contra dos peones pasados unidos, un caballo solo suele ser impotente, y contra dos muy separados, aún más. Aquí el rey tiene que ayudar. Y al revés: contra un caballo, crea peones pasados en los dos flancos o en el borde, donde el caballo es más lento. Necesita muchas jugadas para ir de un flanco al otro, y en el final son justo esas jugadas las que le faltan.
 
 # Los finales de torres {final de torres}
 
@@ -195,6 +213,12 @@ Un peón divide el tablero en un lado corto y un lado largo. Un peón en la colu
 
 Una torre detrás de un peón pasado gana fuerza con cada paso del peón; una torre delante de él, cada vez menos. Esto vale tanto para tus propios peones pasados como para los del rival; por el maestro Siegbert Tarrasch se la llama *regla de Tarrasch*. Además, una torre activa que ataca y da jaques vale a menudo un peón en el final. En cambio, una torre pasiva que solo defiende un peón suele perder la partida entera.
 
+## La torre en séptima fila {séptima fila}
+
+Una torre que irrumpe en la séptima fila es una de las armas más fuertes del final. Allí están los peones rivales que aún no se han movido, y los ataca de lado, donde solo pueden defenderse unos a otros. Al mismo tiempo, encierra al rey rival en la última fila. Dos torres en séptima fila suelen ser decisivas: capturan los peones uno tras otro, fuerzan un jaque perpetuo o dan mate al rey encerrado.
+
+Por eso a menudo vale la pena entregar un peón si a cambio la torre llega a la séptima fila. El defensor, por su parte, intenta asegurar la séptima fila con su torre o su rey antes de que llegue el rival.
+
 ## Torre contra peón {torre contra peón}
 
 Una torre gana casi siempre a un peón solo si su propio rey llega a tiempo. Se complica cuando el peón ya ha avanzado mucho y su rey lo escolta mientras el propio rey está lejos. Entonces cuenta cada tiempo. Un truco útil es el empujón con el hombro: la torre da jaque y obliga al rey rival a apartarse, lejos de la casilla a la que se dirige el propio rey.
@@ -223,6 +247,20 @@ La dama gana contra la torre, pero es una de las tareas más difíciles del fina
 ## La torre contra una pieza menor {torre contra alfil; torre contra caballo}
 
 Una torre contra un alfil o un caballo solos suele ser tablas. Contra el alfil, el rey huye a la esquina cuyo color no controla el alfil: en la otra esquina amenaza el mate. Contra el caballo, el rey se queda en el centro si es posible, y el caballo se mantiene cerca de él; en el borde o en la esquina el caballo se atrapa con facilidad.
+
+# Los finales de damas {final de damas}
+
+Cuando solo quedan las damas y unos cuantos peones, importan sobre todo dos cosas: los peones pasados y la seguridad de los reyes. La dama es tan móvil que puede intervenir casi en cualquier parte; un solo peón pasado muy avanzado ya ata a la dama rival. Más importante que un peón de más suele ser qué peón pasado está más adelantado y qué rey está mejor resguardado.
+
+## El jaque perpetuo {jaque perpetuo}
+
+El arma más fuerte del defensor en un final de damas es el *jaque perpetuo*: la dama da jaque tras jaque, y el rey rival no encuentra refugio. Si no puede escapar de los jaques, la partida es tablas, porque tarde o temprano la posición se repite. Por eso quien tiene ventaja se ocupa primero de su rey. Unos cuantos peones propios tras los que resguardarse valen más en un final de damas que un peón de más en el tablero.
+
+## Dama y peón contra dama {jaque cruzado}
+
+Con dama y peón contra dama, decide la posición del rey defensor. Si está delante del peón, la partida suele ser tablas. Si está lejos, el bando fuerte tiene buenas posibilidades de ganar, pero el camino es largo: con cada paso del peón, el rey debe escapar de los jaques. Aquí ayuda el *jaque cruzado*: un jaque se tapa interponiendo la propia dama, que da jaque a su vez. Entonces la dama rival tiene que cambiarse o dejar de dar jaques.
+
+Sorprendentemente, el rey a menudo no busca refugio junto a su propio peón, sino cerca del rey rival. Allí la dama rival apenas puede dar jaque sin permitir un jaque cruzado.
 
 # Pequeñas fortalezas {fortaleza}
 

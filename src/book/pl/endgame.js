@@ -123,6 +123,12 @@ Trzy piony przeciw trzem na sąsiednich kolumnach, oba króle daleko: wygrywa *p
 
 Z pionem na kolumnie a lub h te reguły już nie pomagają: jeśli broniący się król dotrze do rogu przed pionem, nie da się go stamtąd wypędzić bez pata. Końcówka kończy się remisem. Wystarczy nawet, że broniący się król kontroluje pola przed pionem, na przykład na c7 lub c8 przeciw pionowi na a5.
 
+## Chroniony wolny pion {chroniony wolny pion}
+
+Wolny pion broniony przez własnego piona nazywa się *chronionym wolnym pionem*. W końcówce pionowej jest na wagę złota: król przeciwnika nie może go zbić, bo pole jest bronione, a mimo to nigdy nie może się od niego oddalić, inaczej pion pobiegnie do przemiany. Jest do niego przywiązany jak łańcuchem.
+
+Twój król ma za to wolną rękę. Idzie na drugie skrzydło i bije tam piony, a król przeciwnika może się tylko przyglądać. Dlatego chroniony wolny pion jest często wart więcej niż pion więcej w innym miejscu. Kto ma go przeciwko sobie, musi zaatakować broniącego go piona albo stworzyć własnego wolnego piona, zanim król przeciwnika dotrze do jego pionów.
+
 ## Studium Rétiego {studium Rétiego; studium}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Białe zaczynają i remisują, choć nie mogą dogonić czarnego piona.
@@ -157,9 +163,21 @@ Jeśli wszystkie piony są na jednym skrzydle albo pozycja jest zamknięta, skoc
 
 Jeśli każda strona ma tylko jednego gońca, a chodzą one po polach różnych kolorów, końcówka często kończy się remisem nawet przy dwóch pionach mniej. Obrońca stawia króla i gońca na polach przed pionami, które kontroluje jego goniec, i żadna figura przeciwnika ich nie minie. Silniejsza strona ma szanse na wygraną głównie z dwoma wolnymi pionami daleko od siebie: wtedy jeden goniec nie zatrzyma obu, a król nie może być wszędzie naraz.
 
+## Gońce jednopolowe {gońce jednopolowe}
+
+Gdy oba gońce chodzą po polach tego samego koloru, walczą o te same pola, a pion więcej wygrywa znacznie częściej niż przy gońcach różnopolowych. Goniec atakuje piony przeciwnika stojące na polach jego koloru; dlatego własne piony stawiasz na polach drugiego koloru, gdzie goniec przeciwnika ich nie dosięgnie.
+
+Przy gońcu i pionie przeciw gońcowi obrońca zwykle remisuje, jeśli jego król stoi przed pionem na polu, którego goniec przeciwnika nie może zaatakować: stamtąd nie da się go przepędzić. Jeśli król nie stoi przed pionem, atakujący próbuje wypchnąć gońca przeciwnika z przekątnej, na której ten zatrzymuje piona, często stawiając mu na drodze własnego gońca.
+
 ## Końcówki skoczkowe {końcówka skoczkowa}
 
 Michaił Botwinnik mawiał, że końcówki skoczkowe to w gruncie rzeczy końcówki pionowe. Miał na myśli to, że tak jak w końcówkach pionowych decydują pozycja króla, tempo i wolne piony, a pion więcej zwykle wygrywa. Skoczek potrzebuje wielu ruchów, by przejść na drugą stronę, a wobec daleko posuniętego wolnego piona często jest bezradny. W zamian skoczki pozwalają na zaskakujące widełki, jakich nie daje żadne inne połączenie figur.
+
+## Skoczek przeciw pionom {skoczek przeciw pionowi}
+
+Skoczek zatrzyma samotnego wolnego piona, jeśli na czas dotrze na pole przed nim; gdy już stanie przed pionem, trudno go przepędzić. Najtrudniej mu z pionem wieżowym: na brzegu ma niewiele pól, a pion na siódmej linii wspierany przez swojego króla często jest już nie do zatrzymania.
+
+Przeciw dwóm połączonym wolnym pionom sam skoczek jest zwykle bezradny, a przeciw dwóm daleko od siebie oddalonym tym bardziej. Wtedy musi pomóc król. I odwrotnie: grając przeciw skoczkowi, twórz wolne piony na obu skrzydłach albo na brzegu, gdzie skoczek jest najwolniejszy. Na przejście z jednego skrzydła na drugie potrzebuje wielu ruchów, a w końcówce brakuje mu właśnie tych ruchów.
 
 # Końcówki wieżowe {końcówka wieżowa}
 
@@ -195,6 +213,12 @@ Pion dzieli szachownicę na krótką i długą stronę. Pion na kolumnie e ma na
 
 Wieża za wolnym pionem z każdym krokiem piona staje się silniejsza, wieża przed nim coraz słabsza. Dotyczy to zarówno twoich wolnych pionów, jak i pionów przeciwnika; od nazwiska nauczyciela Siegberta Tarrascha nazywa się to *regułą Tarrascha*. Ponadto: aktywna wieża, która atakuje i szachuje, jest w końcówce często warta piona. Bierna wieża, która tylko broni piona, często natomiast przegrywa całą partię.
 
+## Wieża na siódmej linii {siódma linia}
+
+Wieża, która wedrze się na siódmą linię, jest jedną z najsilniejszych broni w końcówce. Stoją tam piony przeciwnika, które jeszcze się nie ruszyły, a ona atakuje je z boku, gdzie mogą się bronić tylko nawzajem. Jednocześnie zamyka króla przeciwnika na ostatniej linii. Dwie wieże na siódmej linii często rozstrzygają partię: zbijają piony jeden po drugim, wymuszają wiecznego szacha albo matują uwięzionego króla.
+
+Dlatego często warto oddać piona, jeśli w zamian wieża dotrze na siódmą linię. Obrońca stara się z kolei zabezpieczyć siódmą linię wieżą albo królem, zanim przeciwnik tam dotrze.
+
 ## Wieża przeciw pionowi {wieża przeciw pionowi}
 
 Wieża prawie zawsze pokonuje samotnego piona, jeśli jej król zdąży na czas. Problem pojawia się, gdy pion jest już daleko posunięty i eskortuje go jego król, a twój własny król stoi daleko. Wtedy liczy się każde tempo. Przydatnym trikiem jest odpychanie barkiem: wieża daje szacha i zmusza wrogiego króla do zejścia z drogi, z dala od pola, do którego zmierza twój król.
@@ -223,6 +247,20 @@ Hetman wygrywa z wieżą, ale to jedno z najtrudniejszych zadań w końcówce. W
 ## Wieża przeciw lekkiej figurze {wieża przeciw gońcowi; wieża przeciw skoczkowi}
 
 Wieża przeciw samotnemu gońcowi lub skoczkowi to zwykle remis. Przeciw gońcowi król ucieka do rogu, którego koloru goniec nie kontroluje: w drugim rogu grozi mat. Przeciw skoczkowi król zostaje w miarę możliwości w centrum, a skoczek trzyma się blisko niego; na skraju lub w rogu skoczka łatwo złapać.
+
+# Końcówki hetmańskie {końcówka hetmańska}
+
+Gdy zostają tylko hetmany i kilka pionów, liczą się przede wszystkim dwie rzeczy: wolne piony i bezpieczeństwo królów. Hetman jest tak ruchliwy, że może interweniować niemal wszędzie; już jeden daleko posunięty wolny pion wiąże hetmana przeciwnika. Ważniejsze od piona więcej jest często to, czyj wolny pion stoi dalej i czyj król jest lepiej osłonięty.
+
+## Wieczny szach {wieczny szach}
+
+Najsilniejszą bronią obrońcy w końcówce hetmańskiej jest *wieczny szach*: hetman daje szacha za szachem, a król przeciwnika nie znajduje schronienia. Jeśli nie może uciec przed szachami, partia kończy się remisem, bo prędzej czy później pozycja się powtórzy. Dlatego ten, kto ma przewagę, najpierw dba o swojego króla. Kilka własnych pionów, za którymi może się schować, jest w końcówce hetmańskiej warte więcej niż pion więcej na szachownicy.
+
+## Hetman i pion przeciw hetmanowi {szach krzyżowy}
+
+W końcówce hetmana i piona przeciw hetmanowi decyduje pozycja broniącego się króla. Jeśli stoi przed pionem, partia zwykle kończy się remisem. Jeśli jest daleko, silniejsza strona ma dobre szanse na wygraną, ale droga jest długa: przy każdym kroku piona król musi uciec przed szachami. Pomaga w tym *szach krzyżowy*: szacha zasłania się własnym hetmanem, który sam przy tym daje szacha. Wtedy hetman przeciwnika musi się wymienić albo przestać szachować.
+
+Co zaskakujące, król często szuka schronienia nie przy własnym pionie, lecz w pobliżu króla przeciwnika. Tam hetman przeciwnika prawie nie może szachować, nie dopuszczając do szacha krzyżowego.
 
 # Małe twierdze {twierdza}
 

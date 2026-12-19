@@ -123,6 +123,12 @@ Tre pedoni contro tre su colonne vicine, ed entrambi i re lontani: vince con uno
 
 Con un pedone sulla colonna a o h queste regole non aiutano più: se il re difensore raggiunge l’angolo davanti al pedone, non lo si può scacciare senza metterlo in stallo. Il finale è patta. Basta perfino che il re difensore controlli le case davanti al pedone, per esempio in c7 o c8 contro un pedone in a5.
 
+## Il pedone passato protetto {pedone passato protetto}
+
+Un pedone passato difeso da un pedone dello stesso colore si chiama *pedone passato protetto*. In un finale di pedoni vale oro: il re avversario non può catturarlo, perché la casa è difesa, eppure non può mai allontanarsene troppo, altrimenti il pedone corre a promuovere. Gli resta legato come da una catena.
+
+Il tuo re, invece, ha mano libera. Va sull’altra ala e lì cattura i pedoni, mentre il re avversario può solo stare a guardare. Per questo un pedone passato protetto vale spesso più di un pedone in più altrove. Chi lo ha contro deve attaccare il pedone che lo protegge o crearsi un proprio pedone passato prima che il re avversario arrivi ai suoi pedoni.
+
 ## Lo studio di Réti {studio di Réti; studio}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Il Bianco muove e patta, anche se non può raggiungere il pedone nero.
@@ -157,9 +163,21 @@ Se tutti i pedoni sono su un’ala o la posizione è chiusa, il cavallo diventa 
 
 Se ogni parte ha un solo alfiere e corrono su colori diversi, il finale è spesso patta anche con due pedoni in meno. Il difensore mette re e alfiere sulle case davanti ai pedoni controllate dal suo alfiere, e nessun pezzo avversario passa. La parte più forte ha chance di vittoria soprattutto con due pedoni passati molto distanti: allora un solo alfiere non può fermarli entrambi e il re non può essere dappertutto.
 
+## Alfieri dello stesso colore {alfieri dello stesso colore}
+
+Quando i due alfieri corrono sullo stesso colore, si contendono le stesse case, e un pedone in più vince molto più spesso che con alfieri di colore contrario. Un alfiere attacca i pedoni avversari che stanno sul suo colore; perciò si mettono i propri pedoni sull’altro colore, dove l’alfiere avversario non arriva.
+
+Con alfiere e un pedone contro alfiere, chi difende di solito pareggia se il suo re si trova davanti al pedone su una casa che l’alfiere avversario non può attaccare: da lì non lo si può scacciare. Se il re non è davanti al pedone, l’attaccante cerca di allontanare l’alfiere avversario dalla diagonale da cui ferma il pedone, spesso interponendo il proprio alfiere.
+
 ## I finali di cavallo {finale di cavallo}
 
 Michail Botvinnik diceva che i finali di cavallo sono in realtà finali di pedoni. Intendeva dire che, come nei finali di pedoni, decidono la posizione del re, il tempo e i pedoni passati, e che un pedone in più di solito vince. Un cavallo ha bisogno di molte mosse per cambiare ala, e contro un pedone passato molto avanzato è spesso impotente. In compenso i cavalli permettono forchette sorprendenti che nessun’altra combinazione di pezzi offre.
+
+## Cavallo contro pedoni {cavallo contro pedone}
+
+Un cavallo ferma un pedone passato isolato se raggiunge in tempo una casa davanti a lui; una volta piazzato davanti al pedone, è difficile scacciarlo. Fa più fatica contro un pedone di torre: sul bordo ha poche case, e un pedone in settima traversa sostenuto dal suo re spesso non si può più fermare.
+
+Contro due pedoni passati uniti, un cavallo da solo è di solito impotente, e contro due pedoni molto distanti ancora di più. Qui deve aiutare il re. E viceversa: contro un cavallo, crea pedoni passati su entrambe le ali o sul bordo, dove il cavallo è più lento. Gli servono molte mosse per passare da un’ala all’altra, e nel finale sono proprio quelle mosse a mancargli.
 
 # I finali di torre {finale di torre}
 
@@ -195,6 +213,12 @@ Un pedone divide la scacchiera in un lato corto e un lato lungo. Un pedone sulla
 
 Una torre dietro un pedone passato diventa più forte a ogni passo del pedone, una torre davanti a lui sempre più debole. Ciò vale per i tuoi pedoni passati come per quelli dell’avversario; dal nome del didatta Siegbert Tarrasch si chiama *regola di Tarrasch*. Inoltre, una torre attiva che attacca e dà scacco vale spesso un pedone nel finale. Una torre passiva che si limita a difendere un pedone, invece, spesso perde l’intera partita.
 
+## La torre in settima traversa {settima traversa}
+
+Una torre che penetra in settima traversa è una delle armi più forti del finale. Lì stanno i pedoni avversari che non hanno ancora mosso, e la torre li attacca di lato, dove possono solo difendersi a vicenda. Allo stesso tempo chiude il re avversario sull’ultima traversa. Due torri in settima traversa sono spesso decisive: catturano i pedoni uno dopo l’altro, costringono a uno scacco perpetuo o danno matto al re chiuso in trappola.
+
+Per questo spesso conviene dare un pedone se in cambio la torre arriva in settima traversa. Chi difende, dal canto suo, cerca di proteggere la settima traversa con la torre o con il re prima che ci arrivi l’avversario.
+
 ## Torre contro pedone {torre contro pedone}
 
 Una torre batte quasi sempre un pedone solo se il suo re arriva in tempo. Diventa problematico quando il pedone è già molto avanzato e il suo re lo scorta, mentre il tuo re è lontano. Allora conta ogni tempo. Un trucco utile è la spallata: la torre dà scacco e costringe il re avversario a scansarsi, lontano dalla casa verso cui si dirige il tuo re.
@@ -223,6 +247,20 @@ La donna vince contro la torre, ma è uno dei compiti più difficili del finale.
 ## La torre contro un pezzo minore {torre contro alfiere; torre contro cavallo}
 
 Una torre contro un alfiere o un cavallo da soli è di solito patta. Contro l’alfiere il re si rifugia nell’angolo il cui colore l’alfiere non controlla: nell’altro angolo minaccia il matto. Contro il cavallo il re resta possibilmente al centro, e il cavallo gli sta vicino; sul bordo o nell’angolo il cavallo viene catturato facilmente.
+
+# I finali di donna {finale di donna}
+
+Quando restano solo le donne e qualche pedone, contano soprattutto due cose: i pedoni passati e la sicurezza dei re. La donna è così mobile che può intervenire quasi ovunque; basta un solo pedone passato molto avanzato per legare la donna avversaria. Più importante di un pedone in più è spesso quale pedone passato è più avanzato e quale re è meglio riparato.
+
+## Lo scacco perpetuo {scacco perpetuo}
+
+L’arma più forte di chi difende in un finale di donna è lo *scacco perpetuo*: la donna dà scacco dopo scacco, e il re avversario non trova riparo. Se non può sfuggire agli scacchi, la partita è patta, perché prima o poi la posizione si ripete. Chi è in vantaggio, quindi, pensa prima di tutto al proprio re. Qualche pedone dietro cui ripararsi vale di più, in un finale di donna, di un pedone in più sulla scacchiera.
+
+## Donna e pedone contro donna {scacco incrociato}
+
+Con donna e pedone contro donna decide la posizione del re che difende. Se si trova davanti al pedone, la partita è di solito patta. Se è lontano, il lato più forte ha buone possibilità di vincere, ma la strada è lunga: a ogni passo del pedone il re deve sfuggire agli scacchi. Qui aiuta lo *scacco incrociato*: uno scacco si para interponendo la propria donna, che a sua volta dà scacco. Allora la donna avversaria deve cambiarsi o smettere di dare scacco.
+
+Sorprendentemente, il re spesso non cerca riparo accanto al proprio pedone, ma vicino al re avversario. Lì la donna avversaria non può quasi più dare scacco senza concedere uno scacco incrociato.
 
 # Piccole fortezze {fortezza}
 

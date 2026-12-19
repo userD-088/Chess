@@ -105,6 +105,12 @@ A *interferência* é o contrário: coloca-se uma peça entre duas peças advers
 
 Um *desesperado*, por fim, é uma peça que está perdida de qualquer jeito e se vende o mais caro possível: toma tudo o que pode antes de ser tomada.
 
+## O lance tranquilo {lance tranquilo}
+
+Nem toda combinação é feita de xeques e capturas. Às vezes, no meio de uma combinação, vem um lance discreto que não captura nada e não dá xeque, mas cria uma ameaça contra a qual já não há defesa. Esses *lances tranquilos* são os mais difíceis de encontrar, porque ao calcular olhamos primeiro para os lances forçados, e o adversário os ignora com a mesma facilidade.
+
+É típico um lance que tira do rei adversário a última casa de fuga, isola uma peça ou traz mais uma peça para o ataque. Quando uma combinação quase funciona, vale a pena perguntar: existe um lance calmo depois do qual o adversário não pode fazer mais nada? Lances tranquilos também decidem finais, por exemplo os lances de espera que colocam o adversário em zugzwang.
+
 ## Padrões de mate típicos {padrão de mate; mate do corredor; mate sufocado; mate árabe; mate de Anastácia; mate de Boden; mate das dragonas}
 
 Alguns padrões de mate se repetem com tanta frequência que um jogador forte os reconhece num relance. Eles são o objetivo de muitas combinações: quem conhece a imagem procura o caminho até ela.
@@ -140,6 +146,16 @@ Alguns padrões de mate se repetem com tanta frequência que um jogador forte os
 Uma *combinação* encadeia vários motivos, muitas vezes com um *sacrifício*: entrega-se material de propósito para recuperar mais ou para dar mate. O exemplo mais famoso foi jogado por Paul Morphy em 1858, num camarote da Ópera de Paris, contra o duque Carlos de Brunswick e o conde Isouard: depois de um sacrifício de dama, ele deu mate com a última torre.
 
 Distinguem-se dois tipos de sacrifício. Um sacrifício *calculável* leva, por uma sequência clara, ao mate ou a um ganho de material; no fundo é uma troca com atraso. Um sacrifício *real*, ao contrário, entrega material por vantagens que não podem ser calculadas até o fim: uma vantagem de desenvolvimento, um rei exposto, a iniciativa. O atacante austríaco Rudolf Spielmann, que escreveu um livro inteiro sobre o sacrifício, teria comentado que via as combinações de Alekhine tão bem quanto ele; só nunca conseguia as posições em que elas eram possíveis.
+
+## Salvação no último instante {xeque perpétuo; armadilha de afogamento}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | As brancas jogam e se salvam: 1.Dg8+! Rxg8, e as brancas estão afogadas.
+
+Mesmo quem está pior tem recursos táticos. O mais importante é o *xeque perpétuo*: se o rei adversário não consegue escapar dos xeques, a partida termina empatada. Igualmente salvadora é uma *armadilha de afogamento*. Se só uma das suas peças ainda pode se mover, você sacrifica justamente essa peça de forma que o adversário seja obrigado a capturá-la. Depois disso você não tem mais nenhum lance e está afogado.
+
+No diagrama, as pretas têm uma torre a mais e estão ganhando. Mas o rei branco não pode se mover, e o peão de h2 está bloqueado. Depois de 1.Dg8+! as pretas precisam capturar a dama, e as brancas estão afogadas. Por isso quem está em vantagem verifica antes de cada lance se permite ao adversário um afogamento ou um xeque perpétuo. Aqui você joga com as brancas.
+
+! play
 
 ## O cálculo {cálculo; lances candidatos}
 
@@ -213,6 +229,12 @@ Na abertura e no meio-jogo, um rei no centro do tabuleiro corre perigo. Depois d
 Se os lados rocaram em alas opostas, muitas vezes o tempo decide: quem lança primeiro os peões contra o rei adversário abre linhas para as torres e a dama. Uma *avalanche de peões* assim não custa nada ao atacante, porque os peões que avançam não protegem o próprio rei. Se os dois lados rocaram na mesma ala, uma avalanche de peões é arriscada, porque expõe o próprio rei.
 
 Uma velha regra diz: ataque na ala para onde aponta a sua cadeia de peões. Uma cadeia branca d4 e e5 aponta para a ala do rei, e é lá que estão as chances das brancas. O adversário procura contrajogo do outro lado.
+
+## Roques opostos {roques opostos}
+
+Quando os reis rocaram para lados diferentes, um pequeno e o outro grande, a partida costuma ficar aguda. Cada lado pode avançar os peões contra o rei adversário sem expor o próprio. Começa uma corrida: quem abre primeiro linhas contra o rei inimigo muitas vezes vence a partida.
+
+Nessas posições cada tempo conta mais do que um peão. Sacrifica-se material sem hesitar para abrir uma coluna, e a defesa se limita ao necessário, porque cada lance defensivo freia o próprio ataque. Um exemplo conhecido é o ataque iugoslavo contra a Variante do dragão, do *Léxico de aberturas*: as brancas rocam grande e avançam os peões h e g, enquanto as pretas atacam na ala da dama.
 
 ## A estrutura de peões {estrutura de peões; peões dobrados; peão isolado; peão atrasado; peão passado; peões pendentes; cadeia de peões}
 
@@ -291,6 +313,12 @@ Nimzowitsch a chamou de *profilaxia*: impedir os planos do adversário antes que
 
 Um exemplo pequeno é a casa de fuga h3, que evita um mate do corredor e ao mesmo tempo tira a casa g4 das peças adversárias. Um exemplo grande é um cavalo que faz um longo caminho para ocupar uma casa pela qual o adversário, de outro modo, invadiria.
 
+## A pior peça {pior peça}
+
+Quando não há à vista nem ataque nem combinação, uma pergunta simples ajuda: qual das minhas peças está pior colocada? Um bispo atrás dos próprios peões, um cavalo na borda, uma torre que ainda não entrou no jogo. Leve essa peça para uma casa melhor, e muitas vezes daí já surge o plano para os próximos lances.
+
+Faça a mesma pergunta sobre o adversário: qual das peças dele é fraca, e como impeço que ela melhore? Muitos grandes mestres não vencem suas partidas com sacrifícios espetaculares, e sim melhorando suas peças lance a lance, até que o adversário não tenha mais bons lances.
+
 ## As trocas e o plano {trocas; plano; princípio das duas fraquezas}
 
 Quem tem mais material deve trocar peças, mas não peões: quanto mais vazio o tabuleiro, mais claramente a vantagem pesa. Quem está em desvantagem evita trocas e busca complicações. Troque suas peças ruins pelas boas do adversário, e troque as peças que defendem as fraquezas dele. Fique com as que atacam.
@@ -300,6 +328,12 @@ Todo lance deve servir a um plano: criar uma fraqueza e atacá-la, abrir uma col
 Uma única fraqueza muitas vezes pode ser defendida. O *princípio das duas fraquezas* diz: quem cria uma segunda fraqueza na outra ala sobrecarrega a defesa, pois as peças adversárias não podem estar em dois lugares ao mesmo tempo. Ligado a ele está um princípio que o treinador Mikhail Shereshevsky tornou famoso em seu livro sobre a estratégia nos finais: não se apresse! Quem tem a vantagem melhora a posição com calma antes de dar o golpe decisivo e não dá ao adversário nenhuma chance de contrajogo.
 
 > Um ditado atribuído a Nimzowitsch diz: a ameaça é mais forte que a sua execução. Uma ameaça amarra o adversário; uma ameaça executada o liberta.
+
+## O sacrifício de qualidade {sacrifício de qualidade}
+
+Entregar uma torre por um bispo ou um cavalo se chama *sacrifício de qualidade*. Taticamente, ele serve para abrir um ataque ou expor o rei. Mas existe também o sacrifício de qualidade posicional: entrega-se a qualidade porque a peça menor depois será mais forte do que a torre, por exemplo um cavalo num posto avançado inatacável, ou porque a estrutura de peões adversária fica destruída.
+
+Um mestre dessa arte foi Tigran Petrosian. No Torneio de Candidatos de Zurique de 1953, contra Samuel Reshevsky, ele ofereceu a qualidade com 25…Te6 para levar o cavalo a d5 e bloquear os peões centrais brancos. Desde então, o lance é um modelo de sacrifício que não traz um ataque, mas uma posição melhor.
 
 ## Do meio-jogo ao final {simplificação}
 

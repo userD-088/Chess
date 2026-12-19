@@ -1435,8 +1435,8 @@ export class UI {
     this.root.append(this.barEl);
   }
 
-  // The library's bar. o: at the shelf { title, sub, onBack }; with a book open { pos, first, last, onPrev, onNext,
-  // onContents, onIndex, onShelf }; null: none
+  // The library's bar. o: at the shelf { title, sub, onBack }; with a book open { pos, first, last, zoomed, onPrev,
+  // onNext, onContents, onIndex, onZoom, onShelf }; null: none
   libraryBar(o) {
     this.barEl?.remove();
     this.barEl = null;
@@ -1446,7 +1446,7 @@ export class UI {
     this.barEl = o.onShelf
       ? h('div', { class: 'sheet-bar book-bar' },
         b(ICON.left, o.onPrev, t('bookPrev'), o.first), h('span', { class: 'replay-pos' }, o.pos), b(ICON.right, o.onNext, t('bookNext'), o.last),
-        link(t('bookContents'), o.onContents), link(t('bookIndex'), o.onIndex),
+        link(t('bookContents'), o.onContents), link(t('bookIndex'), o.onIndex), link(t(o.zoomed ? 'bookTable' : 'bookNear'), o.onZoom),
         h('button', { class: 'link replay-close', onclick: o.onShelf }, t('bookShelve')))
       : h('div', { class: 'sheet-bar shelf-bar' },
         h('span', { class: 'shelf-label' }, h('b', {}, o.title), o.sub && h('small', {}, o.sub)),
@@ -1611,7 +1611,8 @@ export class UI {
       h('button', { class: 'hud-btn', onclick: a.onPrevMove, disabled: !a.onPrevMove, html: ICON.left, 'aria-label': t('prevMove'), title: t('prevMove') }),
       h('button', { class: 'hud-btn', onclick: a.onNextMove, disabled: !a.onNextMove, html: ICON.right, 'aria-label': t('nextMove'), title: t('nextMove') }));
     return h('aside', { class: 'analysis' + (a.live ? ' live' : '') }, head, tabs,
-      a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.eco), a.opening.name),
+      a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.tag), a.opening.name,
+        a.opening.ref && [' → ', h('button', { onclick: a.opening.ref.open }, a.opening.ref.label)]),
       score,
       // the coach and what follows it keep one height, whatever the move: the graph and the list below stay put
       h('div', { class: 'ana-mid' }, coach,

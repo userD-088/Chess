@@ -123,6 +123,12 @@ Trois pions contre trois sur des colonnes voisines, et les deux rois au loin : 
 
 Avec un pion sur la colonne a ou h, ces règles n’aident plus : si le roi défenseur atteint le coin devant le pion, on ne peut plus l’en chasser sans le mettre pat. La finale est nulle. Il suffit même que le roi défenseur contrôle les cases devant le pion, par exemple en c7 ou c8 contre un pion en a5.
 
+## Le pion passé protégé {pion passé protégé}
+
+Un pion passé défendu par un pion de son camp s’appelle un *pion passé protégé*. Dans une finale de pions, il vaut de l’or : le roi adverse ne peut pas le prendre, car la case est défendue, et pourtant il ne doit jamais s’en éloigner, sinon le pion file à dame. Le roi y est attaché comme par une chaîne.
+
+Votre propre roi, lui, a les mains libres. Il se rend sur l’autre aile et y prend les pions pendant que le roi adverse ne peut que regarder. C’est pourquoi un pion passé protégé vaut souvent plus qu’un pion de plus ailleurs. Celui qui l’a contre lui doit attaquer le pion qui le protège ou se créer un pion passé avant que le roi adverse n’atteigne ses pions.
+
 ## L’étude de Réti {étude de Réti; étude}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Les Blancs jouent et font nulle, bien qu’ils ne puissent pas rattraper le pion noir.
@@ -157,9 +163,21 @@ Si tous les pions sont sur une aile ou si la position est fermée, le cavalier d
 
 Si chaque camp n’a plus qu’un fou et qu’ils circulent sur des couleurs différentes, la finale est souvent nulle, même avec deux pions de moins. Le défenseur place son roi et son fou sur les cases devant les pions que contrôle son fou, et aucune pièce adverse ne passe. Le camp le plus fort n’a de chances de gain qu’avec deux pions passés très éloignés l’un de l’autre : un seul fou ne peut alors pas arrêter les deux, et le roi ne peut pas être partout à la fois.
 
+## Fous de même couleur {fous de même couleur}
+
+Quand les deux fous circulent sur la même couleur, ils se disputent les mêmes cases, et un pion de plus gagne bien plus souvent qu’avec des fous de couleurs opposées. Un fou attaque les pions adverses placés sur sa couleur ; on met donc ses propres pions sur l’autre couleur, hors de portée du fou adverse.
+
+Avec fou et pion contre fou, le défenseur annule le plus souvent si son roi se tient devant le pion, sur une case que le fou adverse ne peut pas attaquer : de là, on ne peut pas le chasser. Si le roi n’est pas devant le pion, l’attaquant cherche à chasser le fou adverse de la diagonale sur laquelle il arrête le pion, souvent en interposant son propre fou.
+
 ## Les finales de cavaliers {finale de cavaliers}
 
 Mikhaïl Botvinnik disait que les finales de cavaliers sont en réalité des finales de pions. Il voulait dire par là que, comme dans les finales de pions, la position du roi, le temps et les pions passés décident, et qu’un pion de plus gagne le plus souvent. Un cavalier a besoin de beaucoup de coups pour changer d’aile, et contre un pion passé très avancé, il est souvent impuissant. En revanche, les cavaliers permettent des fourchettes surprenantes qu’aucune autre combinaison de pièces n’offre.
+
+## Cavalier contre pions {cavalier contre pion}
+
+Un cavalier arrête un pion passé isolé s’il atteint à temps une case devant lui ; une fois installé devant le pion, il est difficile à déloger. C’est contre le pion-tour qu’il a le plus de mal : au bord, il dispose de peu de cases, et un pion en septième rangée soutenu par son roi ne peut souvent plus être arrêté.
+
+Contre deux pions passés liés, un cavalier seul est le plus souvent impuissant, et contre deux pions passés très éloignés l’un de l’autre, plus encore. Le roi doit alors venir à l’aide. Inversement, contre un cavalier, créez des pions passés sur les deux ailes ou au bord, là où le cavalier est le plus lent. Il lui faut de nombreux coups pour passer d’une aile à l’autre, et en finale ce sont justement ces coups qui lui manquent.
 
 # Les finales de tours {finale de tours}
 
@@ -195,6 +213,12 @@ Un pion divise l’échiquier en un petit côté et un grand côté. Un pion sur
 
 Une tour derrière un pion passé gagne en force à chaque pas du pion, une tour devant lui en perd de plus en plus. Cela vaut pour vos propres pions passés comme pour ceux de l’adversaire ; d’après le pédagogue Siegbert Tarrasch, on l’appelle la *règle de Tarrasch*. De plus, une tour active qui attaque et donne des échecs vaut souvent un pion dans la finale. Une tour passive qui ne fait que défendre un pion, en revanche, perd souvent toute la partie.
 
+## La tour en septième rangée {septième rangée}
+
+Une tour qui pénètre en septième rangée est l’une des armes les plus fortes de la finale. Là se trouvent les pions adverses qui n’ont pas encore bougé, et elle les attaque de côté, où ils ne peuvent que se défendre les uns les autres. En même temps, elle enferme le roi adverse sur la dernière rangée. Deux tours en septième rangée sont souvent décisives : elles raflent les pions l’un après l’autre, forcent un échec perpétuel ou matent le roi enfermé.
+
+C’est pourquoi il vaut souvent la peine de donner un pion pour que la tour atteigne la septième rangée. Le défenseur, de son côté, cherche à tenir la septième rangée avec sa tour ou son roi avant que l’adversaire n’y arrive.
+
 ## Tour contre pion {tour contre pion}
 
 Une tour bat presque toujours un pion seul si son propre roi arrive à temps. Cela devient délicat quand le pion est déjà très avancé et que son roi l’escorte, alors que votre propre roi est loin. Chaque temps compte alors. Une astuce utile est le coup d’épaule : la tour donne échec et force le roi adverse à s’écarter, loin de la case vers laquelle se dirige votre propre roi.
@@ -223,6 +247,20 @@ La dame gagne contre la tour, mais c’est l’une des tâches les plus difficil
 ## La tour contre une pièce mineure {tour contre fou; tour contre cavalier}
 
 Une tour contre un fou ou un cavalier seul, c’est en général nulle. Contre le fou, le roi se réfugie dans le coin dont le fou ne contrôle pas la couleur : dans l’autre coin, le mat menace. Contre le cavalier, le roi reste si possible au centre, et le cavalier se tient près de lui ; au bord ou dans le coin, le cavalier est facilement pris.
+
+# Les finales de dames {finale de dames}
+
+Quand il ne reste que les dames et quelques pions, deux choses comptent avant tout : les pions passés et la sécurité des rois. La dame est si mobile qu’elle peut intervenir presque partout ; un seul pion passé très avancé suffit à paralyser la dame adverse. Plus important qu’un pion de plus est souvent de savoir quel pion passé est le plus avancé et quel roi est le mieux abrité.
+
+## L’échec perpétuel {échec perpétuel}
+
+L’arme la plus forte du défenseur dans une finale de dames est l’*échec perpétuel* : la dame donne échec sur échec, et le roi adverse ne trouve aucun abri. S’il ne peut pas échapper aux échecs, la partie est nulle, car tôt ou tard la position se répète. Celui qui a l’avantage s’occupe donc d’abord de son roi. Quelques pions derrière lesquels il peut s’abriter valent plus, dans une finale de dames, qu’un pion de plus sur l’échiquier.
+
+## Dame et pion contre dame {échec croisé}
+
+Avec dame et pion contre dame, c’est la position du roi défenseur qui décide. S’il se tient devant le pion, la partie est le plus souvent nulle. S’il est loin, le camp le plus fort a de bonnes chances de gain, mais le chemin est long : à chaque pas du pion, le roi doit échapper aux échecs. L’*échec croisé* l’y aide : on pare un échec en interposant sa dame, qui donne elle-même échec. La dame adverse doit alors s’échanger ou cesser de donner échec.
+
+Fait surprenant, le roi cherche souvent refuge non pas près de son pion, mais près du roi adverse. Là, la dame adverse ne peut presque plus donner échec sans permettre un échec croisé.
 
 # Petites forteresses {forteresse}
 

@@ -88,6 +88,12 @@ Değişimlerde kabaca piyon cinsinden hesap yapılır:
 
 Bir fil ya da at karşılığında kale kazanmaya *kalite* kazanmak denir. Sayılar yalnızca bir yol göstericidir: etkin bir taş, sıkışıp kalmış bir taştan çok daha değerli olabilir.
 
+## Takım hâlinde taşlar {batarya; taşların uyumu}
+
+Tek başına bir taş nadiren çok şey başarır; taşlar birlikte güçlenir. Vezir ile bir fil bir çaprazda ya da iki kale bir dikeyde arka arkaya durduğunda buna *batarya* denir: arkadaki taş öndekini destekler ve birlikte aynı kareye iki kez saldırırlar. Örneğin vezir ile fil birlikte h7’yi hedef alır ya da katlanmış iki kale açık bir dikeyden içeri girer.
+
+Savunmada da uyum önemlidir: birbirini koruyan taşlara saldırmak zordur, korunmayan bir taş ise kolay bir hedeftir. Bu yüzden pratik kural şudur: her taş ya korunmalı ya da bir görevi olmalıdır.
+
 # Özel hamleler
 
 Üç kural taşların hareketini tamamlar: rok, geçerken alma ve terfi.
@@ -290,6 +296,29 @@ Her hamleden önce sabit bir rutine göre hızlı bir bakış işe yarar:
 - Yalnızca kendi planlarını düşünmek ve rakibin tehditlerini gözden kaçırmak.
 - Büyük materyal üstünlüğüyle pat yapmak: rakip şahın hâlâ bir hamlesi olduğundan emin olun.
 - Saatte yeterince süre varken çok hızlı oynamak.
+
+## Ne zaman taş değişmeli {taş değişimi}
+
+İki taraf aynı değeri verse bile bir değişim asla tarafsız değildir. Birkaç pratik kural karar vermeye yardım eder:
+
+- Materyal üstünlüğü olan taraf seve seve taş değişir: tahtada daha az taş kaldıkça üstünlük daha ağır basar.
+- Saldırıya uğrayan taraf saldıran taşları değişir; saldıran taraf değişimden kaçınır.
+- İyi bir taşınızı rakibin kötü bir taşıyla değişmeyin; örneğin etkin bir atı, kendi piyonlarının arkasına kapanmış bir fille.
+- Yalnızca konumu sadeleştirmek için değil, değişimden sonra daha iyi durumda olacak şekilde değişin.
+
+Her taş almadan önce saymaya değer: kare kaç kez saldırı altında, kaç kez korunuyor ve işin içindeki her taşın değeri ne?
+
+## Zamanı yönetmek {zaman yönetimi; zaman sıkıntısı}
+
+Saatle oynanan bir oyunda düşünme süresi de taşlar kadar oyunun parçasıdır. Açılışta bilinen hamleler üzerinde uzun uzun düşünen, sonra *zaman sıkıntısı*na girer ve en zor evrede hızlı oynamak zorunda kalır; hataların çoğu da o zaman yapılır. Önemli anlarda acele etmeyin: rakip yeni bir şey tehdit ettiğinde, bir değişim konumu değiştirdiğinde ya da bir plan seçerken. Bir değişimden sonra geri almak gibi basit hamleleri hızlı oynayın.
+
+Süreden kaybedilen bir oyun, mat olunan bir oyun kadar kaybedilmiştir. Bu yüzden saate düzenli olarak bakın ve artışlı oyunlar oynayarak sıkışık anlarda sakin kalmaya alışın.
+
+## İlk oyun sonları {temel matlar}
+
+Pek çok oyun oyun sonunda belirlenir ve orada biraz bilgi bile pek çok yarım ve tam puan kazandırır. Önce temel matları öğrenin: vezirle mat ve kaleyle mat. Bunlara iyice hâkim olan, rakibin elinde yalnızca şahı kaldığında bir galibiyeti asla kaçırmaz. Ardından opozisyon ve kare kuralıyla birlikte şah ve piyon karşısında şah gelir.
+
+Bütün bu konumları *Oyun Sonu Rehberi* açıklar. Pek çok diyagramın altında, konuma gözünüz kapalı hâkim olana kadar onu bilgisayara karşı oynayabilirsiniz.
 
 ## Nasıl gelişilir {antrenman}
 

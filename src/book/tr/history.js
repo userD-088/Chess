@@ -146,17 +146,35 @@ Macar Judit Polgár 1991’de 15 yaşında, Bobby Fischer’den daha genç yaşt
 
 Bu tablo da unvanın kazanıldığı yılı gösterir.
 
+## Harika çocuklar {harika çocuk; en genç büyükusta}
+
+Hiçbir oyun satranç kadar çok harika çocuk çıkarmaz. Anlatıldığına göre José Raúl Capablanca kuralları dört yaşında babasını izleyerek öğrendi; 1901’de, on üçüncü doğum gününden iki gün önce, Kübalı usta Juan Corzo’ya karşı bir maça başladı ve maçı kazandı. Samuel Reshevsky daha sekiz yaşındayken yetişkinlere karşı simultane gösterileri yapıyordu.
+
+Bobby Fischer 1958’de 15 yaşında, kendisinden önceki herkesten daha genç olarak büyükusta oldu. O zamandan beri rekor giderek düştü: Sergey Karyakin bunu 2002’de 12 yıl 7 aylıkken, ABD’li Abhimanyu Mishra ise 2021’de 12 yıl 4 aylıkken başardı. Çocuklar bugün bilgisayarlar ve çevrim içi oyunlarla kendilerinden önceki bütün kuşaklardan daha hızlı öğreniyor ve dünyanın en iyi oyuncularından bazıları yirmi yaşında ancak var.
+
 ## İnsan ve makine {bilgisayar satrancı; Deep Blue; AlphaZero}
 
 Daha 1912’de İspanyol mühendis Leonardo Torres Quevedo, şah ve kale ile yalnız şaha karşı oyun sonunu kendi başına kazanan bir makine yaptı. 1950 civarında Claude Shannon ve Alan Turing bir bilgisayarın nasıl satranç oynayabileceğini anlattı; Turing programını hâlâ elle, kâğıt üzerinde işletiyordu. 1996’da IBM’in Deep Blue’su Garri Kasparov’a yenildi, ama 1997’deki altı oyunluk rövanşı 3½–2½ kazandı.
 
 Bugün satranç programları her insandan çok daha iyi oynuyor. AlphaZero’dan (2017) beri sinir ağlarıyla öğreniyorlar ve 2020’den beri ücretsiz program Stockfish klasik aramayı küçük bir sinir ağıyla birleştiriyor. Yedi taşa kadar olan oyun sonları tamamen çözülmüştür: böyle her konum için kazanılmış mı, kaybedilmiş mi yoksa berabere mi olduğu bilinir. Programlar, her seviyeden oyuncu için vazgeçilmez antrenman ortakları hâline geldi; tıpkı Marble Chess’teki analiz gibi.
 
+## Körleme satranç {körleme satranç}
+
+*Körleme satranç*ta tahtaya bakmadan oynanır: hamleler sesli söylenir ve oyuncu konumu aklında tutar. Philidor daha 18. yüzyılda aynı anda iki ve üç oyunu körleme oynayarak çağdaşlarını şaşırtmıştı. Paul Morphy 1858’de Paris’te aynı anda sekiz körleme oyun oynadı ve bir tanesini bile kaybetmedi.
+
+Sonra bu bir rekor avına dönüştü. Miguel Najdorf 1947’de São Paulo’da aynı anda 45 körleme oyun oynadı ve bunların 39’unu kazandı. Onu ancak 2011’de 46 oyunla Marc Lang geçti; 2016’da ise Timur Gareyev Las Vegas’ta aynı anda 48 rakiple karşılaştı. Körleme satranç antrenman için de yararlıdır: konumları aklında tutabilen, tahta başında daha derin hesaplar.
+
 ## Yazışmalı satranç ve problemler {yazışmalı satranç; satranç problemi}
 
 Satranç büyük mesafeler üzerinden de oynanabilir. *Yazışmalı satranç* denen türde oyuncular hamlelerini eskiden postayla gönderirdi, bugün internetten gönderiyorlar. Bir oyun aylarca sürer, kitaplara ve hatta bilgisayarlara başvurulabilir ve oyunlar derin planlamayla kazanılır. 1951’den beri yarışmaları Uluslararası Yazışmalı Satranç Federasyonu ICCF düzenler.
 
 *Satranç problemi* başlı başına bir sanattır: “Beyaz oynar, iki hamlede mat eder” gibi görevler oynanmaz, bestelenir ve şaşırtıcı, güzel çözümleri ödüllendirir. Onların akrabası olan *etütler* ise tek bir çözümü olan ustaca oyun sonlarıdır; örneğin Oyun Sonu Rehberi’ndeki Réti etüdü ya da Saavedra konumu.
+
+## Sanatta ve edebiyatta satranç {Stefan Zweig}
+
+Satranç şairleri, ressamları ve sinemacıları hep kendine çekmiştir. Lewis Carroll’ın “Aynanın İçinden” (1871) adlı kitabında bütün öykü bir satranç oyunudur: Alice beyaz bir piyon olarak başlar ve son yatayda kraliçe olur. Vladimir Nabokov “Lujin Savunması” (1930) ile oyunu tarafından yıkılan bir satranç dâhisinin romanını yazdı.
+
+Almanca yazılmış en ünlü satranç öyküsü, Türkçede “Satranç” adıyla yayımlanan Stefan Zweig’ın *Schachnovelle*’sidir. Zweig onu Brezilya’daki sürgününde yazdı; öykü, ölümünden on ay sonra, Aralık 1942’de yayımlandı. Öyküde Gestapo’nun bir tutsağı hücre hapsinde çalınmış bir kitaptan satranç öğrenir ve sonra bir gemide dünya şampiyonuna karşı oynar. Ingmar Bergman’ın “Yedinci Mühür” (1957) filminde bir şövalye Ölüm’le satranç oynar; ressam Marcel Duchamp ise o kadar iyi oynardı ki birkaç Satranç Olimpiyatı’nda Fransa’yı temsil etti.
 
 ## Günümüzde satranç {Chess960; çevrim içi satranç}
 

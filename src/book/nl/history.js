@@ -146,17 +146,35 @@ De Hongaarse Judit Polgár werd in 1991 op 15-jarige leeftijd grootmeester, jong
 
 Ook deze tabel geeft het jaar waarin de titel werd veroverd.
 
+## Wonderkinderen {wonderkind; jongste grootmeester}
+
+Bijna geen spel brengt zoveel wonderkinderen voort als schaken. José Raúl Capablanca zou de regels op zijn vierde hebben geleerd door naar zijn vader te kijken; in 1901, twee dagen voor zijn dertiende verjaardag, begon hij een match tegen de Cubaanse meester Juan Corzo en won die. Samuel Reshevsky gaf op zijn achtste al simultaanseances tegen volwassenen.
+
+Bobby Fischer werd in 1958 op zijn vijftiende grootmeester, jonger dan wie ook vóór hem. Sindsdien is het record steeds verder gezakt: Sergej Karjakin lukte het in 2002 op 12 jaar en 7 maanden, de Amerikaan Abhimanyu Mishra in 2021 op 12 jaar en 4 maanden. Kinderen leren tegenwoordig met computers en online partijen sneller dan elke generatie voor hen, en een aantal van de beste spelers ter wereld is nauwelijks twintig jaar oud.
+
 ## Mens en machine {computerschaak; Deep Blue; AlphaZero}
 
 Al in 1912 bouwde de Spaanse ingenieur Leonardo Torres Quevedo een machine die het eindspel koning en toren tegen koning zelfstandig won. Rond 1950 beschreven Claude Shannon en Alan Turing hoe een computer zou kunnen schaken; Turing voerde zijn programma nog met de hand uit, op papier. In 1996 verloor Deep Blue van IBM nog van Garri Kasparov, maar in 1997 won het de revanche over zes partijen met 3½–2½.
 
 Tegenwoordig spelen schaakprogramma’s veel beter dan welke mens ook. Sinds AlphaZero (2017) leren ze met neurale netwerken, en sinds 2020 combineert het vrij beschikbare programma Stockfish klassiek zoeken met een klein neuraal netwerk. Eindspelen met hoogstens zeven stukken zijn volledig opgelost: van elke zulke stelling is bekend of ze gewonnen, verloren of remise is. Programma’s zijn onmisbare trainingspartners geworden voor spelers van elk niveau, net als de analyse in Marble Chess.
 
+## Blindschaak {blindschaak}
+
+Bij *blindschaak* speel je zonder het bord te zien: de zetten worden omgeroepen, en de speler houdt de stelling in zijn hoofd. Al in de achttiende eeuw verbaasde Philidor zijn tijdgenoten door twee en drie partijen tegelijk blind te spelen. In 1858 speelde Paul Morphy in Parijs acht partijen tegelijk blind en verloor er geen enkele.
+
+Later werd het een jacht op records. In 1947 speelde Miguel Najdorf in São Paulo 45 partijen tegelijk blind en won er 39. Pas in 2011 overtrof Marc Lang hem met 46 partijen, en in 2016 nam Timur Gareyev het in Las Vegas tegen 48 tegenstanders tegelijk op. Ook voor de training is blindschaak nuttig: wie stellingen in zijn hoofd kan vasthouden, rekent aan het bord dieper.
+
 ## Correspondentieschaak en problemen {correspondentieschaak; schaakprobleem}
 
 Schaken kan ook over grote afstanden. Bij *correspondentieschaak* stuurden de spelers elkaar vroeger hun zetten per post, tegenwoordig via internet. Een partij duurt maanden, boeken en zelfs computers mogen worden geraadpleegd, en partijen worden gewonnen door diepgaande planning. Sinds 1951 organiseert de Internationale Correspondentieschaakbond ICCF de wedstrijden.
 
 Het *schaakprobleem* is een kunst op zich: opgaven als “Wit geeft mat in twee zetten” worden gecomponeerd, niet gespeeld, en belonen verrassende, mooie oplossingen. Verwant daaraan zijn *studies*, kunstige eindspelen met maar één oplossing, zoals de studie van Réti of de stelling van Saavedra uit Het eindspel-abc.
+
+## Schaken in kunst en literatuur {Schaaknovelle}
+
+Schaken heeft dichters, schilders en filmmakers steeds weer aangetrokken. In “Alice in Spiegelland” (1871) van Lewis Carroll is het hele verhaal een schaakpartij: Alice begint als witte pion en wordt op de laatste rij koningin. Vladimir Nabokov schreef met “De verdediging” (1930) de roman van een schaakgenie dat aan zijn spel ten onder gaat.
+
+Het beroemdste schaakverhaal in het Duits is de *Schaaknovelle* van Stefan Zweig. Zweig schreef het in ballingschap in Brazilië; het verscheen in december 1942, tien maanden na zijn dood. Daarin leert een gevangene van de Gestapo in eenzame opsluiting schaken uit een gestolen boek en speelt hij later op een schip tegen de wereldkampioen. In Ingmar Bergmans film “Het zevende zegel” (1957) speelt een ridder schaak met de Dood, en de schilder Marcel Duchamp speelde zo goed dat hij op meerdere Schaakolympiades voor Frankrijk uitkwam.
 
 ## Schaken vandaag {Chess960; online schaken}
 

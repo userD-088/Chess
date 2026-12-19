@@ -112,5 +112,59 @@ No Chess960, também chamado de xadrez aleatório de Fischer, as peças da prime
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Uma das 960 posições iniciais.
 
 Todas as regras continuam iguais; só o roque é generalizado: depois do roque pequeno, rei e torre ficam em g1 e f1 como no xadrez comum, depois do roque grande em c1 e d1. Todas as casas entre o rei e a torre e as casas de destino deles precisam estar vazias, fora o próprio rei e a própria torre, e o rei não pode estar em xeque nem passar por uma casa atacada.
+
+# Torneios {torneio}
+
+Quem joga num clube ou em torneios encontra regras que vão além do jogo no tabuleiro: como os jogadores são emparelhados, como os pontos são contados, o que significa o rating Elo e como se conquista um título.
+
+## Sistemas de torneio {todos contra todos; sistema suíço; sistema eliminatório}
+
+No sistema *todos contra todos*, cada um joga contra todos os outros; em turno duplo, duas vezes, uma com as brancas e outra com as pretas. Assim também é disputado o Torneio de Candidatos, cujo vencedor desafia o campeão mundial. Com muitos participantes, isso leva tempo demais. Então se joga pelo *sistema suíço*, usado pela primeira vez em Zurique em 1895: há um número fixo de rodadas, e em cada rodada se enfrentam jogadores com a mesma pontuação. Assim os melhores logo se encontram, sem que todos tenham de jogar contra todos.
+
+No *sistema eliminatório*, quem perde um match está fora; muitas vezes são duas partidas, seguidas em caso de empate de partidas rápidas e de blitz. Assim é disputada a Copa do Mundo da FIDE.
+
+| Rodada | Tabuleiro 1 | Tabuleiro 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+A tabela mostra um torneio todos contra todos com quatro jogadores; quem é citado primeiro joga com as brancas.
+
+## Pontos e desempate {desempate; Buchholz; Sonneborn-Berger}
+
+Uma vitória vale um ponto, um empate meio ponto e uma derrota nada. Se no fim vários jogadores tiverem a mesma pontuação, decide o *desempate*. No *Buchholz* somam-se os pontos de todos os adversários: quem enfrentou adversários mais fortes fica na frente. No *Sonneborn-Berger* contam-se inteiros os pontos dos adversários vencidos e pela metade os dos adversários com quem se empatou. Outros critérios são o confronto direto e o número de vitórias. Quando um título está em jogo, muitas vezes se disputa um desempate com ritmo mais rápido.
+
+## Competições por equipes {match por equipes; Olimpíada de Xadrez}
+
+Num match por equipes, duas equipes se enfrentam em vários tabuleiros, geralmente de quatro a oito. Os jogadores sentam por ordem de força, o mais forte no primeiro tabuleiro, e as cores se alternam de um tabuleiro para outro. Cada partida rende pontos de tabuleiro, e a equipe que soma mais pontos de tabuleiro vence o match e recebe os pontos de match. Em muitos países há ligas em que os clubes se enfrentam ao longo de uma temporada inteira.
+
+A maior competição por equipes é a *Olimpíada de Xadrez*, disputada desde 1927, quase sempre a cada dois anos. Nela jogam, em quatro tabuleiros, equipes de quase todos os países do mundo, numa categoria aberta e numa feminina.
+
+## O rating Elo {rating Elo; rating}
+
+O rating Elo estima a força de jogo. Da diferença entre dois ratings resulta quantos pontos se pode esperar em média contra o outro. Quem se sai melhor do que o esperado sobe; caso contrário, o rating cai. O quanto ele se move depende do fator de desenvolvimento: jogadores novos ganham e perdem pontos mais depressa do que os experientes, para que seu rating logo corresponda à sua força.
+
+| Diferença | Resultado esperado do mais forte |
+| 0 | 50% |
+| 100 | 64% |
+| 200 | 76% |
+| 300 | 85% |
+| 400 | 91% |
+
+Um bom jogador de clube tem cerca de 1800 a 2000, os grandes mestres geralmente mais de 2500, e a elite mundial passa de 2750. O Marble Chess também estima a sua força segundo esse princípio; o passaporte do jogador, nas estatísticas, mostra a evolução.
+
+## Os títulos {grande mestre; mestre internacional; mestre FIDE}
+
+A FIDE concede títulos vitalícios. Os de *grande mestre* e *mestre internacional* foram criados em 1950. Para esses dois títulos é preciso um rating mínimo e várias *normas*, ou seja, resultados especialmente fortes em torneios com jogadores titulados de países diferentes, ao longo de pelo menos 27 partidas no total. Os títulos de mestre FIDE e de candidato a mestre são obtidos só com o rating. Há também títulos femininos; todos os outros títulos também estão abertos às mulheres.
+
+| Título | Sigla | Rating |
+| Grande mestre | GM | 2500 |
+| Mestre internacional | IM | 2400 |
+| Mestre FIDE | FM | 2300 |
+| Candidato a mestre | CM | 2200 |
+| Grande mestre feminina | WGM | 2300 |
+| Mestre internacional feminina | WIM | 2200 |
+| Mestre FIDE feminina | WFM | 2100 |
+| Candidata a mestre feminina | WCM | 2000 |
 `,
 };

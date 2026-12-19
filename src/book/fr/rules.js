@@ -112,5 +112,59 @@ Dans le Chess960, appelé aussi échecs aléatoires de Fischer, les pièces de l
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | L’une des 960 positions de départ.
 
 Toutes les règles restent les mêmes ; seul le roque est généralisé : après le petit roque, le roi et la tour se trouvent sur g1 et f1 comme aux échecs ordinaires, après le grand roque sur c1 et d1. Toutes les cases entre le roi et la tour ainsi que leurs cases d’arrivée doivent être libres, hormis le roi et la tour eux-mêmes, et le roi ne doit ni être en échec ni traverser une case attaquée.
+
+# Les tournois {tournoi}
+
+Qui joue en club ou en tournoi rencontre des règles qui vont au-delà du jeu sur l’échiquier : comment on apparie les joueurs, comment on compte les points, ce que signifie un classement Elo et comment on obtient un titre.
+
+## Les formules de tournoi {tournoi toutes rondes; système suisse; élimination directe}
+
+Dans un *tournoi toutes rondes*, chacun rencontre tous les autres ; en double ronde, deux fois, une fois avec les Blancs et une fois avec les Noirs. Le tournoi des candidats, dont le vainqueur défie le champion du monde, se joue ainsi. Avec beaucoup de participants, cela prend trop de temps. On joue alors au *système suisse*, appliqué pour la première fois à Zurich en 1895 : le nombre de rondes est fixé à l’avance, et à chaque ronde se rencontrent des joueurs ayant le même nombre de points. Les meilleurs s’affrontent ainsi rapidement, sans que chacun doive jouer contre tous.
+
+Dans un tournoi à *élimination directe*, celui qui perd un match est éliminé ; un match compte souvent deux parties, suivies en cas d’égalité de parties rapides et de blitz. La Coupe du monde de la FIDE se joue ainsi.
+
+| Ronde | Échiquier 1 | Échiquier 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+Le tableau montre un tournoi toutes rondes à quatre joueurs ; le joueur nommé en premier a les Blancs.
+
+## Points et départages {départage; Buchholz; Sonneborn-Berger}
+
+Une victoire rapporte un point, une nulle un demi-point, une défaite rien. Si plusieurs joueurs terminent avec le même nombre de points, le *départage* décide. Pour le *Buchholz*, on additionne les points de tous ses adversaires : celui qui a affronté des adversaires plus forts passe devant. Pour le *Sonneborn-Berger*, on compte en entier les points des adversaires battus et pour moitié ceux des adversaires avec qui l’on a fait nulle. D’autres départages sont la confrontation directe et le nombre de victoires. Quand un titre est en jeu, on joue souvent un barrage à cadence plus rapide.
+
+## Les compétitions par équipes {match par équipes; Olympiade d’échecs}
+
+Dans un match par équipes, deux équipes s’affrontent sur plusieurs échiquiers, le plus souvent quatre à huit. Les joueurs sont placés par ordre de force, le plus fort au premier échiquier, et les couleurs alternent d’un échiquier à l’autre. Chaque partie rapporte des points de partie, et l’équipe qui en marque le plus gagne le match et reçoit les points de match. Dans beaucoup de pays, il existe des championnats où les clubs s’affrontent pendant toute une saison.
+
+La plus grande compétition par équipes est l’*Olympiade d’échecs*, organisée depuis 1927, le plus souvent tous les deux ans. Des équipes de presque tous les pays du monde y jouent sur quatre échiquiers, dans un tournoi open et un tournoi féminin.
+
+## Le classement Elo {classement Elo; classement}
+
+Le classement Elo estime la force de jeu. L’écart entre deux classements indique combien de points l’on peut espérer en moyenne contre l’autre. Qui fait mieux que prévu monte, sinon son classement baisse. L’ampleur du mouvement dépend du coefficient de développement : les nouveaux joueurs gagnent et perdent des points plus vite que les joueurs expérimentés, afin que leur classement corresponde bientôt à leur force.
+
+| Écart | Score attendu du plus fort |
+| 0 | 50 % |
+| 100 | 64 % |
+| 200 | 76 % |
+| 300 | 85 % |
+| 400 | 91 % |
+
+Un bon joueur de club a environ 1800 à 2000, les grands maîtres ont le plus souvent plus de 2500, et l’élite mondiale dépasse 2750. Marble Chess estime lui aussi votre force selon ce principe ; le passeport du joueur, dans les statistiques, en montre l’évolution.
+
+## Les titres {grand maître; maître international; maître FIDE}
+
+La FIDE décerne des titres à vie. Elle a créé les titres de *grand maître* et de *maître international* en 1950. Pour ces deux titres, il faut un classement minimal et plusieurs *normes*, c’est-à-dire des résultats particulièrement forts dans des tournois réunissant des joueurs titrés de différents pays, sur au moins 27 parties au total. Les titres de maître FIDE et de candidat maître s’obtiennent avec le seul classement. Il existe aussi des titres féminins ; tous les autres titres sont également ouverts aux femmes.
+
+| Titre | Abréviation | Classement |
+| Grand maître | GM | 2500 |
+| Maître international | IM | 2400 |
+| Maître FIDE | FM | 2300 |
+| Candidat maître | CM | 2200 |
+| Grand maître féminin | WGM | 2300 |
+| Maître international féminin | WIM | 2200 |
+| Maître FIDE féminin | WFM | 2100 |
+| Candidat maître féminin | WCM | 2000 |
 `,
 };

@@ -88,6 +88,12 @@ Pour les échanges, on compte à peu près en pions :
 
 Gagner une tour contre un fou ou un cavalier s’appelle gagner *la qualité*. Les chiffres ne sont qu’un repère : une pièce active peut valoir bien plus qu’une pièce enfermée.
 
+## Les pièces en équipe {batterie; coordination}
+
+Une pièce seule accomplit rarement grand-chose ; les pièces deviennent fortes ensemble. Quand la dame et un fou se tiennent l’un derrière l’autre sur une diagonale, ou deux tours sur une colonne, on parle de *batterie* : la pièce de derrière renforce celle de devant, et ensemble elles attaquent deux fois une même case. Ainsi la dame et le fou visent ensemble h7, ou deux tours doublées pénètrent par une colonne ouverte.
+
+En défense aussi, la coordination compte : des pièces qui se protègent mutuellement sont difficiles à attaquer, tandis qu’une pièce non protégée est une cible facile. D’où la règle empirique : chaque pièce doit être protégée ou avoir une tâche.
+
 # Les coups spéciaux
 
 Trois règles complètent la marche des pièces : le roque, la prise en passant et la promotion.
@@ -290,6 +296,29 @@ Avant chaque coup, un rapide coup d’œil selon une routine fixe est payant :
 - Ne penser qu’à ses propres plans et négliger les menaces de l’adversaire.
 - Faire pat avec une grosse avance matérielle : vérifiez que le roi adverse a encore un coup.
 - Jouer trop vite alors qu’il reste assez de temps à la pendule.
+
+## Quand échanger {échanges}
+
+Un échange n’est jamais neutre, même quand les deux camps donnent autant l’un que l’autre. Quelques règles empiriques aident à décider :
+
+- Celui qui a du matériel en plus échange volontiers des pièces : avec moins de pièces sur l’échiquier, l’avantage pèse plus lourd.
+- Celui qui est attaqué échange les pièces attaquantes ; celui qui attaque évite les échanges.
+- N’échangez pas une bonne pièce contre une mauvaise pièce adverse, par exemple un cavalier actif contre un fou enfermé derrière ses propres pions.
+- Échangez de façon à être mieux placé ensuite, pas seulement pour simplifier la position.
+
+Avant chaque prise, il vaut la peine de compter : combien de fois la case est-elle attaquée, combien de fois défendue, et que vaut chaque pièce concernée ?
+
+## Gérer son temps {gestion du temps; zeitnot}
+
+Avec une pendule, le temps de réflexion fait partie de la partie au même titre que les pièces. Qui réfléchit longuement à des coups connus dans l’ouverture se retrouve plus tard en *zeitnot* et doit jouer vite dans la phase la plus difficile ; c’est là que se produisent la plupart des erreurs. Prenez votre temps aux moments importants : quand l’adversaire menace quelque chose de nouveau, quand un échange change la position ou quand vous choisissez un plan. Les coups simples, comme reprendre après un échange, se jouent rapidement.
+
+Une partie perdue au temps est tout aussi perdue qu’une partie où l’on est maté. Regardez donc régulièrement la pendule, et habituez-vous à garder votre calme dans les moments serrés en jouant des parties avec incrément.
+
+## Les premières finales {mats élémentaires}
+
+Beaucoup de parties se décident en finale, et quelques connaissances y rapportent déjà de nombreux demi-points et points entiers. Apprenez d’abord les mats élémentaires : le mat avec la dame et le mat avec la tour. Qui les maîtrise ne laisse plus jamais échapper une victoire quand l’adversaire n’a plus que son roi. Viennent ensuite roi et pion contre roi, avec l’opposition et la règle du carré.
+
+L’*Abécédaire des finales* explique toutes ces positions. Sous de nombreux diagrammes, vous pouvez jouer la position contre l’ordinateur jusqu’à la maîtriser les yeux fermés.
 
 ## Comment progresser {entraînement}
 

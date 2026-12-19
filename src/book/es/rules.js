@@ -112,5 +112,59 @@ En el Chess960, también llamado ajedrez aleatorio de Fischer, las piezas de la 
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Una de las 960 posiciones iniciales.
 
 Todas las reglas siguen igual; solo el enroque se generaliza: tras el enroque corto, el rey y la torre quedan en g1 y f1 como en el ajedrez normal; tras el largo, en c1 y d1. Todas las casillas entre el rey y la torre y sus casillas de destino deben estar vacías, aparte del propio rey y la propia torre, y el rey no puede estar en jaque ni cruzar una casilla atacada.
+
+# Torneos {torneo}
+
+Quien juega en un club o en torneos se encuentra con reglas que van más allá del juego sobre el tablero: cómo se emparejan los jugadores, cómo se cuentan los puntos, qué significa la puntuación Elo y cómo se consigue un título.
+
+## Sistemas de torneo {liguilla; sistema suizo; eliminación directa}
+
+En una *liguilla* todos juegan contra todos; a doble vuelta, dos veces, una con blancas y otra con negras. Así se juega también el Torneo de Candidatos, cuyo ganador desafía al campeón del mundo. Con muchos participantes, esto lleva demasiado tiempo. Entonces se juega por *sistema suizo*, empleado por primera vez en Zúrich en 1895: hay un número fijo de rondas, y en cada ronda se enfrentan jugadores con la misma puntuación. Así los mejores se encuentran pronto sin que todos tengan que jugar contra todos.
+
+En la *eliminación directa*, quien pierde un match queda fuera; a menudo son dos partidas, seguidas en caso de empate de partidas rápidas y blitz. Así se disputa la Copa del Mundo de la FIDE.
+
+| Ronda | Tablero 1 | Tablero 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+La tabla muestra una liguilla de cuatro jugadores; el que se nombra primero lleva las blancas.
+
+## Puntos y desempates {desempate; Buchholz; Sonneborn-Berger}
+
+Una victoria vale un punto, unas tablas medio punto y una derrota nada. Si al final varios jugadores tienen los mismos puntos, decide el *desempate*. En el *Buchholz* se suman los puntos de todos los rivales: quien se enfrentó a rivales más fuertes queda por delante. En el *Sonneborn-Berger* se cuentan enteros los puntos de los rivales a los que se ganó y a medias los de aquellos con los que se hizo tablas. Otros desempates son el resultado particular y el número de victorias. Cuando hay un título en juego, a menudo se juega un desempate a ritmo más rápido.
+
+## Competiciones por equipos {encuentro por equipos; Olimpiada de Ajedrez}
+
+En un encuentro por equipos, dos equipos se enfrentan en varios tableros, normalmente de cuatro a ocho. Los jugadores se sientan por orden de fuerza, el más fuerte en el primer tablero, y los colores se alternan de un tablero a otro. Cada partida da puntos de tablero, y el equipo que suma más puntos de tablero gana el encuentro y recibe los puntos de encuentro. En muchos países hay ligas en las que los clubes se enfrentan durante toda una temporada.
+
+La mayor competición por equipos es la *Olimpiada de Ajedrez*, que se celebra desde 1927, casi siempre cada dos años. Allí juegan, en cuatro tableros, equipos de casi todos los países del mundo, en una sección abierta y una femenina.
+
+## La puntuación Elo {puntuación Elo; rating}
+
+La puntuación Elo estima la fuerza de juego. De la diferencia entre dos puntuaciones se deduce cuántos puntos se pueden esperar de media contra el otro. Quien rinde mejor de lo esperado sube; si no, la puntuación baja. Cuánto se mueve depende del coeficiente de desarrollo: los jugadores nuevos ganan y pierden puntos más deprisa que los experimentados, para que su puntuación pronto refleje su fuerza.
+
+| Diferencia | Resultado esperado del más fuerte |
+| 0 | 50 % |
+| 100 | 64 % |
+| 200 | 76 % |
+| 300 | 85 % |
+| 400 | 91 % |
+
+Un buen jugador de club tiene entre 1800 y 2000, los grandes maestros suelen superar los 2500, y la élite mundial está por encima de 2750. Marble Chess también estima tu fuerza según este principio; el pasaporte del jugador, en las estadísticas, muestra su evolución.
+
+## Los títulos {gran maestro; maestro internacional; maestro FIDE}
+
+La FIDE concede títulos vitalicios. Los de *gran maestro* y *maestro internacional* los creó en 1950. Para estos dos títulos se necesita una puntuación mínima y además varias *normas*, es decir, resultados especialmente buenos en torneos con jugadores titulados de distintos países, en total al menos 27 partidas. Los títulos de maestro FIDE y candidato a maestro se obtienen solo con la puntuación. Además hay títulos femeninos; todos los demás títulos también están abiertos a las mujeres.
+
+| Título | Abreviatura | Puntuación |
+| Gran maestro | GM | 2500 |
+| Maestro internacional | IM | 2400 |
+| Maestro FIDE | FM | 2300 |
+| Candidato a maestro | CM | 2200 |
+| Gran maestra | WGM | 2300 |
+| Maestra internacional | WIM | 2200 |
+| Maestra FIDE | WFM | 2100 |
+| Candidata a maestra | WCM | 2000 |
 `,
 };

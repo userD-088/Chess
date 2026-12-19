@@ -146,17 +146,35 @@ Węgierka Judit Polgár zdobyła tytuł arcymistrza w 1991 roku w wieku 15 lat, 
 
 Również ta tabela podaje rok zdobycia tytułu.
 
+## Cudowne dzieci {cudowne dziecko; najmłodszy arcymistrz}
+
+Mało która gra wydaje tyle cudownych dzieci co szachy. José Raúl Capablanca podobno nauczył się zasad w wieku czterech lat, przyglądając się grze ojca; w 1901 roku, dwa dni przed trzynastymi urodzinami, rozpoczął mecz z kubańskim mistrzem Juanem Corzo i wygrał go. Samuel Reshevsky już jako ośmiolatek dawał seanse symultaniczne przeciw dorosłym.
+
+Bobby Fischer został arcymistrzem w 1958 roku w wieku 15 lat, młodszy niż ktokolwiek przed nim. Od tamtej pory rekord ciągle spada: Siergiej Kariakin osiągnął to w 2002 roku w wieku 12 lat i 7 miesięcy, a Amerykanin Abhimanyu Mishra w 2021 roku w wieku 12 lat i 4 miesięcy. Dzieci uczą się dziś z komputerami i w partiach online szybciej niż jakiekolwiek pokolenie przed nimi, a niektórzy z najlepszych szachistów świata mają ledwie dwadzieścia lat.
+
 ## Człowiek i maszyna {szachy komputerowe; Deep Blue; AlphaZero}
 
 Już w 1912 roku hiszpański inżynier Leonardo Torres Quevedo zbudował maszynę, która samodzielnie wygrywała końcówkę króla i wieży przeciwko królowi. Około 1950 roku Claude Shannon i Alan Turing opisali, jak komputer mógłby grać w szachy; Turing wykonywał swój program jeszcze ręcznie, na papierze. W 1996 roku Deep Blue firmy IBM jeszcze przegrał z Garrim Kasparowem, ale w 1997 roku wygrał sześciopartiowy rewanż 3½ do 2½.
 
 Dziś programy szachowe grają znacznie lepiej niż jakikolwiek człowiek. Od czasu AlphaZero (2017) uczą się za pomocą sieci neuronowych, a od 2020 roku darmowy program Stockfish łączy klasyczne przeszukiwanie z małą siecią neuronową. Końcówki z co najwyżej siedmioma bierkami są całkowicie rozwiązane: dla każdej takiej pozycji wiadomo, czy jest wygrana, przegrana czy remisowa. Programy stały się niezbędnymi partnerami treningowymi dla graczy na każdym poziomie, tak jak analiza w Marble Chess.
 
+## Szachy na ślepo {szachy na ślepo}
+
+W *szachach na ślepo* gra się bez patrzenia na szachownicę: ruchy są zapowiadane na głos, a zawodnik pamięta pozycję w głowie. Już w XVIII wieku Philidor zadziwiał współczesnych, grając na ślepo dwie i trzy partie naraz. W 1858 roku w Paryżu Paul Morphy rozegrał na ślepo osiem partii jednocześnie i nie przegrał ani jednej.
+
+Później zaczęło się polowanie na rekordy. W 1947 roku w São Paulo Miguel Najdorf rozegrał na ślepo 45 partii jednocześnie i wygrał 39 z nich. Dopiero w 2011 roku pobił go Marc Lang, grając 46 partii, a w 2016 roku Timur Gareyev zmierzył się w Las Vegas z 48 przeciwnikami naraz. Szachy na ślepo przydają się też w treningu: kto pamięta pozycje w głowie, liczy głębiej przy szachownicy.
+
 ## Szachy korespondencyjne i problemy {szachy korespondencyjne; zadanie szachowe}
 
 W szachy można grać także na wielkie odległości. W *szachach korespondencyjnych* gracze wysyłali sobie kiedyś posunięcia pocztą, dziś robią to przez internet. Partia trwa miesiącami, wolno korzystać z książek, a nawet komputerów, i partie wygrywa się głębokim planowaniem. Od 1951 roku zawody organizuje Międzynarodowa Federacja Szachów Korespondencyjnych, ICCF.
 
 *Zadanie szachowe* to sztuka sama w sobie: utwory w rodzaju „Białe dają mata w dwóch posunięciach” się układa, a nie rozgrywa, i nagradzają one zaskakujące, piękne rozwiązania. Pokrewne są im *studia*, kunsztowne końcówki z jednym jedynym rozwiązaniem, takie jak studium Rétiego czy pozycja Saavedry z Elementarza końcówek.
+
+## Szachy w sztuce i literaturze {Nowela szachowa}
+
+Szachy wciąż na nowo przyciągały pisarzy, malarzy i filmowców. W „Po drugiej stronie lustra” (1871) Lewisa Carrolla cała opowieść jest partią szachów: Alicja zaczyna jako biały pion i na ostatniej linii zostaje królową. Władimir Nabokow napisał w „Obronie Łużyna” (1930) powieść o szachowym geniuszu, którego gra w końcu niszczy.
+
+Najsłynniejszym opowiadaniem szachowym w języku niemieckim jest *Nowela szachowa* Stefana Zweiga. Zweig napisał ją na emigracji w Brazylii; ukazała się w grudniu 1942 roku, dziesięć miesięcy po jego śmierci. Więzień gestapo uczy się w niej szachów w izolatce z ukradzionej książki, a później na statku gra z mistrzem świata. W filmie Ingmara Bergmana „Siódma pieczęć” (1957) rycerz gra w szachy ze Śmiercią, a malarz Marcel Duchamp grał tak dobrze, że reprezentował Francję na kilku olimpiadach szachowych.
 
 ## Szachy dziś {Chess960; szachy online}
 

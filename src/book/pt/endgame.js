@@ -123,6 +123,12 @@ Três peões contra três em colunas vizinhas, e os dois reis longe: ganha com u
 
 Com um peão na coluna a ou h essas regras não ajudam mais: se o rei defensor chega ao canto à frente do peão, não pode ser expulso sem ficar afogado. O final é empate. Basta até que o rei defensor controle as casas à frente do peão, por exemplo em c7 ou c8 contra um peão em a5.
 
+## O peão passado protegido {peão passado protegido}
+
+Um peão passado defendido por um peão da mesma cor se chama *peão passado protegido*. Num final de peões ele vale ouro: o rei adversário não pode capturá-lo, porque a casa está defendida, e mesmo assim nunca pode se afastar muito dele, senão o peão corre para promover. O rei fica preso a ele como por uma corrente.
+
+O seu próprio rei, por outro lado, tem as mãos livres. Ele vai para a outra ala e captura ali os peões, enquanto o rei adversário só pode assistir. Por isso um peão passado protegido costuma valer mais do que um peão a mais em outro lugar. Quem o enfrenta precisa atacar o peão que o protege ou criar um peão passado próprio antes que o rei adversário chegue aos seus peões.
+
 ## O estudo de Réti {estudo de Réti; estudo}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Jogam as brancas e empatam, embora não consigam alcançar o peão preto.
@@ -157,9 +163,21 @@ Se todos os peões estão numa ala ou a posição está fechada, o cavalo fica i
 
 Se cada lado tem só um bispo e eles andam em cores diferentes, o final muitas vezes é empate mesmo com dois peões a menos. O defensor coloca rei e bispo nas casas à frente dos peões que o seu bispo controla, e nenhuma peça adversária passa. O lado mais forte tem chances de vitória sobretudo com dois peões passados bem distantes um do outro: aí um só bispo não consegue parar os dois, e o rei não pode estar em toda parte ao mesmo tempo.
 
+## Bispos da mesma cor {bispos da mesma cor}
+
+Quando os dois bispos andam na mesma cor, eles disputam as mesmas casas, e um peão a mais vence com muito mais frequência do que com bispos de cores opostas. Um bispo ataca os peões adversários que estão na sua cor; por isso você coloca os seus peões na outra cor, onde o bispo adversário não os alcança.
+
+Com bispo e um peão contra bispo, o defensor costuma empatar se o seu rei estiver na frente do peão, numa casa que o bispo adversário não pode atacar: dali ele não pode ser expulso. Se o rei não estiver na frente do peão, o atacante tenta desalojar o bispo adversário da diagonal em que ele segura o peão, muitas vezes colocando o próprio bispo no caminho.
+
 ## Os finais de cavalo {final de cavalos}
 
 Mikhail Botvinnik dizia que os finais de cavalo são, na verdade, finais de peões. O que ele queria dizer: como nos finais de peões, decidem a posição do rei, o tempo e os peões passados, e um peão a mais costuma ganhar. Um cavalo precisa de muitos lances para mudar de ala e, contra um peão passado bem avançado, muitas vezes fica impotente. Em compensação, os cavalos permitem garfos surpreendentes que nenhuma outra combinação de peças oferece.
+
+## Cavalo contra peões {cavalo contra peão}
+
+Um cavalo detém um peão passado isolado se chegar a tempo a uma casa na frente dele; uma vez instalado diante do peão, é difícil desalojá-lo. Ele tem mais dificuldade contra um peão de torre: na borda dispõe de poucas casas, e um peão na sétima fileira apoiado pelo seu rei muitas vezes já não pode ser detido.
+
+Contra dois peões passados ligados, um cavalo sozinho costuma ser impotente, e contra dois muito separados, mais ainda. Aqui o rei precisa ajudar. E vice-versa: contra um cavalo, crie peões passados nas duas alas ou na borda, onde o cavalo é mais lento. Ele precisa de muitos lances para ir de uma ala à outra, e no final são justamente esses lances que lhe faltam.
 
 # Os finais de torre {final de torres}
 
@@ -195,6 +213,12 @@ Um peão divide o tabuleiro num lado curto e num lado longo. Um peão na coluna 
 
 Uma torre atrás de um peão passado fica mais forte a cada passo do peão; uma torre à frente dele, cada vez mais fraca. Isso vale tanto para os seus peões passados quanto para os do adversário; por causa do professor Siegbert Tarrasch, chama-se *regra de Tarrasch*. Além disso, uma torre ativa que ataca e dá xeques muitas vezes vale um peão no final. Já uma torre passiva que só defende um peão muitas vezes perde a partida inteira.
 
+## A torre na sétima fileira {sétima fileira}
+
+Uma torre que invade a sétima fileira é uma das armas mais fortes do final. Ali estão os peões adversários que ainda não se moveram, e ela os ataca pelo lado, onde eles só podem defender uns aos outros. Ao mesmo tempo, ela prende o rei adversário na última fileira. Duas torres na sétima fileira costumam ser decisivas: capturam os peões um após o outro, forçam um xeque perpétuo ou dão mate no rei preso.
+
+Por isso muitas vezes vale a pena entregar um peão se em troca a torre chegar à sétima fileira. O defensor, por sua vez, tenta garantir a sétima fileira com a torre ou com o rei antes que o adversário chegue lá.
+
 ## Torre contra peão {torre contra peão}
 
 Uma torre quase sempre vence um peão sozinho se o seu rei chegar a tempo. Fica complicado quando o peão já avançou muito e o rei dele o escolta, enquanto o seu próprio rei está longe. Então cada tempo conta. Um truque útil é o empurrão de ombro: a torre dá xeque e obriga o rei adversário a sair do caminho, para longe da casa para onde vai o seu próprio rei.
@@ -223,6 +247,20 @@ A dama ganha contra a torre, mas é uma das tarefas mais difíceis do final. A t
 ## A torre contra uma peça menor {torre contra bispo; torre contra cavalo}
 
 Uma torre contra um bispo ou um cavalo sozinhos costuma ser empate. Contra o bispo, o rei foge para o canto cuja cor o bispo não controla: no outro canto ameaça mate. Contra o cavalo, o rei fica no centro se possível, e o cavalo se mantém perto dele; na borda ou no canto o cavalo é capturado com facilidade.
+
+# Os finais de dama {final de damas}
+
+Quando só restam as damas e alguns peões, duas coisas importam acima de tudo: os peões passados e a segurança dos reis. A dama é tão móvel que pode intervir em quase qualquer lugar; um único peão passado bem avançado já prende a dama adversária. Mais importante do que um peão a mais costuma ser saber qual peão passado está mais avançado e qual rei está mais protegido.
+
+## O xeque perpétuo {xeque perpétuo}
+
+A arma mais forte do defensor num final de damas é o *xeque perpétuo*: a dama dá xeque após xeque, e o rei adversário não encontra abrigo. Se ele não consegue escapar dos xeques, a partida termina empatada, porque mais cedo ou mais tarde a posição se repete. Por isso quem está em vantagem cuida primeiro do seu rei. Alguns peões próprios atrás dos quais ele possa se abrigar valem mais num final de damas do que um peão a mais no tabuleiro.
+
+## Dama e peão contra dama {xeque cruzado}
+
+Com dama e peão contra dama, decide a posição do rei defensor. Se ele estiver na frente do peão, a partida costuma terminar empatada. Se estiver longe, o lado mais forte tem boas chances de vitória, mas o caminho é longo: a cada passo do peão, o rei precisa escapar dos xeques. Aqui ajuda o *xeque cruzado*: um xeque é bloqueado com a própria dama, que ao se interpor também dá xeque. Então a dama adversária precisa trocar ou parar de dar xeques.
+
+Surpreendentemente, o rei muitas vezes não procura abrigo junto ao próprio peão, e sim perto do rei adversário. Ali a dama adversária quase não consegue dar xeque sem permitir um xeque cruzado.
 
 # Pequenas fortalezas {fortaleza}
 

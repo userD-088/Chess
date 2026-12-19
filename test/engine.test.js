@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Position, toUci, fen960, fenProblem, START_FEN, WHITE } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
-import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, eloFor } from '../src/engine/analysis.js';
+import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn, sanMove } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
@@ -257,6 +257,39 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(mo('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1', 'a1b1', 'a1a8', null, 30, 0), undefined, 'nothing to name');
   assert.equal(phaseOf(new Position(START_FEN)), 0);
   assert.equal(phaseOf(new Position('4k3/8/8/3p4/8/8/8/R3K3 w - - 0 1')), 2);
+  // the kind of ending, for the endgame book: by the material, a lone pawn and rook + pawn against rook by the kings too
+  const ending = (fen) => endingOf(new Position(fen));
+  assert.equal(ending(START_FEN), null);
+  assert.equal(ending('8/8/8/8/8/k7/4P3/4K3 w - - 0 1'), 'opposition'); // the king inside the pawn's square
+  assert.equal(ending('7k/8/8/8/8/8/P7/K7 b - - 0 1'), 'edgePawn');
+  assert.equal(ending('7k/8/8/8/2P5/8/8/K7 w - - 0 1'), 'square'); // c4-c8 against the king on h8: a step too far
+  assert.equal(ending('7k/8/8/8/2P5/8/8/K7 b - - 0 1'), 'opposition'); // with black to move it gets there
+  assert.equal(ending('7k/8/8/8/3P4/8/8/K7 w - - 0 1'), 'opposition'); // d4: it takes on d8
+  assert.equal(ending('8/4kp2/8/8/8/8/4KPP1/8 w - - 0 1'), 'pawns');
+  assert.equal(ending('8/8/8/4k3/8/8/8/4K2Q w - - 0 1'), 'queenMate');
+  assert.equal(ending('8/8/8/4k3/8/8/8/R3K3 b - - 0 1'), 'rookMate');
+  assert.equal(ending('8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1'), 'twoBishops');
+  assert.equal(ending('8/8/8/4k3/8/8/8/3BKB2 w - - 0 1'), 'insufficient'); // both bishops on light squares
+  assert.equal(ending('8/8/8/4k3/8/8/8/2N1KB2 w - - 0 1'), 'bishopKnight');
+  assert.equal(ending('8/8/8/4k3/8/8/8/1N2K1N1 w - - 0 1'), 'twoKnights');
+  assert.equal(ending('7k/8/8/8/8/8/P7/K1B5 w - - 0 1'), 'wrongBishop'); // a8 is light, the bishop on c1 dark
+  assert.equal(ending('7k/8/8/8/8/8/P7/K4B2 w - - 0 1'), null); // the right bishop wins
+  assert.equal(ending('8/8/8/4k3/3p4/8/8/4K2Q w - - 0 1'), 'queenPawn');
+  assert.equal(ending('8/8/8/4k3/3p4/8/8/R3K3 w - - 0 1'), 'rookPawn');
+  assert.equal(ending('8/8/8/3qk3/8/8/8/R3K3 w - - 0 1'), 'queenRook');
+  assert.equal(ending('8/8/8/3bk3/8/8/8/R3K3 w - - 0 1'), 'rookBishop');
+  assert.equal(ending('8/8/8/3nk3/8/8/8/R3K3 w - - 0 1'), 'rookKnight');
+  assert.equal(ending('3k4/7r/8/3PK3/8/8/8/R7 w - - 0 1'), 'philidor'); // the defending king in front of the pawn
+  assert.equal(ending('8/8/5k2/8/3P4/3K4/r7/4R3 w - - 0 1'), 'cutOff'); // black's king cut off on the f-file
+  assert.equal(ending('1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1'), 'lucena');
+  assert.equal(ending('1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1'), 'lucena');
+  assert.equal(ending('8/5pk1/6p1/8/8/6P1/5PK1/r6R w - - 0 1'), 'rooks');
+  assert.equal(ending('8/5pk1/8/8/8/6P1/5PK1/r6R w - - 0 1'), 'rookUp');
+  assert.equal(ending('8/5pk1/4b3/8/8/2B5/5PK1/8 w - - 0 1'), 'oppositeBishops'); // e6 light, c3 dark
+  assert.equal(ending('8/5pk1/3b4/8/8/2B5/5PK1/8 w - - 0 1'), 'minor'); // d6 and c3 both dark
+  assert.equal(ending('8/5pk1/3n4/8/8/2B5/5PK1/8 w - - 0 1'), 'bishopVsKnight');
+  assert.equal(ending('8/5pk1/3n4/8/8/2N5/5PK1/8 w - - 0 1'), 'knights');
+  assert.equal(ending('8/5pk1/3q4/8/8/2Q5/5PK1/8 w - - 0 1'), 'queens');
   // white's fifth move after black's blunder (f6??): punished (great), not punished (miss), or with a sacrifice (brilliant)
   const line = ['e2e4', 'e7e5', 'g1f3', 'f7f6'], evals = (last) => [20, 30, 20, 20, 600, last];
   const best = (fifth) => ['e2e4', 'e7e5', 'g1f3', 'd7d6', fifth];

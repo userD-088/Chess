@@ -88,6 +88,12 @@ Nas trocas, conta-se mais ou menos em peões:
 
 Ganhar uma torre por um bispo ou um cavalo se chama ganhar *a qualidade*. Os números são só uma referência: uma peça ativa pode valer muito mais do que uma peça presa.
 
+## As peças em equipe {bateria; coordenação}
+
+Uma peça sozinha raramente consegue muito; as peças ficam fortes juntas. Quando a dama e um bispo estão um atrás do outro numa diagonal, ou duas torres numa coluna, fala-se de uma *bateria*: a peça de trás reforça a da frente, e juntas elas atacam a mesma casa duas vezes. Assim, dama e bispo miram juntos em h7, ou duas torres dobradas invadem por uma coluna aberta.
+
+Na defesa a coordenação também conta: peças que se protegem umas às outras são difíceis de atacar, enquanto uma peça desprotegida é um alvo fácil. Daí a regra prática: toda peça deve estar protegida ou ter uma tarefa.
+
 # Lances especiais
 
 Três regras completam o movimento das peças: o roque, a captura en passant e a promoção.
@@ -290,6 +296,29 @@ Antes de cada lance vale a pena uma olhada rápida seguindo uma rotina fixa:
 - Pensar só nos próprios planos e não ver as ameaças do adversário.
 - Afogar com uma grande vantagem material: confira se o rei inimigo ainda tem um lance.
 - Jogar rápido demais, mesmo com tempo de sobra no relógio.
+
+## Quando trocar {trocas}
+
+Uma troca nunca é neutra, mesmo quando os dois lados entregam o mesmo. Algumas regras práticas ajudam a decidir:
+
+- Quem tem material a mais troca peças de bom grado: com menos peças no tabuleiro, a vantagem pesa mais.
+- Quem está sendo atacado troca as peças atacantes; quem ataca evita trocas.
+- Não troque uma peça boa por uma ruim do adversário, como um cavalo ativo por um bispo preso atrás dos próprios peões.
+- Troque de modo a ficar melhor depois, não só para simplificar a posição.
+
+Antes de cada captura vale a pena contar: quantas vezes a casa está atacada, quantas vezes defendida, e quanto vale cada peça envolvida?
+
+## Administrar o tempo {administração do tempo; apuro de tempo}
+
+Com relógio, o tempo de reflexão faz parte da partida tanto quanto as peças. Quem pensa muito na abertura sobre lances conhecidos entra depois em *apuro de tempo* e precisa jogar depressa na fase mais difícil; é aí que acontece a maioria dos erros. Use o seu tempo nos momentos importantes: quando o adversário ameaça algo novo, quando uma troca muda a posição ou quando você escolhe um plano. Lances simples, como recapturar depois de uma troca, são feitos com rapidez.
+
+Uma partida perdida por tempo está tão perdida quanto uma em que você leva mate. Por isso olhe para o relógio com regularidade, e acostume-se a manter a calma nos momentos apertados jogando partidas com incremento.
+
+## Os primeiros finais {mates básicos}
+
+Muitas partidas são decididas no final, e poucos conhecimentos já rendem ali muitos meios pontos e pontos inteiros. Aprenda primeiro os mates básicos: o mate com a dama e o mate com a torre. Quem os domina com segurança não joga mais nenhuma vitória fora quando o adversário só tem o rei. Depois vêm rei e peão contra rei, com a oposição e a regra do quadrado.
+
+A *Cartilha de finais* explica todas essas posições. Abaixo de muitos diagramas você pode jogar a posição contra o computador até dominá-la de olhos fechados.
 
 ## Como melhorar {treino}
 

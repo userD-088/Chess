@@ -105,6 +105,12 @@ La *interferencia* es la contrapartida: se coloca una pieza entre dos piezas riv
 
 Un *desesperado*, por último, es una pieza que está perdida de todos modos y se vende lo más cara posible: captura todo lo que puede antes de ser capturada.
 
+## La jugada tranquila {jugada tranquila}
+
+No todas las combinaciones consisten en jaques y capturas. A veces, en mitad de una combinación, llega una jugada discreta que no captura nada ni da jaque, pero crea una amenaza contra la que ya no hay defensa. Estas *jugadas tranquilas* son las más difíciles de encontrar, porque al calcular uno mira primero las jugadas forzadas, y el rival las pasa por alto con la misma facilidad.
+
+Es típica una jugada que quita al rey rival su última casilla de escape, corta una pieza o suma una pieza más al ataque. Cuando una combinación casi funciona, vale la pena preguntarse: ¿hay una jugada tranquila tras la cual el rival ya no puede hacer nada? Las jugadas tranquilas también deciden finales, por ejemplo las jugadas de espera que ponen al rival en zugzwang.
+
 ## Patrones de mate típicos {patrón de mate; mate del pasillo; mate de la coz; mate árabe; mate de Anastasia; mate de Boden; mate de la charretera}
 
 Algunos patrones de mate se repiten tan a menudo que un jugador fuerte los reconoce de un vistazo. Son la meta de muchas combinaciones: quien conoce la imagen busca el camino hacia ella.
@@ -140,6 +146,16 @@ Algunos patrones de mate se repiten tan a menudo que un jugador fuerte los recon
 Una *combinación* enlaza varios motivos, a menudo con un *sacrificio*: se entrega material a propósito para recuperar más o para dar mate. El ejemplo más famoso lo jugó Paul Morphy en 1858 en un palco de la Ópera de París contra el duque Carlos de Brunswick y el conde Isouard: tras un sacrificio de dama, dio mate con su última torre.
 
 Se distinguen dos clases de sacrificio. Un sacrificio *calculable* lleva mediante una secuencia clara al mate o a una ganancia de material; en realidad es un cambio con retraso. Un sacrificio *real*, en cambio, entrega material por ventajas que no se pueden calcular hasta el final: ventaja de desarrollo, un rey expuesto, la iniciativa. El atacante austriaco Rudolf Spielmann, que escribió todo un libro sobre el sacrificio, habría comentado que él veía las combinaciones de Alekhine igual de bien; solo que nunca conseguía las posiciones en las que eran posibles.
+
+## Salvarse en el último momento {jaque perpetuo; trampa de ahogado}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Juegan las blancas y se salvan: 1.Dg8+! Rxg8, y las blancas quedan ahogadas.
+
+Incluso quien está peor tiene recursos tácticos. El más importante es el *jaque perpetuo*: si el rey rival no puede escapar de los jaques, la partida es tablas. Igual de salvadora es una *trampa de ahogado*. Si solo una de tus piezas puede moverse todavía, sacrificas precisamente esa pieza de modo que el rival tenga que capturarla. Después no te queda ninguna jugada y estás ahogado.
+
+En el diagrama, las negras tienen una torre de más y van ganando. Pero el rey blanco no puede moverse, y el peón de h2 está bloqueado. Tras 1.Dg8+! las negras tienen que capturar la dama, y las blancas quedan ahogadas. Por eso quien tiene ventaja comprueba antes de cada jugada si permite al rival un ahogado o un jaque perpetuo. Aquí juegas con las blancas.
+
+! play
 
 ## El cálculo {cálculo; jugadas candidatas}
 
@@ -213,6 +229,12 @@ En la apertura y el medio juego, un rey en el centro del tablero está en peligr
 Si los bandos se han enrocado en flancos opuestos, a menudo decide el tiempo: quien lanza primero sus peones contra el rey rival abre líneas para las torres y la dama. Una *avalancha de peones* así no le cuesta nada al atacante, porque los peones que avanzan no protegen a su propio rey. Si ambos bandos se han enrocado en el mismo flanco, una avalancha de peones es arriesgada, porque deja al descubierto al propio rey.
 
 Una vieja regla dice: ataca en el flanco hacia el que apunta tu cadena de peones. Una cadena blanca d4 y e5 apunta al flanco de rey, y allí están las oportunidades de las blancas. El rival busca contrajuego en el otro lado.
+
+## Enroques opuestos {enroques opuestos}
+
+Cuando los reyes han enrocado hacia lados distintos, uno corto y el otro largo, la partida suele volverse aguda. Cada bando puede lanzar sus peones contra el rey rival sin descubrir el suyo. Empieza una carrera: quien abre primero líneas contra el rey enemigo suele ganar la partida.
+
+En estas posiciones cada tiempo cuenta más que un peón. Se sacrifica material sin dudar para abrir una columna, y uno se defiende solo lo justo, porque cada jugada defensiva frena el propio ataque. Un ejemplo conocido es el ataque yugoslavo contra la Variante del dragón del *Léxico de aperturas*: las blancas enrocan largo y avanzan los peones h y g, mientras las negras atacan en el flanco de dama.
 
 ## La estructura de peones {estructura de peones; peones doblados; peón aislado; peón retrasado; peón pasado; peones colgantes; cadena de peones}
 
@@ -291,6 +313,12 @@ Nimzowitsch la llamó *profilaxis*: impedir los planes del rival antes de que pu
 
 Un ejemplo pequeño es la casilla de escape h3, que previene un mate del pasillo y al mismo tiempo niega la casilla g4 a las piezas rivales. Un ejemplo grande es un caballo que da un largo rodeo para ocupar una casilla por la que, de otro modo, irrumpiría el rival.
 
+## La peor pieza {peor pieza}
+
+Cuando no hay a la vista ni ataque ni combinación, ayuda una pregunta sencilla: ¿cuál de mis piezas está peor colocada? Un alfil detrás de sus propios peones, un caballo en el borde, una torre que todavía no participa en el juego. Lleva esa pieza a una casilla mejor, y a menudo de ahí sale ya el plan para las próximas jugadas.
+
+Hazte la misma pregunta sobre tu rival: ¿cuál de sus piezas es débil y cómo evito que mejore? Muchos grandes maestros no ganan sus partidas con sacrificios espectaculares, sino mejorando sus piezas jugada a jugada hasta que el rival ya no tiene buenas jugadas.
+
 ## Los cambios y el plan {cambios; plan; principio de las dos debilidades}
 
 Quien tiene más material debe cambiar piezas, pero no peones: cuanto más vacío está el tablero, con más claridad pesa la ventaja. Quien está en desventaja evita los cambios y busca complicaciones. Cambia tus piezas malas por las buenas del rival, y cambia las piezas que defienden sus debilidades. Conserva las que atacan.
@@ -300,6 +328,12 @@ Cada jugada debe servir a un plan: crear una debilidad y atacarla, abrir una col
 Una sola debilidad a menudo se puede defender. El *principio de las dos debilidades* dice: quien crea una segunda debilidad en el otro flanco sobrecarga la defensa, porque las piezas rivales no pueden estar en dos sitios a la vez. Ligado a él está un principio que hizo famoso el entrenador Mijaíl Shereshevski en su libro sobre la estrategia en el final: ¡no te apresures! Quien tiene ventaja mejora su posición con calma antes de asestar el golpe decisivo y no le da al rival ninguna oportunidad de contrajuego.
 
 > Un dicho atribuido a Nimzowitsch reza: la amenaza es más fuerte que su ejecución. Una amenaza ata al rival; una amenaza ejecutada lo libera.
+
+## El sacrificio de calidad {sacrificio de calidad}
+
+Entregar una torre por un alfil o un caballo se llama *sacrificio de calidad*. En el plano táctico sirve para abrir un ataque o desnudar al rey. Pero también existe el sacrificio de calidad posicional: se da la calidad porque la pieza menor será después más fuerte que la torre, por ejemplo un caballo en un puesto avanzado inatacable, o porque la estructura de peones rival queda destrozada.
+
+Un maestro de este arte fue Tigran Petrosian. En el Torneo de Candidatos de Zúrich 1953, frente a Samuel Reshevsky, ofreció la calidad con 25…Te6 para llevar su caballo a d5 y bloquear los peones centrales blancos. Desde entonces, la jugada es un modelo de sacrificio que no trae un ataque, sino una posición mejor.
 
 ## Del medio juego al final {simplificación}
 

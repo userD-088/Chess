@@ -112,5 +112,59 @@ W Chess960, zwanych też szachami losowymi Fischera, bierki na pierwszej linii s
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Jedna z 960 pozycji wyjściowych.
 
 Wszystkie zasady pozostają takie same; uogólniona jest tylko roszada: po krótkiej roszadzie król i wieża stoją na g1 i f1 jak w zwykłych szachach, po długiej na c1 i d1. Wszystkie pola między królem a wieżą oraz ich pola docelowe muszą być wolne, nie licząc samego króla i wieży, a król nie może być szachowany ani przechodzić przez atakowane pole.
+
+# Turnieje {turniej}
+
+Kto gra w klubie albo w turniejach, spotyka się z przepisami, które wykraczają poza samą grę na szachownicy: jak dobiera się pary, jak liczy się punkty, co oznacza ranking Elo i jak zdobywa się tytuł.
+
+## Systemy rozgrywek {system kołowy; system szwajcarski; system pucharowy}
+
+W *systemie kołowym* każdy gra z każdym, a w dwukołowym dwa razy, raz białymi i raz czarnymi. Tak rozgrywany jest też turniej pretendentów, którego zwycięzca wyzywa mistrza świata. Przy wielu uczestnikach trwa to zbyt długo. Wtedy gra się *systemem szwajcarskim*, zastosowanym po raz pierwszy w Zurychu w 1895 roku: liczba rund jest ustalona z góry, a w każdej rundzie grają ze sobą zawodnicy z tą samą liczbą punktów. Dzięki temu najlepsi szybko się spotykają, choć nie każdy gra z każdym.
+
+W *systemie pucharowym* odpada ten, kto przegra mecz; często są to dwie partie, a przy remisie dogrywka partiami szybkimi i błyskawicznymi. Tak rozgrywany jest Puchar Świata FIDE.
+
+| Runda | Szachownica 1 | Szachownica 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+Tabela pokazuje turniej kołowy z czterema zawodnikami; wymieniony jako pierwszy gra białymi.
+
+## Punkty i punktacja pomocnicza {punktacja pomocnicza; Buchholz; Sonneborn-Berger}
+
+Za zwycięstwo jest jeden punkt, za remis pół punktu, za porażkę nic. Jeśli na koniec kilku zawodników ma tyle samo punktów, decyduje *punktacja pomocnicza*. W systemie *Buchholza* sumuje się punkty wszystkich przeciwników: kto grał z silniejszymi przeciwnikami, zajmuje wyższe miejsce. W systemie *Sonneborna-Bergera* liczy się w całości punkty pokonanych przeciwników, a w połowie punkty tych, z którymi padł remis. Innymi kryteriami są wynik bezpośredniego pojedynku i liczba zwycięstw. Gdy chodzi o tytuł, często rozgrywa się dogrywkę z krótszym tempem gry.
+
+## Rozgrywki drużynowe {mecz drużynowy; olimpiada szachowa}
+
+W meczu drużynowym dwie drużyny grają ze sobą na kilku szachownicach, zwykle od czterech do ośmiu. Zawodnicy siedzą według siły gry, najsilniejszy na pierwszej szachownicy, a kolory zmieniają się od szachownicy do szachownicy. Każda partia daje punkty indywidualne, a drużyna, która zdobędzie ich więcej, wygrywa mecz i otrzymuje punkty meczowe. W wielu krajach istnieją ligi, w których kluby rywalizują ze sobą przez cały sezon.
+
+Największymi zawodami drużynowymi jest *olimpiada szachowa*, rozgrywana od 1927 roku, zwykle co dwa lata. Grają w niej na czterech szachownicach drużyny z niemal wszystkich krajów świata, w turnieju otwartym i w turnieju kobiet.
+
+## Ranking Elo {ranking Elo; ranking}
+
+Ranking Elo szacuje siłę gry. Z różnicy dwóch rankingów wynika, ile punktów można średnio oczekiwać w grze z drugim zawodnikiem. Kto wypadnie lepiej, niż oczekiwano, zyskuje, w przeciwnym razie ranking spada. To, jak bardzo się zmienia, zależy od współczynnika rozwoju: nowi zawodnicy zyskują i tracą punkty szybciej niż doświadczeni, aby ich ranking wkrótce odpowiadał ich sile.
+
+| Różnica | Oczekiwany wynik silniejszego |
+| 0 | 50% |
+| 100 | 64% |
+| 200 | 76% |
+| 300 | 85% |
+| 400 | 91% |
+
+Dobry zawodnik klubowy ma około 1800–2000, arcymistrzowie zwykle ponad 2500, a światowa czołówka ponad 2750. Marble Chess też szacuje twoją siłę według tej zasady; jej przebieg pokazuje paszport gracza w statystykach.
+
+## Tytuły {arcymistrz; mistrz międzynarodowy; mistrz FIDE}
+
+FIDE nadaje tytuły dożywotnio. Tytuły *arcymistrza* i *mistrza międzynarodowego* wprowadziła w 1950 roku. Do tych dwóch tytułów potrzebny jest minimalny ranking i kilka *norm*, czyli szczególnie dobrych wyników w turniejach z utytułowanymi zawodnikami z różnych krajów, łącznie w co najmniej 27 partiach. Tytuły mistrza FIDE i kandydata na mistrza zdobywa się samym rankingiem. Istnieją też osobne tytuły kobiece; wszystkie pozostałe tytuły są dla kobiet także dostępne.
+
+| Tytuł | Skrót | Ranking |
+| Arcymistrz | GM | 2500 |
+| Mistrz międzynarodowy | IM | 2400 |
+| Mistrz FIDE | FM | 2300 |
+| Kandydat na mistrza | CM | 2200 |
+| Arcymistrzyni | WGM | 2300 |
+| Mistrzyni międzynarodowa | WIM | 2200 |
+| Mistrzyni FIDE | WFM | 2100 |
+| Kandydatka na mistrzynię | WCM | 2000 |
 `,
 };

@@ -123,6 +123,12 @@ Komşu dikeylerde üç piyona karşı üç piyon, iki şah da uzakta: piyonları
 
 Piyon a ya da h dikeyindeyse bu kurallar artık işe yaramaz: savunan şah piyonun önündeki köşeye ulaşırsa, pat olmadan oradan çıkarılamaz. Oyun sonu berabere biter. Savunan şahın piyonun önündeki kareleri kontrol etmesi bile yeter, örneğin a5’teki bir piyona karşı c7 ya da c8’de.
 
+## Korunan geçer piyon {korunan geçer piyon}
+
+Kendi piyonu tarafından korunan geçer piyona *korunan geçer piyon* denir. Piyon oyun sonunda altın değerindedir: rakip şah onu alamaz, çünkü kare korunmaktadır; yine de ondan asla fazla uzaklaşamaz, yoksa piyon terfiye koşar. Şah ona bir zincirle bağlanmış gibidir.
+
+Sizin şahınızın ise elleri serbesttir. Öbür kanada gider ve oradaki piyonları alır; rakip şah yalnızca seyreder. Bu yüzden korunan bir geçer piyon, çoğu zaman başka bir yerdeki fazla piyondan daha değerlidir. Karşısında böyle bir piyon olan taraf, onu koruyan piyona saldırmalı ya da rakip şah kendi piyonlarına ulaşmadan önce kendisi bir geçer piyon yaratmalıdır.
+
 ## Réti etüdü {Réti etüdü; etüt}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Beyaz oynar ve siyah piyonu yakalayamadığı halde berabere kalır.
@@ -157,9 +163,21 @@ Bütün piyonlar tek kanattaysa ya da konum kapalıysa at eşit, hatta daha gü�
 
 Her iki tarafın da yalnızca birer fili varsa ve bunlar farklı renklerde gidiyorsa, oyun sonu iki piyon eksikle bile çoğu zaman berabere biter. Savunan taraf şahını ve filini, piyonların önünde filinin kontrol ettiği karelere koyar ve hiçbir rakip taş onları geçemez. Güçlü tarafın kazanma şansı daha çok birbirinden uzak iki geçer piyonla vardır: o zaman tek bir fil ikisini birden durduramaz ve şah aynı anda her yerde olamaz.
 
+## Aynı renkli filler {aynı renkli filler}
+
+İki fil de aynı renk karelerde gidiyorsa aynı kareler için savaşırlar ve fazla bir piyon, zıt renkli fillere göre çok daha sık kazanır. Bir fil, rakibin kendi rengindeki karelerde duran piyonlarına saldırır; bu yüzden kendi piyonlarınızı rakip filin ulaşamadığı öbür renge yerleştirirsiniz.
+
+Fil ve piyon karşısında fille savunan taraf, şahı piyonun önünde, rakip filin saldıramayacağı bir karede duruyorsa çoğu zaman berabere kalır: oradan şah kovulamaz. Şah piyonun önünde değilse saldıran taraf, rakip fili piyonu durdurduğu çaprazdan uzaklaştırmaya çalışır; bunu çoğu zaman kendi filini onun yoluna koyarak yapar.
+
 ## At oyun sonları {at oyun sonu}
 
 Mihail Botvinnik, at oyun sonlarının aslında piyon oyun sonları olduğunu söylerdi. Demek istediği şuydu: piyon oyun sonlarında olduğu gibi şahın konumu, tempo ve geçer piyonlar karar verir ve bir fazla piyon genellikle kazanır. Bir atın kanat değiştirmesi için çok hamle gerekir ve çok ilerlemiş bir geçer piyona karşı çoğu zaman çaresizdir. Buna karşılık atlar, başka hiçbir taş birleşiminin sunmadığı şaşırtıcı çatallara olanak verir.
+
+## Piyonlar karşısında at {piyon karşısında at}
+
+Bir at, tek başına bir geçer piyonun önündeki bir kareye zamanında ulaşırsa onu durdurur; piyonun önüne bir kez yerleştiğinde onu oradan kovmak zordur. En çok kale piyonuna karşı zorlanır: kenarda az karesi vardır ve şahı tarafından desteklenen yedinci yataydaki bir piyon çoğu zaman artık durdurulamaz.
+
+Birbirine bağlı iki geçer piyona karşı tek başına bir at genellikle çaresizdir, birbirinden çok uzak iki geçer piyona karşı ise daha da çaresiz. Burada şahın yardım etmesi gerekir. Tersine, bir ata karşı oynarken iki kanatta ya da atın en yavaş olduğu kenarda geçer piyonlar yaratın. At bir kanattan öbürüne geçmek için çok hamleye ihtiyaç duyar ve oyun sonunda eksik olan da tam bu hamlelerdir.
 
 # Kale oyun sonları {kale oyun sonu}
 
@@ -195,6 +213,12 @@ Bir piyon tahtayı kısa ve uzun bir tarafa böler. Örneğin e dikeyindeki bir 
 
 Bir geçer piyonun arkasındaki kale, piyonun her adımıyla güçlenir; önündeki kale ise giderek zayıflar. Bu, kendi geçer piyonlarınız için de rakibinkiler için de geçerlidir; öğretmen Siegbert Tarrasch’tan ötürü buna *Tarrasch kuralı* denir. Ayrıca: saldıran ve şah çeken aktif bir kale oyun sonunda çoğu zaman bir piyon değerindedir. Yalnızca bir piyonu savunan pasif bir kale ise çoğu zaman bütün oyunu kaybettirir.
 
+## Yedinci yataydaki kale {yedinci yatay}
+
+Yedinci yataya giren bir kale, oyun sonunun en güçlü silahlarından biridir. Orada rakibin henüz oynamamış piyonları durur ve kale onlara yandan saldırır; piyonlar orada ancak birbirini koruyabilir. Aynı zamanda rakip şahı son yataya hapseder. Yedinci yataydaki iki kale çoğu zaman oyunu belirler: piyonları birer birer alır, sürekli şahı zorlar ya da hapsolmuş şahı mat eder.
+
+Bu yüzden kale karşılığında yedinci yataya ulaşıyorsa bir piyon vermek çoğu zaman buna değer. Savunan taraf ise rakip oraya varmadan önce yedinci yatayı kalesiyle ya da şahıyla güvenceye almaya çalışır.
+
 ## Piyon karşısında kale {piyon karşısında kale}
 
 Bir kale, kendi şahı zamanında yetişirse yalnız bir piyonu neredeyse her zaman yener. Piyon çok ilerlemiş ve şahı ona eşlik ederken kendi şahınız uzaktaysa iş zorlaşır. O zaman her tempo önemlidir. İşe yarayan bir hile omuzla itmedir: kale şah çeker ve rakip şahı, kendi şahınızın gittiği kareden uzağa, yana çekilmeye zorlar.
@@ -223,6 +247,20 @@ Vezir kaleye karşı kazanır, ama bu oyun sonunun en zor görevlerinden biridir
 ## Hafif taşa karşı kale {fil karşısında kale; at karşısında kale}
 
 Yalnız bir file ya da ata karşı bir kale genellikle beraberliktir. File karşı şah, rengini filin kontrol etmediği köşeye kaçar: öbür köşede mat tehdidi vardır. Ata karşı şah mümkünse merkezde kalır, at da ona yakın durur; kenarda ya da köşede at kolayca yakalanır.
+
+# Vezir oyun sonları {vezir oyun sonu}
+
+Tahtada yalnızca vezirler ve birkaç piyon kaldığında her şeyden önce iki şey önemlidir: geçer piyonlar ve şahların güvenliği. Vezir o kadar hareketlidir ki neredeyse her yere müdahale edebilir; çok ilerlemiş tek bir geçer piyon bile rakip veziri bağlar. Fazla bir piyondan çoğu zaman daha önemli olan, kimin geçer piyonunun daha ileride olduğu ve kimin şahının daha iyi korunduğudur.
+
+## Sürekli şah {sürekli şah}
+
+Vezir oyun sonunda savunan tarafın en güçlü silahı *sürekli şah*tır: vezir şah üstüne şah çeker ve rakip şah sığınacak yer bulamaz. Şahlardan kaçamazsa oyun berabere biter, çünkü konum er ya da geç tekrarlanır. Bu yüzden üstün olan taraf önce şahıyla ilgilenir. Arkasına sığınabileceği birkaç kendi piyonu, vezir oyun sonunda tahtadaki fazla bir piyondan daha değerlidir.
+
+## Vezir karşısında vezir ve piyon {çapraz şah}
+
+Vezir karşısında vezir ve piyonla, savunan şahın konumu belirleyicidir. Şah piyonun önündeyse oyun genellikle berabere biter. Uzaktaysa güçlü tarafın iyi kazanma şansları vardır, ama yol uzundur: piyonun her adımında şah, şahlardan kaçmak zorundadır. Burada *çapraz şah* yardımcı olur: bir şah, araya giren kendi vezirle karşılanır ve bu vezir aynı anda şah çeker. O zaman rakip vezir ya değişmek ya da şah çekmeyi bırakmak zorunda kalır.
+
+Şaşırtıcı biçimde şah çoğu zaman kendi piyonunun yanında değil, rakip şahın yakınında sığınak arar. Orada rakip vezir, çapraz şaha izin vermeden neredeyse hiç şah çekemez.
 
 # Küçük hisarlar {hisar}
 

@@ -10,6 +10,7 @@ import { t, getLang } from './i18n.js';
 import { loadReading, saveReading } from './storage.js';
 import FAMILIES from './book/families.json';
 import { BOOKS } from './book/shelf.js';
+import { openingOf, loadOpenings } from './openings.js';
 
 export { BOOKS };
 
@@ -64,6 +65,19 @@ export async function motifPage(kind) {
   if (!spec) return null;
   const doc = (cache[`${id}:${lang}`] ??= await layout({ ...all, ...all.books[id], glyph: spec.glyph }, lang));
   const page = doc.terms.get(term)?.[0];
+  return page ? { book: id, title: all.books[id].title, page, lang, term } : null;
+}
+
+// Where the lexicon explains an opening (a name as openingOf gives it): the page that cites it with its moves, else one
+// of its family, else its line in the appendix, else its family there. { book, title, page, lang } or null.
+export async function openingPage(name) {
+  const lang = bookLang(), all = await texts(lang), id = 'openings', spec = BOOKS.find((b) => b.id === id);
+  const doc = (cache[`${id}:${lang}`] ??= await layout({ ...all, ...all.books[id], glyph: spec.glyph }, lang));
+  await loadOpenings();
+  doc.cites ??= doc.pages.flatMap((p, i) => [...p.html.matchAll(/data-line="([^"]+)"/g)].map((m) => [i + 1, openingOf(START_FEN, m[1].split(' '))?.name ?? '']));
+  const fam = name.split(':')[0], line = esc(name).replaceAll('"', '&quot;');
+  const page = doc.cites.find(([, n]) => n === name)?.[0] ?? doc.cites.find(([, n]) => n.split(':')[0] === fam)?.[0]
+    ?? (doc.pages.findIndex((p) => p.html.includes(`data-name="${line}"`)) + 1 || doc.terms.get(fam)?.[0]);
   return page ? { book: id, title: all.books[id].title, page, lang } : null;
 }
 

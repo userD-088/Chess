@@ -105,6 +105,12 @@ Bij een *ruiming* gaat een stuk weg, vaak met schaak of als offer, om een veld o
 
 Een *desperado*, ten slotte, is een stuk dat toch al verloren is en zich eerst zo duur mogelijk verkoopt: het slaat wat het kan voordat het zelf geslagen wordt.
 
+## De stille zet {stille zet}
+
+Niet elke combinatie bestaat uit schaakjes en slagzetten. Soms volgt midden in een combinatie een onopvallende zet die niets slaat en geen schaak geeft, maar een dreiging opzet waartegen geen verdediging meer bestaat. Zulke *stille zetten* zijn het moeilijkst te vinden, want bij het rekenen kijk je eerst naar de dwingende zetten, en de tegenstander ziet ze net zo makkelijk over het hoofd.
+
+Typisch is een zet die de vijandelijke koning zijn laatste vluchtveld afneemt, een stuk afsnijdt of nog een stuk bij de aanval betrekt. Werkt een combinatie bijna, dan loont de vraag: is er een rustige zet waarna de tegenstander niets meer kan doen? Ook in het eindspel beslissen stille zetten, bijvoorbeeld wachtzetten die de tegenstander in zugzwang brengen.
+
 ## Typische matpatronen {matpatroon; mat op de achterste rij; stikmat; Arabisch mat; mat van Anastasia; mat van Boden; epaulettenmat}
 
 Sommige matpatronen keren zo vaak terug dat een sterke speler ze in één oogopslag herkent. Ze zijn het doel van veel combinaties: wie het beeld kent, zoekt de weg ernaartoe.
@@ -140,6 +146,16 @@ Sommige matpatronen keren zo vaak terug dat een sterke speler ze in één oogops
 Een *combinatie* verbindt meerdere motieven, vaak met een *offer*: je geeft bewust materiaal weg om meer terug te krijgen of mat te geven. Het beroemdste voorbeeld speelde Paul Morphy in 1858 in een loge van de Parijse Opera tegen hertog Karel van Brunswijk en graaf Isouard: na een damesoffer gaf hij mat met zijn laatste toren.
 
 Er worden twee soorten offers onderscheiden. Een *berekenbaar* offer leidt via een duidelijke reeks naar mat of materiaalwinst; eigenlijk is het een ruil met vertraging. Een *echt* offer daarentegen geeft materiaal voor voordelen die niet tot het einde te berekenen zijn: een ontwikkelingsvoorsprong, een open koning, het initiatief. De Oostenrijkse aanvalsspeler Rudolf Spielmann, die een heel boek over het offer schreef, zou hebben opgemerkt dat hij de combinaties van Aljechin net zo goed zag; alleen kreeg hij nooit de stellingen waarin ze mogelijk waren.
+
+## Redding op het laatste moment {eeuwig schaak; patval}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Wit aan zet redt zich: 1.Dg8+! Kxg8, en wit staat pat.
+
+Ook wie slecht staat, heeft tactische middelen. Het belangrijkste is *eeuwig schaak*: kan de vijandelijke koning niet aan de schaakjes ontsnappen, dan eindigt de partij in remise. Net zo reddend is een *patval*. Kan nog maar één van je stukken zetten, dan offer je juist dat stuk zo dat de tegenstander het moet slaan. Daarna heb je geen zet meer en sta je pat.
+
+In het diagram staat zwart een toren voor en op winst. Maar de witte koning kan niet zetten, en de pion op h2 is geblokkeerd. Na 1.Dg8+! moet zwart de dame slaan, en wit staat pat. Wie voorstaat, controleert daarom voor elke zet of hij de tegenstander een pat of eeuwig schaak toestaat. Hier speel jij met wit.
+
+! play
 
 ## Rekenen {rekenen; kandidaatzetten}
 
@@ -213,6 +229,12 @@ In de opening en het middenspel is een koning in het midden van het bord in geva
 Hebben de partijen naar verschillende kanten gerokeerd, dan beslist vaak het tempo: wie als eerste zijn pionnen op de vijandelijke koning afstuurt, opent lijnen voor torens en dame. Zo’n *pionnenstorm* kost de aanvaller niets, want de stormende pionnen beschermen zijn eigen koning niet. Hebben beide partijen naar dezelfde kant gerokeerd, dan is een pionnenstorm riskant, omdat hij je eigen koning blootlegt.
 
 Een oude regel zegt: val aan op de vleugel waar je pionnenketen naartoe wijst. Een witte keten d4 en e5 wijst naar de koningsvleugel, en daar liggen de kansen van Wit. De tegenstander zoekt tegenspel aan de andere kant.
+
+## Tegengestelde rokades {tegengestelde rokades}
+
+Hebben de koningen naar verschillende kanten gerokeerd, de een kort en de ander lang, dan wordt de partij meestal scherp. Elke partij kan haar pionnen op de vijandelijke koning afsturen zonder de eigen koning bloot te geven. Er begint een race: wie het eerst lijnen opent tegen de vijandelijke koning, wint vaak de partij.
+
+In zulke stellingen telt elk tempo meer dan een pion. Je offert zonder aarzelen materiaal om een lijn te openen en verdedigt alleen zoveel als nodig is, want elke verdedigende zet remt je eigen aanval. Een bekend voorbeeld is de Joegoslavische aanval tegen de Draakvariant uit het *Openingslexicon*: wit rokeert lang en stormt met de h- en g-pionnen naar voren, terwijl zwart op de damevleugel aanvalt.
 
 ## De pionnenstructuur {pionnenstructuur; dubbelpionnen; geïsoleerde pion; achtergebleven pion; vrijpion; hangende pionnen; pionnenketen}
 
@@ -291,6 +313,12 @@ Nimzowitsch noemde het *profylaxe*: de plannen van de tegenstander verhinderen v
 
 Een klein voorbeeld is het vluchtveld h3, dat een mat op de achterste rij voorkomt en tegelijk het veld g4 aan de vijandelijke stukken ontzegt. Een groot voorbeeld is een paard dat een lange omweg maakt om een veld te bezetten waarlangs de tegenstander anders zou doorbreken.
 
+## Het slechtste stuk {slechtste stuk}
+
+Als er geen aanval en geen combinatie in zicht is, helpt een eenvoudige vraag: welk van mijn stukken staat het slechtst? Een loper achter de eigen pionnen, een paard aan de rand, een toren die nog niet meedoet. Breng dat stuk naar een beter veld, en vaak volgt daar het plan voor de volgende zetten al uit.
+
+Stel dezelfde vraag voor je tegenstander: welk van zijn stukken is zwak, en hoe voorkom ik dat het beter wordt? Veel grootmeesters winnen hun partijen niet met spectaculaire offers, maar door zet voor zet hun stukken te verbeteren, tot de tegenstander geen goede zetten meer heeft.
+
 ## Ruilen en het plan {ruilen; plan; principe van de twee zwaktes}
 
 Wie meer materiaal heeft, moet stukken ruilen, maar geen pionnen: hoe leger het bord, hoe duidelijker het voordeel telt. Wie slechter staat, vermijdt ruilen en zoekt complicaties. Ruil je slechte stukken tegen de goede van de tegenstander, en ruil de stukken die zijn zwaktes verdedigen. Houd de stukken die aanvallen.
@@ -300,6 +328,12 @@ Elke zet moet een plan dienen: een zwakte scheppen en aanvallen, een lijn openen
 Eén enkele zwakte is vaak te verdedigen. Het *principe van de twee zwaktes* zegt: wie op de andere vleugel een tweede zwakte schept, overbelast de verdediging, want de vijandelijke stukken kunnen niet op twee plaatsen tegelijk zijn. Daarmee verbonden is een principe dat de trainer Michail Sjeresjevski beroemd maakte in zijn boek over eindspelstrategie: haast je niet! Wie in het voordeel is, verbetert rustig zijn stelling voordat hij de beslissende slag toedient, en geeft de tegenstander geen tegenkansen.
 
 > Een uitspraak die aan Nimzowitsch wordt toegeschreven, luidt: de dreiging is sterker dan de uitvoering. Een dreiging bindt de tegenstander; een uitgevoerde dreiging bevrijdt hem.
+
+## Het kwaliteitsoffer {kwaliteitsoffer}
+
+Een toren geven voor een loper of paard heet een *kwaliteitsoffer*. Tactisch brengt men het om een aanval te openen of de koning bloot te leggen. Maar er is ook het positionele kwaliteitsoffer: je geeft de kwaliteit omdat het lichte stuk daarna sterker is dan de toren, bijvoorbeeld een paard op een onaantastbare voorpost, of omdat de vijandelijke pionnenstructuur wordt vernield.
+
+Een meester in deze kunst was Tigran Petrosjan. In het kandidatentoernooi van Zürich 1953 bood hij tegen Samuel Reshevsky met 25…Te6 de kwaliteit aan om zijn paard naar d5 te brengen en de witte centrumpionnen te blokkeren. Sindsdien geldt de zet als schoolvoorbeeld van een offer dat geen aanval oplevert, maar een betere stelling.
 
 ## Van middenspel naar eindspel {vereenvoudiging}
 

@@ -123,6 +123,12 @@ Drie pionnen tegen drie op naburige lijnen, en beide koningen ver weg: de partij
 
 Met een pion op de a- of h-lijn helpen deze regels niet meer: bereikt de verdedigende koning de hoek vóór de pion, dan kan hij er niet uit verdreven worden zonder pat te staan. Het eindspel is remise. Het is zelfs genoeg als de verdedigende koning de velden vóór de pion beheerst, bijvoorbeeld op c7 of c8 tegen een pion op a5.
 
+## De gedekte vrijpion {gedekte vrijpion}
+
+Een vrijpion die door een eigen pion wordt gedekt, heet een *gedekte vrijpion*. In een pionneneindspel is hij goud waard: de vijandelijke koning kan hem niet slaan, want het veld is gedekt, en toch mag hij er nooit ver vandaan gaan, anders loopt de pion door. De koning zit eraan vast als aan een ketting.
+
+Je eigen koning heeft intussen de handen vrij. Hij loopt naar de andere vleugel en slaat daar de pionnen, terwijl de vijandelijke koning alleen kan toekijken. Daarom is een gedekte vrijpion vaak meer waard dan een pion meer elders. Wie er een tegen zich heeft, moet de dekkende pion aanvallen of zelf een vrijpion maken voordat de vijandelijke koning bij zijn pionnen aankomt.
+
 ## De studie van Réti {studie van Réti; studie}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Wit aan zet houdt remise, hoewel hij de zwarte pion niet kan inhalen.
@@ -157,9 +163,21 @@ Staan alle pionnen op één vleugel of is de stelling gesloten, dan wordt het pa
 
 Heeft elke partij nog maar één loper en lopen die over verschillende kleuren, dan is het eindspel vaak remise, zelfs met twee pionnen minder. De verdediger zet koning en loper op de velden vóór de pionnen die zijn loper beheerst, en geen vijandelijk stuk komt erlangs. De sterkere partij heeft vooral winstkansen met twee vrijpionnen ver uit elkaar: dan kan één loper ze niet allebei tegenhouden en kan de koning niet overal tegelijk zijn.
 
+## Gelijke lopers {gelijke lopers}
+
+Lopen beide lopers over dezelfde kleur, dan vechten ze om dezelfde velden, en een pion meer wint veel vaker dan met ongelijke lopers. Een loper valt de vijandelijke pionnen aan die op zijn kleur staan; daarom zet je je eigen pionnen op de andere kleur, waar de vijandelijke loper ze niet kan bereiken.
+
+Met loper en pion tegen loper houdt de verdediger meestal remise als zijn koning voor de pion staat op een veld dat de vijandelijke loper niet kan aanvallen: daar is hij niet te verdrijven. Staat de koning niet voor de pion, dan probeert de aanvaller de vijandelijke loper weg te drukken van de diagonaal waarop die de pion tegenhoudt, vaak door hem de eigen loper in de weg te zetten.
+
 ## Paardeneindspelen {paardeneindspel}
 
 Michail Botvinnik zei dat paardeneindspelen eigenlijk pionneneindspelen zijn. Wat hij bedoelde: net als in pionneneindspelen beslissen de stand van de koning, het tempo en de vrijpionnen, en een pion meer wint meestal. Een paard heeft veel zetten nodig om van vleugel te wisselen, en tegen een ver opgerukte vrijpion is het vaak machteloos. Daar staat tegenover dat paarden verrassende vorken toelaten die geen andere combinatie van stukken biedt.
+
+## Paard tegen pionnen {paard tegen pion}
+
+Een paard houdt een eenzame vrijpion tegen als het op tijd een veld voor de pion bereikt; staat het eenmaal voor de pion, dan is het moeilijk te verdrijven. Het meeste moeite heeft het met een randpion: aan de rand heeft het weinig velden, en een pion op de zevende rij die door zijn koning wordt gesteund, is vaak niet meer te houden.
+
+Tegen twee verbonden vrijpionnen is een paard alleen meestal machteloos, tegen twee ver uit elkaar liggende nog meer. Dan moet de koning helpen. Omgekeerd geldt: speel je tegen een paard, maak dan vrijpionnen op beide vleugels of aan de rand, waar het paard het traagst is. Het heeft veel zetten nodig om van de ene vleugel naar de andere te komen, en in het eindspel zijn het juist die zetten die het mist.
 
 # Toreneindspelen {toreneindspel}
 
@@ -195,6 +213,12 @@ Een pion verdeelt het bord in een korte en een lange kant. Een pion op de e-lijn
 
 Een toren achter een vrijpion wordt met elke stap van de pion sterker, een toren ervoor steeds zwakker. Dat geldt zowel voor je eigen vrijpionnen als voor die van de tegenstander; naar de leraar Siegbert Tarrasch heet dit de *regel van Tarrasch*. Bovendien: een actieve toren die aanvalt en schaak geeft, is in het eindspel vaak een pion waard. Een passieve toren die alleen een pion verdedigt, verliest daarentegen vaak de hele partij.
 
+## De toren op de zevende rij {zevende rij}
+
+Een toren die de zevende rij binnendringt, is een van de sterkste wapens in het eindspel. Daar staan de vijandelijke pionnen die nog niet hebben gezet, en hij valt ze van opzij aan, waar ze elkaar alleen onderling kunnen dekken. Tegelijk sluit hij de vijandelijke koning op de onderste rij op. Twee torens op de zevende rij zijn vaak beslissend: ze slaan de pionnen een voor een, dwingen eeuwig schaak af of zetten de opgesloten koning mat.
+
+Daarom loont het vaak om een pion te geven als de toren daarvoor op de zevende rij komt. De verdediger probeert omgekeerd de zevende rij met zijn toren of koning af te dekken voordat de tegenstander daar aankomt.
+
 ## Toren tegen pion {toren tegen pion}
 
 Een toren wint bijna altijd van een eenzame pion als de eigen koning op tijd komt. Lastig wordt het als de pion al ver is opgerukt en zijn koning hem begeleidt, terwijl je eigen koning ver weg staat. Dan telt elk tempo. Een handige truc is het wegduwen met de schouder: de toren geeft schaak en dwingt de vijandelijke koning opzij te gaan, weg van het veld waar je eigen koning heen wil.
@@ -223,6 +247,20 @@ De dame wint van de toren, maar het is een van de moeilijkste opgaven van het ei
 ## Toren tegen een licht stuk {toren tegen loper; toren tegen paard}
 
 Een toren tegen een eenzame loper of een eenzaam paard is meestal remise. Tegen de loper vlucht de koning naar de hoek waarvan de loper de kleur niet beheerst: in de andere hoek dreigt mat. Tegen het paard blijft de koning zo mogelijk in het centrum, en het paard houdt zich dicht bij hem; aan de rand of in de hoek wordt het paard makkelijk gevangen.
+
+# Dame-eindspelen {dame-eindspel}
+
+Blijven alleen de dames en een paar pionnen over, dan draait alles om twee dingen: vrijpionnen en de veiligheid van de koningen. De dame is zo beweeglijk dat ze bijna overal kan ingrijpen; één ver opgerukte vrijpion bindt de vijandelijke dame al. Belangrijker dan een pion meer is vaak wiens vrijpion verder staat en wiens koning beter beschut is.
+
+## Eeuwig schaak {eeuwig schaak}
+
+Het sterkste wapen van de verdediger in een dame-eindspel is *eeuwig schaak*: de dame geeft schaak na schaak, en de vijandelijke koning vindt geen schuilplaats. Kan hij niet aan de schaakjes ontsnappen, dan eindigt de partij in remise, want vroeg of laat herhaalt de stelling zich. Wie voorstaat, zorgt daarom eerst voor zijn koning. Een paar eigen pionnen waarachter hij kan schuilen, zijn in een dame-eindspel meer waard dan een pion meer op het bord.
+
+## Dame en pion tegen dame {kruisschaak}
+
+Met dame en pion tegen dame beslist de stand van de verdedigende koning. Staat hij voor de pion, dan wordt het meestal remise. Staat hij ver weg, dan heeft de sterkere partij goede winstkansen, maar de weg is lang: bij elke stap van de pion moet de koning aan de schaakjes ontsnappen. Daarbij helpt het *kruisschaak*: een schaak wordt gepareerd doordat de eigen dame ertussen gaat en daarbij zelf schaak geeft. Dan moet de vijandelijke dame ruilen of ophouden met schaakgeven.
+
+Verrassend genoeg zoekt de koning vaak geen beschutting bij zijn eigen pion, maar in de buurt van de vijandelijke koning. Daar kan de vijandelijke dame nauwelijks nog schaak geven zonder een kruisschaak toe te laten.
 
 # Kleine vestingen {vesting}
 

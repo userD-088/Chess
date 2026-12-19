@@ -146,17 +146,35 @@ La húngara Judit Polgár se convirtió en gran maestra en 1991 con 15 años, m�
 
 También esta tabla indica el año en que se ganó el título.
 
+## Niños prodigio {niño prodigio; gran maestro más joven}
+
+Pocos juegos producen tantos niños prodigio como el ajedrez. Se dice que José Raúl Capablanca aprendió las reglas a los cuatro años mirando jugar a su padre; en 1901, dos días antes de cumplir 13 años, empezó un match contra el maestro cubano Juan Corzo y lo ganó. Samuel Reshevsky ya daba sesiones de simultáneas contra adultos a los ocho años.
+
+Bobby Fischer se convirtió en gran maestro en 1958, con 15 años, más joven que nadie antes que él. Desde entonces la marca no ha dejado de bajar: Serguéi Kariakin lo logró en 2002 con 12 años y 7 meses, y el estadounidense Abhimanyu Mishra en 2021 con 12 años y 4 meses. Hoy los niños aprenden con ordenadores y partidas en línea más deprisa que cualquier generación anterior, y algunos de los mejores jugadores del mundo apenas tienen veinte años.
+
 ## El hombre y la máquina {ajedrez por ordenador; Deep Blue; AlphaZero}
 
 Ya en 1912 el ingeniero español Leonardo Torres Quevedo construyó una máquina que ganaba por sí sola el final de rey y torre contra rey. Hacia 1950 Claude Shannon y Alan Turing describieron cómo un ordenador podría jugar al ajedrez; Turing todavía ejecutaba su programa a mano, sobre el papel. En 1996 Deep Blue de IBM aún perdió contra Garri Kasparov, pero en 1997 ganó la revancha a seis partidas por 3½ a 2½.
 
 Hoy los programas de ajedrez juegan mucho mejor que cualquier humano. Desde AlphaZero (2017) aprenden con redes neuronales, y desde 2020 el programa libre Stockfish combina la búsqueda clásica con una pequeña red neuronal. Los finales de hasta siete piezas están resueltos por completo: de cada una de esas posiciones se sabe si está ganada, perdida o es tablas. Los programas se han convertido en compañeros de entrenamiento imprescindibles para jugadores de todos los niveles, igual que el análisis de Marble Chess.
 
+## El ajedrez a ciegas {ajedrez a ciegas}
+
+En el *ajedrez a ciegas* se juega sin ver el tablero: las jugadas se dicen en voz alta, y el jugador lleva la posición en la cabeza. Ya en el siglo XVIII Philidor asombró a sus contemporáneos jugando a ciegas dos y tres partidas a la vez. En 1858, en París, Paul Morphy jugó ocho partidas simultáneas a ciegas y no perdió ninguna.
+
+Más tarde aquello se convirtió en una caza de récords. En 1947, en São Paulo, Miguel Najdorf jugó 45 partidas a ciegas a la vez y ganó 39. Solo en 2011 lo superó Marc Lang con 46 partidas, y en 2016 Timur Gareyev se enfrentó a 48 rivales a la vez en Las Vegas. El ajedrez a ciegas también es útil para entrenar: quien retiene posiciones en la cabeza calcula más a fondo ante el tablero.
+
 ## Ajedrez por correspondencia y problemas {ajedrez por correspondencia; problema de ajedrez}
 
 El ajedrez también se puede jugar a grandes distancias. En el *ajedrez por correspondencia* los jugadores se enviaban antes sus jugadas por correo, y hoy lo hacen por internet. Una partida dura meses, se pueden consultar libros e incluso ordenadores, y las partidas se ganan con una planificación profunda. Desde 1951 la Federación Internacional de Ajedrez por Correspondencia, la ICCF, organiza las competiciones.
 
 El *problema de ajedrez* es un arte propio: tareas como «Juegan las blancas y dan mate en dos» se componen, no se juegan, y premian soluciones sorprendentes y bellas. Emparentados con ellos están los *estudios*, finales ingeniosos con una sola solución, como el estudio de Réti o la posición de Saavedra del Manual de finales.
+
+## El ajedrez en el arte y la literatura {Novela de ajedrez}
+
+El ajedrez ha atraído una y otra vez a escritores, pintores y cineastas. En «A través del espejo» (1871), de Lewis Carroll, toda la historia es una partida de ajedrez: Alicia empieza como peón blanco y se convierte en reina en la última fila. Vladimir Nabokov escribió con «La defensa Luzhin» (1930) la novela de un genio del ajedrez al que su juego acaba destruyendo.
+
+El relato de ajedrez más famoso en lengua alemana es la *Novela de ajedrez* de Stefan Zweig. Zweig la escribió en su exilio en Brasil; se publicó en diciembre de 1942, diez meses después de su muerte. En ella, un prisionero de la Gestapo aprende ajedrez en una celda de aislamiento con un libro robado y más tarde juega contra el campeón del mundo a bordo de un barco. En «El séptimo sello» (1957), la película de Ingmar Bergman, un caballero juega al ajedrez con la Muerte, y el pintor Marcel Duchamp jugaba tan bien que representó a Francia en varias Olimpiadas de Ajedrez.
 
 ## El ajedrez hoy {Chess960; ajedrez en línea}
 

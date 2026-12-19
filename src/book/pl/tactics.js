@@ -105,6 +105,12 @@ Przy *zwolnieniu pola* bierka odchodzi, często z szachem albo poświęcając si
 
 *Desperado* to wreszcie bierka, która i tak jest stracona i przedtem sprzedaje się jak najdrożej: bije, co może, zanim sama zostanie zbita.
 
+## Cichy ruch {cichy ruch}
+
+Nie każda kombinacja składa się z szachów i bić. Czasem w środku kombinacji pada niepozorny ruch, który niczego nie bije i nie daje szacha, ale stwarza groźbę, przed którą nie ma już obrony. Takie *ciche ruchy* najtrudniej znaleźć, bo licząc warianty, patrzy się najpierw na ruchy forsujące, a przeciwnik równie łatwo je przeocza.
+
+Typowy jest ruch, który odbiera królowi przeciwnika ostatnie pole ucieczki, odcina bierkę albo wprowadza do ataku kolejną bierkę. Gdy kombinacja prawie działa, warto zapytać: czy istnieje spokojny ruch, po którym przeciwnik nie może już nic zrobić? Ciche ruchy rozstrzygają też końcówki, na przykład ruchy wyczekujące, które stawiają przeciwnika w zugzwangu.
+
 ## Typowe motywy matowe {motyw matowy; mat na ostatniej linii; mat zduszony; mat arabski; mat Anastazji; mat Bodena; mat epoletowy}
 
 Niektóre motywy matowe powtarzają się tak często, że silny gracz rozpoznaje je na pierwszy rzut oka. Są celem wielu kombinacji: kto zna obraz, szuka do niego drogi.
@@ -140,6 +146,16 @@ Niektóre motywy matowe powtarzają się tak często, że silny gracz rozpoznaje
 *Kombinacja* łączy kilka motywów, często z *ofiarą*: celowo oddaje się materiał, żeby odzyskać więcej albo dać mata. Najsłynniejszy przykład zagrał Paul Morphy w 1858 roku w loży paryskiej opery przeciwko księciu Karolowi Brunszwickiemu i hrabiemu Isouardowi: po ofierze hetmana dał mata ostatnią wieżą.
 
 Rozróżnia się dwa rodzaje ofiar. Ofiara *obliczalna* prowadzi jasną sekwencją do mata albo zysku materiału; w gruncie rzeczy jest to odroczona wymiana. Ofiara *prawdziwa* natomiast oddaje materiał za korzyści, których nie da się przeliczyć do końca: przewagę w rozwoju, odsłoniętego króla, inicjatywę. Austriacki szachista atakujący Rudolf Spielmann, który napisał całą książkę o ofierze, miał zauważyć, że kombinacje Alechina widzi równie dobrze; tylko nigdy nie dostawał pozycji, w których były możliwe.
+
+## Ratunek w ostatniej chwili {wieczny szach; pułapka patowa}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Białe na posunięciu ratują się: 1.Hg8+! Kxg8 i białe mają pata.
+
+Nawet ten, kto stoi źle, ma środki taktyczne. Najważniejszym z nich jest *wieczny szach*: jeśli król przeciwnika nie może uciec przed szachami, partia kończy się remisem. Równie zbawienna jest *pułapka patowa*. Jeśli ruszyć się może już tylko jedna twoja bierka, poświęcasz właśnie ją tak, by przeciwnik musiał ją zbić. Potem nie masz już żadnego ruchu i jest pat.
+
+Na diagramie czarne mają wieżę więcej i wygrywają. Ale biały król nie może się ruszyć, a pion h2 jest zablokowany. Po 1.Hg8+! czarne muszą zbić hetmana i białe mają pata. Dlatego ten, kto ma przewagę, przed każdym ruchem sprawdza, czy nie pozwala przeciwnikowi na pata albo wiecznego szacha. Tutaj grasz białymi.
+
+! play
 
 ## Liczenie wariantów {liczenie wariantów; ruchy kandydackie}
 
@@ -213,6 +229,12 @@ W debiucie i grze środkowej król w centrum szachownicy jest w niebezpieczeńst
 Jeśli strony zrobiły roszady na przeciwne skrzydła, często decyduje tempo: kto pierwszy rzuci piony na króla przeciwnika, otwiera linie dla wież i hetmana. Taki *szturm pionowy* nic atakującego nie kosztuje, bo szturmujące piony nie bronią jego własnego króla. Jeśli obie strony zrobiły roszadę na to samo skrzydło, szturm pionowy jest ryzykowny, bo odsłania własnego króla.
 
 Stara reguła mówi: atakuj na tym skrzydle, w które celuje twój łańcuch pionów. Biały łańcuch d4 i e5 celuje w skrzydło królewskie i tam leżą szanse białych. Przeciwnik szuka kontrgry po drugiej stronie.
+
+## Roszady różnostronne {roszady różnostronne}
+
+Gdy królowie wykonali roszady w różne strony, jeden krótką, a drugi długą, partia zwykle staje się ostra. Każda strona może pchać piony na króla przeciwnika, nie odsłaniając własnego. Zaczyna się wyścig: kto pierwszy otworzy linie przeciw wrogiemu królowi, często wygrywa partię.
+
+W takich pozycjach każde tempo liczy się bardziej niż pion. Bez wahania poświęca się materiał, by otworzyć kolumnę, a broni się tylko tyle, ile trzeba, bo każdy ruch obronny hamuje własny atak. Znanym przykładem jest atak jugosłowiański przeciw Wariantowi smoczemu z *Leksykonu debiutów*: białe robią długą roszadę i ruszają pionami h i g, a czarne atakują na skrzydle hetmańskim.
 
 ## Struktura pionowa {struktura pionowa; piony zdwojone; pion izolowany; pion zacofany; wolny pion; wiszące piony; łańcuch pionów}
 
@@ -291,6 +313,12 @@ Nimzowitsch nazwał to *profilaktyką*: zapobieganie planom przeciwnika, zanim z
 
 Małym przykładem jest pole ucieczki h3, które zapobiega matowi na ostatniej linii i jednocześnie odbiera bierkom przeciwnika pole g4. Dużym przykładem jest skoczek, który okrężną drogą zajmuje pole, przez które przeciwnik inaczej by się przebił.
 
+## Najgorsza bierka {najgorsza bierka}
+
+Gdy nie widać ani ataku, ani kombinacji, pomaga proste pytanie: która z moich bierek stoi najgorzej? Goniec za własnymi pionami, skoczek na brzegu, wieża, która jeszcze nie bierze udziału w grze. Przeprowadź tę bierkę na lepsze pole, a często już z tego wynika plan na kolejne ruchy.
+
+To samo pytanie zadaj w odniesieniu do przeciwnika: która z jego bierek jest słaba i jak nie dopuścić do tego, by się poprawiła? Wielu arcymistrzów wygrywa partie nie efektownymi ofiarami, lecz poprawiając swoje bierki ruch po ruchu, aż przeciwnikowi zabraknie dobrych ruchów.
+
 ## Wymiany i plan {wymiany; plan; zasada dwóch słabości}
 
 Kto ma więcej materiału, powinien wymieniać figury, ale nie piony: im bardziej pusta szachownica, tym wyraźniej liczy się przewaga. Kto jest w gorszym położeniu, unika wymian i szuka komplikacji. Wymieniaj swoje złe bierki na dobre bierki przeciwnika i wymieniaj bierki, które bronią jego słabości. Zachowaj te, które atakują.
@@ -300,6 +328,12 @@ Każdy ruch powinien służyć planowi: stworzyć słabość i ją zaatakować, 
 Pojedynczej słabości często da się bronić. *Zasada dwóch słabości* mówi: kto stworzy drugą słabość na drugim skrzydle, przeciąża obronę, bo bierki przeciwnika nie mogą być w dwóch miejscach naraz. Wiąże się z nią zasada, którą rozsławił trener Michaił Szereszewski w swojej książce o strategii końcówek: nie spiesz się! Kto ma przewagę, spokojnie poprawia pozycję, zanim zada decydujący cios, i nie daje przeciwnikowi żadnych szans na kontrgrę.
 
 > Powiedzenie przypisywane Nimzowitschowi brzmi: groźba jest silniejsza od jej wykonania. Groźba krępuje przeciwnika; wykonana groźba go uwalnia.
+
+## Ofiara jakości {ofiara jakości}
+
+Oddanie wieży za gońca albo skoczka nazywa się *ofiarą jakości*. Taktycznie służy ona otwarciu ataku albo obnażeniu króla. Istnieje jednak także pozycyjna ofiara jakości: oddaje się jakość, bo lekka figura będzie potem silniejsza od wieży, na przykład skoczek na nieatakowalnym forpoście, albo dlatego, że struktura pionowa przeciwnika zostaje zrujnowana.
+
+Mistrzem tej sztuki był Tigran Petrosjan. W turnieju pretendentów w Zurychu w 1953 roku, w partii z Samuelem Reshevskym, zaoferował jakość ruchem 25…We6, aby przeprowadzić skoczka na d5 i zablokować białe piony centralne. Od tamtej pory ten ruch jest wzorem ofiary, która nie daje ataku, lecz lepszą pozycję.
 
 ## Od gry środkowej do końcówki {uproszczenie}
 

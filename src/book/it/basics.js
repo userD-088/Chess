@@ -88,6 +88,12 @@ Per gli scambi si fa il conto, più o meno, in pedoni:
 
 Vincere una torre in cambio di un alfiere o di un cavallo si dice vincere *la qualità*. I numeri sono solo un orientamento: un pezzo attivo può valere molto più di uno chiuso.
 
+## I pezzi in squadra {batteria; coordinazione}
+
+Un pezzo da solo ottiene raramente molto; i pezzi diventano forti insieme. Quando donna e alfiere stanno uno dietro l’altro su una diagonale, o due torri su una colonna, si parla di *batteria*: il pezzo dietro rinforza quello davanti, e insieme attaccano due volte la stessa casa. Così donna e alfiere mirano insieme su h7, oppure due torri raddoppiate penetrano lungo una colonna aperta.
+
+Anche in difesa conta la coordinazione: pezzi che si proteggono a vicenda sono difficili da attaccare, mentre un pezzo indifeso è un bersaglio facile. Da qui la regola pratica: ogni pezzo dovrebbe essere protetto o avere un compito.
+
 # Mosse speciali
 
 Tre regole completano il movimento dei pezzi: l’arrocco, la presa en passant e la promozione.
@@ -290,6 +296,29 @@ Prima di ogni mossa conviene un rapido controllo secondo una routine fissa:
 - Pensare solo ai propri piani e trascurare le minacce dell’avversario.
 - Dare stallo con un grande vantaggio materiale: assicurati che il re avversario abbia ancora una mossa.
 - Giocare troppo in fretta anche se sull’orologio resta tempo a sufficienza.
+
+## Quando cambiare {cambi}
+
+Un cambio non è mai neutro, anche quando entrambe le parti danno lo stesso. Alcune regole pratiche aiutano a decidere:
+
+- Chi ha più materiale cambia volentieri i pezzi: con meno pezzi sulla scacchiera il vantaggio pesa di più.
+- Chi viene attaccato cambia i pezzi attaccanti; chi attacca evita i cambi.
+- Non cambiare un pezzo buono con uno cattivo dell’avversario, per esempio un cavallo attivo con un alfiere chiuso dietro i propri pedoni.
+- Cambia in modo da stare meglio dopo, non solo per semplificare la posizione.
+
+Prima di ogni cattura conviene contare: quante volte è attaccata la casa, quante volte è difesa, e quanto vale ogni pezzo coinvolto?
+
+## Gestire il tempo {gestione del tempo; zeitnot}
+
+Con l’orologio, il tempo di riflessione fa parte della partita quanto i pezzi. Chi in apertura riflette a lungo su mosse conosciute finisce più tardi in *zeitnot* e deve muovere in fretta nella fase più difficile; è allora che si commette la maggior parte degli errori. Prenditi il tuo tempo nei momenti importanti: quando l’avversario minaccia qualcosa di nuovo, quando un cambio trasforma la posizione o quando scegli un piano. Le mosse semplici, come ricatturare dopo un cambio, si giocano rapidamente.
+
+Una partita persa per il tempo è persa quanto una in cui subisci matto. Guarda quindi regolarmente l’orologio, e abituati a restare calmo nei momenti stretti giocando partite con incremento.
+
+## I primi finali {matti elementari}
+
+Molte partite si decidono nel finale, e già poche conoscenze portano lì molti mezzi punti e punti interi. Impara prima i matti elementari: il matto di donna e il matto di torre. Chi li padroneggia con sicurezza non regala più nessuna vittoria quando all’avversario resta solo il re. Poi vengono re e pedone contro re, con l’opposizione e la regola del quadrato.
+
+L’*Abbecedario dei finali* spiega tutte queste posizioni. Sotto molti diagrammi puoi giocare la posizione contro il computer finché non la padroneggi a occhi chiusi.
 
 ## Come migliorare {allenamento}
 

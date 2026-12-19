@@ -88,6 +88,12 @@ Para los cambios se calcula, aproximadamente, en peones:
 
 Ganar una torre por un alfil o un caballo se llama ganar *la calidad*. Las cifras solo son una orientación: una pieza activa puede valer mucho más que una encerrada.
 
+## Las piezas en equipo {batería; coordinación}
+
+Una pieza sola rara vez consigue mucho; las piezas se vuelven fuertes juntas. Cuando la dama y un alfil están uno detrás del otro en una diagonal, o dos torres en una columna, se habla de una *batería*: la pieza de atrás refuerza a la de delante, y juntas atacan dos veces la misma casilla. Así, la dama y el alfil apuntan juntos a h7, o dos torres dobladas penetran por una columna abierta.
+
+También en la defensa cuenta la coordinación: las piezas que se protegen entre sí son difíciles de atacar, mientras que una pieza sin protección es un blanco fácil. De ahí la regla práctica: toda pieza debe estar protegida o tener una tarea.
+
 # Jugadas especiales
 
 Tres reglas completan el movimiento de las piezas: el enroque, la captura al paso y la coronación.
@@ -290,6 +296,29 @@ Antes de cada jugada compensa un vistazo rápido según una rutina fija:
 - Pensar solo en los propios planes y pasar por alto las amenazas del rival.
 - Ahogar con una gran ventaja material: asegúrate de que el rey enemigo todavía tenga una jugada.
 - Jugar demasiado rápido aunque quede tiempo de sobra en el reloj.
+
+## Cuándo cambiar {cambios}
+
+Un cambio nunca es neutral, aunque los dos bandos entreguen lo mismo. Algunas reglas prácticas ayudan a decidir:
+
+- Quien tiene más material cambia piezas con gusto: con menos piezas en el tablero, la ventaja pesa más.
+- Quien es atacado cambia las piezas atacantes; quien ataca evita los cambios.
+- No cambies una pieza buena por una mala del rival, como un caballo activo por un alfil encerrado detrás de sus propios peones.
+- Cambia de modo que después estés mejor, no solo para simplificar la posición.
+
+Antes de cada captura vale la pena contar: ¿cuántas veces está atacada la casilla, cuántas defendida, y cuánto vale cada pieza implicada?
+
+## Administrar el tiempo {gestión del tiempo; apuro de tiempo}
+
+Con reloj, el tiempo de reflexión forma parte de la partida tanto como las piezas. Quien piensa mucho en la apertura sobre jugadas conocidas cae más tarde en *apuro de tiempo* y tiene que jugar deprisa en la fase más difícil; es entonces cuando se cometen la mayoría de los errores. Tómate tu tiempo en los momentos importantes: cuando el rival amenaza algo nuevo, cuando un cambio transforma la posición o cuando eliges un plan. Las jugadas sencillas, como recapturar tras un cambio, se hacen con rapidez.
+
+Una partida perdida por tiempo está tan perdida como una en la que te dan mate. Por eso mira el reloj con regularidad, y acostúmbrate a mantener la calma en los momentos apurados jugando partidas con incremento.
+
+## Los primeros finales {mates básicos}
+
+Muchas partidas se deciden en el final, y unos pocos conocimientos ya aportan allí muchos medios puntos y puntos enteros. Aprende primero los mates básicos: el mate de dama y el mate de torre. Quien los domina con seguridad ya no regala ninguna victoria cuando al rival solo le queda el rey. Después vienen rey y peón contra rey, con la oposición y la regla del cuadrado.
+
+El *Manual de finales* explica todas estas posiciones. Bajo muchos diagramas puedes jugar la posición contra el ordenador hasta dominarla con los ojos cerrados.
 
 ## Cómo mejorar {entrenamiento}
 

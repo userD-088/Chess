@@ -88,6 +88,12 @@ Bij afruilen rekent men ongeveer in pionnen:
 
 Een toren winnen voor een loper of een paard heet *de kwaliteit* winnen. De getallen zijn maar een richtlijn: een actief stuk kan veel meer waard zijn dan een ingesloten stuk.
 
+## Stukken als team {batterij; samenspel}
+
+Een stuk alleen richt zelden veel uit; sterk worden de stukken pas samen. Staan dame en loper achter elkaar op een diagonaal of twee torens op een lijn, dan spreek je van een *batterij*: het achterste stuk versterkt het voorste, en samen vallen ze een veld twee keer aan. Zo mikken dame en loper samen op h7, of dringen twee verdubbelde torens binnen over een open lijn.
+
+Ook bij het verdedigen telt het samenspel: stukken die elkaar dekken, zijn moeilijk aan te vallen, terwijl een ongedekt stuk een makkelijk doelwit is. Daarom geldt als vuistregel: elk stuk moet gedekt zijn of een taak hebben.
+
 # Bijzondere zetten
 
 Drie regels maken de gang van de stukken compleet: de rokade, het en passant slaan en de promotie.
@@ -290,6 +296,29 @@ Voor elke zet loont een snelle blik volgens een vaste routine:
 - Alleen aan je eigen plannen denken en de dreigingen van de tegenstander over het hoofd zien.
 - Pat zetten met een groot materieel voordeel: zorg dat de vijandelijke koning nog een zet heeft.
 - Te snel spelen terwijl er genoeg tijd op de klok staat.
+
+## Wanneer je moet ruilen {ruilen}
+
+Een ruil is nooit neutraal, ook al geven beide partijen evenveel weg. Een paar vuistregels helpen bij de beslissing:
+
+- Wie materiaal voorstaat, ruilt graag stukken: met minder stukken op het bord weegt het voordeel zwaarder.
+- Wie wordt aangevallen, ruilt de aanvallende stukken af; wie aanvalt, vermijdt ruilen.
+- Ruil geen goed stuk tegen een slecht stuk van de tegenstander, zoals een actief paard tegen een loper die achter de eigen pionnen opgesloten zit.
+- Ruil zo dat je er daarna beter voor staat, niet alleen om de stelling te vereenvoudigen.
+
+Voor elke slagzet loont het om te tellen: hoe vaak wordt het veld aangevallen, hoe vaak gedekt, en wat is elk betrokken stuk waard?
+
+## Je tijd indelen {tijdsindeling; tijdnood}
+
+Met een klok hoort de bedenktijd net zo goed bij de partij als de stukken. Wie in de opening lang over bekende zetten nadenkt, komt later in *tijdnood* en moet in de moeilijkste fase snel spelen; dan worden de meeste fouten gemaakt. Neem de tijd voor de belangrijke momenten: als de tegenstander iets nieuws dreigt, als een ruil de stelling verandert of als je een plan kiest. Eenvoudige zetten, zoals terugslaan na een ruil, speel je vlot.
+
+Een partij die je op tijd verliest, is net zo goed verloren als een partij waarin je mat wordt gezet. Kijk daarom regelmatig op de klok, en wen er met partijen met increment aan om ook op krappe momenten rustig te blijven.
+
+## De eerste eindspelen {elementaire matten}
+
+Veel partijen worden in het eindspel beslist, en al een beetje kennis levert daar veel halve en hele punten op. Leer eerst de elementaire matten: mat met de dame en mat met de toren. Wie ze goed beheerst, laat nooit meer een overwinning schieten als de tegenstander alleen nog zijn koning heeft. Daarna volgen koning en pion tegen koning, met de oppositie en de regel van het vierkant.
+
+*Het eindspel-abc* legt al deze stellingen uit. Onder veel diagrammen kun je de stelling tegen de computer uitspelen tot je haar met je ogen dicht beheerst.
 
 ## Hoe word je beter {training}
 

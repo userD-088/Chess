@@ -88,6 +88,12 @@ Przy wymianach liczy się w przybliżeniu w pionach:
 
 Zdobycie wieży za gońca lub skoczka nazywa się wygraniem *jakości*. Liczby są tylko wskazówką: aktywna figura może być warta znacznie więcej niż zamknięta.
 
+## Bierki w zespole {bateria; współpraca bierek}
+
+Pojedyncza bierka rzadko wiele zdziała; bierki stają się silne dopiero razem. Gdy hetman i goniec stoją jeden za drugim na przekątnej albo dwie wieże na kolumnie, mówi się o *baterii*: tylna bierka wzmacnia przednią i razem atakują to samo pole dwa razy. Tak hetman i goniec celują razem w h7 albo dwie zdwojone wieże wdzierają się otwartą kolumną.
+
+Również w obronie liczy się współpraca: bierki, które nawzajem się bronią, trudno zaatakować, a niebroniona bierka jest łatwym celem. Stąd praktyczna zasada: każda bierka powinna być broniona albo mieć zadanie.
+
 # Posunięcia specjalne
 
 Trzy zasady uzupełniają ruchy bierek: roszada, bicie w przelocie i promocja.
@@ -290,6 +296,29 @@ Przed każdym posunięciem opłaca się szybki przegląd według stałej rutyny:
 - Myślenie tylko o własnych planach i przeoczanie gróźb przeciwnika.
 - Patowanie przy dużej przewadze materialnej: upewnij się, że król przeciwnika ma jeszcze ruch.
 - Zbyt szybka gra, choć na zegarze zostało dość czasu.
+
+## Kiedy wymieniać {wymiany}
+
+Wymiana nigdy nie jest obojętna, nawet gdy obie strony oddają tyle samo. Kilka praktycznych zasad pomaga podjąć decyzję:
+
+- Kto ma przewagę materialną, chętnie wymienia figury: im mniej bierek na szachownicy, tym bardziej liczy się przewaga.
+- Kto jest atakowany, wymienia atakujące bierki; kto atakuje, unika wymian.
+- Nie wymieniaj dobrej bierki na złą bierkę przeciwnika, na przykład aktywnego skoczka na gońca zamkniętego za własnymi pionami.
+- Wymieniaj tak, by potem stać lepiej, a nie tylko po to, by uprościć pozycję.
+
+Przed każdym biciem warto policzyć: ile razy pole jest atakowane, ile razy bronione i ile jest warta każda biorąca w tym udział bierka?
+
+## Gospodarowanie czasem {gospodarowanie czasem; niedoczas}
+
+Przy grze z zegarem czas do namysłu należy do partii tak samo jak bierki. Kto w debiucie długo zastanawia się nad znanymi ruchami, wpada później w *niedoczas* i musi grać szybko w najtrudniejszej fazie; wtedy zdarza się najwięcej błędów. Nie spiesz się w ważnych momentach: gdy przeciwnik grozi czymś nowym, gdy wymiana zmienia pozycję albo gdy wybierasz plan. Proste ruchy, jak odbicie po wymianie, wykonuj szybko.
+
+Partia przegrana na czas jest tak samo przegrana jak ta, w której dostajesz mata. Dlatego regularnie patrz na zegar i przyzwyczajaj się do zachowania spokoju w napiętych chwilach, grając partie z czasem dodawanym.
+
+## Pierwsze końcówki {maty elementarne}
+
+Wiele partii rozstrzyga się w końcówce, a już niewielka wiedza przynosi tam wiele połówek i całych punktów. Najpierw naucz się matów elementarnych: mata hetmanem i mata wieżą. Kto opanuje je pewnie, nie zmarnuje już żadnego zwycięstwa, gdy przeciwnikowi zostanie sam król. Potem przychodzi kolej na króla z pionem przeciw królowi, z opozycją i regułą kwadratu.
+
+Wszystkie te pozycje wyjaśnia *Elementarz końcówek*. Pod wieloma diagramami możesz rozegrać pozycję z komputerem, aż opanujesz ją z zamkniętymi oczami.
 
 ## Jak się poprawić {trening}
 

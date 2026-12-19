@@ -105,6 +105,12 @@ Ders kitabı örneği, Vezir Gambiti’ndeki *fil tuzağı*dır: 1.d4 d5 2.c4 e6
 
 *Desperado* ise zaten kaybedilmiş olan ve kendini olabildiğince pahalıya satan taştır: kendisi alınmadan önce alabildiği her şeyi alır.
 
+## Sessiz hamle {sessiz hamle}
+
+Her kombinasyon şahlardan ve taş almalardan oluşmaz. Bazen bir kombinasyonun ortasında hiçbir şey almayan ve şah çekmeyen, ama artık savunması olmayan bir tehdit kuran göze çarpmayan bir hamle gelir. Bu tür *sessiz hamleler* bulunması en zor hamlelerdir, çünkü hesaplarken önce zorlayıcı hamlelere bakılır ve rakip de onları aynı kolaylıkla gözden kaçırır.
+
+Tipik olan, rakip şahın son kaçış karesini elinden alan, bir taşı kesen ya da saldırıya bir taş daha katan hamledir. Bir kombinasyon neredeyse işliyorsa şunu sormaya değer: rakibin artık hiçbir şey yapamayacağı sakin bir hamle var mı? Sessiz hamleler oyun sonlarını da belirler; örneğin rakibi zugzwang’a sokan bekleme hamleleri.
+
 ## Tipik mat kalıpları {mat kalıbı; koridor matı; boğulmuş mat; Arap matı; Anastasia matı; Boden matı; apolet matı}
 
 Bazı mat kalıpları o kadar sık tekrarlanır ki güçlü bir oyuncu onları bir bakışta tanır. Bunlar birçok kombinasyonun hedefidir: resmi bilen, ona giden yolu arar.
@@ -140,6 +146,16 @@ Bazı mat kalıpları o kadar sık tekrarlanır ki güçlü bir oyuncu onları b
 Bir *kombinasyon* birkaç motifi birbirine bağlar, çoğu zaman bir *fedayla*: daha fazlasını geri almak ya da mat etmek için bile bile materyal verirsiniz. En ünlü örneği Paul Morphy 1858’de Paris Operası’nın bir locasında Brunswick Dükü Karl ve Kont Isouard’a karşı oynamıştır: bir vezir fedasından sonra son kalesiyle mat etmiştir.
 
 İki tür feda ayırt edilir. *Hesaplanabilir* bir feda açık bir diziyle mata ya da materyal kazancına götürür; aslında gecikmeli bir değişimdir. *Gerçek* bir feda ise sonuna kadar hesaplanamayan üstünlükler karşılığında materyal verir: gelişim üstünlüğü, açıkta kalmış bir şah, inisiyatif. Fedaya dair koca bir kitap yazan Avusturyalı saldırı oyuncusu Rudolf Spielmann’ın, Alekhine’in kombinasyonlarını kendisinin de aynı iyilikte gördüğünü, yalnızca onların mümkün olduğu konumları hiç elde edemediğini söylediği anlatılır.
+
+## Son anda kurtuluş {sürekli şah; pat tuzağı}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Hamle sırası Beyaz’da ve kurtuluyor: 1.Vg8+! Şxg8 ve Beyaz pat olur.
+
+Kötü durumda olan tarafın da taktik kaynakları vardır. En önemlisi *sürekli şah*tır: rakip şah şahlardan kaçamazsa oyun berabere biter. Aynı derecede kurtarıcı olan bir *pat tuzağı*dır. Yalnızca tek bir taşınız hâlâ hareket edebiliyorsa tam da o taşı, rakip almak zorunda kalacak şekilde feda edersiniz. Ondan sonra hiçbir hamleniz kalmaz ve pat olursunuz.
+
+Diyagramda Siyah’ın bir kale fazlası var ve kazanıyor. Ama beyaz şah hareket edemiyor ve h2’deki piyon bloke edilmiş durumda. 1.Vg8+! hamlesinden sonra Siyah veziri almak zorundadır ve Beyaz pat olur. Bu yüzden üstün olan taraf her hamleden önce rakibine pat ya da sürekli şah fırsatı verip vermediğini kontrol eder. Burada Beyaz’la oynuyorsunuz.
+
+! play
 
 ## Hesaplama {hesaplama; aday hamleler}
 
@@ -213,6 +229,12 @@ Açılışta ve oyun ortasında tahtanın ortasındaki bir şah tehlikededir. Ro
 Taraflar ters kanatlara rok yaptıysa çoğu zaman tempo belirleyicidir: piyonlarını rakip şahın üzerine ilk süren, kaleler ve vezir için hatlar açar. Böyle bir *piyon fırtınası* saldırana bir şeye mal olmaz, çünkü ilerleyen piyonlar kendi şahını korumaz. İki taraf da aynı kanada rok yaptıysa piyon fırtınası risklidir, çünkü kendi şahınızı açığa çıkarır.
 
 Eski bir kural der ki: piyon zincirinizin gösterdiği kanatta saldırın. d4 ve e5’ten oluşan beyaz bir zincir şah kanadını gösterir ve Beyaz’ın şansları oradadır. Rakip ise karşı oyunu öbür tarafta arar.
+
+## Zıt kanatlara rok {zıt kanatlara rok}
+
+Şahlar farklı yönlere rok yaptığında, biri kısa ve öbürü uzun, oyun genellikle keskinleşir. Her taraf kendi şahını açığa çıkarmadan piyonlarını rakip şahın üzerine sürebilir. Bir yarış başlar: düşman şahına karşı hatları ilk açan çoğu zaman oyunu kazanır.
+
+Böyle konumlarda her tempo bir piyondan daha değerlidir. Bir dikeyi açmak için hiç tereddüt etmeden materyal feda edilir ve yalnızca gerektiği kadar savunma yapılır, çünkü her savunma hamlesi kendi saldırınızı yavaşlatır. Bilinen bir örnek, *Açılışlar Sözlüğü*’ndeki Ejderha Varyantı’na karşı Yugoslav Saldırısı’dır: Beyaz uzun rok yapar ve h ile g piyonlarıyla hücuma geçer, Siyah ise vezir kanadında saldırır.
 
 ## Piyon yapısı {piyon yapısı; katmerli piyonlar; izole piyon; geri kalmış piyon; geçer piyon; asılı piyonlar; piyon zinciri}
 
@@ -291,6 +313,12 @@ Nimzowitsch buna *profilaksi* adını verdi: rakibin planlarını, o bunları ge
 
 Küçük bir örnek h3 kaçış karesidir: hem koridor matını önler hem de rakip taşlara g4 karesini kapatır. Büyük bir örnek ise, rakibin aksi halde içeri dalacağı bir kareyi tutmak için uzun bir yol kat eden bir attır.
 
+## En kötü taş {en kötü taş}
+
+Ne bir saldırı ne de bir kombinasyon görünürken basit bir soru yardımcı olur: taşlarımdan hangisi en kötü yerde duruyor? Kendi piyonlarının arkasındaki bir fil, kenardaki bir at, henüz oyuna katılmamış bir kale. O taşı daha iyi bir kareye götürün; çoğu zaman sonraki hamlelerin planı da buradan çıkar.
+
+Aynı soruyu rakibiniz için de sorun: onun hangi taşı zayıf ve o taşın iyileşmesini nasıl önlerim? Pek çok büyükusta oyunlarını göz alıcı fedalarla değil, taşlarını hamle hamle iyileştirerek, rakibin hiç iyi hamlesi kalmayana kadar kazanır.
+
 ## Taş değişimi ve plan {taş değişimi; plan; iki zayıflık ilkesi}
 
 Materyali fazla olan taş değişmeli, ama piyon değişmemelidir: tahta ne kadar boşalırsa üstünlük o kadar açık biçimde ağır basar. Geride olan değişimden kaçınır ve karışıklık arar. Kötü taşlarınızı rakibin iyi taşlarıyla değişin ve onun zayıflıklarını savunan taşları değişin. Saldıran taşları elinizde tutun.
@@ -300,6 +328,12 @@ Her hamle bir plana hizmet etmelidir: bir zayıflık yaratıp ona saldırmak, bi
 Tek bir zayıflık çoğu zaman savunulabilir. *İki zayıflık ilkesi* şöyle der: öbür kanatta ikinci bir zayıflık yaratan savunmayı aşırı yükler, çünkü rakip taşlar aynı anda iki yerde olamaz. Buna bağlı olarak, antrenör Mihail Şereşevski’nin oyun sonu stratejisi üzerine kitabıyla ünlenen bir ilke vardır: acele etmeyin! Üstün olan taraf, belirleyici darbeyi indirmeden önce konumunu sakin sakin iyileştirir ve rakibe karşı şans tanımaz.
 
 > Nimzowitsch’e atfedilen bir söz şöyledir: tehdit, uygulanmasından daha güçlüdür. Tehdit rakibi bağlar; uygulanan tehdit onu serbest bırakır.
+
+## Kalite fedası {kalite fedası}
+
+Bir kaleyi bir fil ya da at karşılığında vermeye *kalite fedası* denir. Taktik açıdan bir saldırıyı açmak ya da şahı korumasız bırakmak için yapılır. Ama konumsal kalite fedası da vardır: kalite verilir, çünkü hafif taş bundan sonra kaleden daha güçlü olacaktır; örneğin saldırılamayan bir ileri karakoldaki at. Ya da rakibin piyon yapısı dağılır.
+
+Bu sanatın ustalarından biri Tigran Petrosyan’dı. 1953’teki Zürih Adaylar Turnuvası’nda Samuel Reshevsky’ye karşı 25…Ke6 ile kaliteyi teklif etti; amacı atını d5’e getirip beyazın merkez piyonlarını abluka altına almaktı. O zamandan beri bu hamle, bir saldırı değil daha iyi bir konum getiren fedanın örneği sayılır.
 
 ## Oyun ortasından oyun sonuna {sadeleştirme}
 

@@ -105,6 +105,12 @@ L’*interception* en est le pendant : on place une pièce entre deux pièces a
 
 Le *desperado*, enfin, est une pièce de toute façon perdue qui se vend le plus cher possible : elle prend tout ce qu’elle peut avant d’être prise elle-même.
 
+## Le coup tranquille {coup tranquille}
+
+Toutes les combinaisons ne se composent pas d’échecs et de prises. Parfois, au milieu d’une combinaison, vient un coup anodin qui ne prend rien et ne donne pas échec, mais crée une menace contre laquelle il n’y a plus de défense. Ces *coups tranquilles* sont les plus difficiles à trouver, car en calculant on regarde d’abord les coups forcés, et l’adversaire les oublie tout aussi facilement.
+
+Typique est un coup qui enlève au roi adverse sa dernière case de fuite, coupe une pièce ou amène une pièce de plus dans l’attaque. Quand une combinaison fonctionne presque, posez-vous la question : existe-t-il un coup calme après lequel l’adversaire ne peut plus rien faire ? Les coups tranquilles décident aussi des finales, par exemple les coups d’attente qui mettent l’adversaire en zugzwang.
+
 ## Motifs de mat typiques {motif de mat; mat du couloir; mat à l’étouffée; mat arabe; mat d’Anastasia; mat de Boden; mat de l’épaulette}
 
 Certains motifs de mat reviennent si souvent qu’un bon joueur les reconnaît d’un coup d’œil. Ils sont le but de nombreuses combinaisons : qui connaît l’image cherche le chemin qui y mène.
@@ -140,6 +146,16 @@ Certains motifs de mat reviennent si souvent qu’un bon joueur les reconnaît d
 Une *combinaison* enchaîne plusieurs motifs, souvent avec un *sacrifice* : on abandonne du matériel à dessein pour en regagner davantage ou pour mater. L’exemple le plus célèbre fut joué par Paul Morphy en 1858, dans une loge de l’Opéra de Paris, contre le duc Charles de Brunswick et le comte Isouard : après un sacrifice de dame, il mata avec sa dernière tour.
 
 On distingue deux sortes de sacrifices. Un sacrifice *calculable* mène par une suite claire au mat ou à un gain de matériel ; c’est au fond un échange à retardement. Un sacrifice *réel*, en revanche, donne du matériel pour des avantages qu’on ne peut pas calculer jusqu’au bout : une avance de développement, un roi exposé, l’initiative. L’attaquant autrichien Rudolf Spielmann, qui écrivit tout un livre sur le sacrifice, aurait fait remarquer qu’il voyait les combinaisons d’Alekhine tout aussi bien ; seulement, il n’obtenait jamais les positions où elles étaient possibles.
+
+## Le sauvetage de dernière minute {échec perpétuel; piège de pat}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Les Blancs au trait se sauvent : 1.Dg8+! Rxg8, et les Blancs sont pat.
+
+Même celui qui est mal placé dispose de ressources tactiques. La plus importante est l’*échec perpétuel* : si le roi adverse ne peut pas échapper aux échecs, la partie est nulle. Tout aussi salvateur est un *piège de pat*. Si une seule de vos pièces peut encore bouger, vous sacrifiez justement cette pièce de façon que l’adversaire soit obligé de la prendre. Ensuite, vous n’avez plus aucun coup et vous êtes pat.
+
+Sur le diagramme, les Noirs ont une tour de plus et devraient gagner. Mais le roi blanc ne peut pas bouger, et le pion h2 est bloqué. Après 1.Dg8+! les Noirs doivent prendre la dame, et les Blancs sont pat. Celui qui a l’avantage vérifie donc avant chaque coup s’il permet à l’adversaire un pat ou un échec perpétuel. Ici, vous jouez les Blancs.
+
+! play
 
 ## Le calcul {calcul; coups candidats}
 
@@ -213,6 +229,12 @@ Dans l’ouverture et le milieu de partie, un roi au centre de l’échiquier es
 Si les camps ont roqué sur des ailes opposées, c’est souvent le temps qui décide : celui qui lance le premier ses pions contre le roi adverse ouvre des lignes pour ses tours et sa dame. Un tel *assaut de pions* ne coûte rien à l’attaquant, car les pions qui montent à l’assaut ne protègent pas son propre roi. Si les deux camps ont roqué du même côté, un assaut de pions est risqué, car il découvre son propre roi.
 
 Une vieille règle dit : attaquez sur l’aile vers laquelle pointe votre chaîne de pions. Une chaîne blanche d4 et e5 pointe vers l’aile roi, et c’est là que se trouvent les chances des Blancs. L’adversaire cherche du contre-jeu de l’autre côté.
+
+## Les roques opposés {roques opposés}
+
+Quand les rois ont roqué de côtés différents, l’un petit et l’autre grand, la partie devient le plus souvent tranchante. Chaque camp peut lancer ses pions contre le roi adverse sans dégarnir le sien. Une course commence : celui qui ouvre le premier des lignes contre le roi ennemi gagne souvent la partie.
+
+Dans de telles positions, chaque temps compte plus qu’un pion. On sacrifie du matériel sans hésiter pour ouvrir une colonne, et on ne se défend que le strict nécessaire, car chaque coup de défense freine sa propre attaque. Un exemple célèbre est l’attaque yougoslave contre la variante du dragon, dans le *Lexique des ouvertures* : les Blancs roquent grand et lancent les pions h et g à l’assaut, tandis que les Noirs attaquent à l’aile dame.
 
 ## La structure de pions {structure de pions; pions doublés; pion isolé; pion arriéré; pion passé; pions pendants; chaîne de pions}
 
@@ -291,6 +313,12 @@ Nimzowitsch l’appelait *prophylaxie* : empêcher les plans de l’adversaire 
 
 Un petit exemple est la case de fuite h3, qui prévient un mat du couloir et interdit en même temps la case g4 aux pièces adverses. Un grand exemple est un cavalier qui fait un long détour pour occuper une case par laquelle l’adversaire percerait sinon.
 
+## La pièce la plus mal placée {pièce la plus mal placée}
+
+Quand ni attaque ni combinaison ne sont en vue, une question simple aide : laquelle de mes pièces est la plus mal placée ? Un fou derrière ses propres pions, un cavalier au bord, une tour qui ne participe pas encore au jeu. On amène cette pièce sur une meilleure case, et souvent le plan des coups suivants en découle.
+
+Posez-vous la même question pour l’adversaire : laquelle de ses pièces est faible, et comment l’empêcher de s’améliorer ? Beaucoup de grands maîtres gagnent leurs parties non par des sacrifices spectaculaires, mais en améliorant leurs pièces coup après coup, jusqu’à ce que l’adversaire n’ait plus de bon coup.
+
 ## Les échanges et le plan {échanges; plan; principe des deux faiblesses}
 
 Qui a plus de matériel doit échanger des pièces, mais pas des pions : plus l’échiquier se vide, plus l’avantage pèse. Qui est désavantagé évite les échanges et cherche les complications. Échangez vos mauvaises pièces contre les bonnes de l’adversaire, et échangez les pièces qui défendent ses faiblesses. Gardez celles qui attaquent.
@@ -300,6 +328,12 @@ Chaque coup doit servir un plan : créer une faiblesse et l’attaquer, ouvrir 
 Une seule faiblesse peut souvent être défendue. Le *principe des deux faiblesses* dit : qui crée une seconde faiblesse sur l’autre aile surcharge la défense, car les pièces adverses ne peuvent pas être à deux endroits à la fois. Il s’y rattache un principe rendu célèbre par l’entraîneur Mikhaïl Chérechevski dans son livre sur la stratégie des finales : ne vous pressez pas ! Qui a l’avantage améliore tranquillement sa position avant de porter le coup décisif et ne laisse à l’adversaire aucune chance de contre-jeu.
 
 > Un mot attribué à Nimzowitsch dit : la menace est plus forte que son exécution. Une menace lie l’adversaire ; une menace exécutée le libère.
+
+## Le sacrifice de qualité {sacrifice de qualité}
+
+Donner une tour pour un fou ou un cavalier s’appelle un *sacrifice de qualité*. Sur le plan tactique, on le joue pour ouvrir une attaque ou dénuder le roi. Mais il existe aussi le sacrifice de qualité positionnel : on donne la qualité parce que la pièce mineure sera ensuite plus forte que la tour, par exemple un cavalier sur un avant-poste inattaquable, ou parce que la structure de pions adverse est détruite.
+
+Tigran Petrossian fut un maître de cet art. Au tournoi des candidats de Zurich 1953, contre Samuel Reshevsky, il offrit la qualité par 25…Te6 pour amener son cavalier en d5 et bloquer les pions centraux blancs. Depuis, ce coup est un modèle de sacrifice qui n’apporte pas une attaque, mais une meilleure position.
 
 ## Du milieu de partie à la finale {simplification}
 

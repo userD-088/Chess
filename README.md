@@ -5,11 +5,17 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.19.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.20.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.20
+
+- **Nahansicht in der Bibliothek:** Der Knopf **Nahansicht** in der Leiste des aufgeschlagenen Buchs ist zurück. Er holt die Seiten groß heran, **Tischansicht** geht zurück, das Mausrad wechselt ebenso. Wer über Inhalt oder Register in ein anderes Buch springt, bleibt in der Nahansicht.
+- **Mehr Buchverweise in der Analyse:** Beim Nachspielen und in der Analyse steht neben der Eröffnung, auf welcher Seite des *Eröffnungslexikons* sie vorkommt (sonst die Seite ihrer Familie). Im Endspiel erkennt die Analyse 26 Arten, etwa Lucena- und Philidor-Stellung, Opposition, Quadratregel, ungleichfarbige Läufer oder Damenendspiele, und nennt die passende Seite der *Endspiel-Fibel*. Ein Klick schlägt das Buch dort auf.
+- **Dickere Bücher:** 19 neue Abschnitte in allen 10 Sprachen. *Die Schachregeln* haben ein neues Kapitel über Turniere: Turnierformen, Feinwertung (Buchholz, Sonneborn-Berger), Mannschaftskämpfe, Elo-Zahl und Titel. Die *Endspiel-Fibel* hat ein Kapitel über Damenendspiele und Abschnitte zum geschützten Freibauern, zu gleichfarbigen Läufern, Springer gegen Bauern und zum Turm auf der siebten Reihe. *Taktik und Strategie* erklärt den stillen Zug, die Rettung durch Dauerschach oder Patt (mit einer Stellung zum Ausspielen), entgegengesetzte Rochaden, die schlechteste Figur und das Qualitätsopfer. Die *Kleine Geschichte des Schachs* erzählt von Wunderkindern, Blindschach und Schach in Kunst und Literatur, die *Grundlagen des Schachs* von Figuren im Team, vom richtigen Tauschen, von der Zeiteinteilung und den ersten Endspielen. Auf Deutsch sind es 20 Seiten mehr: Regeln 25 statt 19, Geschichte 26 statt 22, Endspiel 46 statt 42, Grundlagen 41 statt 38, Taktik 52 statt 49.
 
 ## Neu in 1.19
 

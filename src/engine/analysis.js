@@ -2,7 +2,7 @@
 // … blunder), accuracy, a rating per part of the game and a rough playing strength.
 // Scores here are search scores from white's point of view (centipawns; mates as ±(MATE − plies to mate)).
 import { MATE } from './search.js';
-import { Position, START_FEN, findUci, mFrom, mTo, mFlags, mPromo, F_EP, F_CAPTURE, WHITE, BLACK, PAWN, KING } from './chess.js';
+import { Position, START_FEN, findUci, mFrom, mTo, mFlags, mPromo, F_EP, F_CAPTURE, WHITE, BLACK, PAWN, BISHOP, KING } from './chess.js';
 
 const MATE_CP = 1000; // a mate counts as a ten-pawn edge, as on lichess
 export const isMate = (s) => Math.abs(s) > MATE - 500;
@@ -154,6 +154,53 @@ export function phaseOf(pos) {
     if (sq >> 4 === 0 && p & BLACK) backB++;
   }
   return pieces <= 6 ? 2 : pieces <= 10 || backW < 4 || backB < 4 ? 1 : 0;
+}
+
+// The kind of ending on the board, for the endgame book to explain (a key of the texts' motifs), or null. By the material
+// but the kings; a lone pawn and a rook and pawn against a rook also by where the kings stand.
+const LETTER = ' PNBRQ';
+export function endingOf(pos) {
+  const own = [[], []], king = [];
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) { sq += 7; continue; }
+    const p = pos.board[sq], s = p & BLACK ? 1 : 0;
+    if ((p & 7) === KING) king[s] = sq; else if (p) own[s].push([p & 7, sq]);
+  }
+  const worth = (s) => own[s].reduce((n, [t]) => n + VAL[t], 0);
+  const a = worth(1) > worth(0) ? 1 : 0, b = 1 - a; // a: the side with more
+  const sig = (s) => own[s].filter(([t]) => t !== PAWN).map(([t]) => LETTER[t]).sort((x, y) => LETTER.indexOf(y) - LETTER.indexOf(x)).join('');
+  const pawns = (s) => own[s].filter(([t]) => t === PAWN).map(([, sq]) => sq);
+  const A = sig(a), B = sig(b), pa = pawns(a), pb = pawns(b);
+  const colour = (sq) => ((sq >> 4) + (sq & 7)) & 1, bishops = own.flat().filter(([t]) => t === BISHOP).map(([, sq]) => colour(sq));
+  const rank = (sq) => (a ? 7 - (sq >> 4) : sq >> 4); // rows the pawn of side a still has to go
+  const dist = (x, y) => Math.max(Math.abs((x >> 4) - (y >> 4)), Math.abs((x & 7) - (y & 7)));
+  // the defending king on or beside the pawn's file, ahead of it
+  const ahead = (sq) => Math.abs((king[b] & 7) - (sq & 7)) <= 1 && (a ? king[b] >> 4 > sq >> 4 : king[b] >> 4 < sq >> 4);
+  if (!A && !B) {
+    if (pa.length + pb.length > 1) return 'pawns';
+    if (!pa.length) return null;
+    const sq = pa[0], file = sq & 7, goal = (a ? 0x70 : 0) | file;
+    if (file === 0 || file === 7) return 'edgePawn';
+    // the rule of the square: the king catches the pawn if it can stand beside the queening square when the pawn gets there
+    const steps = Math.min(rank(sq), 5), tempo = pos.side === (b ? BLACK : WHITE) ? 1 : 0; // a pawn at home steps two
+    return dist(king[b], goal) - tempo > steps ? 'square' : 'opposition';
+  }
+  if (!B && !pb.length) {
+    if (A === 'Q') return 'queenMate';
+    if (A === 'R') return 'rookMate';
+    if (A === 'B' && pa.length && pa.every((sq) => (sq & 7) === (pa[0] & 7) && (sq & 7) % 7 === 0)) // all on one rook's file
+      return colour((a ? 0x70 : 0) | (pa[0] & 7)) !== bishops[0] ? 'wrongBishop' : null;
+    if (pa.length) return null;
+    if (A === 'BB') return bishops[0] !== bishops[1] ? 'twoBishops' : 'insufficient';
+    return { BN: 'bishopKnight', NN: 'twoKnights', B: 'insufficient', N: 'insufficient' }[A] ?? null;
+  }
+  if (!B) return { Q: 'queenPawn', R: 'rookPawn' }[A] ?? null;
+  if (A === 'R' && B === 'R' && pa.length === 1 && !pb.length) return ahead(pa[0]) ? 'philidor' : rank(pa[0]) === 1 ? 'lucena' : 'cutOff';
+  if (A === B && /^R+$/.test(A)) return pa.length - pb.length === 1 ? 'rookUp' : 'rooks';
+  if (A === 'B' && B === 'B') return bishops[0] !== bishops[1] ? 'oppositeBishops' : 'minor';
+  const pair = `${A}-${B}`;
+  return { 'Q-R': 'queenRook', 'R-B': 'rookBishop', 'R-N': 'rookKnight', 'B-N': 'bishopVsKnight', 'N-B': 'bishopVsKnight', 'N-N': 'knights', 'Q-Q': 'queens' }[pair]
+    ?? (/^[BN]+-[BN]+$/.test(pair) ? 'minor' : null);
 }
 
 // ---------- the review ----------

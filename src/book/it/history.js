@@ -146,17 +146,35 @@ L’ungherese Judit Polgár divenne grande maestro nel 1991 a 15 anni, più giov
 
 Anche questa tabella indica l’anno in cui fu conquistato il titolo.
 
+## Bambini prodigio {bambino prodigio; grande maestro più giovane}
+
+Pochi giochi producono tanti bambini prodigio quanto gli scacchi. Si racconta che José Raúl Capablanca abbia imparato le regole a quattro anni guardando giocare il padre; nel 1901, due giorni prima del suo tredicesimo compleanno, iniziò un match contro il maestro cubano Juan Corzo e lo vinse. Samuel Reshevsky dava già simultanee contro adulti a otto anni.
+
+Bobby Fischer divenne grande maestro nel 1958, a 15 anni, più giovane di chiunque prima di lui. Da allora il record ha continuato a scendere: Sergej Karjakin ci riuscì nel 2002 a 12 anni e 7 mesi, lo statunitense Abhimanyu Mishra nel 2021 a 12 anni e 4 mesi. Oggi i bambini imparano con i computer e le partite online più in fretta di qualsiasi generazione precedente, e alcuni dei migliori giocatori del mondo hanno appena vent’anni.
+
 ## Uomo e macchina {scacchi al computer; Deep Blue; AlphaZero}
 
 Già nel 1912 l’ingegnere spagnolo Leonardo Torres Quevedo costruì una macchina che vinceva da sola il finale di re e torre contro re. Intorno al 1950 Claude Shannon e Alan Turing descrissero come un computer potesse giocare a scacchi; Turing eseguiva ancora il suo programma a mano, su carta. Nel 1996 Deep Blue dell’IBM perse ancora contro Garri Kasparov, ma nel 1997 vinse la rivincita sulle sei partite per 3½ a 2½.
 
 Oggi i programmi di scacchi giocano molto meglio di qualsiasi essere umano. Da AlphaZero (2017) imparano con reti neurali, e dal 2020 il programma libero Stockfish unisce la ricerca classica a una piccola rete neurale. I finali fino a sette pezzi sono risolti completamente: per ognuna di queste posizioni si sa se è vinta, persa o patta. I programmi sono diventati compagni di allenamento indispensabili per giocatori di ogni livello, proprio come l’analisi di Marble Chess.
 
+## Gli scacchi alla cieca {scacchi alla cieca}
+
+Negli *scacchi alla cieca* si gioca senza vedere la scacchiera: le mosse vengono annunciate a voce, e il giocatore tiene la posizione a mente. Già nel Settecento Philidor stupì i suoi contemporanei giocando alla cieca due e tre partite contemporaneamente. Nel 1858 a Parigi Paul Morphy giocò otto partite simultanee alla cieca senza perderne nemmeno una.
+
+Più tardi diventò una caccia ai record. Nel 1947 a San Paolo Miguel Najdorf giocò 45 partite alla cieca contemporaneamente e ne vinse 39. Solo nel 2011 lo superò Marc Lang con 46 partite, e nel 2016 Timur Gareyev affrontò a Las Vegas 48 avversari insieme. Gli scacchi alla cieca sono utili anche come allenamento: chi tiene le posizioni a mente calcola più a fondo alla scacchiera.
+
 ## Scacchi per corrispondenza e problemi {scacchi per corrispondenza; problema di scacchi}
 
 Gli scacchi si possono giocare anche a grandi distanze. Negli *scacchi per corrispondenza* i giocatori un tempo si spedivano le mosse per posta, oggi lo fanno via internet. Una partita dura mesi, si possono consultare libri e perfino computer, e le partite si vincono con una pianificazione profonda. Dal 1951 la Federazione internazionale degli scacchi per corrispondenza, l’ICCF, organizza le competizioni.
 
 Il *problema di scacchi* è un’arte a sé: compiti come «Il Bianco muove e dà matto in due mosse» vengono composti, non giocati, e premiano soluzioni sorprendenti e belle. Loro parenti stretti sono gli *studi*, finali ingegnosi con una sola soluzione, come lo studio di Réti o la posizione di Saavedra dell’Abbecedario dei finali.
+
+## Gli scacchi nell’arte e nella letteratura {Novella degli scacchi}
+
+Gli scacchi hanno attirato più volte poeti, pittori e registi. In «Attraverso lo specchio» (1871) di Lewis Carroll l’intera storia è una partita a scacchi: Alice comincia come pedone bianco e diventa regina sull’ultima traversa. Con «La difesa di Lužin» (1930) Vladimir Nabokov scrisse il romanzo di un genio degli scacchi che il suo stesso gioco finisce per spezzare.
+
+Il racconto di scacchi più famoso in lingua tedesca è la *Novella degli scacchi* di Stefan Zweig. Zweig la scrisse in esilio in Brasile; uscì nel dicembre 1942, dieci mesi dopo la sua morte. Vi si narra di un prigioniero della Gestapo che in isolamento impara gli scacchi da un libro rubato e più tardi gioca contro il campione del mondo a bordo di una nave. Nel film di Ingmar Bergman «Il settimo sigillo» (1957) un cavaliere gioca a scacchi con la Morte, e il pittore Marcel Duchamp giocava così bene da rappresentare la Francia in diverse Olimpiadi degli scacchi.
 
 ## Gli scacchi oggi {Chess960; scacchi online}
 

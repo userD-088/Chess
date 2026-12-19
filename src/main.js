@@ -17,7 +17,7 @@ import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
-import { review, judge, grade, motifOf, ERRORS } from './engine/analysis.js';
+import { review, judge, grade, motifOf, endingOf, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
@@ -25,7 +25,7 @@ import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
 import { gameStats, outcome } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
-import { openBook, bookInfo, searchBooks, motifPage, BOOKS } from './book.js';
+import { openBook, bookInfo, searchBooks, motifPage, openingPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { applyCursors, figurine, sprite } from './cursors.js';
@@ -1307,7 +1307,7 @@ function openPause() {
 // ---------- the library ----------
 // The bookcase stands beside the table. The camera goes over to it; a book is taken out, laid on the table, opened and
 // read there, from the chair or up close (library.js, book.js). A running game waits meanwhile (its clock stops).
-let lib = null; // { back, waits, pos, target, orbit, view, busy, hovered }
+let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovered }
 // the titles on the spines and covers, and on the book lying on the table: the one read last
 let titles = null; // bookInfo, once loaded
 function titleBooks() {
@@ -1358,11 +1358,12 @@ async function reopenBook(b) {
   if (lib.view) showBookBar(); else showShelfBar();
 }
 
-// From a book to the board: the pages fade, the camera flies back to the board,
+// From a book to the board: the pages fade, the camera flies back to the board (upright again after the close-up),
 // and then start() sets up the game; the book goes back to its shelf unseen.
 function bookToBoard(start) {
   const l = lib;
-  Object.assign(l, { busy: true, view: null }); // the library takes no input on the way out
+  Object.assign(l, { busy: true, view: null, zoomed: false }); // the library takes no input on the way out
+  document.body.classList.remove('close-read');
   ui.libraryBar(null);
   library.unmount();
   library.fly({ pos: l.pos, target: l.target }, 1400).then(() => {
@@ -1464,8 +1465,8 @@ const showBookBar = () => {
   if (!lib?.view) return;
   const st = lib.view.status();
   ui.libraryBar({
-    ...st, onPrev: () => lib.view.flip(lib.view.cur - 1), onNext: () => lib.view.flip(lib.view.cur + 1),
-    onContents: () => lib.view.contents(), onIndex: () => lib.view.index(), onShelf: putBookBack,
+    ...st, zoomed: lib.zoomed, onPrev: () => lib.view.flip(lib.view.cur - 1), onNext: () => lib.view.flip(lib.view.cur + 1),
+    onContents: () => lib.view.contents(), onIndex: () => lib.view.index(), onZoom: () => zoomBook(), onShelf: putBookBack,
   });
 };
 
@@ -1479,9 +1480,11 @@ const bookActions = {
 async function switchBook(id, page) {
   const b = library.books.find((x) => x.spec.id === id);
   if (!lib?.view || lib.busy || !b) return;
+  const zoomed = lib.zoomed;
   saveReading({ ...loadReading(), [`${id}:${lib.view.mark.split(':')[1]}`]: Math.floor(page / 2) });
   await putBookBack();
   if (lib) await takeBook(b);
+  if (zoomed && lib?.view) zoomBook(true);
 }
 // A book's quiz joins the training the first time it lies open on the table.
 // shortcut: the question is kept in the language it was read in; look it up in the book instead if that ever matters.
@@ -1544,12 +1547,22 @@ async function putBookBack() {
   if (!lib?.view || lib.busy) return;
   lib.busy = true;
   ui.libraryBar(null);
+  if (lib.zoomed) zoomBook(false, true);
   lib.view = null;
   await library.putBack();
   titleBooks();
   if (!lib) return;
   lib.busy = false;
   showShelfBar();
+}
+
+// From the chair to straight above the pages and back.
+function zoomBook(on = !lib.zoomed, force = false) {
+  if (!lib?.view || (lib.busy && !force) || on === lib.zoomed) return;
+  lib.zoomed = on;
+  document.body.classList.toggle('close-read', on);
+  library.fly(on ? library.closePose() : library.poses().table, 750);
+  showBookBar();
 }
 
 function libraryPointer(e, down) {
@@ -1566,9 +1579,17 @@ function libraryPointer(e, down) {
   showShelfBar();
 }
 
+let wheelAt = 0;
+function libraryWheel(e) {
+  e.preventDefault();
+  if (!lib?.view || e.timeStamp - wheelAt < 350 || Math.abs(e.deltaY) < 2) return;
+  wheelAt = e.timeStamp;
+  zoomBook(e.deltaY < 0);
+}
+library.css.domElement.addEventListener('wheel', (e) => { if (lib) libraryWheel(e); }, { passive: false });
 window.addEventListener('resize', () => {
   if (!lib || lib.busy) return;
-  library.fly(lib.view ? library.poses().table : library.poses().shelf, 1);
+  library.fly(lib.zoomed ? library.closePose() : lib.view ? library.poses().table : library.poses().shelf, 1);
 });
 
 function libraryKey(e) {
@@ -1800,20 +1821,29 @@ function moveLabel(ply) {
   const fen = S.entry.startFen, k = ply + (whiteFirst(fen) ? 0 : 1);
   return `${(+fen.split(' ')[5] || 1) + Math.floor(k / 2)}${k % 2 ? '…' : '.'}`;
 }
-// A mistake's motif in words (a fork missed, a piece left hanging, ...) and the book page that explains it, once that book
-// is laid out (motifPage): the panel is drawn again then.
-const motifRefs = {};
+// A book page the analysis points to, found once that book is laid out (find: motifPage, openingPage): null until then,
+// and the panel is drawn again. { term, label, open } with the ribbon put there; online the library stays shut.
+const pageRefs = {};
+function bookRef(key, find) {
+  const k = `${key}:${getLang()}`, s = S;
+  if (!(k in pageRefs)) { pageRefs[k] = null; find().then((r) => { pageRefs[k] = r; if (S === s) showAnaHud(); }); }
+  const r = S.net ? null : pageRefs[k];
+  return r && { term: r.term, label: t('bookRef', { book: r.title, p: r.page }), open: () => { saveReading({ ...loadReading(), [`${r.book}:${r.lang}`]: Math.floor(r.page / 2) }); openLibrary(r.book); } };
+}
+// A mistake's motif in words (a fork missed, a piece left hanging, ...) and the book page that explains it.
 function motifLine(ucis, played, best, reply, before, after) {
   const m = motifOf(new Game(S.entry.startFen, ucis).pos, played, best, reply, before, after);
   if (!m) return null;
-  const kind = { mated: 'mate', forked: 'fork' }[m.key] ?? m.key, k = `${kind}:${getLang()}`, s = S;
-  if (!(k in motifRefs)) { motifRefs[k] = null; motifPage(kind).then((r) => { motifRefs[k] = r; if (S === s) showAnaHud(); }); }
-  const r = S.net ? null : motifRefs[k]; // online the library stays shut
-  return {
-    text: t('mo_' + m.key, { sq: m.sq == null ? '' : sqName(m.sq), piece: m.piece ? t('pc_' + m.piece) : '' }),
-    ref: r && t('bookRef', { book: r.title, p: r.page }),
-    onRef: r && (() => { saveReading({ ...loadReading(), [`${r.book}:${r.lang}`]: Math.floor(r.page / 2) }); openLibrary(r.book); }), // the ribbon there
-  };
+  const kind = { mated: 'mate', forked: 'fork' }[m.key] ?? m.key, r = bookRef(kind, () => motifPage(kind));
+  return { text: t('mo_' + m.key, { sq: m.sq == null ? '' : sqName(m.sq), piece: m.piece ? t('pc_' + m.piece) : '' }), ref: r?.label, onRef: r?.open };
+}
+// Over the panel: the opening of the position on the board, or the kind of ending it is, with the page of the book on it
+// (once the game is over: during it the ending's name would give a hint).
+function openingLine(ucis, explain) {
+  const op = openingOf(S.entry.startFen, ucis), kind = explain ? endingOf(new Game(S.entry.startFen, ucis).pos) : null;
+  const end = kind && bookRef(kind, () => motifPage(kind));
+  if (end) return { tag: t('partEndgame'), name: end.term[0].toLocaleUpperCase(getLang()) + end.term.slice(1), ref: end };
+  return op && { tag: op.eco, name: op.name, ref: explain ? bookRef(`op:${op.name}`, () => openingPage(op.name)) : null };
 }
 const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).play(uci); } catch { return null; } };
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
@@ -1881,7 +1911,7 @@ function analysisView() {
   const jump = live ? browseTo : replayJump;
   return {
     live, ply: p, sans: main.moves.map((m) => localSan(m.san)), firstNo: +fen.split(' ')[5] || 1, wf,
-    opening: openingOf(fen, v ? s.game.ucis() : ucis.slice(0, p)), // of the position on the board
+    opening: openingLine(v ? s.game.ucis() : ucis.slice(0, p), !live || !!s.game.result),
     evals: a.evals, review: a.review, progress: a.evals.filter((x) => x != null).length / a.evals.length,
     names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrows: [better, nextArrow].filter(Boolean), badge,
     arrowStyle: settings.arrows, onArrowStyle: (kind) => {
@@ -2490,7 +2520,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastWheel = 0;
 canvas.addEventListener('wheel', (e) => {
   if (arranging) { e.preventDefault(); return arrangeTurn(e); }
-  if (lib) return;
+  if (lib) return libraryWheel(e);
   if (!reading) return;
   e.preventDefault();
   if (e.timeStamp - lastWheel > 300 && Math.abs(e.deltaY) > 2) { lastWheel = e.timeStamp; turnSheet(Math.sign(e.deltaY)); }

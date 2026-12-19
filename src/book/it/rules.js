@@ -112,5 +112,59 @@ Negli scacchi Chess960, detti anche scacchi casuali di Fischer, i pezzi della pr
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Una delle 960 posizioni iniziali.
 
 Tutte le regole restano le stesse; solo l’arrocco è generalizzato: dopo l’arrocco corto re e torre stanno su g1 e f1 come negli scacchi normali, dopo quello lungo su c1 e d1. Tutte le case tra il re e la torre e le loro case di arrivo devono essere libere, a parte il re e la torre stessi, e il re non può essere sotto scacco né attraversare una casa attaccata.
+
+# I tornei {torneo}
+
+Chi gioca in un circolo o nei tornei incontra regole che vanno oltre il gioco sulla scacchiera: come si abbinano i giocatori, come si contano i punti, che cosa significa il punteggio Elo e come si ottiene un titolo.
+
+## Le formule di torneo {girone all’italiana; sistema svizzero; eliminazione diretta}
+
+In un *girone all’italiana* ognuno gioca contro tutti, in un doppio girone due volte, una con il Bianco e una con il Nero. Così si gioca anche il Torneo dei Candidati, il cui vincitore sfida il campione del mondo. Con molti partecipanti questo richiede troppo tempo. Allora si gioca con il *sistema svizzero*, usato per la prima volta a Zurigo nel 1895: c’è un numero fisso di turni, e a ogni turno si affrontano giocatori con lo stesso punteggio. Così i migliori si incontrano presto, senza che ognuno debba giocare contro tutti.
+
+Nell’*eliminazione diretta* chi perde un incontro è fuori; spesso sono due partite, seguite in caso di parità da partite rapide e lampo. Così si disputa la Coppa del Mondo FIDE.
+
+| Turno | Scacchiera 1 | Scacchiera 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+La tabella mostra un girone all’italiana con quattro giocatori; chi è nominato per primo ha il Bianco.
+
+## Punti e spareggi {spareggio tecnico; Buchholz; Sonneborn-Berger}
+
+Una vittoria vale un punto, una patta mezzo punto, una sconfitta nulla. Se alla fine più giocatori hanno gli stessi punti, decide lo *spareggio tecnico*. Per il *Buchholz* si sommano i punti di tutti gli avversari: chi ha incontrato avversari più forti passa davanti. Per il *Sonneborn-Berger* si contano per intero i punti degli avversari battuti e per metà quelli degli avversari con cui si è pattato. Altri criteri sono lo scontro diretto e il numero di vittorie. Quando è in palio un titolo, spesso si gioca uno spareggio a cadenza più rapida.
+
+## Le gare a squadre {incontro a squadre; Olimpiadi degli scacchi}
+
+In un incontro a squadre due squadre si affrontano su più scacchiere, di solito da quattro a otto. I giocatori siedono in ordine di forza, il più forte in prima scacchiera, e i colori si alternano da una scacchiera all’altra. Ogni partita porta punti individuali, e la squadra che ne raccoglie di più vince l’incontro e ottiene i punti di squadra. In molti paesi esistono campionati in cui i circoli si affrontano per un’intera stagione.
+
+La più grande competizione a squadre sono le *Olimpiadi degli scacchi*, disputate dal 1927, per lo più ogni due anni. Vi giocano su quattro scacchiere squadre di quasi tutti i paesi del mondo, in un torneo open e in uno femminile.
+
+## Il punteggio Elo {punteggio Elo; rating}
+
+Il punteggio Elo stima la forza di gioco. Dalla differenza tra due punteggi si ricava quanti punti ci si può aspettare in media contro l’altro. Chi ottiene più del previsto sale, altrimenti il punteggio scende. Quanto si muove dipende dal coefficiente di sviluppo: i giocatori nuovi guadagnano e perdono punti più in fretta di quelli esperti, perché il loro punteggio rispecchi presto la loro forza.
+
+| Differenza | Punteggio atteso del più forte |
+| 0 | 50% |
+| 100 | 64% |
+| 200 | 76% |
+| 300 | 85% |
+| 400 | 91% |
+
+Un buon giocatore di circolo ha circa 1800-2000 punti, i grandi maestri di solito più di 2500, e l’élite mondiale supera i 2750. Anche Marble Chess stima la tua forza secondo questo principio; il passaporto del giocatore, nelle statistiche, ne mostra l’andamento.
+
+## I titoli {grande maestro; maestro internazionale; maestro FIDE}
+
+La FIDE assegna titoli a vita. Quelli di *grande maestro* e di *maestro internazionale* li ha introdotti nel 1950. Per questi due titoli servono un punteggio minimo e diverse *norme*, cioè risultati particolarmente buoni in tornei con giocatori titolati di paesi diversi, su almeno 27 partite in tutto. I titoli di maestro FIDE e di candidato maestro si ottengono con il solo punteggio. Esistono anche titoli femminili; tutti gli altri titoli sono aperti anche alle donne.
+
+| Titolo | Sigla | Punteggio |
+| Grande maestro | GM | 2500 |
+| Maestro internazionale | IM | 2400 |
+| Maestro FIDE | FM | 2300 |
+| Candidato maestro | CM | 2200 |
+| Grande maestro femminile | WGM | 2300 |
+| Maestro internazionale femminile | WIM | 2200 |
+| Maestro FIDE femminile | WFM | 2100 |
+| Candidato maestro femminile | WCM | 2000 |
 `,
 };

@@ -146,17 +146,35 @@ A húngara Judit Polgár tornou-se grande mestre em 1991, aos 15 anos, mais jove
 
 Também esta tabela mostra o ano em que o título foi conquistado.
 
+## Crianças-prodígio {criança-prodígio; grande mestre mais jovem}
+
+Poucos jogos produzem tantas crianças-prodígio quanto o xadrez. Conta-se que José Raúl Capablanca aprendeu as regras aos quatro anos vendo o pai jogar; em 1901, dois dias antes de completar 13 anos, começou um match contra o mestre cubano Juan Corzo e o venceu. Samuel Reshevsky já dava simultâneas contra adultos aos oito anos.
+
+Bobby Fischer se tornou grande mestre em 1958, aos 15 anos, mais jovem do que qualquer um antes dele. Desde então a marca não parou de cair: Sergei Karjakin conseguiu o título em 2002 com 12 anos e 7 meses, e o norte-americano Abhimanyu Mishra em 2021 com 12 anos e 4 meses. Hoje as crianças aprendem com computadores e partidas online mais depressa do que qualquer geração anterior, e alguns dos melhores jogadores do mundo mal têm vinte anos.
+
 ## Humanos e máquinas {xadrez por computador; Deep Blue; AlphaZero}
 
 Já em 1912 o engenheiro espanhol Leonardo Torres Quevedo construiu uma máquina que vencia sozinha o final de rei e torre contra rei. Por volta de 1950 Claude Shannon e Alan Turing descreveram como um computador poderia jogar xadrez; Turing ainda executava seu programa à mão, no papel. Em 1996 o Deep Blue da IBM ainda perdeu para Garry Kasparov, mas em 1997 venceu a revanche de seis partidas por 3½ a 2½.
 
 Hoje os programas de xadrez jogam muito melhor que qualquer ser humano. Desde o AlphaZero (2017) eles aprendem com redes neurais, e desde 2020 o programa livre Stockfish combina a busca clássica com uma pequena rede neural. Os finais com até sete peças estão totalmente resolvidos: para cada uma dessas posições sabe-se se está ganha, perdida ou empatada. Os programas tornaram-se parceiros de treino indispensáveis para jogadores de todos os níveis, assim como a análise do Marble Chess.
 
+## O xadrez às cegas {xadrez às cegas}
+
+No *xadrez às cegas* joga-se sem ver o tabuleiro: os lances são anunciados em voz alta, e o jogador guarda a posição na cabeça. Já no século XVIII Philidor impressionou seus contemporâneos ao jogar duas e três partidas às cegas ao mesmo tempo. Em 1858, em Paris, Paul Morphy jogou oito partidas simultâneas às cegas e não perdeu nenhuma.
+
+Mais tarde isso virou uma caçada aos recordes. Em 1947, em São Paulo, Miguel Najdorf jogou 45 partidas às cegas ao mesmo tempo e venceu 39 delas. Só em 2011 Marc Lang o superou com 46 partidas, e em 2016 Timur Gareyev enfrentou 48 adversários de uma vez em Las Vegas. O xadrez às cegas também é útil no treino: quem guarda posições na cabeça calcula mais fundo diante do tabuleiro.
+
 ## Xadrez por correspondência e problemas {xadrez por correspondência; problema de xadrez}
 
 O xadrez também pode ser jogado a grandes distâncias. No *xadrez por correspondência* os jogadores antigamente enviavam seus lances pelo correio; hoje o fazem pela internet. Uma partida dura meses, é permitido consultar livros e até computadores, e as partidas são vencidas com um planejamento profundo. Desde 1951 a Federação Internacional de Xadrez por Correspondência, a ICCF, organiza as competições.
 
 O *problema de xadrez* é uma arte à parte: tarefas como “As brancas jogam e dão mate em dois lances” são compostas, não jogadas, e premiam soluções surpreendentes e belas. Aparentados com eles são os *estudos*, finais engenhosos com uma única solução, como o estudo de Réti ou a posição de Saavedra da Cartilha de finais.
+
+## O xadrez na arte e na literatura {Stefan Zweig}
+
+O xadrez sempre atraiu poetas, pintores e cineastas. Em “Através do espelho” (1871), de Lewis Carroll, toda a história é uma partida de xadrez: Alice começa como peão branco e vira rainha na última fileira. Com “A defesa Lujin” (1930), Vladimir Nabokov escreveu o romance de um gênio do xadrez que acaba destruído pelo próprio jogo.
+
+A mais famosa história de xadrez em língua alemã é a *Schachnovelle* de Stefan Zweig, publicada no Brasil como “Xadrez”. Zweig a escreveu no exílio, no Brasil; ela saiu em dezembro de 1942, dez meses depois da sua morte. Nela, um prisioneiro da Gestapo aprende xadrez na solitária com um livro roubado e mais tarde joga contra o campeão mundial a bordo de um navio. No filme “O sétimo selo” (1957), de Ingmar Bergman, um cavaleiro joga xadrez com a Morte, e o pintor Marcel Duchamp jogava tão bem que representou a França em várias Olimpíadas de Xadrez.
 
 ## O xadrez hoje {Chess960; xadrez online}
 

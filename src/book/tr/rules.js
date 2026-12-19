@@ -112,5 +112,59 @@ Fischer Random Chess de denen Chess960’ta birinci yataydaki taşlar her oyunda
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | 960 başlangıç konumundan biri.
 
 Bütün kurallar aynı kalır; yalnızca rok genelleştirilir: kısa roktan sonra şah ve kale, normal satrançtaki gibi g1 ve f1’de durur, uzun roktan sonra c1 ve d1’de. Şah ile kale arasındaki bütün kareler ve gidecekleri kareler, şahın ve kalenin kendisi dışında boş olmalıdır; şah da şahta olmamalı ve saldırı altındaki bir kareden geçmemelidir.
+
+# Turnuvalar {turnuva}
+
+Kulüpte ya da turnuvalarda oynayan herkes, tahtadaki oyunun ötesine geçen kurallarla karşılaşır: eşlendirmenin nasıl yapıldığı, puanların nasıl sayıldığı, Elo puanının ne anlama geldiği ve bir unvanın nasıl kazanıldığı.
+
+## Turnuva sistemleri {lig usulü; İsviçre sistemi; eleme usulü}
+
+*Lig usulü* turnuvada herkes herkesle oynar; çift devreli ligde iki kez, bir kez beyazla ve bir kez siyahla. Kazananı dünya şampiyonuna meydan okuyan Adaylar Turnuvası da böyle oynanır. Katılımcı sayısı çok olduğunda bu fazla uzun sürer. O zaman ilk kez 1895’te Zürih’te uygulanan *İsviçre sistemi* kullanılır: tur sayısı önceden bellidir ve her turda aynı puana sahip oyuncular karşılaşır. Böylece herkes herkesle oynamak zorunda kalmadan en iyiler kısa sürede karşı karşıya gelir.
+
+*Eleme usulü* turnuvada bir maçı kaybeden elenir; maç çoğu zaman iki oyundan oluşur, eşitlik hâlinde hızlı ve yıldırım oyunları gelir. FIDE Dünya Kupası böyle oynanır.
+
+| Tur | 1. masa | 2. masa |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+Tablo dört oyunculu bir lig usulü turnuvayı gösteriyor; adı önce yazılan beyazla oynar.
+
+## Puanlar ve eşitlik bozma {eşitlik bozma; Buchholz; Sonneborn-Berger}
+
+Galibiyet bir puan, beraberlik yarım puan, yenilgi sıfır puan getirir. Sonunda birden fazla oyuncunun puanı eşitse *eşitlik bozma* ölçütleri karar verir. *Buchholz* puanında bütün rakiplerin puanları toplanır: daha güçlü rakiplerle oynamış olan öne geçer. *Sonneborn-Berger* puanında yenilen rakiplerin puanları tam, berabere kalınan rakiplerinkiler yarım olarak sayılır. Başka ölçütler aralarındaki maçın sonucu ve galibiyet sayısıdır. Bir unvan söz konusuysa çoğu zaman daha kısa süreli bir baraj maçı oynanır.
+
+## Takım maçları {takım maçı; Satranç Olimpiyatı}
+
+Takım maçında iki takım, genellikle dört ile sekiz arasında birkaç masada karşılaşır. Oyuncular güç sırasına göre oturur, en güçlüsü birinci masada, ve renkler masadan masaya değişir. Her oyun masa puanı getirir; daha çok masa puanı toplayan takım maçı kazanır ve maç puanlarını alır. Pek çok ülkede kulüplerin bütün bir sezon boyunca karşılaştığı ligler vardır.
+
+En büyük takım turnuvası, 1927’den beri çoğunlukla iki yılda bir düzenlenen *Satranç Olimpiyatı*’dır. Orada dünyanın neredeyse bütün ülkelerinden takımlar, açık bölümde ve kadınlar bölümünde dört masada oynar.
+
+## Elo puanı {Elo puanı}
+
+Elo puanı oyun gücünü tahmin eder. İki puan arasındaki farktan, birinin ötekine karşı ortalama kaç puan bekleyebileceği çıkar. Beklenenden iyi sonuç alanın puanı yükselir, aksi hâlde düşer. Puanın ne kadar değiştiği gelişim katsayısına bağlıdır: yeni oyuncular, puanları kısa sürede güçlerine uysun diye deneyimli oyunculardan daha hızlı puan kazanır ve kaybeder.
+
+| Fark | Güçlü olanın beklenen skoru |
+| 0 | %50 |
+| 100 | %64 |
+| 200 | %76 |
+| 300 | %85 |
+| 400 | %91 |
+
+İyi bir kulüp oyuncusunun puanı yaklaşık 1800 ile 2000 arasındadır, büyükustalarınki genellikle 2500’ün üzerindedir, dünyanın en iyileri ise 2750’nin üzerindedir. Marble Chess de gücünüzü bu ilkeye göre tahmin eder; gelişimini istatistiklerdeki oyuncu pasaportu gösterir.
+
+## Unvanlar {büyükusta; uluslararası usta; FIDE ustası}
+
+FIDE unvanları ömür boyu verir. *Büyükusta* ve *uluslararası usta* unvanlarını 1950’de getirdi. Bu iki unvan için en düşük bir Elo puanı ve ayrıca birkaç *norm* gerekir: farklı ülkelerden unvanlı oyuncuların katıldığı turnuvalarda, toplam en az 27 oyunda elde edilen özellikle güçlü sonuçlar. FIDE ustası ve aday usta unvanları yalnızca Elo puanıyla kazanılır. Ayrıca kadınlara özel unvanlar da vardır; bütün öteki unvanlar da kadınlara açıktır.
+
+| Unvan | Kısaltma | Elo puanı |
+| Büyükusta | GM | 2500 |
+| Uluslararası usta | IM | 2400 |
+| FIDE ustası | FM | 2300 |
+| Aday usta | CM | 2200 |
+| Kadın büyükusta | WGM | 2300 |
+| Kadın uluslararası usta | WIM | 2200 |
+| Kadın FIDE ustası | WFM | 2100 |
+| Kadın aday usta | WCM | 2000 |
 `,
 };

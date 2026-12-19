@@ -146,17 +146,35 @@ La Hongroise Judit Polgár devint grand maître en 1991 à 15 ans, plus jeune qu
 
 Ce tableau aussi donne l’année où le titre fut conquis.
 
+## Les enfants prodiges {enfant prodige; plus jeune grand maître}
+
+Peu de jeux produisent autant d’enfants prodiges que les échecs. José Raúl Capablanca aurait appris les règles à quatre ans en regardant jouer son père ; en 1901, deux jours avant son treizième anniversaire, il commença un match contre le maître cubain Juan Corzo et le gagna. Samuel Reshevsky donnait déjà des simultanées contre des adultes à l’âge de huit ans.
+
+Bobby Fischer devint grand maître en 1958, à 15 ans, plus jeune que quiconque avant lui. Depuis, le record n’a cessé de baisser : Sergueï Kariakine y parvint en 2002 à 12 ans et 7 mois, l’Américain Abhimanyu Mishra en 2021 à 12 ans et 4 mois. Aujourd’hui, les enfants apprennent avec les ordinateurs et les parties en ligne plus vite que toutes les générations précédentes, et certains des meilleurs joueurs du monde ont à peine vingt ans.
+
 ## L’homme et la machine {échecs sur ordinateur; Deep Blue; AlphaZero}
 
 Dès 1912, l’ingénieur espagnol Leonardo Torres Quevedo construisit une machine qui gagnait seule la finale roi et tour contre roi. Vers 1950, Claude Shannon et Alan Turing décrivirent comment un ordinateur pourrait jouer aux échecs ; Turing exécutait encore son programme à la main, sur papier. En 1996, Deep Blue d’IBM perdit encore contre Garry Kasparov, mais en 1997 il gagna le match revanche en six parties 3½ à 2½.
 
 Aujourd’hui, les programmes d’échecs jouent bien mieux que n’importe quel humain. Depuis AlphaZero (2017), ils apprennent avec des réseaux de neurones, et depuis 2020 le programme libre Stockfish combine la recherche classique avec un petit réseau de neurones. Les finales jusqu’à sept pièces sont entièrement résolues : pour chacune de ces positions, on sait si elle est gagnée, perdue ou nulle. Les programmes sont devenus des partenaires d’entraînement indispensables pour les joueurs de tout niveau, tout comme l’analyse dans Marble Chess.
 
+## Les échecs à l’aveugle {échecs à l’aveugle}
+
+Aux *échecs à l’aveugle*, on joue sans voir l’échiquier : les coups sont annoncés à voix haute, et le joueur garde la position en tête. Au XVIIIe siècle déjà, Philidor stupéfia ses contemporains en jouant deux et trois parties à l’aveugle en même temps. En 1858 à Paris, Paul Morphy joua huit parties simultanées à l’aveugle sans en perdre une seule.
+
+Plus tard, ce fut la chasse aux records. En 1947 à São Paulo, Miguel Najdorf joua 45 parties à l’aveugle en même temps et en gagna 39. Ce n’est qu’en 2011 que Marc Lang le dépassa avec 46 parties, et en 2016 Timur Gareyev affronta 48 adversaires à la fois à Las Vegas. Les échecs à l’aveugle sont aussi utiles à l’entraînement : qui garde les positions en tête calcule plus loin devant l’échiquier.
+
 ## Échecs par correspondance et problèmes {échecs par correspondance; problème d’échecs}
 
 On peut aussi jouer aux échecs sur de grandes distances. Dans les *échecs par correspondance*, les joueurs s’envoyaient autrefois leurs coups par la poste ; aujourd’hui, ils le font par internet. Une partie dure des mois, on peut consulter des livres et même des ordinateurs, et les parties se gagnent par une planification profonde. Depuis 1951, la Fédération internationale des échecs par correspondance, l’ICCF, organise les compétitions.
 
 Le *problème d’échecs* est un art à part entière : des tâches comme « Les Blancs jouent et font mat en deux coups » sont composées et non jouées, et récompensent des solutions surprenantes et belles. Leurs proches parentes sont les *études*, des finales ingénieuses à solution unique, comme l’étude de Réti ou la position de Saavedra de l’Abécédaire des finales.
+
+## Les échecs dans l’art et la littérature {Le Joueur d’échecs}
+
+Les échecs ont toujours attiré les écrivains, les peintres et les cinéastes. Dans « De l’autre côté du miroir » (1871) de Lewis Carroll, toute l’histoire est une partie d’échecs : Alice commence comme pion blanc et devient reine sur la dernière rangée. Avec « La Défense Loujine » (1930), Vladimir Nabokov écrivit le roman d’un génie des échecs que son jeu finit par briser.
+
+Le récit d’échecs le plus célèbre de langue allemande est la *Schachnovelle* de Stefan Zweig, publiée en français sous le titre *Le Joueur d’échecs*. Zweig l’écrivit en exil au Brésil ; elle parut en décembre 1942, dix mois après sa mort. Un prisonnier de la Gestapo y apprend les échecs à l’isolement dans un livre volé, puis affronte le champion du monde à bord d’un paquebot. Dans « Le Septième Sceau » (1957), le film d’Ingmar Bergman, un chevalier joue aux échecs avec la Mort, et le peintre Marcel Duchamp jouait si bien qu’il défendit les couleurs de la France à plusieurs Olympiades d’échecs.
 
 ## Les échecs aujourd’hui {Chess960; échecs en ligne}
 

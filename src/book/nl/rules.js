@@ -112,5 +112,59 @@ Bij Chess960, ook Fischer Random Chess genoemd, wordt vóór elke partij geloot 
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Een van de 960 beginstellingen.
 
 Alle regels blijven hetzelfde; alleen de rokade is veralgemeend: na de korte rokade staan koning en toren op g1 en f1, net als bij gewoon schaken, na de lange op c1 en d1. Alle velden tussen koning en toren en hun doelvelden moeten leeg zijn, behalve de koning en de toren zelf, en de koning mag niet schaak staan of over een aangevallen veld gaan.
+
+# Toernooien {toernooi}
+
+Wie in een club of op toernooien speelt, komt regels tegen die verder gaan dan het spel op het bord: hoe er wordt ingedeeld, hoe punten worden geteld, wat een Elo-rating betekent en hoe je een titel behaalt.
+
+## Toernooivormen {allen-tegen-allen; Zwitsers systeem; knock-outsysteem}
+
+In een toernooi *allen-tegen-allen* speelt iedereen tegen iedereen, in een dubbelrondig toernooi twee keer, een keer met wit en een keer met zwart. Zo is ook het kandidatentoernooi opgezet, waarvan de winnaar de wereldkampioen uitdaagt. Met veel deelnemers duurt dat te lang. Dan speelt men volgens het *Zwitsers systeem*, dat in 1895 in Zürich voor het eerst werd toegepast: er is een vast aantal ronden, en in elke ronde spelen spelers met evenveel punten tegen elkaar. Zo treffen de besten elkaar snel, zonder dat iedereen tegen iedereen hoeft te spelen.
+
+In het *knock-outsysteem* valt af wie een match verliest; vaak zijn dat twee partijen, bij gelijke stand gevolgd door rapid- en snelschaakpartijen. Zo wordt de FIDE World Cup gespeeld.
+
+| Ronde | Bord 1 | Bord 2 |
+| 1 | 1 – 4 | 2 – 3 |
+| 2 | 4 – 3 | 1 – 2 |
+| 3 | 2 – 4 | 3 – 1 |
+
+De tabel toont een toernooi allen-tegen-allen met vier spelers; wie als eerste genoemd wordt, speelt met wit.
+
+## Punten en weerstandspunten {weerstandspunten; Buchholz; Sonneborn-Berger}
+
+Een overwinning levert een punt op, een remise een half punt, een nederlaag niets. Eindigen meerdere spelers met evenveel punten, dan beslissen de *weerstandspunten*. Bij het *Buchholz*-systeem tel je de punten van al je tegenstanders op: wie tegen sterkere tegenstanders speelde, staat hoger. Bij het *Sonneborn-Berger*-systeem tellen de punten van de tegenstanders die je versloeg volledig mee en die van de tegenstanders tegen wie je remise speelde voor de helft. Andere criteria zijn het onderlinge resultaat en het aantal overwinningen. Gaat het om een titel, dan speelt men vaak een barrage met kortere bedenktijd.
+
+## Teamwedstrijden {teamwedstrijd; Schaakolympiade}
+
+In een teamwedstrijd spelen twee teams op meerdere borden tegen elkaar, meestal vier tot acht. De spelers zitten op volgorde van sterkte, de sterkste aan het eerste bord, en de kleuren wisselen van bord tot bord. Elke partij levert bordpunten op, en het team met de meeste bordpunten wint de wedstrijd en krijgt de matchpunten. In veel landen zijn er competities waarin clubs een heel seizoen lang tegen elkaar spelen.
+
+Het grootste teamtoernooi is de *Schaakolympiade*, die sinds 1927 meestal om de twee jaar wordt gehouden. Daar spelen teams uit bijna alle landen ter wereld op vier borden, in een open afdeling en een vrouwenafdeling.
+
+## De Elo-rating {Elo-rating; rating}
+
+De Elo-rating schat de speelsterkte. Uit het verschil tussen twee ratings volgt hoeveel punten je gemiddeld tegen de ander mag verwachten. Wie beter scoort dan verwacht, stijgt, anders daalt de rating. Hoe sterk hij beweegt, hangt af van de ontwikkelingsfactor: nieuwe spelers winnen en verliezen sneller punten dan ervaren spelers, zodat hun rating al snel bij hun sterkte past.
+
+| Verschil | Verwachte score van de sterkste |
+| 0 | 50% |
+| 100 | 64% |
+| 200 | 76% |
+| 300 | 85% |
+| 400 | 91% |
+
+Een goede clubspeler heeft zo’n 1800 tot 2000, grootmeesters hebben meestal meer dan 2500, en de wereldtop zit boven de 2750. Ook Marble Chess schat je sterkte volgens dit principe; het verloop zie je in het spelerspaspoort bij de statistieken.
+
+## Titels {grootmeester; internationaal meester; FIDE-meester}
+
+De FIDE kent titels voor het leven toe. De titels *grootmeester* en *internationaal meester* voerde ze in 1950 in. Voor deze twee titels heb je een minimale rating nodig en daarnaast meerdere *normen*: bijzonder sterke resultaten in toernooien met titelhouders uit verschillende landen, samen over minstens 27 partijen. De titels FIDE-meester en kandidaat-meester krijg je al met de rating. Daarnaast zijn er aparte titels voor vrouwen; alle andere titels staan ook voor hen open.
+
+| Titel | Afkorting | Rating |
+| Grootmeester | GM | 2500 |
+| Internationaal meester | IM | 2400 |
+| FIDE-meester | FM | 2300 |
+| Kandidaat-meester | CM | 2200 |
+| Vrouwengrootmeester | WGM | 2300 |
+| Internationaal meester bij de vrouwen | WIM | 2200 |
+| FIDE-meester bij de vrouwen | WFM | 2100 |
+| Kandidaat-meester bij de vrouwen | WCM | 2000 |
 `,
 };

@@ -105,6 +105,12 @@ L’*interferenza* è il rovescio: si mette un pezzo tra due pezzi avversari che
 
 Il *desperado*, infine, è un pezzo comunque perduto che si vende il più caro possibile: prende tutto ciò che può prima di essere preso a sua volta.
 
+## La mossa tranquilla {mossa tranquilla}
+
+Non tutte le combinazioni sono fatte di scacchi e catture. A volte, nel mezzo di una combinazione, arriva una mossa discreta che non cattura nulla e non dà scacco, ma crea una minaccia contro cui non c’è più difesa. Queste *mosse tranquille* sono le più difficili da trovare, perché quando si calcola si guardano prima le mosse forzanti, e l’avversario le trascura altrettanto facilmente.
+
+Tipica è una mossa che toglie al re avversario l’ultima casa di fuga, taglia fuori un pezzo o porta un altro pezzo nell’attacco. Quando una combinazione funziona quasi, conviene chiedersi: c’è una mossa calma dopo la quale l’avversario non può più fare nulla? Le mosse tranquille decidono anche i finali, per esempio le mosse d’attesa che mettono l’avversario in zugzwang.
+
 ## Schemi di matto tipici {schema di matto; matto del corridoio; matto affogato; matto arabo; matto di Anastasia; matto di Boden; matto delle spalline}
 
 Alcuni schemi di matto si ripetono così spesso che un giocatore forte li riconosce a colpo d’occhio. Sono la meta di molte combinazioni: chi conosce l’immagine cerca la strada per arrivarci.
@@ -140,6 +146,16 @@ Alcuni schemi di matto si ripetono così spesso che un giocatore forte li ricono
 Una *combinazione* concatena più motivi, spesso con un *sacrificio*: si cede materiale di proposito per recuperarne di più o per dare matto. L’esempio più famoso lo giocò Paul Morphy nel 1858 in un palco dell’Opéra di Parigi contro il duca Carlo di Brunswick e il conte Isouard: dopo un sacrificio di donna diede matto con la sua ultima torre.
 
 Si distinguono due tipi di sacrificio. Un sacrificio *calcolabile* porta con una sequenza chiara al matto o a un guadagno di materiale; in fondo è uno scambio differito. Un sacrificio *vero*, invece, cede materiale per vantaggi che non si possono calcolare fino in fondo: un vantaggio di sviluppo, un re esposto, l’iniziativa. L’attaccante austriaco Rudolf Spielmann, che scrisse un intero libro sul sacrificio, avrebbe osservato di vedere le combinazioni di Alekhine altrettanto bene; solo che non otteneva mai le posizioni in cui erano possibili.
+
+## Salvarsi all’ultimo momento {scacco perpetuo; trappola di stallo}
+
+@ 7k/5Q2/8/8/3q4/7p/r6P/7K w - - 0 1 | | f7g8 | Il Bianco muove e si salva: 1.Dg8+! Rxg8, e il Bianco è in stallo.
+
+Anche chi sta male ha risorse tattiche. La più importante è lo *scacco perpetuo*: se il re avversario non può sfuggire agli scacchi, la partita è patta. Altrettanto salvifica è una *trappola di stallo*. Se può muovere ancora un solo tuo pezzo, sacrifichi proprio quel pezzo in modo che l’avversario debba catturarlo. Dopo non hai più mosse e sei in stallo.
+
+Nel diagramma il Nero ha una torre in più e sta vincendo. Ma il re bianco non può muovere, e il pedone h2 è bloccato. Dopo 1.Dg8+! il Nero deve catturare la donna, e il Bianco è in stallo. Chi è in vantaggio controlla quindi prima di ogni mossa se concede all’avversario uno stallo o uno scacco perpetuo. Qui giochi con il Bianco.
+
+! play
 
 ## Il calcolo {calcolo; mosse candidate}
 
@@ -213,6 +229,12 @@ In apertura e nel mediogioco un re al centro della scacchiera è in pericolo. Do
 Se le parti hanno arroccato su lati opposti, spesso decide il tempo: chi lancia per primo i pedoni contro il re avversario apre linee per le torri e la donna. Un simile *assalto di pedoni* non costa nulla all’attaccante, perché i pedoni che avanzano non proteggono il suo re. Se entrambe le parti hanno arroccato sullo stesso lato, un assalto di pedoni è rischioso, perché scopre il proprio re.
 
 Una vecchia regola dice: attacca sull’ala verso cui punta la tua catena pedonale. Una catena bianca d4 ed e5 punta verso l’ala di re, ed è lì che stanno le chance del Bianco. L’avversario cerca controgioco sull’altro lato.
+
+## Arrocchi opposti {arrocchi opposti}
+
+Quando i re hanno arroccato da lati diversi, uno corto e l’altro lungo, la partita diventa di solito tagliente. Ognuno può spingere i pedoni contro il re avversario senza scoprire il proprio. Comincia una corsa: chi apre per primo linee contro il re nemico spesso vince la partita.
+
+In queste posizioni ogni tempo conta più di un pedone. Si sacrifica materiale senza esitare per aprire una colonna, e ci si difende solo quanto basta, perché ogni mossa di difesa frena il proprio attacco. Un esempio noto è l’attacco jugoslavo contro la Variante del dragone del *Lessico delle aperture*: il Bianco arrocca lungo e lancia all’assalto i pedoni h e g, mentre il Nero attacca sul lato di donna.
 
 ## La struttura pedonale {struttura pedonale; pedoni doppiati; pedone isolato; pedone arretrato; pedone passato; pedoni sospesi; catena pedonale}
 
@@ -291,6 +313,12 @@ Nimzowitsch la chiamò *profilassi*: impedire i piani dell’avversario prima ch
 
 Un piccolo esempio è la casa di fuga h3, che previene un matto del corridoio e allo stesso tempo toglie la casa g4 ai pezzi avversari. Un grande esempio è un cavallo che compie un lungo giro per occupare una casa da cui altrimenti l’avversario sfonderebbe.
 
+## Il pezzo peggiore {pezzo peggiore}
+
+Quando non si vedono né un attacco né una combinazione, aiuta una semplice domanda: qual è il mio pezzo messo peggio? Un alfiere dietro i propri pedoni, un cavallo sul bordo, una torre che non partecipa ancora al gioco. Porta quel pezzo su una casa migliore, e spesso ne deriva già il piano per le mosse successive.
+
+Fai la stessa domanda per l’avversario: quale dei suoi pezzi è debole, e come gli impedisco di migliorare? Molti grandi maestri non vincono le loro partite con sacrifici spettacolari, ma migliorando i propri pezzi mossa dopo mossa, finché l’avversario non ha più mosse buone.
+
 ## I cambi e il piano {cambi; piano; principio delle due debolezze}
 
 Chi ha più materiale dovrebbe cambiare pezzi, ma non pedoni: più la scacchiera si svuota, più il vantaggio pesa. Chi è in svantaggio evita i cambi e cerca complicazioni. Cambia i tuoi pezzi cattivi con quelli buoni dell’avversario, e cambia i pezzi che difendono le sue debolezze. Tieni quelli che attaccano.
@@ -300,6 +328,12 @@ Ogni mossa dovrebbe servire a un piano: creare una debolezza e attaccarla, aprir
 Una sola debolezza spesso si può difendere. Il *principio delle due debolezze* dice: chi crea una seconda debolezza sull’altra ala sovraccarica la difesa, perché i pezzi avversari non possono stare in due posti insieme. Collegato a questo è un principio reso celebre dall’allenatore Michail Šereševskij nel suo libro sulla strategia nei finali: non avere fretta! Chi ha il vantaggio migliora con calma la posizione prima di sferrare il colpo decisivo e non concede all’avversario possibilità di controgioco.
 
 > Un detto attribuito a Nimzowitsch recita: la minaccia è più forte della sua esecuzione. Una minaccia lega l’avversario; una minaccia eseguita lo libera.
+
+## Il sacrificio di qualità {sacrificio di qualità}
+
+Dare una torre per un alfiere o un cavallo si chiama *sacrificio di qualità*. Sul piano tattico serve ad aprire un attacco o a scoprire il re. Ma esiste anche il sacrificio di qualità posizionale: si dà la qualità perché il pezzo minore sarà poi più forte della torre, per esempio un cavallo su un avamposto inattaccabile, o perché la struttura di pedoni avversaria viene distrutta.
+
+Un maestro di quest’arte fu Tigran Petrosian. Nel Torneo dei Candidati di Zurigo 1953, contro Samuel Reshevsky, offrì la qualità con 25…Te6 per portare il cavallo in d5 e bloccare i pedoni centrali bianchi. Da allora la mossa è un modello di sacrificio che non porta un attacco, ma una posizione migliore.
 
 ## Dal mediogioco al finale {semplificazione}
 
