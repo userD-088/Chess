@@ -288,6 +288,14 @@ Przed każdym posunięciem opłaca się szybki przegląd według stałej rutyny:
 - Które dwa lub trzy posunięcia wchodzą poważnie w grę? Porównaj te *ruchy kandydackie*, zamiast zakochać się w pierwszym.
 - Zanim zagram: czy moje posunięcie zostawia coś bez ochrony albo daje przeciwnikowi szacha, widełki, bicie?
 
+## Liczenie atakujących i obrońców {atakujący i obrońcy}
+
+Zanim zbijesz albo zostawisz bierkę tam, gdzie stoi, policz: ile razy pole jest atakowane, a ile razy bronione? Jeśli bierka jest atakowana częściej, niż jest broniona, zwykle można ją zdobyć; jeśli jest broniona tyle samo razy, ile jest atakowana, bicie prowadzi tylko do serii wymian.
+
+Samo liczenie jednak nie wystarcza, bo liczą się też wartości. Wieża broniona dwa razy i tak jest stracona, jeśli atakuje ją pion. A w serii bić na jednym polu najtańsza bierka idzie pierwsza: kto zaczyna hetmanem, często traci go za tańszą bierkę.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Po 5.d4 pion e5 jest atakowany dwa razy, przez piona i skoczka, a broniony tylko raz; do tego pion d4 atakuje gońca. Czarne rozwiązują oba problemy ruchem 5…exd4.
+
 ## Typowe błędy początkujących {błędy początkujących; wisząca bierka}
 
 - Zostawianie *wiszących* bierek: atakowana bierka, która nie jest chroniona, przepada.
@@ -319,6 +327,20 @@ Partia przegrana na czas jest tak samo przegrana jak ta, w której dostajesz mat
 Wiele partii rozstrzyga się w końcówce, a już niewielka wiedza przynosi tam wiele połówek i całych punktów. Najpierw naucz się matów elementarnych: mata hetmanem i mata wieżą. Kto opanuje je pewnie, nie zmarnuje już żadnego zwycięstwa, gdy przeciwnikowi zostanie sam król. Potem przychodzi kolej na króla z pionem przeciw królowi, z opozycją i regułą kwadratu.
 
 Wszystkie te pozycje wyjaśnia *Elementarz końcówek*. Pod wieloma diagramami możesz rozegrać pozycję z komputerem, aż opanujesz ją z zamkniętymi oczami.
+
+## Szachowe przysłowia {przysłowia szachowe}
+
+Wiele praktycznych reguł przetrwało w postaci powiedzeń. Jak wszystkie reguły w szachach mają wyjątki, ale znacznie częściej mają rację, niż się mylą.
+
+| Powiedzenie | Co znaczy |
+| Skoczek na brzegu to słaby skoczek. | Na brzegu skoczek kontroluje co najwyżej połowę tylu pól co w centrum. |
+| Gdy widzisz dobry ruch, szukaj lepszego. | Nie graj od razu pierwszego dobrego pomysłu, tylko porównaj go z innymi. |
+| Wieże stoją za wolnymi pionami. | Z tyłu wieża pcha własnego piona albo powstrzymuje piona przeciwnika. |
+| Groźba jest silniejsza od jej wykonania. | Groźba wiąże przeciwnika; wykonana często jest tylko wymianą. |
+| Każdy ruch pionem tworzy słabość. | Piony nigdy się nie cofają; pola, które zostawiają za sobą, pozostają słabe. |
+| Piony są duszą szachów. | Struktura pionowa decyduje, gdzie powinny stać figury. |
+
+Powiedzenie o lepszym ruchu przypisuje się Emanuelowi Laskerowi, to o groźbie Aronowi Nimzowitschowi albo Ksaweremu Tartakowerowi, regułę o wieżach Siegbertowi Tarraschowi, a duszę szachów Philidorowi.
 
 ## Jak się poprawić {trening}
 

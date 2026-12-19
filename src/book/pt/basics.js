@@ -288,6 +288,14 @@ Antes de cada lance vale a pena uma olhada rápida seguindo uma rotina fixa:
 - Quais dois ou três lances são opções sérias? Compare esses *lances candidatos* em vez de se apaixonar pelo primeiro.
 - Antes de jogar: o meu lance deixa algo sem proteção, ou permite ao adversário um xeque, um garfo, uma captura?
 
+## Contar atacantes e defensores {atacantes e defensores}
+
+Antes de capturar, ou antes de deixar uma peça onde está, conte: quantas vezes a casa está atacada, e quantas vezes está defendida? Se uma peça está atacada mais vezes do que está defendida, normalmente dá para ganhá-la; se está defendida tantas vezes quanto está atacada, capturar só leva a uma série de trocas.
+
+Mas contar não basta, porque os valores também contam. Uma torre defendida duas vezes está perdida mesmo assim se um peão a atacar. E numa série de capturas na mesma casa, a peça mais barata vai primeiro: quem começa com a dama muitas vezes a perde para uma peça mais barata.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Depois de 5.d4, o peão de e5 está atacado duas vezes, pelo peão e pelo cavalo, e defendido só uma vez; além disso, o peão de d4 ataca o bispo. As pretas resolvem os dois problemas com 5…exd4.
+
 ## Erros típicos de iniciante {erros de iniciante; peça pendurada}
 
 - Deixar peças *penduradas*: uma peça atacada que não está protegida está perdida.
@@ -319,6 +327,20 @@ Uma partida perdida por tempo está tão perdida quanto uma em que você leva ma
 Muitas partidas são decididas no final, e poucos conhecimentos já rendem ali muitos meios pontos e pontos inteiros. Aprenda primeiro os mates básicos: o mate com a dama e o mate com a torre. Quem os domina com segurança não joga mais nenhuma vitória fora quando o adversário só tem o rei. Depois vêm rei e peão contra rei, com a oposição e a regra do quadrado.
 
 A *Cartilha de finais* explica todas essas posições. Abaixo de muitos diagramas você pode jogar a posição contra o computador até dominá-la de olhos fechados.
+
+## Ditados do xadrez {ditados do xadrez}
+
+Muitas regras práticas chegaram até nós como ditados. Como todas as regras do xadrez, elas têm exceções, mas acertam muito mais vezes do que erram.
+
+| Ditado | O que quer dizer |
+| Cavalo na borda é cavalo fraco. | Na borda, um cavalo controla no máximo metade das casas que controla no centro. |
+| Se você vir um bom lance, procure um melhor. | Não jogue logo a primeira boa ideia; compare-a com outras. |
+| As torres ficam atrás dos peões passados. | De trás, uma torre empurra o próprio peão ou segura o do adversário. |
+| A ameaça é mais forte que a execução. | Uma ameaça amarra o adversário; executada, muitas vezes é só uma troca. |
+| Todo lance de peão cria uma fraqueza. | Os peões nunca voltam; as casas que deixam para trás continuam fracas. |
+| Os peões são a alma do xadrez. | A estrutura de peões decide onde as peças devem ficar. |
+
+O ditado do lance melhor é atribuído a Emanuel Lasker, o da ameaça a Aron Nimzowitsch ou a Savielly Tartakower, a regra das torres a Siegbert Tarrasch e a alma do xadrez a Philidor.
 
 ## Como melhorar {treino}
 

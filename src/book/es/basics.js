@@ -288,6 +288,14 @@ Antes de cada jugada compensa un vistazo rápido según una rutina fija:
 - ¿Qué dos o tres jugadas son opciones serias? Compara estas *jugadas candidatas* en lugar de enamorarte de la primera.
 - Antes de mover: ¿deja mi jugada algo sin protección, o permite a mi rival un jaque, una horquilla, una captura?
 
+## Contar atacantes y defensores {atacantes y defensores}
+
+Antes de capturar, o antes de dejar una pieza donde está, cuenta: ¿cuántas veces está atacada la casilla y cuántas veces está defendida? Si una pieza está atacada más veces de las que está defendida, normalmente se puede ganar; si está defendida tantas veces como está atacada, capturar solo lleva a una serie de cambios.
+
+Pero contar no basta, porque también cuentan los valores. Una torre defendida dos veces está perdida igualmente si la ataca un peón. Y en una serie de capturas en una casilla, la pieza más barata va primero: quien empieza con la dama a menudo la pierde contra una pieza más barata.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Tras 5.d4 el peón de e5 está atacado dos veces, por el peón y el caballo, y defendido solo una; además, el peón de d4 ataca al alfil. Las negras resuelven ambos problemas con 5…exd4.
+
 ## Errores típicos de principiante {errores de principiante; pieza colgada}
 
 - Dejar piezas *colgadas*: una pieza atacada que no está protegida se pierde.
@@ -319,6 +327,20 @@ Una partida perdida por tiempo está tan perdida como una en la que te dan mate.
 Muchas partidas se deciden en el final, y unos pocos conocimientos ya aportan allí muchos medios puntos y puntos enteros. Aprende primero los mates básicos: el mate de dama y el mate de torre. Quien los domina con seguridad ya no regala ninguna victoria cuando al rival solo le queda el rey. Después vienen rey y peón contra rey, con la oposición y la regla del cuadrado.
 
 El *Manual de finales* explica todas estas posiciones. Bajo muchos diagramas puedes jugar la posición contra el ordenador hasta dominarla con los ojos cerrados.
+
+## Refranes del ajedrez {refranes de ajedrez}
+
+Muchas reglas prácticas han llegado hasta nosotros como refranes. Como todas las reglas del ajedrez, tienen excepciones, pero aciertan muchas más veces de las que fallan.
+
+| Refrán | Qué significa |
+| Caballo en el borde, caballo débil. | En el borde un caballo controla como mucho la mitad de casillas que en el centro. |
+| Si ves una buena jugada, busca una mejor. | No juegues enseguida la primera buena idea; compárala con otras. |
+| Las torres van detrás de los peones pasados. | Desde atrás, una torre empuja a su propio peón o frena al del rival. |
+| La amenaza es más fuerte que su ejecución. | Una amenaza ata al rival; ejecutada, a menudo solo es un cambio. |
+| Cada jugada de peón crea una debilidad. | Los peones nunca retroceden; las casillas que dejan atrás siguen débiles. |
+| Los peones son el alma del ajedrez. | La estructura de peones decide dónde deben ir las piezas. |
+
+El refrán de la mejor jugada se atribuye a Emanuel Lasker, el de la amenaza a Aron Nimzowitsch o a Savielly Tartakower, la regla de las torres a Siegbert Tarrasch y el alma del ajedrez a Philidor.
 
 ## Cómo mejorar {entrenamiento}
 

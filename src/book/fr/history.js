@@ -20,6 +20,12 @@ On ne sait pas avec certitude où le jeu est né. Des jeux apparentés comme le 
 
 Une légende célèbre raconte que l’inventeur du jeu demanda au roi des grains de blé en récompense : un sur la première case de l’échiquier, deux sur la deuxième, quatre sur la troisième et ainsi de suite, chaque case recevant deux fois plus que la précédente. Ce qui semblait modeste était impossible à payer : la 64e case à elle seule contiendrait plus de neuf trillions de grains, autant de blé que plusieurs centaines d’années de récoltes du monde entier.
 
+## Les cousins asiatiques des échecs {xiangqi; shogi; makruk}
+
+Les échecs ont des parents dans toute l’Asie, qui remontent pour la plupart sans doute aux mêmes racines indiennes, et des millions de personnes y jouent encore aujourd’hui. Aux échecs chinois, le *xiangqi*, les pièces ne se placent pas sur les cases mais sur les points où les lignes se croisent ; une rivière partage le plateau, et le général ne peut pas quitter son palais de neuf points. Il y a un canon, qui prend en sautant par-dessus exactement une pièce. Le xiangqi est l’un des jeux de plateau les plus pratiqués au monde.
+
+Le *shogi* japonais se joue sur neuf cases sur neuf. Les pièces prises changent de camp et peuvent être reposées sur le plateau, si bien que la lutte ne s’éclaircit jamais ; la plupart des pièces peuvent être promues dès qu’elles atteignent les trois dernières rangées. En Thaïlande, on joue au *makruk*, plus proche de l’ancien chaturanga que nos échecs : la dame ne se déplace encore que d’une case en diagonale, et les pions partent de la troisième rangée. La Corée a sa propre forme de xiangqi, le *janggi*.
+
 ## Les échecs dans le monde arabe {échecs arabes; mansuba}
 
 À Bagdad, les échecs fleurirent sous les califes des IXe et Xe siècles. Des maîtres comme al-Adli et as-Suli écrivirent les premiers livres sur le jeu, classèrent les joueurs par catégories de force et rassemblèrent des *mansubat* : des positions ingénieuses aux solutions surprenantes, ancêtres des problèmes d’échecs actuels. Vers 900, as-Suli battit devant le calife le maître de la cour en titre, et des siècles plus tard on disait encore d’un joueur brillant qu’il jouait comme as-Suli.
@@ -53,6 +59,18 @@ En 1770, Wolfgang von Kempelen présenta à l’impératrice Marie-Thérèse, à
 ## L’époque romantique {Anderssen; Morphy; pièces Staunton}
 
 En 1851 eut lieu à Londres le premier tournoi international ; il fut remporté par Adolf Anderssen, de Breslau. La même année, il joua contre Lionel Kieseritzky la « partie immortelle », dans laquelle il donna un fou, les deux tours et sa dame. En 1858, le jeune Américain Paul Morphy vint en Europe et battit les meilleurs maîtres ; seul l’Anglais Howard Staunton évita un match contre lui. Peu après, Morphy, à peine âgé de plus de vingt ans, se retira des échecs. Depuis 1849, les pièces d’échecs sont fabriquées selon le modèle que Nathaniel Cooke dessina et que Staunton fit connaître ; ces *pièces Staunton* sont encore la norme aujourd’hui.
+
+## Clubs, revues et chroniques {club d’échecs; revue d’échecs}
+
+Au XIXe siècle, les échecs quittent les salons et les cafés pour devenir un jeu organisé. Partout, des clubs sont fondés ; la Schachgesellschaft Zürich, fondée en 1809, est l’un des plus anciens qui existent encore. En 1836, le Français Louis-Charles de La Bourdonnais fonde *Le Palamède*, la première revue consacrée uniquement aux échecs, et en 1846 paraît à Berlin la *Schachzeitung*, plus tard *Deutsche Schachzeitung*, publiée jusqu’en 1988.
+
+Les journaux publient des chroniques d’échecs avec des parties, des problèmes et des nouvelles ; la première paraît en 1813 dans le *Liverpool Mercury*. Howard Staunton tient sa chronique dans l’*Illustrated London News* pendant près de trente ans. Les fédérations nationales suivent bientôt : la Fédération allemande des échecs est fondée à Leipzig en 1877.
+
+## D’où viennent les noms des ouvertures {noms des ouvertures}
+
+Beaucoup d’ouvertures portent des noms de personnes. La partie espagnole porte en anglais le nom du prêtre espagnol Ruy López de Segura, qui l’étudia en 1561. La défense Petrov, appelée aussi défense russe, rappelle Alexandre Petrov, le plus fort joueur russe de son temps, et la défense Caro-Kann Horatio Caro et Marcus Kann, qui l’analysèrent en 1886.
+
+D’autres noms rappellent des lieux et des matchs. La défense française doit son nom à un match par correspondance entre Londres et Paris en 1834, dans lequel les Parisiens la jouèrent, la partie écossaise à un match par correspondance entre Édimbourg et Londres commencé en 1824. L’ouverture anglaise porte le nom de Howard Staunton, qui joua 1.c4 dans son match contre Saint-Amant en 1843. La défense hollandaise remonte à Elias Stein, un maître d’échecs installé aux Pays-Bas qui recommanda 1…f5 en 1789, et les défenses indiennes au joueur indien Moheschunder Bannerjee, qui, dans les années 1850, aimait développer ses fous sur les ailes. Pourquoi la défense sicilienne s’appelle sicilienne, on ne le sait pas avec certitude ; des auteurs italiens la décrivirent vers 1600.
 
 # Les champions du monde
 
@@ -164,6 +182,14 @@ Aux *échecs à l’aveugle*, on joue sans voir l’échiquier : les coups sont
 
 Plus tard, ce fut la chasse aux records. En 1947 à São Paulo, Miguel Najdorf joua 45 parties à l’aveugle en même temps et en gagna 39. Ce n’est qu’en 2011 que Marc Lang le dépassa avec 46 parties, et en 2016 Timur Gareyev affronta 48 adversaires à la fois à Las Vegas. Les échecs à l’aveugle sont aussi utiles à l’entraînement : qui garde les positions en tête calcule plus loin devant l’échiquier.
 
+## De P-K4 à e4 {notation descriptive; notation algébrique}
+
+Pendant longtemps, on décrivait les coups avec des mots. Dès 1737, Philipp Stamma, né à Alep, notait les parties avec des lettres et des chiffres pour les colonnes et les rangées, à peu près comme nous aujourd’hui, et au XIXe siècle cette *notation algébrique* s’imposa en Allemagne et dans beaucoup d’autres pays.
+
+Dans le monde anglophone et hispanophone, en revanche, la *notation descriptive* survécut longtemps : 1.P-K4 signifiait pion à la quatrième case de la colonne du roi, comptée depuis son propre camp. La même case avait donc deux noms, l’un pour les Blancs et l’autre pour les Noirs. Ce n’est qu’en 1981 que la FIDE cessa de reconnaître la notation descriptive.
+
+Depuis 1966, le *Chess Informant* de Belgrade imprime les parties avec de petits symboles de pièces au lieu de lettres et avec des signes comme ! et ?, afin qu’on puisse le lire dans toutes les langues. Aujourd’hui, les parties voyagent sous forme de fichiers PGN, un format créé au début des années 1990.
+
 ## Échecs par correspondance et problèmes {échecs par correspondance; problème d’échecs}
 
 On peut aussi jouer aux échecs sur de grandes distances. Dans les *échecs par correspondance*, les joueurs s’envoyaient autrefois leurs coups par la poste ; aujourd’hui, ils le font par internet. Une partie dure des mois, on peut consulter des livres et même des ordinateurs, et les parties se gagnent par une planification profonde. Depuis 1951, la Fédération internationale des échecs par correspondance, l’ICCF, organise les compétitions.
@@ -175,6 +201,12 @@ Le *problème d’échecs* est un art à part entière : des tâches comme « 
 Les échecs ont toujours attiré les écrivains, les peintres et les cinéastes. Dans « De l’autre côté du miroir » (1871) de Lewis Carroll, toute l’histoire est une partie d’échecs : Alice commence comme pion blanc et devient reine sur la dernière rangée. Avec « La Défense Loujine » (1930), Vladimir Nabokov écrivit le roman d’un génie des échecs que son jeu finit par briser.
 
 Le récit d’échecs le plus célèbre de langue allemande est la *Schachnovelle* de Stefan Zweig, publiée en français sous le titre *Le Joueur d’échecs*. Zweig l’écrivit en exil au Brésil ; elle parut en décembre 1942, dix mois après sa mort. Un prisonnier de la Gestapo y apprend les échecs à l’isolement dans un livre volé, puis affronte le champion du monde à bord d’un paquebot. Dans « Le Septième Sceau » (1957), le film d’Ingmar Bergman, un chevalier joue aux échecs avec la Mort, et le peintre Marcel Duchamp jouait si bien qu’il défendit les couleurs de la France à plusieurs Olympiades d’échecs.
+
+## Les échecs et la science {échecs et science; chunks}
+
+Les échecs intéressent depuis longtemps les scientifiques. Dans les années 1890, le psychologue français Alfred Binet étudia comment les maîtres jouent à l’aveugle, et en 1946 le psychologue et maître d’échecs néerlandais Adriaan de Groot montra que les grands maîtres ne calculent pas plus de coups que des joueurs plus faibles : ils voient d’abord les bons coups. Dans l’une de ses expériences, des maîtres reconstituaient presque sans erreur une position tirée d’une vraie partie après l’avoir regardée quelques secondes seulement.
+
+En 1973, les chercheurs américains William Chase et Herbert Simon répétèrent l’expérience avec des pièces placées au hasard : les maîtres ne retenaient plus guère davantage que des débutants. Leur mémoire stocke des motifs typiques, appelés *chunks*, et non des cases isolées ; après des années de pratique, il y en aurait, selon certaines estimations, plusieurs dizaines de milliers. Parce que les échecs se mesurent si facilement, on les a longtemps considérés comme la drosophile de la recherche sur la pensée et sur l’intelligence artificielle.
 
 ## Les échecs aujourd’hui {Chess960; échecs en ligne}
 

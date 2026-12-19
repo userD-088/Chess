@@ -20,6 +20,12 @@ Não se sabe com total certeza onde o jogo surgiu. Jogos aparentados, como o *xi
 
 Uma lenda conhecida conta que o inventor do jogo pediu ao rei grãos de trigo como recompensa: um na primeira casa do tabuleiro, dois na segunda, quatro na terceira e assim por diante, cada casa com o dobro da anterior. O que parecia modesto era impossível de pagar: só a 64ª casa teria mais de nove quintilhões de grãos, tanto trigo quanto várias centenas de anos de colheitas do mundo inteiro.
 
+## Os parentes asiáticos do xadrez {xiangqi; shogi; makruk}
+
+O xadrez tem parentes por toda a Ásia, que em sua maioria provavelmente remontam às mesmas raízes indianas, e muitos milhões de pessoas os jogam até hoje. No xadrez chinês, o *xiangqi*, as peças não ficam nas casas, mas nos pontos onde as linhas se cruzam; um rio divide o tabuleiro, e o general não pode sair do seu palácio de nove pontos. Há um canhão, que captura saltando por cima de exatamente uma peça. O xiangqi é um dos jogos de tabuleiro mais jogados do mundo.
+
+O *shogi* japonês é jogado em nove por nove casas. As peças capturadas mudam de lado e podem voltar ao tabuleiro, por isso a luta nunca se esvazia; a maioria das peças pode ser promovida assim que alcança as três últimas fileiras. Na Tailândia se joga o *makruk*, mais próximo do antigo chaturanga do que o nosso xadrez: a dama ainda anda só uma casa na diagonal, e os peões começam na terceira fileira. A Coreia tem sua própria forma de xiangqi, o *janggi*.
+
 ## O xadrez no mundo árabe {xadrez árabe; mansuba}
 
 Em Bagdá o xadrez floresceu sob os califas dos séculos IX e X. Mestres como al-Adli e as-Suli escreveram os primeiros livros sobre o jogo, dividiram os jogadores em classes de força e reuniram *mansubat*: posições engenhosas com soluções surpreendentes, precursoras dos problemas de xadrez atuais. Por volta de 900, as-Suli derrotou diante do califa o mestre da corte, e séculos depois ainda se dizia de um jogador brilhante que ele jogava como as-Suli.
@@ -53,6 +59,18 @@ Em 1770 Wolfgang von Kempelen apresentou à imperatriz Maria Teresa, na corte de
 ## A era romântica {Anderssen; Morphy; peças Staunton}
 
 Em 1851 realizou-se em Londres o primeiro torneio internacional; quem venceu foi Adolf Anderssen, de Breslau. No mesmo ano ele jogou contra Lionel Kieseritzky a “Partida Imortal”, na qual entregou um bispo, as duas torres e a dama. Em 1858 o jovem americano Paul Morphy viajou à Europa e derrotou os principais mestres; só o inglês Howard Staunton evitou um match com ele. Pouco depois Morphy, com pouco mais de vinte anos, abandonou o xadrez. Desde 1849 as peças de xadrez são feitas segundo o modelo que Nathaniel Cooke desenhou e Staunton tornou conhecido; essas *peças Staunton* continuam sendo o padrão hoje.
+
+## Clubes, revistas e colunas {clube de xadrez; revista de xadrez}
+
+No século XIX, o xadrez deixou os salões e os cafés e se tornou um jogo organizado. Clubes foram fundados por toda parte; a Schachgesellschaft Zürich, fundada em 1809, é um dos mais antigos que ainda existem. Em 1836, o francês Louis-Charles de La Bourdonnais fundou *Le Palamède*, a primeira revista dedicada só ao xadrez, e em 1846 surgiu em Berlim a *Schachzeitung*, mais tarde *Deutsche Schachzeitung*, publicada até 1988.
+
+Os jornais publicavam colunas de xadrez com partidas, problemas e notícias; a primeira saiu em 1813 no *Liverpool Mercury*. Howard Staunton escreveu sua coluna no *Illustrated London News* por quase trinta anos. Logo vieram as federações nacionais: a Federação Alemã de Xadrez foi fundada em Leipzig em 1877.
+
+## De onde vêm os nomes das aberturas {nomes das aberturas}
+
+Muitas aberturas levam nomes de pessoas. A abertura espanhola tem em inglês o nome do padre espanhol Ruy López de Segura, que a estudou em 1561; no Brasil ela também é chamada de Ruy López. A defesa Petrov, também chamada de defesa russa, lembra Alexander Petrov, o jogador russo mais forte de sua época, e a defesa Caro-Kann lembra Horatio Caro e Marcus Kann, que a analisaram em 1886.
+
+Outros nomes lembram lugares e matches. A defesa francesa deve seu nome a um match por correspondência entre Londres e Paris em 1834, no qual os parisienses a jogaram, e a abertura escocesa a um match por correspondência entre Edimburgo e Londres que começou em 1824. A abertura inglesa leva o nome de Howard Staunton, que jogou 1.c4 em seu match contra Saint-Amant em 1843. A defesa holandesa remonta a Elias Stein, um mestre de xadrez que vivia nos Países Baixos e recomendou 1…f5 em 1789, e as defesas indianas ao jogador indiano Moheschunder Bannerjee, que nos anos 1850 gostava de desenvolver seus bispos pelas alas. Por que a defesa siciliana se chama siciliana não se sabe ao certo; autores italianos a descreveram por volta de 1600.
 
 # Os campeões mundiais
 
@@ -164,6 +182,14 @@ No *xadrez às cegas* joga-se sem ver o tabuleiro: os lances são anunciados em 
 
 Mais tarde isso virou uma caçada aos recordes. Em 1947, em São Paulo, Miguel Najdorf jogou 45 partidas às cegas ao mesmo tempo e venceu 39 delas. Só em 2011 Marc Lang o superou com 46 partidas, e em 2016 Timur Gareyev enfrentou 48 adversários de uma vez em Las Vegas. O xadrez às cegas também é útil no treino: quem guarda posições na cabeça calcula mais fundo diante do tabuleiro.
 
+## De P-K4 a e4 {notação descritiva; notação algébrica}
+
+Durante muito tempo os lances eram descritos com palavras. Já em 1737, Philipp Stamma, nascido em Alepo, anotava as partidas com letras e números para as colunas e as fileiras, de modo muito parecido com o de hoje, e no século XIX essa *notação algébrica* se impôs na Alemanha e em muitos outros países.
+
+No mundo de língua inglesa e espanhola, porém, a *notação descritiva* sobreviveu por muito tempo: 1.P-K4 significava peão para a quarta casa da coluna do rei, contada a partir do próprio lado. Por isso a mesma casa tinha dois nomes, um para as brancas e outro para as pretas. Só em 1981 a FIDE deixou de reconhecer a notação descritiva.
+
+Desde 1966, o *Informator* de Belgrado imprime as partidas com pequenos símbolos de peças em vez de letras e com sinais como ! e ?, para que possa ser lido em qualquer idioma. Hoje as partidas circulam como arquivos no formato PGN, criado no início dos anos 1990.
+
 ## Xadrez por correspondência e problemas {xadrez por correspondência; problema de xadrez}
 
 O xadrez também pode ser jogado a grandes distâncias. No *xadrez por correspondência* os jogadores antigamente enviavam seus lances pelo correio; hoje o fazem pela internet. Uma partida dura meses, é permitido consultar livros e até computadores, e as partidas são vencidas com um planejamento profundo. Desde 1951 a Federação Internacional de Xadrez por Correspondência, a ICCF, organiza as competições.
@@ -175,6 +201,12 @@ O *problema de xadrez* é uma arte à parte: tarefas como “As brancas jogam e 
 O xadrez sempre atraiu poetas, pintores e cineastas. Em “Através do espelho” (1871), de Lewis Carroll, toda a história é uma partida de xadrez: Alice começa como peão branco e vira rainha na última fileira. Com “A defesa Lujin” (1930), Vladimir Nabokov escreveu o romance de um gênio do xadrez que acaba destruído pelo próprio jogo.
 
 A mais famosa história de xadrez em língua alemã é a *Schachnovelle* de Stefan Zweig, publicada no Brasil como “Xadrez”. Zweig a escreveu no exílio, no Brasil; ela saiu em dezembro de 1942, dez meses depois da sua morte. Nela, um prisioneiro da Gestapo aprende xadrez na solitária com um livro roubado e mais tarde joga contra o campeão mundial a bordo de um navio. No filme “O sétimo selo” (1957), de Ingmar Bergman, um cavaleiro joga xadrez com a Morte, e o pintor Marcel Duchamp jogava tão bem que representou a França em várias Olimpíadas de Xadrez.
+
+## O xadrez e a ciência {xadrez e ciência; chunks}
+
+O xadrez interessa à ciência há muito tempo. Nos anos 1890, o psicólogo francês Alfred Binet estudou como os mestres jogam às cegas, e em 1946 o psicólogo e mestre de xadrez holandês Adriaan de Groot mostrou que os grandes mestres não calculam mais lances do que jogadores mais fracos: eles veem primeiro os lances bons. Num de seus experimentos, mestres reconstruíram quase sem erros uma posição de uma partida real depois de olhar para ela por apenas alguns segundos.
+
+Em 1973, os pesquisadores americanos William Chase e Herbert Simon repetiram o teste com as peças colocadas ao acaso: agora os mestres lembravam pouco mais que iniciantes. A memória deles guarda padrões típicos, os chamados *chunks*, e não casas isoladas; depois de anos de prática, segundo algumas estimativas, são muitas dezenas de milhares. Como o xadrez é tão fácil de medir, por muito tempo ele foi considerado a mosca-das-frutas da pesquisa sobre o pensamento e a inteligência artificial.
 
 ## O xadrez hoje {Chess960; xadrez online}
 

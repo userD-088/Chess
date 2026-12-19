@@ -111,6 +111,14 @@ No todas las combinaciones consisten en jaques y capturas. A veces, en mitad de 
 
 Es típica una jugada que quita al rey rival su última casilla de escape, corta una pieza o suma una pieza más al ataque. Cuando una combinación casi funciona, vale la pena preguntarse: ¿hay una jugada tranquila tras la cual el rival ya no puede hacer nada? Las jugadas tranquilas también deciden finales, por ejemplo las jugadas de espera que ponen al rival en zugzwang.
 
+## Piezas atrapadas {pieza atrapada}
+
+Una pieza que ya no tiene ninguna casilla segura está *atrapada*, y a menudo está perdida aunque todavía no esté atacada. Las víctimas más famosas son los alfiles que capturan un peón en el borde: tras Axa7, la jugada …b6 le corta al alfil el camino de vuelta, y el rey o una torre van a por él. Los caballos en el borde y las damas que se van a cazar peones al fondo del campo enemigo corren el mismo peligro.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | El alfil de a7 está atrapado: el rey controla b8, y en b6 el alfil sería capturado. Con …Rb7 las negras irán a por él.
+
+Así que, antes de capturar un peón en el fondo del campo enemigo, pregúntate cómo volverá tu pieza. A la inversa, vale la pena buscar jugadas que le quiten a una pieza enemiga sus últimas casillas.
+
 ## Patrones de mate típicos {patrón de mate; mate del pasillo; mate de la coz; mate árabe; mate de Anastasia; mate de Boden; mate de la charretera}
 
 Algunos patrones de mate se repiten tan a menudo que un jugador fuerte los reconoce de un vistazo. Son la meta de muchas combinaciones: quien conoce la imagen busca el camino hacia ella.
@@ -235,6 +243,14 @@ Una vieja regla dice: ataca en el flanco hacia el que apunta tu cadena de peones
 Cuando los reyes han enrocado hacia lados distintos, uno corto y el otro largo, la partida suele volverse aguda. Cada bando puede lanzar sus peones contra el rey rival sin descubrir el suyo. Empieza una carrera: quien abre primero líneas contra el rey enemigo suele ganar la partida.
 
 En estas posiciones cada tiempo cuenta más que un peón. Se sacrifica material sin dudar para abrir una columna, y uno se defiende solo lo justo, porque cada jugada defensiva frena el propio ataque. Un ejemplo conocido es el ataque yugoslavo contra la Variante del dragón del *Léxico de aperturas*: las blancas enrocan largo y avanzan los peones h y g, mientras las negras atacan en el flanco de dama.
+
+## Posiciones abiertas y cerradas {posición abierta; posición cerrada}
+
+Cómo hay que jugar una posición depende sobre todo de los peones centrales. Si se han cambiado, la posición es *abierta*: las líneas están libres, los alfiles y las torres rinden al máximo, y una ventaja de desarrollo cuenta doble, porque se puede atacar rápidamente al rey enemigo. Aquí cada tiempo importa, y decide la táctica.
+
+Si los peones centrales están bloqueados unos contra otros, la posición es *cerrada*. Entonces los caballos suelen ser mejores que los alfiles, el juego es más lento, y ambos bandos maniobran detrás de sus peones. Las cadenas de peones muestran el plan: se juega en el flanco hacia el que apuntan los propios peones, como las blancas en el flanco de rey con peones en d4 y e5, y se prepara una ruptura de peones que abra líneas allí donde las propias piezas están mejor situadas.
+
+Entre ambos extremos están las posiciones con columnas *semiabiertas*, columnas en las que solo el rival tiene todavía un peón, como la columna c para las negras en la defensa siciliana.
 
 ## La estructura de peones {estructura de peones; peones doblados; peón aislado; peón retrasado; peón pasado; peones colgantes; cadena de peones}
 

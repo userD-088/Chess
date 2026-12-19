@@ -86,6 +86,36 @@ W Marble Chess partia kończy się sama już przy trzecim powtórzeniu i po pię
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Czarne na posunięciu mają pata.
 
+## Trzykrotne powtórzenie pozycji {trzykrotne powtórzenie pozycji}
+
+Pozycja liczy się jako powtórzona tylko wtedy, gdy jest taka sama pod każdym względem: te same bierki na tych samych polach, ten sam gracz na posunięciu i te same możliwe ruchy, a więc także te same prawa do roszady i to samo prawo do bicia en passant. Powtórzenia nie muszą następować po sobie; wystarczy, że pozycja powstanie trzy razy w ciągu partii.
+
+Remis nie przychodzi sam: gracz na posunięciu żąda go u sędziego, albo dlatego, że pozycja właśnie powstała po raz trzeci, albo dlatego, że doprowadzi do niej jego następne posunięcie. W drugim przypadku zapisuje posunięcie, nie wykonując go, a potem zgłasza żądanie. Jeśli żądanie jest nieuzasadnione, partia toczy się dalej, a przeciwnik dostaje dwie dodatkowe minuty. Od 2014 roku partia kończy się sama przy piątym powtórzeniu, nawet jeśli nikt nie zażąda remisu.
+
+Powtórzenie jest bronią obrony. Kto przegrywa, szuka wiecznego szacha albo pozycji, w której przeciwnik nie może uniknąć powtarzania posunięć; kto wygrywa, musi znaleźć sposób, by zrobić postęp.
+
+## Zasada 50 posunięć {zasada 50 posunięć; zasada 75 posunięć}
+
+Pięćdziesiąt posunięć to pięćdziesiąt posunięć każdej strony: sto półruchów, w których żaden pion się nie ruszył i nic nie zostało zbite. Każde posunięcie pionem i każde bicie rozpoczyna liczenie od nowa. Tak jak przy powtórzeniu, remisu żąda gracz na posunięciu; od 2014 roku partia kończy się sama po 75 takich posunięciach, chyba że ostatnie posunięcie dało mata.
+
+Zasada jest stara; spotyka się ją już w XVI wieku. Jest przeznaczona dla końcówek, których nie da się wygrać, ale które można by grać w nieskończoność. Gdy w latach osiemdziesiątych komputery zaczęły całkowicie rozwiązywać końcówki, znalazły pozycje wygrane, które wymagają więcej niż pięćdziesięciu posunięć, na przykład król, wieża i goniec przeciw królowi i wieży. Dla niektórych z tych końcówek FIDE przez pewien czas dopuszczała sto posunięć, ale w 1992 roku wróciła do pięćdziesięciu dla wszystkich: w prawdziwej partii i tak nikt nie gra takich końcówek bezbłędnie. Dzisiejsze bazy końcówek znają wygrane, które trwają ponad pięćset posunięć bez bicia i bez ruchu pionem.
+
+## Martwe pozycje {martwa pozycja; niewystarczający materiał}
+
+Pozycja jest *martwa*, gdy żadna strona nie może dać mata, nawet przy najgorszej możliwej pomocy przeciwnika. Partia kończy się wtedy od razu remisem, bez żądania. Przy królu przeciw królowi, królu i gońcu przeciw królowi, królu i skoczku przeciw królowi oraz królu i gońcu przeciw królowi i gońcowi, gdy oba gońce stoją na polach tego samego koloru, mat w ogóle nie jest możliwy.
+
+Inaczej jest z dwoma skoczkami przeciw samotnemu królowi: mata nie da się wymusić, ale jeśli obrońca popełni gruby błąd, może do niego dojść. Pozycja nie jest więc martwa i partia toczy się dalej, aż zakończy się remisem przez powtórzenie albo zgodnie z zasadą 50 posunięć.
+
+Różnica ma znaczenie, gdy kończy się czas. Kto przekroczy czas, przegrywa, chyba że przeciwnik nie mógłby dać mata żadnym ciągiem prawidłowych posunięć. Król i skoczek przeciw samotnemu królowi to więc remis nawet po przekroczeniu czasu, ale król i skoczek przeciw królowi i pionowi już nie: dopóki pion jest na szachownicy, mat jest do pomyślenia, na przykład gdy własny pion obrońcy odbiera jego królowi pole ucieczki.
+
+| Materiał | Czy partia może zakończyć się matem? |
+| Król przeciw królowi | nie |
+| Król i goniec przeciw królowi | nie |
+| Król i skoczek przeciw królowi | nie |
+| Król i dwa skoczki przeciw królowi | tak, ale nie w sposób wymuszony |
+| Król i skoczek przeciw królowi i pionowi | tak, ale prawie nigdy w sposób wymuszony |
+| Król i wieża przeciw królowi | tak, w sposób wymuszony |
+
 # Zegar {zegar szachowy; przekroczenie czasu}
 
 Przy zegarze każdy gracz ma określony czas do namysłu. Po wykonaniu posunięcia gracz naciska zegar i zaczyna biec czas przeciwnika. Kto pierwszy przekroczy czas, przegrywa, chyba że przeciwnik w żaden sposób nie mógłby już dać mata: wtedy partia kończy się remisem. Przy *dodawanym czasie* po każdym posunięciu dochodzi kilka sekund. Wymyślił go Bobby Fischer: chroni gracza przed przegraniem wygranej pozycji tylko dlatego, że kończy mu się czas.
@@ -96,6 +126,18 @@ Przy zegarze każdy gracz ma określony czas do namysłu. Po wykonaniu posunięc
 | Błyskawiczne | 10 minut lub mniej |
 | Bullet | mniej niż trzy minuty, popularne w internecie |
 
+## Dodawany czas i opóźnienie {dodawany czas; opóźnienie}
+
+Przy *dodawanym czasie* zegar po każdym posunięciu dolicza stałą liczbę sekund; przy 90 minutach plus 30 sekundach na posunięcie gracz ma zawsze co najmniej pół minuty na każde posunięcie, choćby nie wiadomo jak brakowało mu czasu. Przy *opóźnieniu*, które wymyślił Dawid Bronstein, zegar po każdym posunięciu oddaje zużyty czas, ale najwyżej umówioną liczbę sekund: nigdy nie zyskuje się czasu, ale szybkie posunięcia nic nie kosztują. Proste opóźnienie działa tak samo, tylko zegar odczekuje umówione sekundy, zanim zacznie chodzić.
+
+Dodawany czas stał się możliwy dopiero dzięki zegarom elektronicznym z końca lat osiemdziesiątych. Wcześniejsze zegary mechaniczne miały małą czerwoną *chorągiewkę*, którą wskazówka minutowa podnosiła i która opadała o pełnej godzinie. Do dziś mówi się, że graczowi spadła chorągiewka, gdy skończył mu się czas.
+
+## Armagedon {Armagedon}
+
+Gdy mecz albo turniej koniecznie musi mieć zwycięzcę, a żadna dogrywka go nie wyłoniła, rozstrzyga partia *Armagedon*: białe dostają więcej czasu niż czarne, na przykład pięć minut wobec czterech, ale czarnym do zwycięstwa wystarczy remis. Kolory często się losuje; czasem gracze licytują, z jak małą ilością czasu by się zgodzili w zamian za to, że wystarczy im remis.
+
+Armagedon zasłynął dzięki turniejowi Norway Chess: od 2019 roku po każdej zremisowanej partii klasycznej od razu rozgrywano tam partię Armagedon, żeby każda runda miała zwycięzcę.
+
 # Przy szachownicy {dotknięta bierka}
 
 - Jeśli celowo dotkniesz własnej bierki, musisz nią zagrać; jeśli dotkniesz bierki przeciwnika, musisz ją zbić, o ile to możliwe. Aby poprawić bierkę na polu, najpierw to zapowiedz: *poprawiam* (*j’adoube*).
@@ -105,6 +147,12 @@ Przy zegarze każdy gracz ma określony czas do namysłu. Po wykonaniu posunięc
 - Telefony komórkowe i inne urządzenia elektroniczne są na sali gry zakazane; gracz, przy którym się je znajdzie, zwykle przegrywa partię.
 - Nie przeszkadzaj przeciwnikowi, nie korzystaj z pomocy z zewnątrz i podaj mu rękę przed partią i po niej.
 
+## Sędzia {sędzia}
+
+Na turnieju *sędzia* czuwa nad przestrzeganiem przepisów. Rozstrzyga żądania remisu przez powtórzenie albo zgodnie z zasadą 50 posunięć, karze za nieprawidłowe posunięcia, pilnuje zegarów w niedoczasie i rozstrzyga spory. W szybkich partiach często wkracza dopiero wtedy, gdy gracz czegoś zażąda, i nigdy nie udziela rad co do partii.
+
+Jeśli przy szachownicy coś pójdzie nie tak, zatrzymaj zegar i zawołaj sędziego, zamiast kłócić się z przeciwnikiem. Od jego decyzji zwykle możesz się odwołać do komisji odwoławczej. Sędziowie są szkoleni i egzaminowani; najwyższy tytuł to sędzia międzynarodowy, nadawany przez FIDE.
+
 # Chess960 {Chess960}
 
 W Chess960, zwanych też szachami losowymi Fischera, bierki na pierwszej linii są przed każdą partią losowane; piony stoją jak zwykle. Obowiązują dwa warunki: gońce stoją na polach różnego koloru, a król stoi gdzieś między dwiema wieżami. Bierki czarnych są lustrzanym odbiciem białych. Daje to 960 możliwych pozycji wyjściowych, w tym zwykłą.
@@ -112,6 +160,24 @@ W Chess960, zwanych też szachami losowymi Fischera, bierki na pierwszej linii s
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Jedna z 960 pozycji wyjściowych.
 
 Wszystkie zasady pozostają takie same; uogólniona jest tylko roszada: po krótkiej roszadzie król i wieża stoją na g1 i f1 jak w zwykłych szachach, po długiej na c1 i d1. Wszystkie pola między królem a wieżą oraz ich pola docelowe muszą być wolne, nie licząc samego króla i wieży, a król nie może być szachowany ani przechodzić przez atakowane pole.
+
+# Inne sposoby gry {warianty szachów}
+
+Chess960 to tylko jeden z wielu wariantów. Wymyślono ich setki; w niektóre gra wielu ludzi, zwłaszcza w internecie, a niektóre wyostrzają umiejętności przydatne także w zwykłych szachach.
+
+## Crazyhouse i bughouse {crazyhouse; bughouse}
+
+W *crazyhouse* zbita bierka zmienia stronę: zamiast wykonać ruch, gracz może postawić zbitą przez siebie bierkę jako własną na dowolnym wolnym polu, przy czym piona nie na pierwszej ani ostatniej linii. Partia robi się dzika, bo nigdy nie ma spokojnej chwili; w japońskim shogi ta sama idea ma już wiele wieków.
+
+*Bughouse* to crazyhouse we czwórkę: dwie dwuosobowe drużyny grają na dwóch szachownicach obok siebie, partnerzy przeciwnymi kolorami. To, co zbije jeden, dostaje drugi i może to postawić na swojej szachownicy. Partnerzy rozmawiają ze sobą podczas partii i proszą o bierki, których potrzebują.
+
+## Trzy szachy i Król wzgórza {trzy szachy; Król wzgórza}
+
+W wariancie *trzy szachy* wygrywa także ten, kto po raz trzeci da szacha. W *Królu wzgórza* wygrywa także ten, kto doprowadzi swojego króla na jedno z czterech centralnych pól d4, e4, d5 i e5. Oba warianty uczą patrzenia na króla: w trzech szachach liczy się każdy szach, a w Królu wzgórza króle śmiało maszerują naprzód, co w zwykłych szachach jest zwykle samobójstwem.
+
+## Antyszachy {antyszachy}
+
+W *antyszachach* wszystko jest odwrócone: bicie jest obowiązkowe, król jest zwykłą bierką bez szacha, a wygrywa ten, kto straci wszystkie swoje bierki albo nie może już wykonać ruchu. Kto ma kilka bić, może wybrać jedno z nich. Silni gracze gruntownie zbadali ten wariant; w 2016 roku dowód komputerowy wykazał, że białe wygrywają po 1.e3.
 
 # Turnieje {turniej}
 

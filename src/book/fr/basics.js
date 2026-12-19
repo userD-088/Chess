@@ -288,6 +288,14 @@ Avant chaque coup, un rapide coup d’œil selon une routine fixe est payant :
 - Quels sont les deux ou trois coups vraiment envisageables ? Comparez ces *coups candidats* au lieu de vous éprendre du premier venu.
 - Avant de jouer : mon coup laisse-t-il quelque chose sans protection, ou permet-il à l’adversaire un échec, une fourchette, une prise ?
 
+## Compter attaquants et défenseurs {attaquants et défenseurs}
+
+Avant de prendre, ou avant de laisser une pièce là où elle est, comptez : combien de fois la case est-elle attaquée, et combien de fois est-elle défendue ? Si une pièce est attaquée plus souvent qu’elle n’est défendue, on peut le plus souvent la gagner ; si elle est défendue autant de fois qu’elle est attaquée, la prise ne mène qu’à une série d’échanges.
+
+Compter ne suffit pourtant pas, car les valeurs comptent aussi. Une tour défendue deux fois est quand même perdue si un pion l’attaque. Et dans une série de prises sur une même case, la pièce la moins chère passe en premier : celui qui commence avec la dame la perd souvent contre une pièce moins chère.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Après 5.d4, le pion e5 est attaqué deux fois, par le pion et le cavalier, et défendu une seule fois ; de plus, le pion d4 attaque le fou. Les Noirs règlent les deux problèmes par 5…exd4.
+
 ## Les erreurs typiques des débutants {erreurs de débutant; pièce en prise}
 
 - Laisser des pièces *en prise* : une pièce attaquée qui n’est pas protégée est perdue.
@@ -319,6 +327,20 @@ Une partie perdue au temps est tout aussi perdue qu’une partie où l’on est 
 Beaucoup de parties se décident en finale, et quelques connaissances y rapportent déjà de nombreux demi-points et points entiers. Apprenez d’abord les mats élémentaires : le mat avec la dame et le mat avec la tour. Qui les maîtrise ne laisse plus jamais échapper une victoire quand l’adversaire n’a plus que son roi. Viennent ensuite roi et pion contre roi, avec l’opposition et la règle du carré.
 
 L’*Abécédaire des finales* explique toutes ces positions. Sous de nombreux diagrammes, vous pouvez jouer la position contre l’ordinateur jusqu’à la maîtriser les yeux fermés.
+
+## Les proverbes d’échecs {proverbes d’échecs}
+
+Beaucoup de règles empiriques nous sont parvenues sous forme de dictons. Comme toutes les règles aux échecs, elles ont des exceptions, mais elles ont raison bien plus souvent qu’elles n’ont tort.
+
+| Dicton | Ce qu’il veut dire |
+| Cavalier au bord, cavalier mal placé. | Au bord, un cavalier contrôle au plus moitié moins de cases qu’au centre. |
+| Quand vous voyez un bon coup, cherchez-en un meilleur. | Ne jouez pas tout de suite la première bonne idée ; comparez-la avec d’autres. |
+| Les tours se placent derrière les pions passés. | De derrière, une tour pousse son propre pion ou retient celui de l’adversaire. |
+| La menace est plus forte que l’exécution. | Une menace ligote l’adversaire ; exécutée, ce n’est souvent qu’un échange. |
+| Chaque coup de pion crée une faiblesse. | Les pions ne reculent jamais ; les cases qu’ils laissent derrière eux restent faibles. |
+| Les pions sont l’âme des échecs. | La structure de pions décide où les pièces doivent aller. |
+
+Le dicton du meilleur coup est attribué à Emanuel Lasker, celui de la menace à Aron Nimzowitsch ou à Savielly Tartakower, la règle des tours à Siegbert Tarrasch, et l’âme des échecs à Philidor, qui l’écrivit en français.
 
 ## Comment progresser {entraînement}
 

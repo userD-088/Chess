@@ -86,6 +86,36 @@ No Marble Chess a partida termina sozinha já na terceira repetição e depois d
 
 @s k7/8/1Q6/8/8/8/8/7K | | | As pretas, com a vez, estão afogadas.
 
+## A tripla repetição {tripla repetição}
+
+Uma posição só conta como repetida se for igual em todos os aspectos: as mesmas peças nas mesmas casas, o mesmo jogador da vez e os mesmos lances possíveis, ou seja, também os mesmos direitos de roque e o mesmo direito de capturar en passant. As repetições não precisam vir seguidas; basta que a posição surja três vezes ao longo da partida.
+
+O empate não vem sozinho: o jogador da vez o reivindica ao árbitro, seja porque a posição acabou de surgir pela terceira vez, seja porque seu próximo lance vai produzi-la. No segundo caso, ele anota o lance sem jogá-lo e então faz a reivindicação. Se a reivindicação estiver errada, a partida continua e o adversário recebe dois minutos a mais. Desde 2014, a partida termina sozinha na quinta repetição, mesmo que ninguém a reivindique.
+
+A repetição é uma arma de defesa. Quem está perdendo procura um xeque perpétuo ou uma posição em que o adversário não consiga evitar a repetição de lances; quem está ganhando precisa encontrar um jeito de progredir.
+
+## A regra dos cinquenta lances {regra dos cinquenta lances; regra dos setenta e cinco lances}
+
+Cinquenta lances quer dizer cinquenta lances de cada lado: cem meios-lances em que nenhum peão se moveu e nada foi capturado. Cada lance de peão e cada captura zeram a contagem. Como na repetição, o jogador da vez reivindica o empate; desde 2014, a partida termina sozinha depois de 75 lances assim, a menos que o último lance tenha dado mate.
+
+A regra é antiga; já aparece no século XVI. Ela foi pensada para finais que não podem ser ganhos, mas poderiam ser jogados sem fim. Quando os computadores começaram a resolver finais por completo, nos anos 1980, encontraram posições ganhas que exigem mais de cinquenta lances, como rei, torre e bispo contra rei e torre. Para alguns desses finais a FIDE permitiu cem lances por um tempo, mas em 1992 voltou aos cinquenta para todos: numa partida de verdade ninguém joga esses finais sem erros, de qualquer forma. As tabelas de finais de hoje conhecem vitórias que levam mais de quinhentos lances sem captura nem lance de peão.
+
+## Posições mortas {posição morta; material insuficiente}
+
+Uma posição está *morta* quando nenhum lado consegue dar mate, nem com a pior ajuda possível do adversário. A partida é então empate na hora, sem reivindicação. Com rei contra rei, rei e bispo contra rei, rei e cavalo contra rei, e rei e bispo contra rei e bispo com os dois bispos em casas da mesma cor, nenhum mate é possível.
+
+É diferente com dois cavalos contra o rei sozinho: não dá para forçar o mate, mas se o defensor cometer um erro grosseiro, ele pode acontecer. Por isso a posição não está morta, e a partida continua até terminar empatada por repetição ou pela regra dos cinquenta lances.
+
+A diferença importa quando o tempo acaba. Quem estoura o tempo perde, a menos que o adversário não pudesse dar mate com nenhuma sequência de lances legais. Rei e cavalo contra o rei sozinho são, portanto, empate mesmo no tempo, mas rei e cavalo contra rei e peão não: enquanto o peão estiver no tabuleiro, um mate é concebível, por exemplo quando o próprio peão do defensor tira do seu rei a casa de fuga.
+
+| Material | A partida pode terminar em mate? |
+| Rei contra rei | não |
+| Rei e bispo contra rei | não |
+| Rei e cavalo contra rei | não |
+| Rei e dois cavalos contra rei | sim, mas não de forma forçada |
+| Rei e cavalo contra rei e peão | sim, mas quase nunca de forma forçada |
+| Rei e torre contra rei | sim, de forma forçada |
+
 # O relógio {relógio de xadrez; perda por tempo}
 
 Com relógio, cada jogador tem um tempo de reflexão fixo. Depois de jogar, o jogador aperta o relógio e o tempo do adversário começa a correr. Quem esgotar o tempo primeiro perde, a não ser que o adversário não consiga mais dar mate de jeito nenhum: então a partida termina empatada. Com *incremento*, alguns segundos são somados depois de cada lance. Ele foi inventado por Bobby Fischer: evita que um jogador perca uma posição ganha só porque o tempo acabou.
@@ -96,6 +126,18 @@ Com relógio, cada jogador tem um tempo de reflexão fixo. Depois de jogar, o jo
 | Blitz | 10 minutos ou menos |
 | Bullet | menos de três minutos, muito popular on-line |
 
+## Incremento e atraso {incremento; atraso}
+
+Com *incremento*, o relógio soma um número fixo de segundos depois de cada lance; com 90 minutos mais 30 segundos por lance, um jogador tem sempre pelo menos meio minuto para cada lance, por menos tempo que lhe reste. Com o *atraso* criado por David Bronstein, o relógio devolve depois de cada lance o tempo usado, mas no máximo os segundos combinados: nunca se ganha tempo, mas lances rápidos não custam nada. O atraso simples funciona do mesmo jeito, só que o relógio espera os segundos combinados antes de começar a correr.
+
+Os incrementos só se tornaram possíveis com os relógios eletrônicos do fim dos anos 1980. Os relógios mecânicos de antes tinham uma pequena *bandeira* vermelha que o ponteiro dos minutos levantava e que caía na hora cheia. Até hoje se diz que a bandeira de um jogador caiu quando o tempo dele acabou.
+
+## Armageddon {Armageddon}
+
+Quando um match ou um torneio precisa de qualquer jeito de um vencedor e nenhum desempate conseguiu encontrá-lo, decide uma partida *Armageddon*: as brancas recebem mais tempo que as pretas, por exemplo cinco minutos contra quatro, mas às pretas basta o empate para vencer. As cores costumam ser sorteadas; às vezes os jogadores disputam num leilão quem aceita menos tempo em troca de o empate lhe bastar.
+
+O Armageddon ficou famoso com o torneio Norway Chess: a partir de 2019, cada partida clássica que terminava empatada era seguida na hora por uma partida Armageddon, para que cada rodada tivesse um vencedor.
+
 # Diante do tabuleiro {peça tocada}
 
 - Se você tocar de propósito numa peça sua, tem de jogá-la; se tocar numa peça adversária, tem de capturá-la, se puder. Para ajeitar uma peça na casa, avise antes: *ajusto* (*j’adoube*).
@@ -105,6 +147,12 @@ Com relógio, cada jogador tem um tempo de reflexão fixo. Depois de jogar, o jo
 - Celulares e outros aparelhos eletrônicos são proibidos na sala de jogo; quem é flagrado com um geralmente perde a partida.
 - Não incomode o adversário, não use ajuda de fora e aperte a mão dele antes e depois da partida.
 
+## O árbitro {árbitro}
+
+Num torneio, o *árbitro* zela pelo cumprimento das regras. Ele decide as reivindicações de empate por repetição ou pela regra dos cinquenta lances, pune lances ilegais, observa os relógios no apuro de tempo e resolve disputas. Em partidas rápidas, muitas vezes só intervém quando um jogador reivindica algo, e nunca dá conselhos sobre a partida.
+
+Se algo der errado diante do tabuleiro, pare o relógio e chame o árbitro em vez de discutir com o seu adversário. Contra a decisão dele, você geralmente pode recorrer a um comitê de apelação. Os árbitros são formados e avaliados; o título mais alto é o de árbitro internacional, concedido pela FIDE.
+
 # Chess960 {Chess960}
 
 No Chess960, também chamado de xadrez aleatório de Fischer, as peças da primeira fileira são sorteadas antes de cada partida; os peões ficam como sempre. Valem duas condições: os bispos ficam em casas de cores diferentes, e o rei fica em algum lugar entre as duas torres. As peças pretas espelham as brancas. Isso dá 960 posições iniciais possíveis, entre elas a habitual.
@@ -112,6 +160,24 @@ No Chess960, também chamado de xadrez aleatório de Fischer, as peças da prime
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Uma das 960 posições iniciais.
 
 Todas as regras continuam iguais; só o roque é generalizado: depois do roque pequeno, rei e torre ficam em g1 e f1 como no xadrez comum, depois do roque grande em c1 e d1. Todas as casas entre o rei e a torre e as casas de destino deles precisam estar vazias, fora o próprio rei e a própria torre, e o rei não pode estar em xeque nem passar por uma casa atacada.
+
+# Outras maneiras de jogar {variantes do xadrez}
+
+O Chess960 é apenas uma entre muitas variantes. Centenas foram inventadas; algumas são jogadas por muita gente, sobretudo online, e algumas afiam habilidades que também são úteis no xadrez comum.
+
+## Crazyhouse e bughouse {crazyhouse; bughouse}
+
+No *crazyhouse*, uma peça capturada muda de lado: em vez de mover, um jogador pode colocar uma peça que capturou em qualquer casa vazia como se fosse sua, mas um peão não na primeira nem na última fileira. A partida fica selvagem, porque nunca há um momento de calma; no shogi japonês a mesma ideia tem séculos.
+
+O *bughouse* é o crazyhouse a quatro: duas equipes de dois jogam em dois tabuleiros lado a lado, os parceiros com cores opostas. O que um captura vai para o outro, que pode colocá-lo no seu tabuleiro. Os parceiros conversam durante a partida e pedem as peças de que precisam.
+
+## Três xeques e rei da colina {três xeques; rei da colina}
+
+No *três xeques*, também vence quem dá xeque pela terceira vez. No *rei da colina*, também vence quem leva seu rei a uma das quatro casas centrais d4, e4, d5 e e5. As duas variantes treinam o olhar para o rei: no três xeques cada xeque conta, e no rei da colina os reis marcham ousadamente para a frente, o que no xadrez comum costuma ser suicídio.
+
+## Antixadrez {antixadrez}
+
+No *antixadrez*, tudo é ao contrário: capturar é obrigatório, o rei é uma peça comum sem xeque, e vence quem perde todas as suas peças ou não consegue mais mover. Quem tem várias capturas pode escolher entre elas. Jogadores fortes estudaram a variante a fundo; em 2016, uma prova por computador mostrou que as brancas vencem depois de 1.e3.
 
 # Torneios {torneio}
 

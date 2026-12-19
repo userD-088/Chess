@@ -111,6 +111,14 @@ Her kombinasyon şahlardan ve taş almalardan oluşmaz. Bazen bir kombinasyonun 
 
 Tipik olan, rakip şahın son kaçış karesini elinden alan, bir taşı kesen ya da saldırıya bir taş daha katan hamledir. Bir kombinasyon neredeyse işliyorsa şunu sormaya değer: rakibin artık hiçbir şey yapamayacağı sakin bir hamle var mı? Sessiz hamleler oyun sonlarını da belirler; örneğin rakibi zugzwang’a sokan bekleme hamleleri.
 
+## Kapana kısılan taşlar {kapana kısılan taş}
+
+Güvenli bir karesi kalmamış taş *kapana kısılmıştır* ve henüz saldırı altında olmasa bile çoğu zaman kaybedilmiştir. En ünlü kurbanlar, kenarda bir piyon alan fillerdir: Fxa7’den sonra …b6 hamlesi filin dönüş yolunu keser ve şah ya da bir kale gelip onu alır. Kenardaki atlar ve rakip kampın derinliklerinde piyon avına çıkan vezirler de aynı tehlikeyle karşı karşıyadır.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | Fil a7’de kapana kısılmıştır: b8’i şah kontrol eder, b6’da ise fil alınır. Siyah …Şb7 ile onu almaya gidecektir.
+
+Bu yüzden rakip kampın derinliklerinde bir piyon almadan önce taşınızın nasıl geri döneceğini kendinize sorun. Tersine, rakip bir taşın son karelerini elinden alan hamleler aramaya değer.
+
 ## Tipik mat kalıpları {mat kalıbı; koridor matı; boğulmuş mat; Arap matı; Anastasia matı; Boden matı; apolet matı}
 
 Bazı mat kalıpları o kadar sık tekrarlanır ki güçlü bir oyuncu onları bir bakışta tanır. Bunlar birçok kombinasyonun hedefidir: resmi bilen, ona giden yolu arar.
@@ -235,6 +243,14 @@ Eski bir kural der ki: piyon zincirinizin gösterdiği kanatta saldırın. d4 ve
 Şahlar farklı yönlere rok yaptığında, biri kısa ve öbürü uzun, oyun genellikle keskinleşir. Her taraf kendi şahını açığa çıkarmadan piyonlarını rakip şahın üzerine sürebilir. Bir yarış başlar: düşman şahına karşı hatları ilk açan çoğu zaman oyunu kazanır.
 
 Böyle konumlarda her tempo bir piyondan daha değerlidir. Bir dikeyi açmak için hiç tereddüt etmeden materyal feda edilir ve yalnızca gerektiği kadar savunma yapılır, çünkü her savunma hamlesi kendi saldırınızı yavaşlatır. Bilinen bir örnek, *Açılışlar Sözlüğü*’ndeki Ejderha Varyantı’na karşı Yugoslav Saldırısı’dır: Beyaz uzun rok yapar ve h ile g piyonlarıyla hücuma geçer, Siyah ise vezir kanadında saldırır.
+
+## Açık ve kapalı konumlar {açık konum; kapalı konum}
+
+Bir konumun nasıl oynanacağı her şeyden önce merkez piyonlarına bağlıdır. Bunlar değiş tokuş edildiyse konum *açıktır*: hatlar serbesttir, filler ve kaleler güçlerini gösterir ve gelişim üstünlüğü iki kat değerlidir, çünkü rakip şaha hızla saldırılabilir. Burada her tempo önemlidir ve taktik karar verir.
+
+Merkez piyonları birbirine kilitlenmişse konum *kapalıdır*. O zaman atlar çoğu zaman fillerden daha iyidir, oyun daha yavaştır ve iki taraf da piyonlarının arkasında manevra yapar. Planı piyon zincirleri gösterir: kendi piyonlarınızın yöneldiği kanatta oynarsınız, tıpkı d4 ve e5’te piyonları olan Beyaz’ın şah kanadında oynaması gibi, ve kendi taşlarınızın daha iyi durduğu yerde hatları açacak bir piyon hamlesi hazırlarsınız.
+
+Arada, yalnızca rakibin hâlâ piyonu bulunan *yarı açık* dikeylerin olduğu konumlar vardır; Sicilya Savunması’nda Siyah için c dikeyi gibi.
 
 ## Piyon yapısı {piyon yapısı; katmerli piyonlar; izole piyon; geri kalmış piyon; geçer piyon; asılı piyonlar; piyon zinciri}
 

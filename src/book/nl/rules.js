@@ -86,6 +86,36 @@ In Marble Chess eindigt de partij al vanzelf bij de derde herhaling en na vijfti
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Zwart is aan zet en staat pat.
 
+## De drievoudige herhaling {drievoudige herhaling}
+
+Een stelling geldt alleen als herhaald als ze in elk opzicht dezelfde is: dezelfde stukken op dezelfde velden, dezelfde speler aan zet en dezelfde mogelijke zetten, dus ook dezelfde rokaderechten en hetzelfde recht om en passant te slaan. De herhalingen hoeven niet op elkaar te volgen; het is genoeg dat de stelling in de loop van de partij drie keer ontstaat.
+
+De remise komt niet vanzelf: de speler die aan zet is, claimt remise bij de arbiter, ofwel omdat de stelling net voor de derde keer is ontstaan, ofwel omdat zijn volgende zet die stelling zal opleveren. In het tweede geval schrijft hij de zet op zonder hem uit te voeren en dient dan de claim in. Is de claim onjuist, dan gaat de partij verder en krijgt de tegenstander twee minuten extra. Sinds 2014 eindigt de partij bij de vijfde herhaling vanzelf, ook als niemand remise claimt.
+
+Herhaling is een verdedigingswapen. Wie verliest, zoekt een eeuwig schaak of een stelling waarin de tegenstander niet aan zetherhaling kan ontkomen; wie wint, moet een manier vinden om vooruitgang te boeken.
+
+## De vijftigzettenregel {vijftigzettenregel; vijfenzeventigzettenregel}
+
+Vijftig zetten betekent vijftig zetten van elke kant: honderd halve zetten waarin geen pion is verzet en niets is geslagen. Elke pionzet en elke slagzet laat de telling opnieuw beginnen. Net als bij herhaling claimt de speler die aan zet is de remise; sinds 2014 eindigt de partij na 75 zulke zetten vanzelf, tenzij de laatste zet mat gaf.
+
+De regel is oud; hij komt al in de zestiende eeuw voor. Hij is bedoeld voor eindspelen die niet te winnen zijn, maar eindeloos door te spelen zouden zijn. Toen computers in de jaren tachtig eindspelen volledig begonnen op te lossen, vonden ze stellingen die gewonnen zijn maar meer dan vijftig zetten vergen, zoals koning, toren en loper tegen koning en toren. Voor sommige van deze eindspelen stond de FIDE een tijdlang honderd zetten toe, maar in 1992 keerde ze voor alle terug naar vijftig: in een echte partij speelt toch niemand zulke eindspelen foutloos. De eindspeltabellen van nu kennen winstvoeringen die meer dan vijfhonderd zetten zonder slagzet of pionzet duren.
+
+## Dode stellingen {dode stelling; onvoldoende materiaal}
+
+Een stelling is *dood* als geen van beiden nog mat kan zetten, zelfs niet met de slechtst denkbare hulp van de tegenstander. De partij is dan meteen remise, zonder claim. Bij koning tegen koning, koning en loper tegen koning, koning en paard tegen koning, en koning en loper tegen koning en loper met beide lopers op velden van dezelfde kleur is helemaal geen mat mogelijk.
+
+Anders is het met twee paarden tegen een eenzame koning: mat afdwingen gaat niet, maar als de verdediger blundert, kan het gebeuren. De stelling is dus niet dood, en de partij gaat door tot ze door herhaling of de vijftigzettenregel remise wordt.
+
+Het verschil telt als de tijd op is. Wie zijn tijd overschrijdt, verliest, tenzij de tegenstander met geen enkele reeks reglementaire zetten mat zou kunnen zetten. Koning en paard tegen een eenzame koning zijn daarom ook bij tijdsoverschrijding remise, maar koning en paard tegen koning en pion niet: zolang de pion op het bord staat, is een mat denkbaar, bijvoorbeeld als de eigen pion van de verdediger zijn koning het vluchtveld afneemt.
+
+| Materiaal | Kan de partij met mat eindigen? |
+| Koning tegen koning | nee |
+| Koning en loper tegen koning | nee |
+| Koning en paard tegen koning | nee |
+| Koning en twee paarden tegen koning | ja, maar niet af te dwingen |
+| Koning en paard tegen koning en pion | ja, maar bijna nooit af te dwingen |
+| Koning en toren tegen koning | ja, af te dwingen |
+
 # De klok {schaakklok; tijdsoverschrijding}
 
 Met een klok heeft elke speler een vaste bedenktijd. Na zijn zet drukt een speler de klok in, en dan loopt de tijd van de tegenstander. Wie het eerst door zijn tijd heen is, verliest, tenzij de tegenstander op geen enkele manier meer mat kan zetten: dan is het remise. Met *increment* komen er na elke zet een paar seconden bij. Bobby Fischer heeft het bedacht: het voorkomt dat iemand een gewonnen stelling verliest alleen omdat zijn tijd op raakt.
@@ -96,6 +126,18 @@ Met een klok heeft elke speler een vaste bedenktijd. Na zijn zet drukt een spele
 | Snelschaak | 10 minuten of minder |
 | Bullet | minder dan drie minuten, populair op internet |
 
+## Increment en vertraging {increment; vertraging}
+
+Bij *increment* telt de klok na elke zet een vast aantal seconden bij; bij 90 minuten plus 30 seconden per zet heeft een speler voor elke zet altijd minstens een halve minuut, hoe krap zijn tijd ook is. Bij de *vertraging* die David Bronstein bedacht, geeft de klok na elke zet de verbruikte tijd terug, maar hoogstens de afgesproken seconden: je wint nooit tijd, maar snelle zetten kosten niets. Een eenvoudige vertraging werkt net zo, alleen wacht de klok de afgesproken seconden voordat hij begint te lopen.
+
+Increment werd pas mogelijk met de elektronische klokken van eind jaren tachtig. De mechanische klokken daarvoor hadden een klein rood *vlaggetje* dat de minutenwijzer optilde en dat op het hele uur viel. Nog altijd zegt men dat iemands vlag is gevallen als zijn tijd op is.
+
+## Armageddon {Armageddon}
+
+Als een match of toernooi per se een winnaar moet hebben en geen enkele tiebreak er een heeft opgeleverd, beslist een *armageddonpartij*: Wit krijgt meer bedenktijd dan Zwart, bijvoorbeeld vijf minuten tegen vier, maar Zwart heeft aan remise genoeg om te winnen. De kleuren worden vaak geloot; soms bieden de spelers met hoe weinig tijd ze genoegen zouden nemen als remise dan genoeg is.
+
+Armageddon werd beroemd door het toernooi Norway Chess: vanaf 2019 volgde daar op elke klassieke remisepartij meteen een armageddonpartij, zodat elke ronde een winnaar had.
+
 # Aan het bord {aanraken is zetten}
 
 - Raak je met opzet een van je eigen stukken aan, dan moet je ermee zetten; raak je een stuk van de tegenstander aan, dan moet je het slaan als dat kan. Wil je een stuk recht zetten op zijn veld, zeg dat dan eerst: *ik zet recht* (*j’adoube*).
@@ -105,6 +147,12 @@ Met een klok heeft elke speler een vaste bedenktijd. Na zijn zet drukt een spele
 - Mobiele telefoons en andere elektronische apparaten zijn in de speelzaal verboden; wie er een bij zich blijkt te hebben, verliest meestal de partij.
 - Stoor je tegenstander niet, gebruik geen hulp van buitenaf, en geef elkaar voor en na de partij een hand.
 
+## De arbiter {arbiter}
+
+In een toernooi waakt de *arbiter* over de regels. Hij beslist over remiseclaims wegens herhaling of de vijftigzettenregel, bestraft onreglementaire zetten, houdt in tijdnood de klokken in de gaten en beslecht geschillen. In snelle partijen grijpt hij vaak pas in als een speler iets claimt, en hij geeft nooit advies over de partij.
+
+Gaat er aan het bord iets mis, zet dan de klok stil en roep de arbiter, in plaats van met je tegenstander in discussie te gaan. Tegen zijn beslissing kun je meestal in beroep gaan bij een commissie van beroep. Arbiters worden opgeleid en geëxamineerd; de hoogste titel is die van internationaal arbiter, die de FIDE toekent.
+
 # Chess960 {Chess960}
 
 Bij Chess960, ook Fischer Random Chess genoemd, wordt vóór elke partij geloot hoe de stukken op de achterste rij staan; de pionnen staan zoals gewoonlijk. Er gelden twee voorwaarden: de lopers staan op velden van verschillende kleur, en de koning staat ergens tussen de twee torens. De stukken van zwart zijn het spiegelbeeld van die van wit. Zo zijn er 960 mogelijke beginstellingen, waaronder de gewone.
@@ -112,6 +160,24 @@ Bij Chess960, ook Fischer Random Chess genoemd, wordt vóór elke partij geloot 
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Een van de 960 beginstellingen.
 
 Alle regels blijven hetzelfde; alleen de rokade is veralgemeend: na de korte rokade staan koning en toren op g1 en f1, net als bij gewoon schaken, na de lange op c1 en d1. Alle velden tussen koning en toren en hun doelvelden moeten leeg zijn, behalve de koning en de toren zelf, en de koning mag niet schaak staan of over een aangevallen veld gaan.
+
+# Andere manieren van spelen {schaakvarianten}
+
+Chess960 is maar een van de vele varianten. Er zijn er honderden bedacht; een paar worden door veel mensen gespeeld, vooral online, en sommige scherpen vaardigheden aan die ook in het gewone schaak van pas komen.
+
+## Crazyhouse en bughouse {crazyhouse; bughouse}
+
+Bij *crazyhouse* wisselt een geslagen stuk van kant: in plaats van een zet te doen, mag een speler een stuk dat hij heeft geslagen als eigen stuk op een willekeurig leeg veld zetten, een pion echter niet op de eerste of laatste rij. De partij wordt wild, want er is nooit een rustig moment; in het Japanse shogi is hetzelfde idee al eeuwen oud.
+
+*Bughouse* is crazyhouse met z’n vieren: twee teams van twee spelen op twee borden naast elkaar, de partners met verschillende kleuren. Wat de een slaat, krijgt de ander, die het op zijn bord mag inzetten. De partners praten tijdens de partij met elkaar en vragen om de stukken die ze nodig hebben.
+
+## Driemaal schaak en King of the Hill {driemaal schaak; King of the Hill}
+
+Bij *driemaal schaak* wint ook wie voor de derde keer schaak geeft. Bij *King of the Hill* wint ook wie zijn koning op een van de vier centrumvelden d4, e4, d5 en e5 brengt. Beide varianten scherpen de blik voor de koning: bij driemaal schaak telt elk schaak, en bij King of the Hill marcheren de koningen moedig naar voren, wat in het gewone schaak meestal zelfmoord is.
+
+## Antischaak {antischaak}
+
+Bij *antischaak* is alles omgekeerd: slaan is verplicht, de koning is een gewoon stuk zonder schaak, en wie al zijn stukken verliest of niet meer kan zetten, wint. Wie meerdere slagzetten heeft, mag daaruit kiezen. Sterke spelers hebben de variant grondig onderzocht; in 2016 bewees een computer dat Wit na 1.e3 wint.
 
 # Toernooien {toernooi}
 

@@ -111,6 +111,14 @@ Nem toda combinação é feita de xeques e capturas. Às vezes, no meio de uma c
 
 É típico um lance que tira do rei adversário a última casa de fuga, isola uma peça ou traz mais uma peça para o ataque. Quando uma combinação quase funciona, vale a pena perguntar: existe um lance calmo depois do qual o adversário não pode fazer mais nada? Lances tranquilos também decidem finais, por exemplo os lances de espera que colocam o adversário em zugzwang.
 
+## Peças presas {peça presa}
+
+Uma peça que não tem mais nenhuma casa segura está *presa*, e muitas vezes está perdida mesmo sem estar atacada ainda. As vítimas mais famosas são bispos que capturam um peão na borda: depois de Bxa7, o lance …b6 corta o caminho de volta do bispo, e o rei ou uma torre vem buscá-lo. Cavalos na borda e damas que vão caçar peões no fundo do campo adversário correm o mesmo perigo.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | O bispo de a7 está preso: o rei controla b8, e em b6 o bispo seria capturado. Com …Rb7, as pretas vão buscá-lo.
+
+Então, antes de pegar um peão no fundo do campo adversário, pergunte-se como a sua peça vai voltar. Ao contrário, vale a pena procurar lances que tirem de uma peça adversária as suas últimas casas.
+
 ## Padrões de mate típicos {padrão de mate; mate do corredor; mate sufocado; mate árabe; mate de Anastácia; mate de Boden; mate das dragonas}
 
 Alguns padrões de mate se repetem com tanta frequência que um jogador forte os reconhece num relance. Eles são o objetivo de muitas combinações: quem conhece a imagem procura o caminho até ela.
@@ -235,6 +243,14 @@ Uma velha regra diz: ataque na ala para onde aponta a sua cadeia de peões. Uma 
 Quando os reis rocaram para lados diferentes, um pequeno e o outro grande, a partida costuma ficar aguda. Cada lado pode avançar os peões contra o rei adversário sem expor o próprio. Começa uma corrida: quem abre primeiro linhas contra o rei inimigo muitas vezes vence a partida.
 
 Nessas posições cada tempo conta mais do que um peão. Sacrifica-se material sem hesitar para abrir uma coluna, e a defesa se limita ao necessário, porque cada lance defensivo freia o próprio ataque. Um exemplo conhecido é o ataque iugoslavo contra a Variante do dragão, do *Léxico de aberturas*: as brancas rocam grande e avançam os peões h e g, enquanto as pretas atacam na ala da dama.
+
+## Posições abertas e fechadas {posição aberta; posição fechada}
+
+Como uma posição deve ser jogada depende sobretudo dos peões centrais. Quando eles foram trocados, a posição é *aberta*: as linhas estão livres, bispos e torres mostram sua força, e uma vantagem de desenvolvimento conta em dobro, porque o rei adversário pode ser atacado depressa. Aqui cada tempo importa, e a tática decide.
+
+Quando os peões centrais estão travados uns contra os outros, a posição é *fechada*. Aí os cavalos muitas vezes são melhores que os bispos, o jogo é mais lento, e os dois lados manobram atrás de seus peões. As cadeias de peões mostram o plano: joga-se na ala para a qual os próprios peões apontam, como as brancas na ala do rei com peões em d4 e e5, e prepara-se uma ruptura de peões que abra linhas onde as próprias peças estão melhor colocadas.
+
+Entre um caso e outro ficam as posições com colunas *semiabertas*, colunas em que só o adversário ainda tem um peão, como a coluna c para as pretas na defesa siciliana.
 
 ## A estrutura de peões {estrutura de peões; peões dobrados; peão isolado; peão atrasado; peão passado; peões pendentes; cadeia de peões}
 

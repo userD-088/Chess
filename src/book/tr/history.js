@@ -20,6 +20,12 @@ Oyunun tam olarak nerede doğduğu kesin değildir. Çin’in *xiangqi* ve Japon
 
 Tanınmış bir efsaneye göre oyunun mucidi, ödül olarak kraldan buğday taneleri istemiş: tahtanın ilk karesine bir, ikincisine iki, üçüncüsüne dört tane ve böyle devam ederek her kareye bir öncekinin iki katı. Mütevazı görünen bu istek ödenemezdi: yalnızca 64. kareye dokuz kentilyondan fazla tane düşerdi; bu, bütün dünyanın birkaç yüz yıllık hasadı kadar buğday demektir.
 
+## Satrancın Asya’daki akrabaları {xiangqi; shogi; makruk}
+
+Satrancın Asya’nın her yerinde akrabaları vardır; bunların çoğu muhtemelen aynı Hint köklerine dayanır ve milyonlarca insan bugün hâlâ bunları oynar. Çin satrancı *xiangqi*’de taşlar karelere değil, çizgilerin kesiştiği noktalara konur; tahtayı bir nehir ikiye böler ve general dokuz noktalık sarayından çıkamaz. Tam olarak bir taşın üzerinden atlayarak alan bir top vardır. Xiangqi dünyada en çok oynanan masa oyunlarından biridir.
+
+Japon *shogi*’si dokuza dokuz karelik bir tahtada oynanır. Alınan taşlar taraf değiştirir ve tahtaya geri konabilir, bu yüzden mücadele hiç seyrekleşmez; taşların çoğu son üç yataya ulaşınca terfi edebilir. Tayland’da, eski çaturangaya bizim satrancımızdan daha yakın olan *makruk* oynanır: vezir hâlâ çapraz olarak yalnızca bir kare gider ve piyonlar üçüncü yatayda başlar. Kore’nin de kendine özgü bir xiangqi biçimi vardır: *janggi*.
+
 ## Arap dünyasında satranç {Arap satrancı; mansuba}
 
 Bağdat’ta satranç, 9. ve 10. yüzyılların halifeleri döneminde parladı. El-Adli ve es-Suli gibi ustalar oyun üzerine ilk kitapları yazdı, oyuncuları güç sınıflarına ayırdı ve *mansubat* derledi: şaşırtıcı çözümleri olan ustaca konumlar, yani bugünkü satranç problemlerinin öncüleri. 900 civarında es-Suli halifenin önünde saray ustasını yendi ve yüzyıllar sonra bile parlak bir oyuncu için “es-Suli gibi oynuyor” denirdi.
@@ -53,6 +59,18 @@ Satranç, bir şövalyeden beklenen becerilerden biriydi. 1283’te Kastilya Kra
 ## Romantik çağ {Anderssen; Morphy; Staunton taşları}
 
 1851’de Londra’da ilk uluslararası turnuva düzenlendi; Breslaulu Adolf Anderssen kazandı. Aynı yıl Lionel Kieseritzky’ye karşı, bir fil, iki kalesini ve vezirini feda ettiği “Ölümsüz Oyun”u oynadı. 1858’de genç Amerikalı Paul Morphy Avrupa’ya gelerek önde gelen ustaları yendi; yalnızca İngiliz Howard Staunton onunla maç yapmaktan kaçındı. Kısa süre sonra, henüz yirmisini biraz geçmiş olan Morphy satrançtan çekildi. 1849’dan beri satranç taşları, Nathaniel Cooke’un tasarlayıp Staunton’un tanıttığı modele göre yapılır; bu *Staunton taşları* bugün hâlâ standarttır.
+
+## Kulüpler, dergiler ve satranç köşeleri {satranç kulübü; satranç dergisi}
+
+19. yüzyılda satranç salonlardan ve kahvehanelerden çıkıp örgütlü bir oyun hâline geldi. Her yerde kulüpler kuruldu; 1809’da kurulan Schachgesellschaft Zürich, hâlâ var olanların en eskilerinden biridir. 1836’da Fransız Louis-Charles de La Bourdonnais, yalnızca satranca ayrılmış ilk dergi olan *Le Palamède*’i kurdu; 1846’da da Berlin’de *Schachzeitung* yayımlanmaya başladı. Sonradan *Deutsche Schachzeitung* adını alan bu dergi 1988’e kadar çıktı.
+
+Gazeteler oyunlar, problemler ve haberlerle satranç köşeleri yayımladı; ilki 1813’te *Liverpool Mercury*’de çıktı. Howard Staunton köşesini *Illustrated London News*’te yaklaşık otuz yıl yazdı. Kısa süre sonra ulusal federasyonlar geldi: Alman Satranç Federasyonu 1877’de Leipzig’de kuruldu.
+
+## Açılışlar adlarını nereden aldı {açılış adları}
+
+Birçok açılış insanların adını taşır. İspanyol Açılışı İngilizcede, onu 1561’de inceleyen İspanyol rahip Ruy López de Segura’nın adıyla anılır. Rus Savunması da denen Petrov Savunması, zamanının en güçlü Rus oyuncusu Aleksandr Petrov’u; Caro-Kann Savunması ise onu 1886’da inceleyen Horatio Caro ile Marcus Kann’ı hatırlatır.
+
+Başka adlar yerleri ve maçları hatırlatır. Fransız Savunması adını, 1834’te Londra ile Paris arasında oynanan ve Parislilerin bu savunmayı oynadığı bir yazışmalı maça borçludur; İskoç Oyunu ise 1824’te başlayan Edinburgh-Londra yazışmalı maçına. İngiliz Açılışı, adını 1843’teki Saint-Amant maçında 1.c4 oynayan Howard Staunton’dan alır. Hollanda Savunması, 1789’da 1…f5’i öneren ve Hollanda’da yaşayan satranç ustası Elias Stein’a; Hint savunmaları ise 1850’lerde fillerini kanatlarda geliştirmeyi seven Hintli oyuncu Moheschunder Bannerjee’ye dayanır. Sicilya Savunması’nın neden Sicilya adını taşıdığı kesin olarak bilinmiyor; İtalyan yazarlar onu 1600 dolaylarında anlattı.
 
 # Dünya şampiyonları
 
@@ -164,6 +182,14 @@ Bugün satranç programları her insandan çok daha iyi oynuyor. AlphaZero’dan
 
 Sonra bu bir rekor avına dönüştü. Miguel Najdorf 1947’de São Paulo’da aynı anda 45 körleme oyun oynadı ve bunların 39’unu kazandı. Onu ancak 2011’de 46 oyunla Marc Lang geçti; 2016’da ise Timur Gareyev Las Vegas’ta aynı anda 48 rakiple karşılaştı. Körleme satranç antrenman için de yararlıdır: konumları aklında tutabilen, tahta başında daha derin hesaplar.
 
+## P-K4’ten e4’e {tanımlayıcı notasyon; cebirsel notasyon}
+
+Uzun süre hamleler sözcüklerle anlatıldı. Halep’te doğan Philipp Stamma daha 1737’de oyunları, dikeyler ve yataylar için harfler ve sayılarla, bugün bizim yaptığımıza çok benzer biçimde yazıya geçirdi; 19. yüzyılda bu *cebirsel notasyon* Almanya’da ve birçok başka ülkede yerleşti.
+
+İngilizce ve İspanyolca konuşulan dünyada ise *tanımlayıcı notasyon* uzun süre yaşadı: 1.P-K4, piyonun, oyuncunun kendi tarafından sayılarak şah dikeyinin dördüncü karesine gitmesi demekti. Bu yüzden aynı karenin iki adı vardı: biri Beyaz, biri Siyah için. FIDE tanımlayıcı notasyonu ancak 1981’de tanımayı bıraktı.
+
+Belgrat’ta çıkan *Chess Informant*, 1966’dan beri oyunları harfler yerine küçük taş simgeleriyle ve ! ile ? gibi işaretlerle basıyor; böylece her dilde okunabiliyor. Bugün oyunlar, 1990’ların başında oluşturulan PGN biçimindeki dosyalar olarak dolaşıyor.
+
 ## Yazışmalı satranç ve problemler {yazışmalı satranç; satranç problemi}
 
 Satranç büyük mesafeler üzerinden de oynanabilir. *Yazışmalı satranç* denen türde oyuncular hamlelerini eskiden postayla gönderirdi, bugün internetten gönderiyorlar. Bir oyun aylarca sürer, kitaplara ve hatta bilgisayarlara başvurulabilir ve oyunlar derin planlamayla kazanılır. 1951’den beri yarışmaları Uluslararası Yazışmalı Satranç Federasyonu ICCF düzenler.
@@ -175,6 +201,12 @@ Satranç büyük mesafeler üzerinden de oynanabilir. *Yazışmalı satranç* de
 Satranç şairleri, ressamları ve sinemacıları hep kendine çekmiştir. Lewis Carroll’ın “Aynanın İçinden” (1871) adlı kitabında bütün öykü bir satranç oyunudur: Alice beyaz bir piyon olarak başlar ve son yatayda kraliçe olur. Vladimir Nabokov “Lujin Savunması” (1930) ile oyunu tarafından yıkılan bir satranç dâhisinin romanını yazdı.
 
 Almanca yazılmış en ünlü satranç öyküsü, Türkçede “Satranç” adıyla yayımlanan Stefan Zweig’ın *Schachnovelle*’sidir. Zweig onu Brezilya’daki sürgününde yazdı; öykü, ölümünden on ay sonra, Aralık 1942’de yayımlandı. Öyküde Gestapo’nun bir tutsağı hücre hapsinde çalınmış bir kitaptan satranç öğrenir ve sonra bir gemide dünya şampiyonuna karşı oynar. Ingmar Bergman’ın “Yedinci Mühür” (1957) filminde bir şövalye Ölüm’le satranç oynar; ressam Marcel Duchamp ise o kadar iyi oynardı ki birkaç Satranç Olimpiyatı’nda Fransa’yı temsil etti.
+
+## Satranç ve bilim {satranç ve bilim; chunk}
+
+Satranç uzun zamandır bilim insanlarının ilgisini çekiyor. 1890’larda Fransız psikolog Alfred Binet ustaların körleme nasıl oynadığını inceledi; 1946’da da Hollandalı psikolog ve satranç ustası Adriaan de Groot, büyükustaların zayıf oyunculardan daha fazla hamle hesaplamadığını gösterdi: onlar iyi hamleleri önce görür. Deneylerinden birinde ustalar, gerçek bir oyundan alınmış bir konuma yalnızca birkaç saniye baktıktan sonra onu neredeyse hatasız yeniden kurdu.
+
+1973’te Amerikalı araştırmacılar William Chase ve Herbert Simon deneyi, taşları rastgele dizerek tekrarladı: bu kez ustalar acemilerden pek fazlasını aklında tutamadı. Belleklerinde tek tek kareler değil, *chunk* denen tipik örüntüler saklanır; yıllarca çalıştıktan sonra bunların sayısı, bazı tahminlere göre, on binleri bulur. Satranç bu kadar kolay ölçülebildiği için uzun süre düşünme ve yapay zekâ araştırmalarının meyve sineği sayıldı.
 
 ## Günümüzde satranç {Chess960; çevrim içi satranç}
 

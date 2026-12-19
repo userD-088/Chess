@@ -288,6 +288,14 @@ Prima di ogni mossa conviene un rapido controllo secondo una routine fissa:
 - Quali due o tre mosse sono opzioni serie? Confronta queste *mosse candidate* invece di innamorarti della prima.
 - Prima di muovere: la mia mossa lascia qualcosa senza protezione, o concede all’avversario uno scacco, una forchetta, una cattura?
 
+## Contare attaccanti e difensori {attaccanti e difensori}
+
+Prima di catturare, o prima di lasciare un pezzo dov’è, conta: quante volte è attaccata la casa, e quante volte è difesa? Se un pezzo è attaccato più volte di quante è difeso, di solito si può vincere; se è difeso tante volte quante è attaccato, catturare porta solo a una serie di cambi.
+
+Contare però non basta, perché contano anche i valori. Una torre difesa due volte è persa lo stesso se la attacca un pedone. E in una serie di catture su una casa il pezzo meno prezioso va per primo: chi comincia con la donna spesso la perde contro un pezzo che vale meno.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Dopo 5.d4 il pedone e5 è attaccato due volte, dal pedone e dal cavallo, e difeso una volta sola; inoltre il pedone d4 attacca l’alfiere. Il Nero risolve entrambi i problemi con 5…exd4.
+
 ## Errori tipici dei principianti {errori da principiante; pezzo in presa}
 
 - Lasciare pezzi *in presa*: un pezzo attaccato che non è protetto è perso.
@@ -319,6 +327,20 @@ Una partita persa per il tempo è persa quanto una in cui subisci matto. Guarda 
 Molte partite si decidono nel finale, e già poche conoscenze portano lì molti mezzi punti e punti interi. Impara prima i matti elementari: il matto di donna e il matto di torre. Chi li padroneggia con sicurezza non regala più nessuna vittoria quando all’avversario resta solo il re. Poi vengono re e pedone contro re, con l’opposizione e la regola del quadrato.
 
 L’*Abbecedario dei finali* spiega tutte queste posizioni. Sotto molti diagrammi puoi giocare la posizione contro il computer finché non la padroneggi a occhi chiusi.
+
+## Proverbi scacchistici {proverbi scacchistici}
+
+Molte regole pratiche ci sono state tramandate come proverbi. Come tutte le regole degli scacchi hanno eccezioni, ma hanno ragione molto più spesso di quanto sbaglino.
+
+| Proverbio | Che cosa vuol dire |
+| Cavallo sul bordo, cavallo sprecato. | Sul bordo un cavallo controlla al massimo la metà delle case che controlla al centro. |
+| Se vedi una buona mossa, cercane una migliore. | Non giocare subito la prima buona idea, ma confrontala con altre. |
+| Le torri vanno dietro ai pedoni passati. | Da dietro, una torre spinge il proprio pedone o trattiene quello avversario. |
+| La minaccia è più forte della sua esecuzione. | Una minaccia lega l’avversario; eseguita, spesso è solo un cambio. |
+| Ogni mossa di pedone crea una debolezza. | I pedoni non tornano mai indietro; le case che si lasciano alle spalle restano deboli. |
+| I pedoni sono l’anima degli scacchi. | La struttura pedonale decide dove devono andare i pezzi. |
+
+Il proverbio della mossa migliore è attribuito a Emanuel Lasker, quello della minaccia ad Aron Nimzowitsch o a Savielly Tartakower, la regola delle torri a Siegbert Tarrasch e l’anima degli scacchi a Philidor.
 
 ## Come migliorare {allenamento}
 

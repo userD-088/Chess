@@ -86,6 +86,36 @@ Marble Chess’te oyun daha üçüncü tekrarda ve elli hamleden sonra kendiliğ
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Sıra Siyah’ta ve Siyah pat olmuştur.
 
+## Konumun üç kez tekrarı {üç kez tekrar}
+
+Bir konum ancak her bakımdan aynıysa tekrarlanmış sayılır: aynı taşlar aynı karelerde, aynı oyuncu sırada ve aynı hamleler mümkün olmalıdır; yani rok hakları ve geçerken alma hakkı da aynı olmalıdır. Tekrarların art arda gelmesi gerekmez; konumun oyun boyunca üç kez ortaya çıkması yeterlidir.
+
+Beraberlik kendiliğinden gelmez: sıradaki oyuncu, ya konum az önce üçüncü kez ortaya çıktığı için ya da bir sonraki hamlesi onu ortaya çıkaracağı için hakemden beraberlik ister. İkinci durumda hamleyi oynamadan yazar, sonra isteğini bildirir. İstek yanlışsa oyun sürer ve rakip iki dakika ek süre alır. 2014’ten beri oyun, kimse istemese bile beşinci tekrarda kendiliğinden biter.
+
+Tekrar bir savunma silahıdır. Kaybeden taraf sürekli şah ya da rakibin hamle tekrarından kaçamayacağı bir konum arar; kazanan taraf ise ilerleme sağlamanın bir yolunu bulmak zorundadır.
+
+## Elli hamle kuralı {elli hamle kuralı; yetmiş beş hamle kuralı}
+
+Elli hamle, her iki tarafın elli hamlesi demektir: hiçbir piyonun oynamadığı ve hiçbir şeyin alınmadığı yüz yarım hamle. Her piyon hamlesi ve her alma sayımı yeniden başlatır. Tekrarda olduğu gibi beraberliği sıradaki oyuncu ister; 2014’ten beri oyun, son hamle mat etmediyse, bu türden 75 hamleden sonra kendiliğinden biter.
+
+Kural eskidir; 16. yüzyılda bile görülür. Kazanılamayan ama sonsuza dek oynanabilecek oyun sonları için düşünülmüştür. Bilgisayarlar 1980’lerde oyun sonlarını tamamen çözmeye başlayınca, kazanılmış olduğu hâlde elli hamleden fazlasını gerektiren konumlar buldular; örneğin şah, kale ve file karşı şah ve kale. FIDE bu oyun sonlarının bazıları için bir süre yüz hamleye izin verdi, ama 1992’de hepsi için elliye döndü: gerçek bir oyunda zaten kimse bu tür oyun sonlarını hatasız oynamaz. Bugünün oyun sonu tabloları, alma ya da piyon hamlesi olmadan beş yüzden fazla hamle süren galibiyetler biliyor.
+
+## Ölü konumlar {ölü konum; yetersiz malzeme}
+
+İki taraf da, rakibin olabilecek en kötü yardımıyla bile mat edemiyorsa konum *ölüdür*. Oyun o anda, kimse istemeden berabere biter. Şaha karşı şah, şah ve file karşı şah, şah ve ata karşı şah ile iki fil de aynı renk karelerdeyken şah ve file karşı şah ve fil durumlarında hiçbir mat mümkün değildir.
+
+Tek şaha karşı iki atla durum farklıdır: mat zorlanamaz, ama savunan taraf büyük bir hata yaparsa olabilir. Bu yüzden konum ölü değildir ve oyun, tekrar ya da elli hamle kuralıyla berabere bitene kadar sürer.
+
+Fark, süre bittiğinde önem kazanır. Süresini aşan kaybeder; ancak rakip hiçbir kurala uygun hamle dizisiyle mat edemeyecek durumdaysa oyun berabere biter. Bu yüzden tek şaha karşı şah ve at, süre aşımında bile beraberedir; şah ve ata karşı şah ve piyon ise değildir: piyon tahtada olduğu sürece bir mat düşünülebilir, örneğin savunanın kendi piyonu şahının kaçış karesini kapattığında.
+
+| Malzeme | Oyun matla bitebilir mi? |
+| Şaha karşı şah | hayır |
+| Şah ve file karşı şah | hayır |
+| Şah ve ata karşı şah | hayır |
+| Şah ve iki ata karşı şah | evet, ama zorlanamaz |
+| Şah ve ata karşı şah ve piyon | evet, ama neredeyse hiç zorlanamaz |
+| Şah ve kaleye karşı şah | evet, zorlanabilir |
+
 # Saat {satranç saati; süre aşımı}
 
 Saatle oynarken her oyuncunun belirli bir düşünme süresi vardır. Oyuncu hamlesini yaptıktan sonra saate basar ve rakibin süresi işlemeye başlar. Süresini ilk bitiren kaybeder; ancak rakip hiçbir şekilde mat edemeyecek durumdaysa oyun berabere biter. *Artış* ile her hamleden sonra birkaç saniye eklenir. Bunu Bobby Fischer icat etmiştir: bir oyuncunun kazanılmış bir konumu yalnızca süresi bittiği için kaybetmesini önler.
@@ -96,6 +126,18 @@ Saatle oynarken her oyuncunun belirli bir düşünme süresi vardır. Oyuncu ham
 | Yıldırım | 10 dakika ya da daha az |
 | Bullet | üç dakikadan az, internette çok sevilir |
 
+## Artış ve gecikme {artış; gecikme}
+
+*Artış* ile saat her hamleden sonra sabit sayıda saniye ekler; 90 dakika artı hamle başına 30 saniyede bir oyuncunun, süresi ne kadar azalmış olursa olsun, her hamle için en az yarım dakikası vardır. David Bronstein’ın bulduğu *gecikmede* ise saat her hamleden sonra harcanan süreyi, ama en fazla kararlaştırılan saniyeleri geri verir: hiçbir zaman süre kazanılmaz, ama hızlı hamleler süre harcatmaz. Basit gecikme de aynı biçimde işler, yalnızca saat işlemeye başlamadan önce kararlaştırılan saniyeler kadar bekler.
+
+Artışlar ancak 1980’lerin sonundaki elektronik saatlerle mümkün oldu. Önceki mekanik saatlerde, yelkovanın kaldırdığı ve tam saatte düşen küçük kırmızı bir *bayrak* vardı. Bugün bile bir oyuncunun süresi bittiğinde bayrağının düştüğü söylenir.
+
+## Armageddon {Armageddon}
+
+Bir maçın ya da turnuvanın mutlaka bir kazananı olması gerekiyorsa ve hiçbir eşitlik bozma yöntemi onu bulamamışsa, bir *Armageddon* oyunu karar verir: Beyaz, Siyah’tan daha fazla süre alır, örneğin dörde karşı beş dakika, ama Siyah’a kazanmak için beraberlik yeter. Renkler çoğu zaman kurayla belirlenir; bazen oyuncular, beraberliğin yetmesi karşılığında ne kadar az süreye razı olacaklarını açık artırmayla belirler.
+
+Armageddon, Norway Chess turnuvasıyla ünlendi: orada 2019’dan itibaren berabere biten her klasik oyunu hemen bir Armageddon oyunu izledi, böylece her turun bir kazananı oldu.
+
 # Tahta başında {dokunulan taş}
 
 - Kendi taşlarınızdan birine bilerek dokunursanız onu oynamak zorundasınız; rakip bir taşa dokunursanız, mümkünse onu almak zorundasınız. Bir taşı karesinde düzeltmek için önce bunu söyleyin: *düzeltiyorum* (*j’adoube*).
@@ -105,6 +147,12 @@ Saatle oynarken her oyuncunun belirli bir düşünme süresi vardır. Oyuncu ham
 - Cep telefonları ve diğer elektronik cihazlar oyun salonunda yasaktır; üzerinde böyle bir cihaz bulunan oyuncu genellikle oyunu kaybeder.
 - Rakibinizi rahatsız etmeyin, dışarıdan yardım almayın ve oyundan önce ve sonra rakibinizin elini sıkın.
 
+## Hakem {hakem}
+
+Turnuvada kurallara *hakem* göz kulak olur. Tekrar ya da elli hamle kuralı nedeniyle yapılan beraberlik isteklerine karar verir, kurala aykırı hamleleri cezalandırır, zaman sıkıntısında saatleri izler ve anlaşmazlıkları çözer. Hızlı oyunlarda çoğu zaman yalnızca bir oyuncu bir şey istediğinde araya girer ve oyunla ilgili asla öğüt vermez.
+
+Tahta başında bir şeyler ters giderse rakibinizle tartışmak yerine saati durdurun ve hakemi çağırın. Hakemin kararına karşı genellikle bir itiraz kuruluna başvurabilirsiniz. Hakemler eğitilir ve sınavdan geçirilir; en yüksek unvan, FIDE’nin verdiği Uluslararası Hakem unvanıdır.
+
 # Chess960 {Chess960}
 
 Fischer Random Chess de denen Chess960’ta birinci yataydaki taşlar her oyundan önce kurayla dizilir; piyonlar her zamanki yerindedir. İki koşul vardır: filler farklı renkte karelerde durur ve şah iki kalenin arasında bir yerdedir. Siyahın taşları Beyazınkilerin ayna görüntüsüdür. Böylece biri olağan konum olmak üzere 960 olası başlangıç konumu ortaya çıkar.
@@ -112,6 +160,24 @@ Fischer Random Chess de denen Chess960’ta birinci yataydaki taşlar her oyunda
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | 960 başlangıç konumundan biri.
 
 Bütün kurallar aynı kalır; yalnızca rok genelleştirilir: kısa roktan sonra şah ve kale, normal satrançtaki gibi g1 ve f1’de durur, uzun roktan sonra c1 ve d1’de. Şah ile kale arasındaki bütün kareler ve gidecekleri kareler, şahın ve kalenin kendisi dışında boş olmalıdır; şah da şahta olmamalı ve saldırı altındaki bir kareden geçmemelidir.
+
+# Başka oyun biçimleri {satranç varyantları}
+
+Chess960, birçok varyanttan yalnızca biridir. Yüzlercesi icat edildi; birkaçını, özellikle internette, pek çok kişi oynuyor ve bazıları sıradan satrançta da işe yarayan becerileri keskinleştiriyor.
+
+## Crazyhouse ve bughouse {crazyhouse; bughouse}
+
+*Crazyhouse*’ta alınan taş taraf değiştirir: oyuncu hamle yapmak yerine aldığı bir taşı kendi taşı olarak herhangi bir boş kareye koyabilir; ancak piyonu birinci ya da son yataya koyamaz. Oyun çılgınlaşır, çünkü hiçbir zaman sakin bir an olmaz; Japon shogisinde aynı fikir yüzyıllardır vardır.
+
+*Bughouse*, dört kişilik crazyhouse’tur: ikişer kişilik iki takım yan yana iki tahtada oynar, ortaklar ters renklerle. Birinin aldığı taş öbürüne geçer, o da bunu kendi tahtasına koyabilir. Ortaklar oyun sırasında birbirleriyle konuşur ve ihtiyaç duydukları taşları isterler.
+
+## Üç şah ve tepenin kralı {üç şah; tepenin kralı}
+
+*Üç şah* varyantında üçüncü kez şah çeken de kazanır. *Tepenin kralı* varyantında şahını dört merkez karesinden birine, d4, e4, d5 ya da e5’e getiren de kazanır. İki varyant da şah için göz eğitir: üç şahta her şah önemlidir, tepenin kralında ise şahlar cesurca ileri yürür; bu, sıradan satrançta genellikle intihardır.
+
+## Kaybeden kazanır {kaybeden kazanır; antisatranç}
+
+Antisatranç da denen *kaybeden kazanır* oyununda her şey tersine döner: taş almak zorunludur, şah sıradan bir taştır ve ona şah çekilmez; bütün taşlarını kaybeden ya da artık hamle yapamayan kazanır. Birden fazla alma imkânı olan oyuncu bunlardan birini seçebilir. Güçlü oyuncular varyantı derinlemesine incelemiştir; 2016’da bir bilgisayar kanıtı, Beyaz’ın 1.e3’ten sonra kazandığını gösterdi.
 
 # Turnuvalar {turnuva}
 

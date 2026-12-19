@@ -129,6 +129,12 @@ Wolny pion broniony przez własnego piona nazywa się *chronionym wolnym pionem*
 
 Twój król ma za to wolną rękę. Idzie na drugie skrzydło i bije tam piony, a król przeciwnika może się tylko przyglądać. Dlatego chroniony wolny pion jest często wart więcej niż pion więcej w innym miejscu. Kto ma go przeciwko sobie, musi zaatakować broniącego go piona albo stworzyć własnego wolnego piona, zanim król przeciwnika dotrze do jego pionów.
 
+## Odpychanie {odpychanie}
+
+W wyścigu króle mogą sobie nawzajem zagradzać drogę. Król, który staje na drodze króla przeciwnika, tak że ten musi iść okrężną drogą, *odpycha* go. Ponieważ objazd kosztuje posunięcia, odpychanie często rozstrzyga końcówki pionowe: broniący się król przychodzi o jedno posunięcie za późno.
+
+Ta sama idea działa w końcówkach wieżowych, gdzie wieża szachem spycha króla przeciwnika na złą stronę, i w wyścigach dwóch wolnych pionów. Droga króla przez szachownicę jest przy tym często zaskakująco elastyczna: następujące dalej studium Rétiego pokazuje, jak król może po przekątnej dążyć do dwóch celów jednocześnie, nie tracąc czasu.
+
 ## Studium Rétiego {studium Rétiego; studium}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Białe zaczynają i remisują, choć nie mogą dogonić czarnego piona.
@@ -228,6 +234,12 @@ Wieża prawie zawsze pokonuje samotnego piona, jeśli jej król zdąży na czas.
 Przy czterech pionach przeciw trzem na tym samym skrzydle końcówka wieżowa zwykle kończy się remisem, jeśli obrońca gra dokładnie. Trzy przeciw dwóm na jednym skrzydle też często da się utrzymać. Szanse są znacznie lepsze, jeśli dodatkowy pion jest wolnym pionem na drugim skrzydle. Wtedy wiąże wrogą wieżę, a twój król wdziera się do pozycji.
 
 Jeśli wolny pion stoi na skraju, a twoja wieża przed nim, powiedzmy pion na a6 i wieża na a8, przeciwnik broni się wieżą z boku, z szóstej linii za pionem. Ta obrona nosi imię czeskiego kompozytora studiów Josefa Vančury, który opisał ją w 1924 roku.
+
+## Dwa połączone wolne piony przeciw wieży {połączone wolne piony}
+
+Dwa połączone wolne piony dorównują wieży, jeśli są dostatecznie zaawansowane, a król przeciwnika jest daleko. Praktyczna reguła: dwa połączone wolne piony na szóstej linii same pokonują wieżę, bo gdy tylko jeden z nich wejdzie na siódmą linię, wieża może go zatrzymać już tylko kosztem samej siebie.
+
+Dalej z tyłu wygrywa zwykle wieża: atakuje piony od tyłu albo z boku i zmusza je, by posuwały się pojedynczo, aż na pomoc przyjdzie jej król. Gdy król stoi przed pionami, obrońca często broni się nawet przeciw pionom na piątej linii. Jak tak często w końcówce, rozstrzyga położenie królów.
 
 # Hetman i wieża przeciw mniejszym siłom {hetman przeciw pionowi; hetman przeciw wieży}
 

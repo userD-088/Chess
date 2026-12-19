@@ -129,6 +129,12 @@ Kendi piyonu tarafından korunan geçer piyona *korunan geçer piyon* denir. Piy
 
 Sizin şahınızın ise elleri serbesttir. Öbür kanada gider ve oradaki piyonları alır; rakip şah yalnızca seyreder. Bu yüzden korunan bir geçer piyon, çoğu zaman başka bir yerdeki fazla piyondan daha değerlidir. Karşısında böyle bir piyon olan taraf, onu koruyan piyona saldırmalı ya da rakip şah kendi piyonlarına ulaşmadan önce kendisi bir geçer piyon yaratmalıdır.
 
+## Omuzlama {omuzlama}
+
+Bir yarışta şahlar birbirlerinin yolunu kesebilir. Rakip şahın yoluna çıkıp onu dolambaçlı bir yol izlemeye zorlayan şah, onu *omuzlar*. Dolambaçlı yol hamleye mal olduğu için omuzlama çoğu zaman piyon oyun sonlarına karar verir: savunan şah bir hamle geç kalır.
+
+Aynı fikir, kalenin bir şahla rakip şahı yanlış tarafa ittiği kale oyun sonlarında ve iki geçer piyon arasındaki yarışlarda da işe yarar. Bir şahın tahtadaki yolu da çoğu zaman şaşırtıcı derecede esnektir: ardından gelen Réti etüdü, bir şahın bir çapraz boyunca zaman kaybetmeden aynı anda iki hedefi nasıl kovalayabildiğini gösterir.
+
 ## Réti etüdü {Réti etüdü; etüt}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Beyaz oynar ve siyah piyonu yakalayamadığı halde berabere kalır.
@@ -228,6 +234,12 @@ Bir kale, kendi şahı zamanında yetişirse yalnız bir piyonu neredeyse her za
 Aynı kanatta üç piyona karşı dört piyonla bir kale oyun sonu, savunan doğru oynarsa genellikle berabere biter. Bir kanatta ikiye karşı üç de çoğu zaman tutulur. Fazla piyon öbür kanatta bir geçer piyonsa şanslar çok daha iyidir. O zaman rakip kaleyi bağlar ve kendi şahınız konuma sızar.
 
 Geçer piyon kenardaysa ve kendi kaleniz onun önündeyse, diyelim piyon a6’da ve kale a8’de, rakip kalesiyle yandan, piyonun arkasındaki altıncı yataydan savunur. Bu savunma, onu 1924’te tanımlayan Çek etüt bestecisi Josef Vančura’nın adını taşır.
+
+## Kaleye karşı iki bağlı geçer piyon {bağlı geçer piyonlar}
+
+Birbirine bağlı iki geçer piyon, yeterince ilerlemişse ve rakip şah uzaktaysa bir kaleyle başa çıkabilir. Pratik bir kural: altıncı yataydaki iki bağlı geçer piyon bir kaleyi tek başına yener, çünkü biri yedinci yataya adım atar atmaz kale onu ancak kendini feda ederek durdurabilir.
+
+Daha geride genellikle kale kazanır: piyonlara arkadan ya da yandan saldırır ve şahı yardıma gelene kadar onları tek tek ilerlemeye zorlar. Şahı piyonların önündeyse savunan taraf beşinci yataydaki piyonlara karşı bile çoğu zaman dayanır. Oyun sonunda çoğu kez olduğu gibi şahların konumu karar verir.
 
 # Daha azına karşı vezir ve kale {piyon karşısında vezir; kale karşısında vezir}
 

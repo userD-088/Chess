@@ -129,6 +129,12 @@ Un pion passé défendu par un pion de son camp s’appelle un *pion passé prot
 
 Votre propre roi, lui, a les mains libres. Il se rend sur l’autre aile et y prend les pions pendant que le roi adverse ne peut que regarder. C’est pourquoi un pion passé protégé vaut souvent plus qu’un pion de plus ailleurs. Celui qui l’a contre lui doit attaquer le pion qui le protège ou se créer un pion passé avant que le roi adverse n’atteigne ses pions.
 
+## Le coup d’épaule {coup d’épaule}
+
+Dans une course, les rois peuvent se barrer mutuellement le chemin. Un roi qui se place sur la route du roi adverse, de sorte que celui-ci doive faire un détour, l’écarte d’un *coup d’épaule*. Comme un détour coûte des coups, le coup d’épaule décide souvent des finales de pions : le roi défenseur arrive un coup trop tard.
+
+La même idée fonctionne dans les finales de tours, où la tour repousse le roi adverse du mauvais côté par un échec, et dans les courses entre deux pions passés. Le chemin d’un roi à travers l’échiquier est d’ailleurs souvent étonnamment souple : l’étude de Réti qui suit montre comment un roi peut poursuivre deux buts à la fois sur une diagonale sans perdre de temps.
+
 ## L’étude de Réti {étude de Réti; étude}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Les Blancs jouent et font nulle, bien qu’ils ne puissent pas rattraper le pion noir.
@@ -228,6 +234,12 @@ Une tour bat presque toujours un pion seul si son propre roi arrive à temps. Ce
 Avec quatre pions contre trois sur la même aile, une finale de tours est le plus souvent nulle si le défenseur joue avec précision. Trois contre deux sur une aile se tiennent souvent aussi. Les chances sont bien meilleures si le pion de plus est un pion passé sur l’autre aile. Il immobilise alors la tour adverse, et votre propre roi pénètre dans la position.
 
 Si le pion passé est sur le bord et votre propre tour devant lui, disons le pion en a6 et la tour en a8, l’adversaire se défend avec sa tour de côté, sur la sixième rangée derrière le pion. Cette défense porte le nom du compositeur d’études tchèque Josef Vančura, qui l’a décrite en 1924.
+
+## Deux pions passés liés contre une tour {pions passés liés}
+
+Deux pions passés liés tiennent tête à une tour s’ils sont assez avancés et si le roi adverse est loin. Une règle empirique : deux pions passés liés en sixième rangée battent une tour à eux seuls, car dès que l’un d’eux met le pied en septième rangée, la tour ne peut plus l’arrêter qu’en se sacrifiant.
+
+Plus en arrière, c’est le plus souvent la tour qui gagne : elle attaque les pions par derrière ou par le côté et les oblige à avancer un par un jusqu’à ce que son roi vienne à l’aide. Avec son roi devant les pions, le défenseur tient souvent même contre des pions en cinquième rangée. Comme si souvent en finale, c’est la position des rois qui décide.
 
 # Dame et tour contre moins {dame contre pion; dame contre tour}
 

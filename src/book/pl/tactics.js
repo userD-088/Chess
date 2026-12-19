@@ -111,6 +111,14 @@ Nie każda kombinacja składa się z szachów i bić. Czasem w środku kombinacj
 
 Typowy jest ruch, który odbiera królowi przeciwnika ostatnie pole ucieczki, odcina bierkę albo wprowadza do ataku kolejną bierkę. Gdy kombinacja prawie działa, warto zapytać: czy istnieje spokojny ruch, po którym przeciwnik nie może już nic zrobić? Ciche ruchy rozstrzygają też końcówki, na przykład ruchy wyczekujące, które stawiają przeciwnika w zugzwangu.
 
+## Uwięzione bierki {uwięziona bierka}
+
+Bierka, która nie ma już żadnego bezpiecznego pola, jest *uwięziona* i często jest stracona, choć nikt jej jeszcze nie atakuje. Najsłynniejszymi ofiarami są gońce, które biją piona na brzegu: po Gxa7 ruch …b6 odcina gońcowi drogę powrotu, a król albo wieża przychodzi go zabrać. W tym samym niebezpieczeństwie są skoczki na brzegu i hetmany, które wybierają się na polowanie na piony w głąb obozu przeciwnika.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | Goniec a7 jest uwięziony: pole b8 kontroluje król, a na b6 goniec zostałby zbity. Ruchem …Kb7 czarne idą po niego.
+
+Zanim więc weźmiesz piona głęboko w obozie przeciwnika, zapytaj się, jak twoja bierka wróci. I odwrotnie: warto szukać ruchów, które odbierają bierce przeciwnika ostatnie pola.
+
 ## Typowe motywy matowe {motyw matowy; mat na ostatniej linii; mat zduszony; mat arabski; mat Anastazji; mat Bodena; mat epoletowy}
 
 Niektóre motywy matowe powtarzają się tak często, że silny gracz rozpoznaje je na pierwszy rzut oka. Są celem wielu kombinacji: kto zna obraz, szuka do niego drogi.
@@ -235,6 +243,14 @@ Stara reguła mówi: atakuj na tym skrzydle, w które celuje twój łańcuch pio
 Gdy królowie wykonali roszady w różne strony, jeden krótką, a drugi długą, partia zwykle staje się ostra. Każda strona może pchać piony na króla przeciwnika, nie odsłaniając własnego. Zaczyna się wyścig: kto pierwszy otworzy linie przeciw wrogiemu królowi, często wygrywa partię.
 
 W takich pozycjach każde tempo liczy się bardziej niż pion. Bez wahania poświęca się materiał, by otworzyć kolumnę, a broni się tylko tyle, ile trzeba, bo każdy ruch obronny hamuje własny atak. Znanym przykładem jest atak jugosłowiański przeciw Wariantowi smoczemu z *Leksykonu debiutów*: białe robią długą roszadę i ruszają pionami h i g, a czarne atakują na skrzydle hetmańskim.
+
+## Pozycje otwarte i zamknięte {pozycja otwarta; pozycja zamknięta}
+
+To, jak należy grać daną pozycję, zależy przede wszystkim od centralnych pionów. Jeśli zostały wymienione, pozycja jest *otwarta*: kolumny i przekątne są wolne, gońce i wieże dochodzą do głosu, a przewaga w rozwoju liczy się podwójnie, bo króla przeciwnika można szybko zaatakować. Tu liczy się każde tempo, a rozstrzyga taktyka.
+
+Jeśli centralne piony są ze sobą zablokowane, pozycja jest *zamknięta*. Wtedy skoczki są często lepsze od gońców, gra toczy się wolniej, a obie strony manewrują za swoimi pionami. Plan wskazują łańcuchy pionów: gra się na tym skrzydle, w którego stronę wskazują własne piony, tak jak białe na skrzydle królewskim przy pionach na d4 i e5, i przygotowuje się podważenie, które otwiera grę tam, gdzie własne figury stoją lepiej.
+
+Pomiędzy nimi leżą pozycje z *półotwartymi* kolumnami, czyli takimi, na których tylko przeciwnik ma jeszcze piona, jak kolumna c dla czarnych w obronie sycylijskiej.
 
 ## Struktura pionowa {struktura pionowa; piony zdwojone; pion izolowany; pion zacofany; wolny pion; wiszące piony; łańcuch pionów}
 

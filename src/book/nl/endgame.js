@@ -129,6 +129,12 @@ Een vrijpion die door een eigen pion wordt gedekt, heet een *gedekte vrijpion*. 
 
 Je eigen koning heeft intussen de handen vrij. Hij loopt naar de andere vleugel en slaat daar de pionnen, terwijl de vijandelijke koning alleen kan toekijken. Daarom is een gedekte vrijpion vaak meer waard dan een pion meer elders. Wie er een tegen zich heeft, moet de dekkende pion aanvallen of zelf een vrijpion maken voordat de vijandelijke koning bij zijn pionnen aankomt.
 
+## Wegdrukken {wegdrukken}
+
+In een race kunnen de koningen elkaar de weg versperren. Een koning die zich in de weg van de vijandelijke koning opstelt, zodat die een omweg moet maken, *drukt hem weg*. Omdat een omweg zetten kost, beslist wegdrukken vaak pionneneindspelen: de verdedigende koning komt een zet te laat.
+
+Hetzelfde idee werkt in toreneindspelen, waar de toren de vijandelijke koning met een schaak naar de verkeerde kant drijft, en in races tussen twee vrijpionnen. De weg van een koning over het bord is daarbij vaak verrassend beweeglijk: de studie van Réti die nu volgt, laat zien hoe een koning langs een diagonaal twee doelen tegelijk kan nastreven zonder tijd te verliezen.
+
 ## De studie van Réti {studie van Réti; studie}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Wit aan zet houdt remise, hoewel hij de zwarte pion niet kan inhalen.
@@ -228,6 +234,12 @@ Een toren wint bijna altijd van een eenzame pion als de eigen koning op tijd kom
 Met vier pionnen tegen drie op dezelfde vleugel is een toreneindspel meestal remise als de verdediger precies speelt. Drie tegen twee op één vleugel is ook vaak te houden. De kansen zijn veel beter als de extra pion een vrijpion op de andere vleugel is. Dan bindt hij de vijandelijke toren, en je eigen koning dringt de stelling binnen.
 
 Staat de vrijpion aan de rand en je eigen toren ervoor, zeg de pion op a6 en de toren op a8, dan verdedigt de tegenstander zich met zijn toren van opzij, vanaf de zesde rij achter de pion. Deze verdediging is genoemd naar de Tsjechische studiecomponist Josef Vančura, die haar in 1924 beschreef.
+
+## Twee verbonden vrijpionnen tegen een toren {verbonden vrijpionnen}
+
+Twee verbonden vrijpionnen kunnen het tegen een toren opnemen als ze ver genoeg zijn opgerukt en de vijandelijke koning ver weg staat. Een vuistregel: twee verbonden vrijpionnen op de zesde rij winnen op eigen kracht van een toren, want zodra een van beide de zevende rij betreedt, kan de toren hem alleen nog tegenhouden door zichzelf op te offeren.
+
+Verder naar achteren wint meestal de toren: hij valt de pionnen van achteren of van opzij aan en dwingt ze om één voor één op te rukken, tot zijn koning te hulp komt. Staat de koning voor de pionnen, dan houdt de verdediger het vaak zelfs tegen pionnen op de vijfde rij. Zoals zo vaak in het eindspel beslist de stand van de koningen.
 
 # Dame en toren tegen minder {dame tegen pion; dame tegen toren}
 

@@ -288,6 +288,14 @@ Her hamleden önce sabit bir rutine göre hızlı bir bakış işe yarar:
 - Hangi iki ya da üç hamle ciddi seçenektir? İlk hamleye gönül vermek yerine bu *aday hamleleri* karşılaştırın.
 - Oynamadan önce: hamlem bir şeyi korumasız bırakıyor mu ya da rakibime bir şah, çatal, taş alma fırsatı veriyor mu?
 
+## Saldıranları ve savunanları saymak {saldıranlar ve savunanlar}
+
+Almadan önce ya da bir taşı olduğu yerde bırakmadan önce sayın: kare kaç kez saldırı altında, kaç kez korunuyor? Bir taş korunduğundan daha çok saldırı altındaysa genellikle kazanılabilir; saldırı altında olduğu kadar korunuyorsa almak yalnızca bir dizi değişe götürür.
+
+Ama saymak tek başına yetmez, çünkü değerler de önemlidir. İki kez korunan bir kale, ona bir piyon saldırıyorsa yine de kaybedilmiştir. Bir karede art arda yapılan almalarda da en ucuz taş önce gider: vezirle başlayan, onu çoğu zaman daha ucuz bir taşa kaptırır.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | 5.d4’ten sonra e5 piyonu, piyon ve at tarafından iki kez saldırı altındadır ve yalnızca bir kez korunur; üstelik d4 piyonu file saldırır. Siyah iki sorunu da 5…exd4 ile çözer.
+
 ## Tipik acemi hataları {acemi hataları; asılı taş}
 
 - Taşları *asılı* bırakmak: saldırı altında olup korunmayan bir taş kaybedilir.
@@ -319,6 +327,20 @@ Süreden kaybedilen bir oyun, mat olunan bir oyun kadar kaybedilmiştir. Bu yüz
 Pek çok oyun oyun sonunda belirlenir ve orada biraz bilgi bile pek çok yarım ve tam puan kazandırır. Önce temel matları öğrenin: vezirle mat ve kaleyle mat. Bunlara iyice hâkim olan, rakibin elinde yalnızca şahı kaldığında bir galibiyeti asla kaçırmaz. Ardından opozisyon ve kare kuralıyla birlikte şah ve piyon karşısında şah gelir.
 
 Bütün bu konumları *Oyun Sonu Rehberi* açıklar. Pek çok diyagramın altında, konuma gözünüz kapalı hâkim olana kadar onu bilgisayara karşı oynayabilirsiniz.
+
+## Satranç sözleri {satranç sözleri}
+
+Pek çok pratik kural, söz olarak günümüze ulaşmıştır. Satrançtaki her kural gibi bunların da istisnaları vardır, ama yanıldıklarından çok daha sık haklı çıkarlar.
+
+| Söz | Anlamı |
+| Kenardaki at, zayıf attır. | Kenardaki bir at, merkezdekinin en fazla yarısı kadar kareyi kontrol eder. |
+| İyi bir hamle gördüğünüzde daha iyisini arayın. | İlk iyi fikri hemen oynamayın; onu başkalarıyla karşılaştırın. |
+| Kalenin yeri geçer piyonun arkasıdır. | Arkadan bir kale kendi piyonunu ileri iter ya da rakibinkini durdurur. |
+| Tehdit, uygulanmasından daha güçlüdür. | Tehdit rakibi bağlar; uygulandığında çoğu zaman yalnızca bir değiştir. |
+| Her piyon hamlesi bir zayıflık yaratır. | Piyonlar asla geri gitmez; arkalarında bıraktıkları kareler zayıf kalır. |
+| Piyonlar satrancın ruhudur. | Piyon yapısı taşların nereye ait olduğunu belirler. |
+
+Daha iyi hamleyle ilgili söz Emanuel Lasker’e, tehditle ilgili olan Aron Nimzowitsch’e ya da Savielly Tartakower’e, kalelerle ilgili kural Siegbert Tarrasch’a, satrancın ruhu ise Philidor’a mal edilir.
 
 ## Nasıl gelişilir {antrenman}
 

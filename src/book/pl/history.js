@@ -20,6 +20,12 @@ Nie wiadomo na pewno, gdzie dokładnie powstała gra. Pokrewne gry, takie jak ch
 
 Znana legenda opowiada o wynalazcy gry, który poprosił króla o nagrodę w ziarnach pszenicy: jedno na pierwszym polu szachownicy, dwa na drugim, cztery na trzecim i tak dalej, na każdym polu dwa razy więcej niż na poprzednim. To, co brzmiało skromnie, było niemożliwe do spłacenia: samo 64. pole pomieściłoby ponad dziewięć trylionów ziaren, tyle pszenicy, ile cały świat zbiera przez kilkaset lat.
 
+## Azjatyccy krewni szachów {xiangqi; shogi; makruk}
+
+Szachy mają krewnych w całej Azji, którzy przeważnie wywodzą się zapewne z tych samych indyjskich korzeni, i wiele milionów ludzi gra w nie do dziś. W chińskich szachach, *xiangqi*, bierki nie stoją na polach, lecz w punktach, w których przecinają się linie planszy; rzeka dzieli planszę, a generał nie może opuścić swojego pałacu z dziewięciu punktów. Jest tam armata, która bije, przeskakując dokładnie jedną bierkę. Xiangqi należy do najpopularniejszych gier planszowych na świecie.
+
+Japońskie *shogi* rozgrywa się na planszy dziewięć na dziewięć pól. Zbite bierki zmieniają stronę i mogą wrócić na planszę, więc walka nigdy nie słabnie; większość bierek może awansować, gdy tylko dotrze do trzech ostatnich linii. W Tajlandii gra się w *makruk*, bliższy dawnej czaturandze niż nasze szachy: hetman wciąż porusza się tylko o jedno pole po skosie, a piony zaczynają na trzeciej linii. Korea ma własną odmianę xiangqi, *janggi*.
+
 ## Szachy w świecie arabskim {szachy arabskie; mansuba}
 
 W Bagdadzie szachy rozkwitły za kalifów IX i X wieku. Mistrzowie tacy jak al-Adli i as-Suli napisali pierwsze książki o grze, podzielili graczy na klasy siły i zebrali *mansubat*: kunsztowne pozycje z zaskakującymi rozwiązaniami, poprzedniczki dzisiejszych zadań szachowych. Około 900 roku as-Suli pokonał na oczach kalifa panującego mistrza dworu, a jeszcze wieki później o błyskotliwym graczu mówiono, że gra jak as-Suli.
@@ -53,6 +59,18 @@ W 1770 roku Wolfgang von Kempelen zaprezentował cesarzowej Marii Teresie na dwo
 ## Epoka romantyczna {Anderssen; Morphy; figury Stauntona}
 
 W 1851 roku w Londynie odbył się pierwszy turniej międzynarodowy; wygrał go Adolf Anderssen z Wrocławia. W tym samym roku rozegrał z Lionelem Kieseritzkym „partię nieśmiertelną”, w której oddał gońca, obie wieże i hetmana. W 1858 roku młody Amerykanin Paul Morphy przyjechał do Europy i pokonał czołowych mistrzów; jedynie Anglik Howard Staunton uniknął meczu z nim. Wkrótce potem Morphy, mając niewiele ponad dwadzieścia lat, wycofał się z szachów. Od 1849 roku figury szachowe wytwarza się według wzoru, który zaprojektował Nathaniel Cooke, a rozsławił Staunton; te *figury Stauntona* są do dziś standardem.
+
+## Kluby, czasopisma i kąciki szachowe {klub szachowy; czasopismo szachowe}
+
+W XIX wieku szachy opuściły salony i kawiarnie i stały się grą zorganizowaną. Wszędzie zakładano kluby; Schachgesellschaft Zürich, założone w 1809 roku, należy do najstarszych istniejących do dziś. W 1836 roku Francuz Louis-Charles de La Bourdonnais założył *Le Palamède*, pierwsze czasopismo poświęcone wyłącznie szachom, a w 1846 roku w Berlinie ukazała się *Schachzeitung*, późniejsza *Deutsche Schachzeitung*, wydawana do 1988 roku.
+
+Gazety drukowały kąciki szachowe z partiami, zadaniami i nowinami; pierwszy ukazał się w 1813 roku w *Liverpool Mercury*. Howard Staunton prowadził swój kącik w *Illustrated London News* przez prawie trzydzieści lat. Wkrótce powstały związki narodowe: Niemiecki Związek Szachowy założono w Lipsku w 1877 roku.
+
+## Skąd się wzięły nazwy debiutów {nazwy debiutów}
+
+Wiele debiutów nosi nazwiska ludzi. Partia hiszpańska nazywa się po angielsku od hiszpańskiego księdza Ruya Lópeza de Segury, który badał ją w 1561 roku. Obrona Pietrowa, zwana też obroną rosyjską, przypomina Aleksandra Pietrowa, najsilniejszego rosyjskiego szachistę swoich czasów, a obrona Caro-Kann Horatia Caro i Marcusa Kanna, którzy analizowali ją w 1886 roku.
+
+Inne nazwy przypominają miejsca i mecze. Obrona francuska zawdzięcza nazwę meczowi korespondencyjnemu między Londynem a Paryżem w 1834 roku, w którym grali ją paryżanie, a partia szkocka meczowi korespondencyjnemu między Edynburgiem a Londynem, który rozpoczął się w 1824 roku. Debiut angielski nazwano na cześć Howarda Stauntona, który zagrał 1.c4 w meczu z Saint-Amantem w 1843 roku. Obrona holenderska wywodzi się od Eliasa Steina, mistrza szachowego mieszkającego w Holandii, który w 1789 roku zalecał 1…f5, a obrony indyjskie od indyjskiego gracza Moheschundera Bannerjee, który w latach pięćdziesiątych XIX wieku chętnie rozwijał gońce na skrzydłach. Dlaczego obrona sycylijska nazywa się sycylijską, nie wiadomo na pewno; włoscy autorzy opisali ją około 1600 roku.
 
 # Mistrzowie świata
 
@@ -164,6 +182,14 @@ W *szachach na ślepo* gra się bez patrzenia na szachownicę: ruchy są zapowia
 
 Później zaczęło się polowanie na rekordy. W 1947 roku w São Paulo Miguel Najdorf rozegrał na ślepo 45 partii jednocześnie i wygrał 39 z nich. Dopiero w 2011 roku pobił go Marc Lang, grając 46 partii, a w 2016 roku Timur Gareyev zmierzył się w Las Vegas z 48 przeciwnikami naraz. Szachy na ślepo przydają się też w treningu: kto pamięta pozycje w głowie, liczy głębiej przy szachownicy.
 
+## Od P-K4 do e4 {notacja opisowa; notacja algebraiczna}
+
+Przez długi czas posunięcia opisywano słowami. Już w 1737 roku urodzony w Aleppo Philipp Stamma zapisywał partie literami i cyframi oznaczającymi kolumny i linie, bardzo podobnie jak my dzisiaj, a w XIX wieku ta *notacja algebraiczna* przyjęła się w Niemczech i w wielu innych krajach.
+
+W świecie anglo- i hiszpańskojęzycznym długo utrzymywała się natomiast *notacja opisowa*: 1.P-K4 oznaczało piona na czwarte pole kolumny królewskiej, licząc od własnej strony. To samo pole miało więc dwie nazwy, jedną dla białych i drugą dla czarnych. Dopiero w 1981 roku FIDE przestała uznawać notację opisową.
+
+Od 1966 roku belgradzki *Informator Szachowy* drukuje partie z małymi symbolami bierek zamiast liter i ze znakami takimi jak ! i ?, żeby można go było czytać w każdym języku. Dziś partie krążą jako pliki w formacie PGN, który powstał na początku lat dziewięćdziesiątych.
+
 ## Szachy korespondencyjne i problemy {szachy korespondencyjne; zadanie szachowe}
 
 W szachy można grać także na wielkie odległości. W *szachach korespondencyjnych* gracze wysyłali sobie kiedyś posunięcia pocztą, dziś robią to przez internet. Partia trwa miesiącami, wolno korzystać z książek, a nawet komputerów, i partie wygrywa się głębokim planowaniem. Od 1951 roku zawody organizuje Międzynarodowa Federacja Szachów Korespondencyjnych, ICCF.
@@ -175,6 +201,12 @@ W szachy można grać także na wielkie odległości. W *szachach korespondencyj
 Szachy wciąż na nowo przyciągały pisarzy, malarzy i filmowców. W „Po drugiej stronie lustra” (1871) Lewisa Carrolla cała opowieść jest partią szachów: Alicja zaczyna jako biały pion i na ostatniej linii zostaje królową. Władimir Nabokow napisał w „Obronie Łużyna” (1930) powieść o szachowym geniuszu, którego gra w końcu niszczy.
 
 Najsłynniejszym opowiadaniem szachowym w języku niemieckim jest *Nowela szachowa* Stefana Zweiga. Zweig napisał ją na emigracji w Brazylii; ukazała się w grudniu 1942 roku, dziesięć miesięcy po jego śmierci. Więzień gestapo uczy się w niej szachów w izolatce z ukradzionej książki, a później na statku gra z mistrzem świata. W filmie Ingmara Bergmana „Siódma pieczęć” (1957) rycerz gra w szachy ze Śmiercią, a malarz Marcel Duchamp grał tak dobrze, że reprezentował Francję na kilku olimpiadach szachowych.
+
+## Szachy i nauka {szachy i nauka; porcje informacji}
+
+Szachy od dawna interesują naukowców. W latach dziewięćdziesiątych XIX wieku francuski psycholog Alfred Binet badał, jak mistrzowie grają na ślepo, a w 1946 roku holenderski psycholog i mistrz szachowy Adriaan de Groot wykazał, że arcymistrzowie nie liczą więcej posunięć niż słabsi gracze: po prostu najpierw widzą dobre posunięcia. W jednym z jego eksperymentów mistrzowie po zaledwie kilku sekundach patrzenia niemal bezbłędnie odtwarzali pozycję z prawdziwej partii.
+
+W 1973 roku amerykańscy badacze William Chase i Herbert Simon powtórzyli test z bierkami rozstawionymi losowo: tym razem mistrzowie zapamiętywali niewiele więcej niż początkujący. Ich pamięć przechowuje typowe wzorce, tak zwane *porcje informacji* (po angielsku chunks), a nie pojedyncze pola; po latach praktyki jest ich według niektórych szacunków wiele dziesiątek tysięcy. Ponieważ szachy tak łatwo zmierzyć, długo uważano je za muszkę owocową badań nad myśleniem i sztuczną inteligencją.
 
 ## Szachy dziś {Chess960; szachy online}
 

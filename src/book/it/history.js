@@ -20,6 +20,12 @@ Dove sia nato esattamente il gioco non è del tutto certo. Giochi affini come lo
 
 Una famosa leggenda racconta che l’inventore del gioco chiese al re come ricompensa dei chicchi di grano: uno sulla prima casa della scacchiera, due sulla seconda, quattro sulla terza e così via, ogni casa con il doppio della precedente. Ciò che sembrava modesto era impossibile da pagare: la sola casa 64 conterrebbe più di nove trilioni di chicchi, tanto grano quanto diverse centinaia di anni di raccolti del mondo intero.
 
+## I parenti asiatici degli scacchi {xiangqi; shogi; makruk}
+
+Gli scacchi hanno parenti in tutta l’Asia, che per lo più risalgono probabilmente alle stesse radici indiane, e molti milioni di persone li giocano ancora oggi. Negli scacchi cinesi, lo *xiangqi*, i pezzi non stanno sulle case ma sui punti in cui le linee si incrociano; un fiume divide la scacchiera, e il generale non può lasciare il suo palazzo di nove punti. C’è un cannone, che cattura saltando esattamente un pezzo. Lo xiangqi è uno dei giochi da tavolo più giocati al mondo.
+
+Lo *shogi* giapponese si gioca su nove per nove case. I pezzi catturati cambiano campo e possono essere rimessi sulla scacchiera, così la lotta non si dirada mai; la maggior parte dei pezzi può essere promossa appena raggiunge le ultime tre traverse. In Thailandia si gioca il *makruk*, più vicino all’antico chaturanga dei nostri scacchi: la donna si muove ancora di una sola casa in diagonale, e i pedoni partono dalla terza traversa. La Corea ha una sua forma di xiangqi, il *janggi*.
+
 ## Gli scacchi nel mondo arabo {scacchi arabi; mansuba}
 
 A Baghdad gli scacchi fiorirono sotto i califfi del IX e X secolo. Maestri come al-Adli e as-Suli scrissero i primi libri sul gioco, suddivisero i giocatori in classi di forza e raccolsero *mansubat*: posizioni ingegnose con soluzioni sorprendenti, antenate dei problemi di scacchi di oggi. Intorno al 900 as-Suli sconfisse davanti al califfo il maestro di corte in carica, e secoli dopo si diceva ancora di un giocatore brillante che giocava come as-Suli.
@@ -53,6 +59,18 @@ Nel 1770 Wolfgang von Kempelen presentò all’imperatrice Maria Teresa, alla co
 ## L’epoca romantica {Anderssen; Morphy; pezzi Staunton}
 
 Nel 1851 si tenne a Londra il primo torneo internazionale; lo vinse Adolf Anderssen di Breslavia. Nello stesso anno giocò contro Lionel Kieseritzky la «partita immortale», in cui sacrificò un alfiere, entrambe le torri e la donna. Nel 1858 il giovane americano Paul Morphy venne in Europa e sconfisse i migliori maestri; solo l’inglese Howard Staunton evitò un match con lui. Poco dopo Morphy, appena ventenne, si ritirò dagli scacchi. Dal 1849 i pezzi degli scacchi si fabbricano secondo il modello che disegnò Nathaniel Cooke e che Staunton rese noto; questi *pezzi Staunton* sono ancora oggi lo standard.
+
+## Circoli, riviste e rubriche {circolo scacchistico; rivista di scacchi}
+
+Nell’Ottocento gli scacchi lasciarono i salotti e i caffè e divennero un gioco organizzato. Ovunque nacquero circoli; la Schachgesellschaft Zürich, fondata nel 1809, è uno dei più antichi ancora esistenti. Nel 1836 il francese Louis-Charles de La Bourdonnais fondò *Le Palamède*, la prima rivista dedicata soltanto agli scacchi, e nel 1846 uscì a Berlino la *Schachzeitung*, poi *Deutsche Schachzeitung*, pubblicata fino al 1988.
+
+I giornali pubblicavano rubriche di scacchi con partite, problemi e notizie; la prima apparve nel 1813 sul *Liverpool Mercury*. Howard Staunton tenne la sua rubrica sull’*Illustrated London News* per quasi trent’anni. Presto seguirono le federazioni nazionali: la Federazione scacchistica tedesca fu fondata a Lipsia nel 1877.
+
+## Da dove vengono i nomi delle aperture {nomi delle aperture}
+
+Molte aperture portano nomi di persone. La partita spagnola si chiama in inglese come il sacerdote spagnolo Ruy López de Segura, che la studiò nel 1561. La difesa Petrov, detta anche difesa russa, ricorda Aleksandr Petrov, il più forte giocatore russo del suo tempo, e la difesa Caro-Kann Horatio Caro e Marcus Kann, che la analizzarono nel 1886.
+
+Altri nomi ricordano luoghi e incontri. La difesa francese deve il suo nome a un match per corrispondenza tra Londra e Parigi nel 1834, in cui i parigini la giocarono, la partita scozzese a un match per corrispondenza tra Edimburgo e Londra iniziato nel 1824. L’apertura inglese prende il nome da Howard Staunton, che giocò 1.c4 nel suo match contro Saint-Amant nel 1843. La difesa olandese risale a Elias Stein, un maestro di scacchi che viveva nei Paesi Bassi e che nel 1789 raccomandò 1…f5, e le difese indiane al giocatore indiano Moheschunder Bannerjee, che negli anni Cinquanta dell’Ottocento amava sviluppare gli alfieri sulle ali. Perché la difesa siciliana si chiami siciliana non si sa con certezza; autori italiani la descrissero intorno al 1600.
 
 # I campioni del mondo
 
@@ -164,6 +182,14 @@ Negli *scacchi alla cieca* si gioca senza vedere la scacchiera: le mosse vengono
 
 Più tardi diventò una caccia ai record. Nel 1947 a San Paolo Miguel Najdorf giocò 45 partite alla cieca contemporaneamente e ne vinse 39. Solo nel 2011 lo superò Marc Lang con 46 partite, e nel 2016 Timur Gareyev affrontò a Las Vegas 48 avversari insieme. Gli scacchi alla cieca sono utili anche come allenamento: chi tiene le posizioni a mente calcola più a fondo alla scacchiera.
 
+## Da P-K4 a e4 {notazione descrittiva; notazione algebrica}
+
+Per molto tempo le mosse venivano descritte a parole. Già nel 1737 Philipp Stamma, nato ad Aleppo, annotava le partite con lettere e numeri per colonne e traverse, in modo molto simile a come facciamo oggi, e nell’Ottocento questa *notazione algebrica* si impose in Germania e in molti altri paesi.
+
+Nel mondo di lingua inglese e spagnola, invece, la *notazione descrittiva* sopravvisse a lungo: 1.P-K4 significava pedone sulla quarta casa della colonna del re, contata dal proprio lato. La stessa casa aveva quindi due nomi, uno per il Bianco e uno per il Nero. Solo nel 1981 la FIDE smise di riconoscere la notazione descrittiva.
+
+Dal 1966 l’*Informatore scacchistico* di Belgrado stampa le partite con piccoli simboli dei pezzi al posto delle lettere e con segni come ! e ?, così che lo si possa leggere in ogni lingua. Oggi le partite viaggiano come file in formato PGN, nato all’inizio degli anni Novanta.
+
 ## Scacchi per corrispondenza e problemi {scacchi per corrispondenza; problema di scacchi}
 
 Gli scacchi si possono giocare anche a grandi distanze. Negli *scacchi per corrispondenza* i giocatori un tempo si spedivano le mosse per posta, oggi lo fanno via internet. Una partita dura mesi, si possono consultare libri e perfino computer, e le partite si vincono con una pianificazione profonda. Dal 1951 la Federazione internazionale degli scacchi per corrispondenza, l’ICCF, organizza le competizioni.
@@ -175,6 +201,12 @@ Il *problema di scacchi* è un’arte a sé: compiti come «Il Bianco muove e d�
 Gli scacchi hanno attirato più volte poeti, pittori e registi. In «Attraverso lo specchio» (1871) di Lewis Carroll l’intera storia è una partita a scacchi: Alice comincia come pedone bianco e diventa regina sull’ultima traversa. Con «La difesa di Lužin» (1930) Vladimir Nabokov scrisse il romanzo di un genio degli scacchi che il suo stesso gioco finisce per spezzare.
 
 Il racconto di scacchi più famoso in lingua tedesca è la *Novella degli scacchi* di Stefan Zweig. Zweig la scrisse in esilio in Brasile; uscì nel dicembre 1942, dieci mesi dopo la sua morte. Vi si narra di un prigioniero della Gestapo che in isolamento impara gli scacchi da un libro rubato e più tardi gioca contro il campione del mondo a bordo di una nave. Nel film di Ingmar Bergman «Il settimo sigillo» (1957) un cavaliere gioca a scacchi con la Morte, e il pittore Marcel Duchamp giocava così bene da rappresentare la Francia in diverse Olimpiadi degli scacchi.
+
+## Gli scacchi e la scienza {scacchi e scienza; chunk}
+
+Gli scacchi interessano da tempo la scienza. Negli anni Novanta dell’Ottocento lo psicologo francese Alfred Binet studiò come i maestri giocano alla cieca, e nel 1946 lo psicologo e maestro di scacchi olandese Adriaan de Groot dimostrò che i grandi maestri non calcolano più mosse dei giocatori più deboli: vedono per prime le mosse buone. In uno dei suoi esperimenti alcuni maestri ricostruirono quasi senza errori una posizione tratta da una partita vera dopo averla guardata solo pochi secondi.
+
+Nel 1973 i ricercatori americani William Chase e Herbert Simon ripeterono la prova con i pezzi disposti a caso: ora i maestri ricordavano poco più dei principianti. La loro memoria conserva schemi tipici, i cosiddetti *chunk*, non singole case; dopo anni di pratica, secondo alcune stime, sono molte decine di migliaia. Poiché gli scacchi si misurano così bene, a lungo sono stati considerati il moscerino della frutta della ricerca sul pensiero e sull’intelligenza artificiale.
 
 ## Gli scacchi oggi {Chess960; scacchi online}
 

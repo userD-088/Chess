@@ -129,6 +129,12 @@ Um peão passado defendido por um peão da mesma cor se chama *peão passado pro
 
 O seu próprio rei, por outro lado, tem as mãos livres. Ele vai para a outra ala e captura ali os peões, enquanto o rei adversário só pode assistir. Por isso um peão passado protegido costuma valer mais do que um peão a mais em outro lugar. Quem o enfrenta precisa atacar o peão que o protege ou criar um peão passado próprio antes que o rei adversário chegue aos seus peões.
 
+## Afastar com o ombro {afastar com o ombro}
+
+Numa corrida, os reis podem fechar o caminho um do outro. Um rei que se coloca no caminho do rei adversário, de modo que ele tenha de fazer um desvio, o *afasta com o ombro*. Como um desvio custa lances, afastar com o ombro decide muitas vezes os finais de peões: o rei que defende chega um lance atrasado.
+
+A mesma ideia funciona nos finais de torre, em que a torre empurra o rei adversário para o lado errado com um xeque, e nas corridas entre dois peões passados. Além disso, o caminho de um rei pelo tabuleiro costuma ser surpreendentemente flexível: o estudo de Réti a seguir mostra como um rei pode perseguir dois objetivos ao mesmo tempo numa diagonal sem perder tempo.
+
 ## O estudo de Réti {estudo de Réti; estudo}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Jogam as brancas e empatam, embora não consigam alcançar o peão preto.
@@ -228,6 +234,12 @@ Uma torre quase sempre vence um peão sozinho se o seu rei chegar a tempo. Fica 
 Com quatro peões contra três na mesma ala, um final de torre costuma ser empate se o defensor jogar com precisão. Três contra dois numa ala muitas vezes também se segura. As chances são bem melhores se o peão a mais for um peão passado na outra ala. Aí ele amarra a torre adversária, e o seu rei penetra na posição.
 
 Se o peão passado está na borda e a sua torre à frente dele, digamos o peão em a6 e a torre em a8, o adversário se defende com a torre de lado, na sexta fileira atrás do peão. Essa defesa leva o nome do compositor de estudos tcheco Josef Vančura, que a descreveu em 1924.
+
+## Dois peões passados ligados contra uma torre {peões passados ligados}
+
+Dois peões passados ligados fazem frente a uma torre se estiverem avançados o bastante e o rei adversário estiver longe. Uma regra prática: dois peões passados ligados na sexta fileira vencem uma torre sozinhos, pois assim que um deles pisa na sétima fileira, a torre só consegue detê-lo se entregando.
+
+Mais atrás, geralmente vence a torre: ela ataca os peões por trás ou pelo lado e os obriga a avançar um de cada vez até seu rei vir ajudar. Com o rei na frente dos peões, o defensor muitas vezes segura até contra peões na quinta fileira. Como tantas vezes no final, a posição dos reis decide.
 
 # Dama e torre contra menos {dama contra peão; dama contra torre}
 

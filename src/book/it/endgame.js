@@ -129,6 +129,12 @@ Un pedone passato difeso da un pedone dello stesso colore si chiama *pedone pass
 
 Il tuo re, invece, ha mano libera. Va sull’altra ala e lì cattura i pedoni, mentre il re avversario può solo stare a guardare. Per questo un pedone passato protetto vale spesso più di un pedone in più altrove. Chi lo ha contro deve attaccare il pedone che lo protegge o crearsi un proprio pedone passato prima che il re avversario arrivi ai suoi pedoni.
 
+## La spallata {spallata}
+
+In una corsa i re possono sbarrarsi la strada a vicenda. Un re che si mette sulla strada del re avversario, costringendolo a una deviazione, lo respinge con una *spallata*. Poiché una deviazione costa mosse, la spallata decide spesso i finali di pedoni: il re che difende arriva con una mossa di ritardo.
+
+La stessa idea funziona nei finali di torre, dove la torre spinge con uno scacco il re avversario dalla parte sbagliata, e nelle corse tra due pedoni passati. Del resto il cammino di un re sulla scacchiera è spesso sorprendentemente flessibile: lo studio di Réti che segue mostra come un re possa perseguire due obiettivi contemporaneamente lungo una diagonale senza perdere tempo.
+
 ## Lo studio di Réti {studio di Réti; studio}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Il Bianco muove e patta, anche se non può raggiungere il pedone nero.
@@ -228,6 +234,12 @@ Una torre batte quasi sempre un pedone solo se il suo re arriva in tempo. Divent
 Con quattro pedoni contro tre sulla stessa ala, un finale di torre è di solito patta se il difensore gioca con precisione. Anche tre contro due su un’ala spesso si tiene. Le chance sono molto migliori se il pedone in più è un pedone passato sull’altra ala. Allora lega la torre avversaria, e il tuo re penetra nella posizione.
 
 Se il pedone passato è sul bordo e la tua torre davanti a lui, diciamo il pedone in a6 e la torre in a8, l’avversario si difende con la torre di lato, sulla sesta traversa dietro il pedone. Questa difesa prende il nome dal compositore di studi ceco Josef Vančura, che la descrisse nel 1924.
+
+## Due pedoni passati uniti contro una torre {pedoni passati uniti}
+
+Due pedoni passati uniti tengono testa a una torre se sono abbastanza avanzati e il re avversario è lontano. Una regola pratica: due pedoni passati uniti in sesta traversa battono da soli una torre, perché appena uno dei due mette piede in settima, la torre può fermarlo solo sacrificandosi.
+
+Più indietro di solito vince la torre: attacca i pedoni da dietro o di lato e li costringe ad avanzare uno alla volta finché non arriva il suo re ad aiutarla. Con il re davanti ai pedoni, il difensore spesso resiste perfino contro pedoni in quinta traversa. Come spesso nel finale, decide la posizione dei re.
 
 # Donna e torre contro meno {donna contro pedone; donna contro torre}
 

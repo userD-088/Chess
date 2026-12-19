@@ -86,6 +86,36 @@ In Marble Chess la partita finisce da sé già alla terza ripetizione e dopo cin
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Il Nero, che ha il tratto, è in stallo.
 
+## La triplice ripetizione {triplice ripetizione}
+
+Una posizione conta come ripetuta solo se è uguale sotto ogni aspetto: gli stessi pezzi sulle stesse case, lo stesso giocatore al tratto e le stesse mosse possibili, quindi anche gli stessi diritti di arrocco e lo stesso diritto di catturare en passant. Le ripetizioni non devono susseguirsi; basta che la posizione si presenti tre volte nel corso della partita.
+
+La patta non arriva da sola: il giocatore al tratto la reclama all’arbitro, o perché la posizione si è appena presentata per la terza volta, o perché la sua prossima mossa la produrrà. Nel secondo caso scrive la mossa senza eseguirla e poi presenta la richiesta. Se la richiesta è infondata, la partita continua e l’avversario riceve due minuti in più. Dal 2014 la partita finisce da sé alla quinta ripetizione, anche se nessuno la reclama.
+
+La ripetizione è un’arma di difesa. Chi sta perdendo cerca uno scacco perpetuo o una posizione in cui l’avversario non possa evitare di ripetere le mosse; chi sta vincendo deve trovare il modo di fare progressi.
+
+## La regola delle cinquanta mosse {regola delle cinquanta mosse; regola delle settantacinque mosse}
+
+Cinquanta mosse vuol dire cinquanta mosse per parte: cento semimosse in cui nessun pedone si è mosso e nulla è stato catturato. Ogni mossa di pedone e ogni cattura fanno ripartire il conteggio. Come per la ripetizione, il giocatore al tratto reclama la patta; dal 2014 la partita finisce da sé dopo 75 mosse di questo tipo, a meno che l’ultima mossa non abbia dato matto.
+
+La regola è antica: la si trova già nel Cinquecento. È pensata per i finali che non si possono vincere ma che si potrebbero giocare all’infinito. Quando negli anni Ottanta i computer cominciarono a risolvere completamente i finali, trovarono posizioni vinte che richiedono più di cinquanta mosse, come re, torre e alfiere contro re e torre. Per alcuni di questi finali la FIDE consentì per un certo periodo cento mosse, ma nel 1992 tornò a cinquanta per tutti: in una partita vera nessuno gioca comunque questi finali senza errori. Le tabelle dei finali di oggi conoscono vittorie che richiedono più di cinquecento mosse senza catture né mosse di pedone.
+
+## Le posizioni morte {posizione morta; materiale insufficiente}
+
+Una posizione è *morta* quando nessuno dei due può dare matto, nemmeno con il peggior aiuto possibile dell’avversario. La partita è allora subito patta, senza bisogno di reclamarla. Con re contro re, re e alfiere contro re, re e cavallo contro re, e re e alfiere contro re e alfiere con entrambi gli alfieri su case dello stesso colore, nessun matto è possibile.
+
+Diverso è il caso di due cavalli contro il re solo: nessun matto si può forzare, ma se il difensore commette una svista, può succedere. Perciò la posizione non è morta, e la partita continua finché non diventa patta per ripetizione o per la regola delle cinquanta mosse.
+
+La differenza conta quando il tempo scade. Chi supera il tempo perde, a meno che l’avversario non possa dare matto con nessuna serie di mosse legali. Re e cavallo contro il re solo sono quindi patta anche a tempo scaduto, re e cavallo contro re e pedone invece no: finché il pedone è sulla scacchiera, un matto è concepibile, per esempio quando il pedone stesso del difensore toglie al suo re la casa di fuga.
+
+| Materiale | La partita può finire con un matto? |
+| Re contro re | no |
+| Re e alfiere contro re | no |
+| Re e cavallo contro re | no |
+| Re e due cavalli contro re | sì, ma non forzato |
+| Re e cavallo contro re e pedone | sì, ma quasi mai forzato |
+| Re e torre contro re | sì, forzato |
+
 # L’orologio {orologio; tempo scaduto}
 
 Con l’orologio ogni giocatore ha un tempo di riflessione fisso. Dopo aver mosso, il giocatore preme l’orologio e comincia a scorrere il tempo dell’avversario. Chi esaurisce per primo il suo tempo perde, a meno che l’avversario non possa più dare matto in alcun modo: allora la partita è patta. Con l’*incremento*, dopo ogni mossa si aggiungono alcuni secondi. L’ha inventato Bobby Fischer: evita che un giocatore perda una posizione vinta solo perché gli scade il tempo.
@@ -96,6 +126,18 @@ Con l’orologio ogni giocatore ha un tempo di riflessione fisso. Dopo aver moss
 | Blitz | 10 minuti o meno |
 | Bullet | meno di tre minuti, molto diffuso online |
 
+## Incremento e ritardo {incremento; ritardo}
+
+Con l’*incremento* l’orologio aggiunge un numero fisso di secondi dopo ogni mossa; con 90 minuti più 30 secondi a mossa, un giocatore ha sempre almeno mezzo minuto per ogni mossa, per quanto poco tempo gli resti. Con il *ritardo* ideato da David Bronstein, l’orologio restituisce dopo ogni mossa il tempo impiegato, ma al massimo i secondi concordati: non si guadagna mai tempo, ma le mosse rapide non ne costano. Il ritardo semplice funziona allo stesso modo, solo che l’orologio aspetta i secondi concordati prima di partire.
+
+Gli incrementi sono diventati possibili solo con gli orologi elettronici della fine degli anni Ottanta. Gli orologi meccanici di prima avevano una piccola *bandierina* rossa che la lancetta dei minuti sollevava e che cadeva allo scoccare dell’ora. Ancora oggi si dice che a un giocatore è caduta la bandierina quando il suo tempo è scaduto.
+
+## Armageddon {Armageddon}
+
+Quando un match o un torneo deve assolutamente avere un vincitore e nessuno spareggio è riuscito a trovarlo, decide una partita *Armageddon*: il Bianco riceve più tempo del Nero, per esempio cinque minuti contro quattro, ma al Nero basta la patta per vincere. I colori vengono spesso sorteggiati; a volte i giocatori fanno un’asta su quanto poco tempo accetterebbero perché basti loro la patta.
+
+L’Armageddon è diventato famoso grazie al torneo Norway Chess: dal 2019 ogni partita classica finita patta era seguita subito da una partita Armageddon, perché ogni turno avesse un vincitore.
+
 # Alla scacchiera {pezzo toccato}
 
 - Se tocchi deliberatamente uno dei tuoi pezzi, devi muoverlo; se tocchi un pezzo avversario, devi catturarlo, se puoi. Per sistemare un pezzo sulla sua casa, dillo prima: *acconcio* (*j’adoube*).
@@ -105,6 +147,12 @@ Con l’orologio ogni giocatore ha un tempo di riflessione fisso. Dopo aver moss
 - I telefoni cellulari e gli altri dispositivi elettronici sono vietati nella sala di gioco; chi viene trovato con uno addosso di solito perde la partita.
 - Non disturbare l’avversario, non usare aiuti esterni e stringigli la mano prima e dopo la partita.
 
+## L’arbitro {arbitro}
+
+In un torneo l’*arbitro* vigila sul rispetto delle regole. Decide sulle richieste di patta per ripetizione o per la regola delle cinquanta mosse, sanziona le mosse illegali, sorveglia gli orologi in zeitnot e risolve le controversie. Nelle partite rapide spesso interviene solo quando un giocatore reclama qualcosa, e non dà mai consigli sulla partita.
+
+Se qualcosa va storto alla scacchiera, ferma l’orologio e chiama l’arbitro invece di litigare con l’avversario. Contro la sua decisione di solito puoi ricorrere a un comitato d’appello. Gli arbitri vengono formati ed esaminati; il titolo più alto è quello di arbitro internazionale, conferito dalla FIDE.
+
 # Chess960 {Chess960}
 
 Negli scacchi Chess960, detti anche scacchi casuali di Fischer, i pezzi della prima traversa vengono sorteggiati prima di ogni partita; i pedoni stanno al solito posto. Valgono due condizioni: gli alfieri stanno su case di colore diverso, e il re sta da qualche parte tra le due torri. I pezzi del Nero rispecchiano quelli del Bianco. Ne risultano 960 posizioni iniziali possibili, tra cui quella consueta.
@@ -112,6 +160,24 @@ Negli scacchi Chess960, detti anche scacchi casuali di Fischer, i pezzi della pr
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Una delle 960 posizioni iniziali.
 
 Tutte le regole restano le stesse; solo l’arrocco è generalizzato: dopo l’arrocco corto re e torre stanno su g1 e f1 come negli scacchi normali, dopo quello lungo su c1 e d1. Tutte le case tra il re e la torre e le loro case di arrivo devono essere libere, a parte il re e la torre stessi, e il re non può essere sotto scacco né attraversare una casa attaccata.
+
+# Altri modi di giocare {varianti degli scacchi}
+
+Il Chess960 è solo una delle tante varianti. Ne sono state inventate centinaia; alcune sono giocate da molte persone, soprattutto online, e certe affinano capacità utili anche negli scacchi normali.
+
+## Crazyhouse e bughouse {crazyhouse; bughouse}
+
+Nel *crazyhouse* un pezzo catturato cambia campo: invece di muovere, un giocatore può rimettere un pezzo che ha catturato su una qualsiasi casa vuota come pezzo proprio, ma un pedone non sulla prima o sull’ultima traversa. La partita diventa selvaggia, perché non c’è mai un momento di calma; nello shogi giapponese la stessa idea è vecchia di secoli.
+
+Il *bughouse* è il crazyhouse in quattro: due squadre di due giocano su due scacchiere affiancate, i compagni con colori opposti. Ciò che uno cattura passa all’altro, che può rimetterlo sulla sua scacchiera. I compagni si parlano durante la partita e chiedono i pezzi che servono loro.
+
+## Tre scacchi e re della collina {tre scacchi; re della collina}
+
+Nella variante *tre scacchi* vince anche chi dà scacco per la terza volta. Nel *re della collina* vince anche chi porta il proprio re su una delle quattro case centrali d4, e4, d5 ed e5. Entrambe le varianti allenano l’occhio per il re: nei tre scacchi conta ogni scacco, e nel re della collina i re marciano audacemente in avanti, cosa che negli scacchi normali è di solito un suicidio.
+
+## Vinciperdi {vinciperdi}
+
+Nel *vinciperdi*, detto anche antichess, tutto è capovolto: catturare è obbligatorio, il re è un pezzo comune senza scacco, e vince chi perde tutti i suoi pezzi o non può più muovere. Chi ha più catture a disposizione può scegliere tra di esse. Giocatori forti hanno studiato a fondo la variante; nel 2016 una dimostrazione al computer ha stabilito che il Bianco vince dopo 1.e3.
 
 # I tornei {torneo}
 

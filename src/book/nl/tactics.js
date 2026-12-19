@@ -111,6 +111,14 @@ Niet elke combinatie bestaat uit schaakjes en slagzetten. Soms volgt midden in e
 
 Typisch is een zet die de vijandelijke koning zijn laatste vluchtveld afneemt, een stuk afsnijdt of nog een stuk bij de aanval betrekt. Werkt een combinatie bijna, dan loont de vraag: is er een rustige zet waarna de tegenstander niets meer kan doen? Ook in het eindspel beslissen stille zetten, bijvoorbeeld wachtzetten die de tegenstander in zugzwang brengen.
 
+## Ingesloten stukken {ingesloten stuk}
+
+Een stuk zonder veilig veld is *ingesloten*, en vaak is het verloren, ook al wordt het nog niet eens aangevallen. De beroemdste slachtoffers zijn lopers die aan de rand een pion slaan: na Lxa7 snijdt …b6 de loper de terugweg af, en de koning of een toren komt hem halen. Paarden aan de rand en dames die diep in het vijandelijke kamp op pionnenjacht gaan, lopen hetzelfde gevaar.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | De loper op a7 is ingesloten: b8 wordt door de koning gedekt, en op b6 zou de loper worden geslagen. Met …Kb7 gaat Zwart hem halen.
+
+Vraag je dus af hoe je stuk terugkomt, voordat je diep in het vijandelijke kamp een pion neemt. Omgekeerd loont het om te zoeken naar zetten die een vijandelijk stuk zijn laatste velden afnemen.
+
 ## Typische matpatronen {matpatroon; mat op de achterste rij; stikmat; Arabisch mat; mat van Anastasia; mat van Boden; epaulettenmat}
 
 Sommige matpatronen keren zo vaak terug dat een sterke speler ze in één oogopslag herkent. Ze zijn het doel van veel combinaties: wie het beeld kent, zoekt de weg ernaartoe.
@@ -235,6 +243,14 @@ Een oude regel zegt: val aan op de vleugel waar je pionnenketen naartoe wijst. E
 Hebben de koningen naar verschillende kanten gerokeerd, de een kort en de ander lang, dan wordt de partij meestal scherp. Elke partij kan haar pionnen op de vijandelijke koning afsturen zonder de eigen koning bloot te geven. Er begint een race: wie het eerst lijnen opent tegen de vijandelijke koning, wint vaak de partij.
 
 In zulke stellingen telt elk tempo meer dan een pion. Je offert zonder aarzelen materiaal om een lijn te openen en verdedigt alleen zoveel als nodig is, want elke verdedigende zet remt je eigen aanval. Een bekend voorbeeld is de Joegoslavische aanval tegen de Draakvariant uit het *Openingslexicon*: wit rokeert lang en stormt met de h- en g-pionnen naar voren, terwijl zwart op de damevleugel aanvalt.
+
+## Open en gesloten stellingen {open stelling; gesloten stelling}
+
+Hoe je een stelling moet behandelen, hangt vooral af van de centrumpionnen. Zijn die geruild, dan is de stelling *open*: de lijnen zijn vrij, lopers en torens komen tot hun recht, en een ontwikkelingsvoorsprong telt dubbel, omdat de vijandelijke koning snel kan worden aangevallen. Hier telt elk tempo, en de tactiek beslist.
+
+Zitten de centrumpionnen in elkaar vast, dan is de stelling *gesloten*. Dan zijn paarden vaak beter dan lopers, het spel is trager, en beide partijen manoeuvreren achter hun pionnen. De pionnenketens wijzen het plan aan: je speelt op de vleugel waar je eigen pionnen naartoe wijzen, zoals Wit op de koningsvleugel met pionnen op d4 en e5, en je bereidt een hefboom voor die lijnen opent waar je eigen stukken beter staan.
+
+Daartussen liggen stellingen met *halfopen* lijnen, lijnen waarop alleen de tegenstander nog een pion heeft, zoals de c-lijn voor Zwart in de Siciliaanse verdediging.
 
 ## De pionnenstructuur {pionnenstructuur; dubbelpionnen; geïsoleerde pion; achtergebleven pion; vrijpion; hangende pionnen; pionnenketen}
 

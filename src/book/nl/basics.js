@@ -288,6 +288,14 @@ Voor elke zet loont een snelle blik volgens een vaste routine:
 - Welke twee of drie zetten zijn serieuze opties? Vergelijk deze *kandidaatzetten* in plaats van verliefd te worden op de eerste.
 - Voordat ik zet: laat mijn zet iets ongedekt, of geeft hij mijn tegenstander een schaak, een vork, een slagzet?
 
+## Aanvallers en verdedigers tellen {aanvallers en verdedigers}
+
+Voordat je slaat, of voordat je een stuk laat staan, tel je: hoe vaak wordt het veld aangevallen, en hoe vaak wordt het gedekt? Wordt een stuk vaker aangevallen dan gedekt, dan is het meestal te winnen; wordt het even vaak gedekt als aangevallen, dan leidt slaan alleen tot een reeks ruilen.
+
+Tellen alleen is echter niet genoeg, want ook de waarden tellen. Een toren die twee keer gedekt is, gaat toch verloren als een pion hem aanvalt. En bij een reeks slagzetten op één veld slaat het goedkoopste stuk eerst: wie met de dame begint, verliest haar vaak tegen een goedkoper stuk.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Na 5.d4 wordt de pion op e5 twee keer aangevallen, door pion en paard, en maar één keer gedekt; bovendien valt de pion op d4 de loper aan. Zwart lost beide problemen op met 5…exd4.
+
 ## Typische beginnersfouten {beginnersfouten; hangend stuk}
 
 - Stukken laten *hangen*: een aangevallen stuk dat niet gedekt is, gaat verloren.
@@ -319,6 +327,20 @@ Een partij die je op tijd verliest, is net zo goed verloren als een partij waari
 Veel partijen worden in het eindspel beslist, en al een beetje kennis levert daar veel halve en hele punten op. Leer eerst de elementaire matten: mat met de dame en mat met de toren. Wie ze goed beheerst, laat nooit meer een overwinning schieten als de tegenstander alleen nog zijn koning heeft. Daarna volgen koning en pion tegen koning, met de oppositie en de regel van het vierkant.
 
 *Het eindspel-abc* legt al deze stellingen uit. Onder veel diagrammen kun je de stelling tegen de computer uitspelen tot je haar met je ogen dicht beheerst.
+
+## Schaakwijsheden {schaakwijsheden}
+
+Veel vuistregels zijn als gezegden overgeleverd. Zoals alle regels in het schaken hebben ze uitzonderingen, maar ze kloppen veel vaker dan dat ze ernaast zitten.
+
+| Gezegde | Wat het betekent |
+| Een paard aan de rand is een schand. | Aan de rand beheerst een paard hoogstens half zoveel velden als in het centrum. |
+| Zie je een goede zet, zoek dan een betere. | Speel niet meteen het eerste goede idee, maar vergelijk het met andere. |
+| Torens horen achter vrijpionnen. | Van achteren duwt een toren de eigen pion vooruit of houdt hij die van de tegenstander tegen. |
+| De dreiging is sterker dan de uitvoering. | Een dreiging bindt de tegenstander; uitgevoerd is ze vaak alleen een ruil. |
+| Elke pionzet schept een zwakte. | Pionnen gaan nooit terug; de velden die ze achter zich laten, blijven zwak. |
+| De pionnen zijn de ziel van het schaakspel. | De pionnenstructuur bepaalt waar de stukken thuishoren. |
+
+Het gezegde over de betere zet wordt toegeschreven aan Emanuel Lasker, dat over de dreiging aan Aron Nimzowitsch of Savielly Tartakower, de regel over de torens aan Siegbert Tarrasch en de ziel van het schaakspel aan Philidor.
 
 ## Hoe word je beter {training}
 

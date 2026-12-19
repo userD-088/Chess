@@ -86,6 +86,36 @@ En Marble Chess la partida termina por sí sola ya a la tercera repetición y tr
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Las negras, con el turno, están ahogadas.
 
+## La triple repetición {triple repetición}
+
+Una posición solo cuenta como repetida si es igual en todos los aspectos: las mismas piezas en las mismas casillas, el mismo jugador al turno y las mismas jugadas posibles, de modo que también los derechos de enroque y el derecho a capturar al paso tienen que ser los mismos. Las repeticiones no tienen que sucederse una tras otra; basta con que la posición se produzca tres veces a lo largo de la partida.
+
+Las tablas no llegan solas: el jugador al que le toca mover las reclama al árbitro, ya sea porque la posición acaba de producirse por tercera vez o porque su próxima jugada la va a producir. En el segundo caso anota la jugada sin hacerla y luego presenta la reclamación. Si la reclamación es incorrecta, la partida sigue y el rival recibe dos minutos más. Desde 2014 la partida termina por sí sola a la quinta repetición, aunque nadie la reclame.
+
+La repetición es un arma defensiva. Quien va perdiendo busca un jaque perpetuo o una posición en la que el rival no pueda evitar la repetición de jugadas; quien va ganando tiene que encontrar la manera de progresar.
+
+## La regla de los cincuenta movimientos {regla de los cincuenta movimientos; regla de los setenta y cinco movimientos}
+
+Cincuenta movimientos significa cincuenta jugadas de cada bando: cien medias jugadas en las que no se ha movido ningún peón ni se ha capturado nada. Cada jugada de peón y cada captura ponen la cuenta a cero. Como en la repetición, el jugador al que le toca mover reclama las tablas; desde 2014 la partida termina por sí sola tras 75 jugadas así, salvo que la última jugada haya dado mate.
+
+La regla es antigua; ya se encuentra en el siglo XVI. Está pensada para finales que no se pueden ganar pero que podrían jugarse eternamente. Cuando en los años ochenta los ordenadores empezaron a resolver finales por completo, encontraron posiciones ganadas que necesitan más de cincuenta jugadas, como rey, torre y alfil contra rey y torre. Para algunos de estos finales la FIDE permitió durante un tiempo cien jugadas, pero en 1992 volvió a cincuenta para todos: en una partida real nadie juega esos finales sin errores de todos modos. Las tablas de finales actuales conocen victorias que duran más de quinientas jugadas sin captura ni jugada de peón.
+
+## Posiciones muertas {posición muerta; material insuficiente}
+
+Una posición está *muerta* cuando ningún bando puede dar mate, ni siquiera con la peor ayuda posible del rival. La partida es entonces tablas de inmediato, sin reclamación. Con rey contra rey, rey y alfil contra rey, rey y caballo contra rey, y rey y alfil contra rey y alfil con los dos alfiles en casillas del mismo color, no hay mate posible en absoluto.
+
+Otra cosa son dos caballos contra el rey solo: no se puede forzar ningún mate, pero si el defensor comete un error grave, puede ocurrir. Por eso la posición no está muerta, y la partida sigue hasta que termina en tablas por repetición o por la regla de los cincuenta movimientos.
+
+La diferencia importa cuando se acaba el tiempo. Quien rebasa su tiempo pierde, salvo que el rival no pudiera dar mate con ninguna serie de jugadas legales. Rey y caballo contra el rey solo son, por tanto, tablas incluso por tiempo, pero rey y caballo contra rey y peón no: mientras el peón esté en el tablero, un mate es concebible, por ejemplo cuando el propio peón del defensor le quita a su rey la casilla de escape.
+
+| Material | ¿Puede terminar la partida en mate? |
+| Rey contra rey | no |
+| Rey y alfil contra rey | no |
+| Rey y caballo contra rey | no |
+| Rey y dos caballos contra rey | sí, pero no de forma forzada |
+| Rey y caballo contra rey y peón | sí, pero casi nunca de forma forzada |
+| Rey y torre contra rey | sí, de forma forzada |
+
 # El reloj {reloj de ajedrez; pérdida por tiempo}
 
 Con reloj, cada jugador dispone de un tiempo de reflexión fijo. Tras mover, el jugador pulsa el reloj y empieza a correr el tiempo del rival. Quien agota su tiempo primero pierde, salvo que el rival ya no pueda dar mate de ninguna manera: entonces la partida es tablas. Con *incremento* se suman unos segundos tras cada jugada. Lo inventó Bobby Fischer: evita que un jugador pierda una posición ganada solo porque se le acaba el tiempo.
@@ -96,6 +126,18 @@ Con reloj, cada jugador dispone de un tiempo de reflexión fijo. Tras mover, el 
 | Blitz | 10 minutos o menos |
 | Bala | menos de tres minutos, muy popular en internet |
 
+## Incremento y retardo {incremento; retardo}
+
+Con *incremento*, el reloj suma un número fijo de segundos tras cada jugada; con 90 minutos más 30 segundos por jugada, un jugador tiene siempre al menos medio minuto para cada jugada, por poco tiempo que le quede. Con el *retardo* que ideó David Bronstein, el reloj devuelve tras cada jugada el tiempo empleado, pero como mucho los segundos acordados: nunca se gana tiempo, pero las jugadas rápidas no cuestan nada. El retardo simple funciona igual, solo que el reloj espera los segundos acordados antes de empezar a correr.
+
+Los incrementos solo fueron posibles con los relojes electrónicos de finales de los años ochenta. Los relojes mecánicos anteriores tenían una pequeña *bandera* roja que la aguja de los minutos levantaba y que caía a la hora en punto. Todavía hoy se dice que a un jugador se le ha caído la bandera cuando se le ha acabado el tiempo.
+
+## Armagedón {Armagedón}
+
+Cuando un match o un torneo necesita un ganador a toda costa y ningún desempate ha logrado encontrarlo, decide una partida *Armagedón*: las blancas reciben más tiempo que las negras, por ejemplo cinco minutos contra cuatro, pero a las negras les basta el empate para ganar. Los colores suelen sortearse; a veces los jugadores pujan por el poco tiempo que aceptarían a cambio de que les baste el empate.
+
+El Armagedón se hizo famoso con el torneo Norway Chess: desde 2019, a cada partida clásica que terminaba en tablas le seguía de inmediato una partida Armagedón, para que cada ronda tuviera un ganador.
+
 # Ante el tablero {pieza tocada}
 
 - Si tocas a propósito una de tus piezas, tienes que moverla; si tocas una pieza enemiga, tienes que capturarla si puedes. Para centrar una pieza en su casilla, avísalo antes: *compongo* (o *j’adoube*).
@@ -105,6 +147,12 @@ Con reloj, cada jugador dispone de un tiempo de reflexión fijo. Tras mover, el 
 - Los móviles y demás aparatos electrónicos están prohibidos en la sala de juego; a quien se le encuentra uno encima suele perder la partida.
 - No molestes a tu rival, no uses ayuda externa y dale la mano antes y después de la partida.
 
+## El árbitro {árbitro}
+
+En un torneo, el *árbitro* vela por que se cumplan las reglas. Decide sobre las reclamaciones de tablas por repetición o por la regla de los cincuenta movimientos, sanciona las jugadas ilegales, vigila los relojes en los apuros de tiempo y resuelve las disputas. En las partidas rápidas a menudo solo interviene cuando un jugador reclama algo, y nunca da consejos sobre la partida.
+
+Si algo sale mal ante el tablero, detén el reloj y llama al árbitro en lugar de discutir con tu rival. Contra su decisión normalmente puedes recurrir a un comité de apelación. Los árbitros se forman y se examinan; el título más alto es el de árbitro internacional, que concede la FIDE.
+
 # Chess960 {Chess960}
 
 En el Chess960, también llamado ajedrez aleatorio de Fischer, las piezas de la primera fila se sortean antes de cada partida; los peones se colocan como siempre. Hay dos condiciones: los alfiles quedan en casillas de distinto color, y el rey queda en algún lugar entre las dos torres. Las piezas negras son el reflejo de las blancas. Así resultan 960 posiciones iniciales posibles, entre ellas la habitual.
@@ -112,6 +160,24 @@ En el Chess960, también llamado ajedrez aleatorio de Fischer, las piezas de la 
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Una de las 960 posiciones iniciales.
 
 Todas las reglas siguen igual; solo el enroque se generaliza: tras el enroque corto, el rey y la torre quedan en g1 y f1 como en el ajedrez normal; tras el largo, en c1 y d1. Todas las casillas entre el rey y la torre y sus casillas de destino deben estar vacías, aparte del propio rey y la propia torre, y el rey no puede estar en jaque ni cruzar una casilla atacada.
+
+# Otras formas de jugar {variantes de ajedrez}
+
+El Chess960 es solo una de muchas variantes. Se han inventado cientos; unas pocas las juega mucha gente, sobre todo en internet, y algunas afinan habilidades que también son útiles en el ajedrez normal.
+
+## Crazyhouse y bughouse {crazyhouse; bughouse}
+
+En el *crazyhouse*, una pieza capturada cambia de bando: en lugar de mover, un jugador puede colocar una pieza que haya capturado en cualquier casilla vacía como si fuera suya, aunque un peón no en la primera ni en la última fila. La partida se vuelve salvaje, porque nunca hay un momento de calma; en el shogi japonés la misma idea tiene siglos.
+
+El *bughouse* es el crazyhouse para cuatro: dos equipos de dos juegan en dos tableros uno junto a otro, los compañeros con colores opuestos. Lo que captura uno pasa al otro, que puede colocarlo en su tablero. Los compañeros hablan entre sí durante la partida y piden las piezas que necesitan.
+
+## Tres jaques y rey de la colina {tres jaques; rey de la colina}
+
+En *tres jaques* también gana quien da jaque por tercera vez. En *rey de la colina* también gana quien lleva su rey a una de las cuatro casillas centrales d4, e4, d5 y e5. Las dos variantes entrenan la vista para el rey: en tres jaques cuenta cada jaque, y en rey de la colina los reyes avanzan con audacia, lo que en el ajedrez normal suele ser un suicidio.
+
+## Ganapierde {ganapierde}
+
+En el *ganapierde*, también llamado antiajedrez, todo está al revés: capturar es obligatorio, el rey es una pieza normal sin jaque, y gana quien pierde todas sus piezas o ya no puede mover. Quien tiene varias capturas puede elegir entre ellas. Jugadores fuertes han estudiado la variante a fondo; en 2016 una prueba por ordenador demostró que las blancas ganan tras 1.e3.
 
 # Torneos {torneo}
 

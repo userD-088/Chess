@@ -129,6 +129,12 @@ Un peón pasado defendido por un peón propio se llama *peón pasado protegido*.
 
 Tu propio rey, en cambio, tiene las manos libres. Va al otro flanco y captura allí los peones mientras el rey rival solo puede mirar. Por eso un peón pasado protegido vale a menudo más que un peón de más en otro lugar. Quien lo tiene en contra debe atacar el peón que lo protege o crear un peón pasado propio antes de que el rey rival llegue a sus peones.
 
+## El codazo {codazo}
+
+En una carrera, los reyes pueden cerrarse el paso el uno al otro. Un rey que se cruza en el camino del rey enemigo, de modo que este tiene que dar un rodeo, lo aparta con un *codazo*. Como un rodeo cuesta jugadas, el codazo decide a menudo los finales de peones: el rey defensor llega una jugada tarde.
+
+La misma idea funciona en los finales de torres, donde la torre empuja al rey enemigo hacia el lado equivocado con un jaque, y en las carreras entre dos peones pasados. Además, el camino de un rey por el tablero es a menudo sorprendentemente flexible: el estudio de Réti que sigue muestra cómo un rey puede perseguir dos objetivos a la vez por una diagonal sin perder tiempo.
+
 ## El estudio de Réti {estudio de Réti; estudio}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Juegan las blancas y hacen tablas, aunque no pueden alcanzar el peón negro.
@@ -228,6 +234,12 @@ Una torre gana casi siempre a un peón solo si su propio rey llega a tiempo. Se 
 Con cuatro peones contra tres en el mismo flanco, un final de torres suele ser tablas si el defensor juega con precisión. Tres contra dos en un flanco también se defienden a menudo. Las posibilidades son mucho mejores si el peón de más es un peón pasado en el otro flanco. Entonces ata a la torre rival, y el propio rey penetra en la posición.
 
 Si el peón pasado está en el borde y la propia torre delante de él, por ejemplo el peón en a6 y la torre en a8, el rival se defiende con su torre desde el lado, en la sexta fila por detrás del peón. Esta defensa lleva el nombre del compositor de estudios checo Josef Vančura, que la describió en 1924.
+
+## Dos peones pasados unidos contra una torre {peones pasados unidos}
+
+Dos peones pasados unidos pueden con una torre si están lo bastante avanzados y el rey enemigo está lejos. Una regla práctica: dos peones pasados unidos en sexta fila vencen a una torre por sí solos, porque en cuanto uno de ellos pisa la séptima fila, la torre solo puede detenerlo entregándose.
+
+Más atrás suele ganar la torre: ataca los peones por detrás o por el lado y los obliga a avanzar de uno en uno hasta que llega su rey a ayudar. Con su rey delante de los peones, el defensor a menudo aguanta incluso contra peones en quinta fila. Como tantas veces en el final, decide la posición de los reyes.
 
 # Dama y torre contra menos {dama contra peón; dama contra torre}
 

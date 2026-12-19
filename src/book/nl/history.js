@@ -20,6 +20,12 @@ Waar het spel precies is ontstaan, is niet helemaal zeker. Verwante spellen zoal
 
 Een bekende legende vertelt over de uitvinder van het spel, die de koning als beloning om tarwekorrels vroeg: één op het eerste veld van het bord, twee op het tweede, vier op het derde enzovoort, elk veld twee keer zoveel als het vorige. Wat bescheiden klonk, was onmogelijk te betalen: alleen al het 64e veld zou meer dan negen triljoen korrels bevatten, evenveel tarwe als de hele wereld in enkele honderden jaren oogst.
 
+## Verwanten van het schaakspel in Azië {xiangqi; shogi; makruk}
+
+Het schaakspel heeft verwanten in heel Azië, die waarschijnlijk meestal op dezelfde Indiase wortels teruggaan, en vele miljoenen mensen spelen ze nog altijd. In het Chinese schaak, het *xiangqi*, staan de stukken niet op de velden, maar op de snijpunten van de lijnen; een rivier verdeelt het bord, en de generaal mag zijn paleis van negen punten niet verlaten. Er is een kanon, dat slaat door over precies één stuk te springen. Xiangqi is een van de meest gespeelde bordspellen ter wereld.
+
+Het Japanse *shogi* wordt op negen bij negen velden gespeeld. Geslagen stukken wisselen van kant en mogen weer worden ingezet, waardoor de strijd nooit uitdunt; de meeste stukken kunnen promoveren zodra ze de laatste drie rijen bereiken. In Thailand speelt men *makruk*, dat dichter bij het oude chaturanga staat dan ons schaak: de dame zet nog altijd maar één veld schuin, en de pionnen beginnen op de derde rij. Korea heeft met het *janggi* een eigen vorm van xiangqi.
+
 ## Schaken in de Arabische wereld {Arabisch schaak; mansuba}
 
 In Bagdad bloeide het schaken onder de kaliefen van de 9e en 10e eeuw. Meesters als al-Adli en as-Suli schreven de eerste boeken over het spel, deelden spelers in sterkteklassen in en verzamelden *mansubat*: kunstige stellingen met verrassende oplossingen, de voorlopers van de huidige schaakproblemen. Rond 900 versloeg as-Suli ten overstaan van de kalief de zittende meester van het hof, en eeuwen later zei men van een briljante speler nog dat hij speelde als as-Suli.
@@ -53,6 +59,18 @@ In 1770 presenteerde Wolfgang von Kempelen aan het hof in Wenen een automaat aan
 ## Het romantische tijdperk {Anderssen; Morphy; Staunton-stukken}
 
 In 1851 werd in Londen het eerste internationale toernooi gehouden; het werd gewonnen door Adolf Anderssen uit Breslau. In hetzelfde jaar speelde hij tegen Lionel Kieseritzky de “onsterfelijke partij”, waarin hij een loper, beide torens en zijn dame weggaf. In 1858 reisde de jonge Amerikaan Paul Morphy naar Europa en versloeg de toonaangevende meesters; alleen de Engelsman Howard Staunton ontweek een match met hem. Kort daarna trok Morphy, nauwelijks ouder dan twintig, zich terug uit het schaken. Sinds 1849 worden schaakstukken gemaakt naar het model dat Nathaniel Cooke ontwierp en Staunton bekendmaakte; deze *Staunton-stukken* zijn nog altijd de standaard.
+
+## Clubs, tijdschriften en schaakrubrieken {schaakclub; schaaktijdschrift}
+
+In de negentiende eeuw verliet het schaakspel de salons en koffiehuizen en werd het een georganiseerd spel. Overal werden clubs opgericht; de Schachgesellschaft Zürich, opgericht in 1809, is een van de oudste die nog bestaan. In 1836 richtte de Fransman Louis-Charles de La Bourdonnais *Le Palamède* op, het eerste tijdschrift dat alleen aan schaken was gewijd, en in 1846 verscheen in Berlijn de *Schachzeitung*, later de *Deutsche Schachzeitung*, die tot 1988 bleef verschijnen.
+
+Kranten drukten schaakrubrieken met partijen, problemen en nieuws; de eerste verscheen in 1813 in de *Liverpool Mercury*. Howard Staunton schreef zijn rubriek in de *Illustrated London News* bijna dertig jaar lang. Al snel volgden nationale bonden: de Duitse Schaakbond werd in 1877 in Leipzig opgericht.
+
+## Hoe de openingen aan hun naam kwamen {openingsnamen}
+
+Veel openingen dragen de namen van mensen. De Spaanse opening heet in het Engels naar de Spaanse priester Ruy López de Segura, die haar in 1561 onderzocht. De Petrov-verdediging, ook Russische verdediging genoemd, herinnert aan Aleksandr Petrov, de sterkste Russische speler van zijn tijd, en de Caro-Kann-verdediging aan Horatio Caro en Marcus Kann, die haar in 1886 analyseerden.
+
+Andere namen herinneren aan plaatsen en wedstrijden. De Franse verdediging dankt haar naam aan een correspondentiewedstrijd tussen Londen en Parijs in 1834, waarin de Parijzenaars haar speelden, de Schotse opening aan een correspondentiewedstrijd tussen Edinburgh en Londen die in 1824 begon. De Engelse opening is genoemd naar Howard Staunton, die in 1843 in zijn match tegen Saint-Amant 1.c4 speelde. De Hollandse verdediging gaat terug op Elias Stein, een in Nederland wonende schaakmeester die in 1789 de zet 1…f5 aanbeval, en de Indische verdedigingen op de Indiase speler Moheschunder Bannerjee, die in de jaren 1850 zijn lopers graag op de flanken ontwikkelde. Waarom de Siciliaanse verdediging Siciliaans heet, weet men niet precies; Italiaanse auteurs beschreven haar rond 1600.
 
 # De wereldkampioenen
 
@@ -164,6 +182,14 @@ Bij *blindschaak* speel je zonder het bord te zien: de zetten worden omgeroepen,
 
 Later werd het een jacht op records. In 1947 speelde Miguel Najdorf in São Paulo 45 partijen tegelijk blind en won er 39. Pas in 2011 overtrof Marc Lang hem met 46 partijen, en in 2016 nam Timur Gareyev het in Las Vegas tegen 48 tegenstanders tegelijk op. Ook voor de training is blindschaak nuttig: wie stellingen in zijn hoofd kan vasthouden, rekent aan het bord dieper.
 
+## Van P-K4 naar e4 {beschrijvende notatie; algebraïsche notatie}
+
+Lange tijd werden zetten in woorden beschreven. Al in 1737 noteerde de in Aleppo geboren Philipp Stamma partijen met letters en cijfers voor de lijnen en rijen, vrijwel zoals wij dat nu doen, en in de negentiende eeuw raakte deze *algebraïsche notatie* in Duitsland en veel andere landen ingeburgerd.
+
+In de Engels- en Spaanstalige wereld hield de *beschrijvende notatie* het daarentegen lang vol: 1.P-K4 betekende pion naar het vierde veld van de koningslijn, geteld vanaf de eigen kant. Hetzelfde veld had daardoor twee namen, een voor Wit en een voor Zwart. Pas in 1981 hield de FIDE op de beschrijvende notatie te erkennen.
+
+Sinds 1966 drukt de *Chess Informant* uit Belgrado partijen met kleine stuksymbolen in plaats van letters en met tekens als ! en ?, zodat hij in elke taal te lezen is. Tegenwoordig reizen partijen als bestanden in het formaat PGN, dat begin jaren negentig ontstond.
+
 ## Correspondentieschaak en problemen {correspondentieschaak; schaakprobleem}
 
 Schaken kan ook over grote afstanden. Bij *correspondentieschaak* stuurden de spelers elkaar vroeger hun zetten per post, tegenwoordig via internet. Een partij duurt maanden, boeken en zelfs computers mogen worden geraadpleegd, en partijen worden gewonnen door diepgaande planning. Sinds 1951 organiseert de Internationale Correspondentieschaakbond ICCF de wedstrijden.
@@ -175,6 +201,12 @@ Het *schaakprobleem* is een kunst op zich: opgaven als “Wit geeft mat in twee 
 Schaken heeft dichters, schilders en filmmakers steeds weer aangetrokken. In “Alice in Spiegelland” (1871) van Lewis Carroll is het hele verhaal een schaakpartij: Alice begint als witte pion en wordt op de laatste rij koningin. Vladimir Nabokov schreef met “De verdediging” (1930) de roman van een schaakgenie dat aan zijn spel ten onder gaat.
 
 Het beroemdste schaakverhaal in het Duits is de *Schaaknovelle* van Stefan Zweig. Zweig schreef het in ballingschap in Brazilië; het verscheen in december 1942, tien maanden na zijn dood. Daarin leert een gevangene van de Gestapo in eenzame opsluiting schaken uit een gestolen boek en speelt hij later op een schip tegen de wereldkampioen. In Ingmar Bergmans film “Het zevende zegel” (1957) speelt een ridder schaak met de Dood, en de schilder Marcel Duchamp speelde zo goed dat hij op meerdere Schaakolympiades voor Frankrijk uitkwam.
+
+## Schaken en wetenschap {schaken en wetenschap; chunks}
+
+Schaken houdt de wetenschap al lang bezig. In de jaren 1890 onderzocht de Franse psycholoog Alfred Binet hoe meesters blind spelen, en in 1946 toonde de Nederlandse psycholoog en schaakmeester Adriaan de Groot aan dat grootmeesters niet meer zetten doorrekenen dan zwakkere spelers: ze zien de goede zetten meteen. In een van zijn proeven bouwden meesters een stelling uit een echte partij na een paar seconden kijken bijna foutloos weer op.
+
+In 1973 herhaalden de Amerikaanse onderzoekers William Chase en Herbert Simon de proef met willekeurig neergezette stukken: nu onthielden de meesters nauwelijks meer dan beginners. Hun geheugen slaat typische patronen op, zogenaamde *chunks*, geen losse velden; na jaren oefening zijn het er volgens sommige schattingen vele tienduizenden. Omdat schaken zich zo goed laat meten, gold het lang als de fruitvlieg van het denkonderzoek en van de kunstmatige intelligentie.
 
 ## Schaken vandaag {Chess960; online schaken}
 

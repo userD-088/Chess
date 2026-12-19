@@ -129,6 +129,36 @@ In Marble Chess the game ends by itself already at the third repetition and afte
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Black to move is stalemated.
 
+## Threefold Repetition {threefold repetition}
+
+A position counts as repeated only if it is the same in every respect: the same men on the same squares, the same player to move and the same possible moves, so the castling rights and the right to capture en passant must be the same too. The repetitions need not follow one another; it is enough that the position arises three times in the course of the game.
+
+The draw does not come by itself: the player to move claims it from the arbiter, either because the position has just arisen for the third time or because his next move will bring it about. In the second case he writes the move down without playing it and then makes the claim. If the claim is wrong, the game goes on and the opponent receives two extra minutes. Since 2014 the game ends by itself at the fifth repetition, even if nobody claims it.
+
+Repetition is a weapon of defense. A player who is losing looks for a perpetual check or a position in which the opponent cannot avoid repeating moves; the player who is winning must find a way to make progress.
+
+## The Fifty-Move Rule {fifty-move rule; seventy-five-move rule}
+
+Fifty moves means fifty moves by each side: a hundred half-moves in which no pawn has moved and nothing has been captured. Every pawn move and every capture starts the count again. As with repetition, the player to move claims the draw; since 2014 the game ends by itself after 75 such moves, unless the last move gave mate.
+
+The rule is old; it can already be found in the 16th century. It is meant for endgames that cannot be won but could be played on forever. When computers began to solve endgames completely in the 1980s, they found positions that are won but need more than fifty moves, such as king, rook and bishop against king and rook. For some of these endings FIDE allowed a hundred moves for a while, but in 1992 it returned to fifty for all of them: in a real game nobody plays such endings without mistakes anyway. Today's endgame tables know wins that take more than five hundred moves without a capture or a pawn move.
+
+## Dead Positions {dead position; insufficient material}
+
+A position is *dead* when neither side can checkmate, not even with the worst possible help from the opponent. The game is then drawn at once, without a claim. With king against king, king and bishop against king, king and knight against king, and king and bishop against king and bishop with both bishops on squares of the same color, no mate is possible at all.
+
+It is different with two knights against a lone king: no mate can be forced, but if the defender blunders, it can happen. So the position is not dead, and the game goes on until it is drawn by repetition or by the fifty-move rule.
+
+The difference matters when the time runs out. Whoever oversteps the time loses, unless the opponent could not checkmate by any series of legal moves. King and knight against a lone king is therefore a draw even on time, but king and knight against king and pawn is not: as long as the pawn is on the board, a mate is conceivable, for instance when the defender's own pawn takes away his king's flight square.
+
+| Material | Can the game end in mate? |
+| King against king | no |
+| King and bishop against king | no |
+| King and knight against king | no |
+| King and two knights against king | yes, but not by force |
+| King and knight against king and pawn | yes, but almost never by force |
+| King and rook against king | yes, by force |
+
 # The Clock {chess clock; time forfeit}
 
 With a clock each player has a fixed amount of thinking time. After moving, a player presses the clock and the opponent's time runs. Whoever runs out of time first loses, unless the opponent could not possibly checkmate any more: then the game is drawn. With an *increment* a few seconds are added after every move. It was invented by Bobby Fischer: it keeps a player from losing a won position only because the time runs out.
@@ -139,6 +169,18 @@ With a clock each player has a fixed amount of thinking time. After moving, a pl
 | Blitz | 10 minutes or less |
 | Bullet | less than three minutes, popular online |
 
+## Increment and Delay {increment; delay}
+
+With an *increment* the clock adds a fixed number of seconds after every move; with 90 minutes plus 30 seconds a move, a player always has at least half a minute for each move, however short of time he is. With the *delay* devised by David Bronstein, the clock adds back after each move the time used, but at most the agreed seconds: a player never gains time, but quick moves cost him none. A simple delay works in the same way, only the clock waits the agreed seconds before it starts to run.
+
+Increments only became possible with the electronic clocks of the late 1980s. The mechanical clocks before them had a small red *flag* that the minute hand lifted and that fell at the full hour. To this day people say that a player's flag has fallen when his time has run out.
+
+## Armageddon {Armageddon}
+
+When a match or tournament must have a winner and every tie-break has failed to find one, an *Armageddon* game decides: White gets more time than Black, for example five minutes against four, but a draw is enough for Black to win. The colors are often drawn by lot; sometimes the players bid how little time they would accept in return for the draw odds.
+
+Armageddon became famous through the Norway Chess tournament: from 2019 every drawn classical game there was followed at once by an Armageddon game, so that every round produced a winner.
+
 # At the Board {touch-move}
 
 - If you deliberately touch one of your own men, you must move it; if you touch an enemy man, you must capture it if you can. To straighten a man on its square, say so first: *j'adoube*.
@@ -148,6 +190,12 @@ With a clock each player has a fixed amount of thinking time. After moving, a pl
 - Mobile phones and other electronic devices are forbidden in the playing hall; a player found carrying one usually loses the game.
 - Do not disturb your opponent, use no outside help, and shake hands before and after the game.
 
+## The Arbiter {arbiter}
+
+In a tournament the *arbiter* sees that the rules are kept. He decides claims for a draw by repetition or by the fifty-move rule, deals with illegal moves, watches the clocks in time trouble and settles disputes. In fast games he often steps in only when a player makes a claim, and he never gives advice about the game.
+
+If something goes wrong at the board, stop the clock and call the arbiter instead of arguing with your opponent. Against his decision you can usually appeal to an appeals committee. Arbiters are trained and examined; the highest title is that of International Arbiter, awarded by FIDE.
+
 # Chess960 {Chess960}
 
 In Chess960, also called Fischer Random Chess, the pieces on the back rank are drawn by lot before each game; the pawns stand as usual. Two conditions apply: the bishops stand on squares of opposite colors, and the king stands somewhere between the two rooks. Black's pieces mirror White's. This gives 960 possible starting positions, one of them the usual one.
@@ -155,6 +203,24 @@ In Chess960, also called Fischer Random Chess, the pieces on the back rank are d
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | One of the 960 starting positions.
 
 All rules stay the same; only castling is generalized: after castling short, king and rook stand on g1 and f1 as in ordinary chess, after castling long on c1 and d1. All squares between the king and rook and their destination squares must be empty, apart from the king and rook themselves, and the king may not be in check or pass over an attacked square.
+
+# Other Ways to Play {chess variants}
+
+Chess960 is only one of many variants. Hundreds have been invented; a few are played by many people, above all online, and some of them sharpen skills that are useful in ordinary chess too.
+
+## Crazyhouse and Bughouse {crazyhouse; bughouse}
+
+In *crazyhouse* a captured man changes sides: instead of moving, a player may put a man he has captured back on any empty square as one of his own, though a pawn not on the first or last rank. The game becomes wild, for there is never a quiet moment; in Japanese shogi the same idea is centuries old.
+
+*Bughouse* is crazyhouse for four: two teams of two play on two boards side by side, the partners with opposite colors. Whatever one partner captures goes to the other, who can drop it on his board. The partners talk to each other during the game and ask for the pieces they need.
+
+## Three-Check and King of the Hill {three-check; King of the Hill}
+
+In *three-check* a player also wins by giving check for the third time. In *King of the Hill* he also wins by bringing his king to one of the four center squares d4, e4, d5 and e5. Both variants train the eye for the king: in three-check every check counts, and in King of the Hill the kings march boldly forward, which in ordinary chess is usually suicide.
+
+## Losing Chess {losing chess}
+
+In *losing chess*, also called antichess, everything is turned around: capturing is compulsory, the king is an ordinary piece without check, and whoever loses all his men or cannot move any more wins. A player with several captures may choose among them. Strong players have studied the variant deeply; in 2016 a computer proof showed that White wins after 1.e3.
 
 # Tournaments {tournament}
 
@@ -501,6 +567,14 @@ Before every move a quick look by a fixed routine pays off:
 - Which two or three moves are serious options? Compare these *candidate moves* instead of falling in love with the first one.
 - Before I move: does my move leave something unprotected, or allow my opponent a check, a fork, a capture?
 
+## Counting Attackers and Defenders {attackers and defenders}
+
+Before you capture, or before you leave a piece where it stands, count: how often is the square attacked, and how often is it defended? If a piece is attacked more often than it is defended, it can usually be won; if it is defended as often as it is attacked, capturing only leads to a series of trades.
+
+Counting alone is not enough, though, for the values count too. A rook defended twice is still lost if a pawn attacks it. And in a series of captures on one square the cheapest piece goes first: whoever starts with the queen often loses it to a cheaper piece.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | After 5.d4 the pawn on e5 is attacked twice, by pawn and knight, and defended only once; the pawn on d4 also attacks the bishop. Black solves both problems with 5…exd4.
+
 ## Typical Beginner's Mistakes {beginner's mistakes; hanging piece}
 
 - Leaving pieces *hanging*: an attacked piece that is not protected is lost.
@@ -532,6 +606,20 @@ A game lost on time is just as lost as one in which you are mated. So look at th
 Many games are decided in the endgame, and even a little knowledge brings many half and whole points there. Learn the basic mates first: mate with the queen and mate with the rook. Once you have mastered them, you will never again throw away a win when your opponent has only his king left. Next come king and pawn against king, with the opposition and the rule of the square.
 
 The *Endgame Primer* explains all these positions. Under many diagrams you can play the position out against the computer until you could do it in your sleep.
+
+## Chess Proverbs {chess proverbs}
+
+Many rules of thumb have come down to us as sayings. Like every rule in chess they have exceptions, but they are right far more often than they are wrong.
+
+| Saying | What it means |
+| A knight on the rim is dim. | On the edge a knight controls at most half as many squares. |
+| When you see a good move, look for a better one. | Do not play the first good idea at once; compare it with others. |
+| Rooks belong behind passed pawns. | From behind, a rook drives its own pawn forward or holds back the enemy's. |
+| The threat is stronger than the execution. | A threat ties the opponent down; carried out, it is often only a trade. |
+| Every pawn move creates a weakness. | Pawns never move back; the squares they leave behind stay weak. |
+| The pawns are the soul of chess. | The pawn structure decides where the pieces belong. |
+
+The saying about the better move is attributed to Emanuel Lasker, the one about the threat to Aron Nimzowitsch or Savielly Tartakower, the rule about the rooks to Siegbert Tarrasch, and the soul of chess to Philidor.
 
 ## How to Improve {training}
 
@@ -652,6 +740,14 @@ A *desperado*, finally, is a piece that is lost anyway and sells itself as dearl
 Not every combination consists of checks and captures. Sometimes, in the middle of a combination, comes an inconspicuous move that takes nothing and gives no check, but sets up a threat against which there is no longer any defense. Such *quiet moves* are the hardest to find, because when calculating you look at the forcing moves first, and the opponent overlooks them just as easily.
 
 Typical is a move that takes away the enemy king's last flight square, cuts off a piece or brings one more piece into the attack. When a combination almost works, it is worth asking: is there a calm move after which the opponent can do nothing? Quiet moves decide endgames too, for example waiting moves that put the opponent in zugzwang.
+
+## Trapped Pieces {trapped piece}
+
+A piece that has no safe square left is *trapped*, and often it is lost even though it is not yet attacked. The most famous victims are bishops that take a pawn on the edge: after Bxa7 the move …b6 cuts off the bishop's way back, and the king or a rook comes to fetch it. Knights on the edge and queens that go pawn-hunting deep in the enemy camp are in the same danger.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | The bishop on a7 is trapped: the king covers b8, and on b6 the bishop would be taken. With …Kb7 Black will fetch it.
+
+So before you take a pawn deep in the enemy camp, ask how your piece will get back. Conversely, it pays to look for moves that take away an enemy piece's last squares.
 
 ## Typical Mating Patterns {mating pattern; back-rank mate; smothered mate; Arabian mate; Anastasia's mate; Boden's mate; epaulette mate}
 
@@ -777,6 +873,14 @@ An old rule says: attack on the wing your pawn chain points to. A white chain d4
 When the kings have castled to different sides, one short and the other long, the game usually becomes sharp. Each side can push its pawns against the enemy king without exposing its own. A race begins: whoever first opens lines against the enemy king often wins the game.
 
 In such positions every tempo counts for more than a pawn. You sacrifice material without hesitation to open a file, and you defend only as much as necessary, because every defensive move slows your own attack. A well-known example is the Yugoslav Attack against the Dragon Variation from the *Opening Lexicon*: White castles long and storms with the h- and g-pawns, while Black attacks on the queenside.
+
+## Open and Closed Positions {open position; closed position}
+
+How a position should be played depends above all on the center pawns. When they have been exchanged, the position is *open*: the lines are free, bishops and rooks come into their own, and a lead in development counts double, because the enemy king can be attacked quickly. Here every tempo matters, and tactics decide.
+
+When the center pawns are locked against each other, the position is *closed*. Then knights are often better than bishops, the play is slower, and both sides maneuver behind their pawns. The pawn chains show the plan: you play on the wing your pawns point to, as White does on the kingside with pawns on d4 and e5, and you prepare a pawn break that opens lines where your own pieces stand better.
+
+In between lie positions with *half-open* files, files on which only the opponent still has a pawn, such as the c-file for Black in the Sicilian Defense.
 
 ## The Pawn Structure {pawn structure; doubled pawns; isolated pawn; backward pawn; passed pawn; hanging pawns; pawn chain}
 
@@ -1015,6 +1119,12 @@ A passed pawn defended by a pawn of its own is called a *protected passed pawn*.
 
 Your own king, meanwhile, is free. It walks over to the other wing and takes the pawns there while the enemy king can only watch. That is why a protected passed pawn is often worth more than an extra pawn elsewhere. Whoever faces one must attack the pawn that guards it or create a passed pawn of their own before the enemy king reaches their pawns.
 
+## Shouldering {shouldering}
+
+In a race the kings can block each other's way. A king that steps into the path of the enemy king, so that it has to make a detour, *shoulders* it away. Since a detour costs moves, shouldering often decides pawn endings: the defending king arrives one move too late.
+
+The same idea works in rook endings, where the rook drives the enemy king to the wrong side with a check, and in races between two passed pawns. A king's path across the board is often surprisingly flexible: the Réti study that follows shows how a king can pursue two goals at once along a diagonal without losing any time.
+
 ## The Réti Study {Réti study; study}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | White to move draws, although he cannot catch the black pawn.
@@ -1114,6 +1224,12 @@ A rook almost always beats a lone pawn if its own king arrives in time. It becom
 With four pawns against three on the same wing, a rook endgame is usually drawn if the defender plays accurately. Three against two on one wing is often held as well. The chances are much better if the extra pawn is a passed pawn on the other wing. Then it ties down the enemy rook, and one's own king penetrates the position.
 
 If the passed pawn is on the edge and one's own rook in front of it, say the pawn on a6 and the rook on a8, the opponent defends with his rook from the side, on the sixth rank behind the pawn. This defense is named after the Czech study composer Josef Vančura, who described it in 1924.
+
+## Two Connected Passed Pawns against a Rook {connected passed pawns}
+
+Two connected passed pawns are a match for a rook if they are far enough advanced and the enemy king is far away. A rule of thumb: two connected passed pawns on the sixth rank beat a rook on its own, for as soon as one of them steps onto the seventh rank, the rook can stop it only by giving itself up.
+
+Further back the rook usually wins: it attacks the pawns from behind or from the side and forces them to advance one at a time until its king comes to help. With his king in front of the pawns, the defender often holds even against pawns on the fifth rank. As so often in the endgame, the position of the kings decides.
 
 # Queen and Rook against Less {queen against pawn; queen against rook}
 
@@ -1867,6 +1983,12 @@ Where exactly the game arose is not entirely certain. Related games such as Chin
 
 A well-known legend tells of the inventor of the game, who asked the king for grains of wheat as his reward: one on the first square of the board, two on the second, four on the third and so on, each square getting twice as many as the one before. What sounded modest was impossible to pay: the 64th square alone would hold more than nine quintillion grains, as much wheat as several hundred years of the whole world's harvests.
 
+## Chess's Relatives in Asia {xiangqi; shogi; makruk}
+
+Chess has relatives all over Asia, most of them probably going back to the same Indian roots, and many millions of people play them to this day. In Chinese chess, *xiangqi*, the pieces stand not on the squares but on the points where the lines cross; a river divides the board, and the general may not leave his palace of nine points. There is a cannon, which captures by jumping over exactly one piece. Xiangqi is one of the most played board games in the world.
+
+Japanese *shogi* is played on nine by nine squares. Captured pieces change sides and may be put back on the board, so the fight never thins out; most pieces can be promoted once they reach the last three ranks. In Thailand people play *makruk*, which is closer to the old chaturanga than our chess: the queen still moves only one square diagonally, and the pawns start on the third rank. Korea has its own form of xiangqi, *janggi*.
+
 ## Chess in the Arab World {Arabic chess; mansuba}
 
 In Baghdad chess flourished under the caliphs of the 9th and 10th centuries. Masters such as al-Adli and as-Suli wrote the first books about the game, sorted players into classes of strength and collected *mansubat*: artful positions with surprising solutions, the forerunners of today's chess problems. Around 900 as-Suli defeated the reigning court master in front of the caliph, and centuries later a brilliant player was still said to play like as-Suli.
@@ -1900,6 +2022,18 @@ In 1770 Wolfgang von Kempelen presented an automaton to Empress Maria Theresa at
 ## The Romantic Era {Anderssen; Morphy; Staunton pieces}
 
 In 1851 the first international tournament was held in London; it was won by Adolf Anderssen from Breslau. In the same year he played the “Immortal Game” against Lionel Kieseritzky, in which he gave up a bishop, both rooks and his queen. In 1858 the young American Paul Morphy traveled to Europe and beat the leading masters; only the Englishman Howard Staunton avoided a match with him. Soon afterwards Morphy, barely more than twenty years old, withdrew from chess. Since 1849 chess pieces have been made to the pattern that Nathaniel Cooke designed and Staunton made known; these *Staunton pieces* are still the standard today.
+
+## Clubs, Magazines and Columns {chess club; chess magazine}
+
+In the 19th century chess left the salons and coffee houses and became an organized game. Clubs were founded everywhere; the Schachgesellschaft Zürich, founded in 1809, is one of the oldest still in existence. In 1836 the Frenchman Louis-Charles de La Bourdonnais founded *Le Palamède*, the first magazine devoted to chess alone, and in 1846 the *Schachzeitung* appeared in Berlin, later the *Deutsche Schachzeitung*, which came out until 1988.
+
+Newspapers printed chess columns with games, problems and news; the first appeared in 1813 in the *Liverpool Mercury*. Howard Staunton wrote his column in the *Illustrated London News* for almost thirty years. National federations soon followed: the German Chess Federation was founded in Leipzig in 1877.
+
+## How the Openings Got Their Names {opening names}
+
+Many openings bear the names of people. The Ruy Lopez is named after the Spanish priest Ruy López de Segura, who studied it in 1561; in many countries it is simply called the Spanish Game. The Petrov Defense recalls Alexander Petrov, the strongest Russian player of his day, and the Caro-Kann Defense Horatio Caro and Marcus Kann, who analyzed it in 1886.
+
+Other names recall places and matches. The French Defense owes its name to a correspondence match between London and Paris in 1834, in which the Parisians played it; the Scotch Game to a correspondence match between Edinburgh and London that began in 1824. The English Opening is named after Howard Staunton, who played 1.c4 in his match against Saint-Amant in 1843. The Dutch Defense goes back to Elias Stein, a chess master living in the Netherlands who recommended 1…f5 in 1789, and the Indian defenses to the Indian player Moheschunder Bannerjee, who in the 1850s liked to develop his bishops on the wings. Why the Sicilian Defense is called Sicilian is not known for certain; Italian authors described it around 1600.
 
 # The World Champions
 
@@ -2011,6 +2145,14 @@ In *blindfold chess* you play without seeing the board: the moves are called out
 
 Later this turned into a hunt for records. In 1947 in São Paulo, Miguel Najdorf played 45 blindfold games at once and won 39 of them. Only in 2011 did Marc Lang surpass him with 46 games, and in 2016 Timur Gareyev took on 48 opponents at once in Las Vegas. Blindfold chess is useful for training too: whoever can keep positions in his head calculates more deeply at the board.
 
+## From P-K4 to e4 {descriptive notation; algebraic notation}
+
+For a long time moves were described in words. As early as 1737 Philipp Stamma, born in Aleppo, wrote games down with letters and numbers for the files and ranks, much as we do today, and in the 19th century this *algebraic notation* took hold in Germany and many other countries.
+
+In the English- and Spanish-speaking world, however, *descriptive notation* lived on for a long time: 1.P-K4 meant pawn to the fourth square of the king's file, counted from the player's own side. The same square therefore had two names, one for White and one for Black. Only in 1981 did FIDE stop recognizing descriptive notation.
+
+Since 1966 the *Chess Informant* from Belgrade has printed games with small piece symbols instead of letters and with signs such as ! and ?, so that it can be read in any language. Today games travel as files in PGN, a format created in the early 1990s.
+
 ## Correspondence Chess and Problems {correspondence chess; chess problem}
 
 Chess can also be played over great distances. In *correspondence chess* the players used to send each other their moves by post, and today they do so over the internet. A game lasts months, books and even computers may be consulted, and games are won by deep planning. Since 1951 the International Correspondence Chess Federation, ICCF, has organized the competitions.
@@ -2022,6 +2164,12 @@ Chess can also be played over great distances. In *correspondence chess* the pla
 Chess has attracted poets, painters and filmmakers again and again. In Lewis Carroll's "Through the Looking-Glass" (1871) the whole story is a game of chess: Alice starts as a white pawn and becomes a queen on the last rank. Vladimir Nabokov's "The Defense" (1930) is the novel of a chess genius who is broken by his game.
 
 The most famous chess story in German is Stefan Zweig's *Chess Story*, also published as *The Royal Game*. Zweig wrote it in exile in Brazil; it appeared in December 1942, ten months after his death. In it a prisoner of the Gestapo learns chess in solitary confinement from a stolen book and later plays the world champion aboard a ship. In Ingmar Bergman's film "The Seventh Seal" (1957) a knight plays chess with Death, and the painter Marcel Duchamp played so well that he represented France at several Chess Olympiads.
+
+## Chess and Science {chess and science; chunks}
+
+Chess has long interested scientists. In the 1890s the French psychologist Alfred Binet studied how masters play blindfold, and in 1946 the Dutch psychologist and chess master Adriaan de Groot showed that grandmasters do not calculate more moves than weaker players: they see the good moves first. In one of his experiments masters rebuilt a position from a real game almost without error after looking at it for only a few seconds.
+
+In 1973 the American researchers William Chase and Herbert Simon repeated the test with the men placed at random: now the masters remembered hardly more than beginners. Their memory stores typical patterns, so-called *chunks*, not single squares; after years of practice, by some estimates, many tens of thousands of them. Because chess is so easy to measure, it was long regarded as the fruit fly of research into thinking and into artificial intelligence.
 
 ## Chess Today {Chess960; online chess}
 

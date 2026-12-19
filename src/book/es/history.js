@@ -20,6 +20,12 @@ No se sabe con total certeza dónde surgió el juego. Juegos emparentados como e
 
 Una conocida leyenda cuenta que el inventor del juego pidió al rey granos de trigo como recompensa: uno en la primera casilla del tablero, dos en la segunda, cuatro en la tercera y así sucesivamente, cada casilla con el doble que la anterior. Lo que sonaba modesto era imposible de pagar: solo la casilla 64 contendría más de nueve trillones de granos, tanto trigo como varios cientos de años de cosechas de todo el mundo.
 
+## Los parientes asiáticos del ajedrez {xiangqi; shogi; makruk}
+
+El ajedrez tiene parientes en toda Asia, que en su mayoría se remontan probablemente a las mismas raíces indias, y muchos millones de personas los siguen jugando hoy. En el ajedrez chino, el *xiangqi*, las piezas no se colocan en las casillas sino en los puntos donde se cruzan las líneas; un río divide el tablero, y el general no puede salir de su palacio de nueve puntos. Hay un cañón, que captura saltando por encima de exactamente una pieza. El xiangqi es uno de los juegos de tablero más jugados del mundo.
+
+El *shogi* japonés se juega en un tablero de nueve por nueve casillas. Las piezas capturadas cambian de bando y pueden volver a colocarse en el tablero, de modo que la lucha nunca pierde intensidad; la mayoría de las piezas pueden promocionar en cuanto alcanzan las tres últimas filas. En Tailandia se juega al *makruk*, más cercano al antiguo chaturanga que nuestro ajedrez: la dama sigue moviéndose solo una casilla en diagonal, y los peones empiezan en la tercera fila. Corea tiene su propia forma de xiangqi, el *janggi*.
+
 ## El ajedrez en el mundo árabe {ajedrez árabe; mansuba}
 
 En Bagdad el ajedrez floreció bajo los califas de los siglos IX y X. Maestros como al-Adli y as-Suli escribieron los primeros libros sobre el juego, clasificaron a los jugadores por categorías de fuerza y reunieron *mansubat*: posiciones ingeniosas con soluciones sorprendentes, precursoras de los problemas de ajedrez actuales. Hacia el año 900 as-Suli derrotó ante el califa al maestro de la corte, y siglos después todavía se decía de un jugador brillante que jugaba como as-Suli.
@@ -53,6 +59,18 @@ En 1770 Wolfgang von Kempelen presentó a la emperatriz María Teresa, en la cor
 ## La época romántica {Anderssen; Morphy; piezas Staunton}
 
 En 1851 se celebró en Londres el primer torneo internacional; lo ganó Adolf Anderssen, de Breslavia. Ese mismo año jugó contra Lionel Kieseritzky la «partida inmortal», en la que entregó un alfil, las dos torres y su dama. En 1858 el joven estadounidense Paul Morphy viajó a Europa y venció a los mejores maestros; solo el inglés Howard Staunton eludió un match con él. Poco después Morphy, con apenas algo más de veinte años, se retiró del ajedrez. Desde 1849 las piezas de ajedrez se fabrican según el modelo que diseñó Nathaniel Cooke y que dio a conocer Staunton; estas *piezas Staunton* siguen siendo hoy el estándar.
+
+## Clubes, revistas y columnas {club de ajedrez; revista de ajedrez}
+
+En el siglo XIX el ajedrez dejó los salones y los cafés y se convirtió en un juego organizado. Por todas partes se fundaron clubes; la Schachgesellschaft Zürich, fundada en 1809, es uno de los más antiguos que siguen existiendo. En 1836 el francés Louis-Charles de La Bourdonnais fundó *Le Palamède*, la primera revista dedicada solo al ajedrez, y en 1846 apareció en Berlín la *Schachzeitung*, más tarde *Deutsche Schachzeitung*, que se publicó hasta 1988.
+
+Los periódicos publicaban columnas de ajedrez con partidas, problemas y noticias; la primera apareció en 1813 en el *Liverpool Mercury*. Howard Staunton escribió su columna en el *Illustrated London News* durante casi treinta años. Pronto llegaron las federaciones nacionales: la Federación Alemana de Ajedrez se fundó en Leipzig en 1877.
+
+## De dónde vienen los nombres de las aperturas {nombres de aperturas}
+
+Muchas aperturas llevan nombres de personas. La apertura española se llama en inglés como el sacerdote español Ruy López de Segura, que la estudió en 1561; también en español se la conoce como Ruy López. La defensa Petrov, también llamada defensa rusa, recuerda a Alexander Petrov, el jugador ruso más fuerte de su época, y la defensa Caro-Kann a Horatio Caro y Marcus Kann, que la analizaron en 1886.
+
+Otros nombres recuerdan lugares y matches. La defensa francesa debe su nombre a un match por correspondencia entre Londres y París en 1834, en el que los parisinos la jugaron, y la apertura escocesa a un match por correspondencia entre Edimburgo y Londres que empezó en 1824. La apertura inglesa lleva el nombre de Howard Staunton, que jugó 1.c4 en su match contra Saint-Amant en 1843. La defensa holandesa se remonta a Elias Stein, un maestro de ajedrez que vivía en los Países Bajos y que recomendó 1…f5 en 1789, y las defensas indias al jugador indio Moheschunder Bannerjee, que en la década de 1850 solía desarrollar sus alfiles por los flancos. Por qué la defensa siciliana se llama siciliana no se sabe con certeza; autores italianos la describieron hacia 1600.
 
 # Los campeones del mundo
 
@@ -164,6 +182,14 @@ En el *ajedrez a ciegas* se juega sin ver el tablero: las jugadas se dicen en vo
 
 Más tarde aquello se convirtió en una caza de récords. En 1947, en São Paulo, Miguel Najdorf jugó 45 partidas a ciegas a la vez y ganó 39. Solo en 2011 lo superó Marc Lang con 46 partidas, y en 2016 Timur Gareyev se enfrentó a 48 rivales a la vez en Las Vegas. El ajedrez a ciegas también es útil para entrenar: quien retiene posiciones en la cabeza calcula más a fondo ante el tablero.
 
+## De P4R a e4 {notación descriptiva; notación algebraica}
+
+Durante mucho tiempo las jugadas se describían con palabras. Ya en 1737 Philipp Stamma, nacido en Alepo, anotaba las partidas con letras y números para las columnas y las filas, de forma muy parecida a como lo hacemos hoy, y en el siglo XIX esta *notación algebraica* se impuso en Alemania y en muchos otros países.
+
+En el mundo de habla inglesa y española, en cambio, la *notación descriptiva* sobrevivió mucho tiempo: 1.P4R, en inglés 1.P-K4, significaba peón a la cuarta casilla de la columna del rey, contada desde el propio lado. Por eso la misma casilla tenía dos nombres, uno para las blancas y otro para las negras. La FIDE no dejó de reconocer la notación descriptiva hasta 1981.
+
+Desde 1966 el *Informador* de Belgrado imprime las partidas con pequeños símbolos de piezas en lugar de letras y con signos como ! y ?, para que pueda leerse en cualquier idioma. Hoy las partidas viajan como archivos en formato PGN, creado a principios de los años noventa.
+
 ## Ajedrez por correspondencia y problemas {ajedrez por correspondencia; problema de ajedrez}
 
 El ajedrez también se puede jugar a grandes distancias. En el *ajedrez por correspondencia* los jugadores se enviaban antes sus jugadas por correo, y hoy lo hacen por internet. Una partida dura meses, se pueden consultar libros e incluso ordenadores, y las partidas se ganan con una planificación profunda. Desde 1951 la Federación Internacional de Ajedrez por Correspondencia, la ICCF, organiza las competiciones.
@@ -175,6 +201,12 @@ El *problema de ajedrez* es un arte propio: tareas como «Juegan las blancas y d
 El ajedrez ha atraído una y otra vez a escritores, pintores y cineastas. En «A través del espejo» (1871), de Lewis Carroll, toda la historia es una partida de ajedrez: Alicia empieza como peón blanco y se convierte en reina en la última fila. Vladimir Nabokov escribió con «La defensa Luzhin» (1930) la novela de un genio del ajedrez al que su juego acaba destruyendo.
 
 El relato de ajedrez más famoso en lengua alemana es la *Novela de ajedrez* de Stefan Zweig. Zweig la escribió en su exilio en Brasil; se publicó en diciembre de 1942, diez meses después de su muerte. En ella, un prisionero de la Gestapo aprende ajedrez en una celda de aislamiento con un libro robado y más tarde juega contra el campeón del mundo a bordo de un barco. En «El séptimo sello» (1957), la película de Ingmar Bergman, un caballero juega al ajedrez con la Muerte, y el pintor Marcel Duchamp jugaba tan bien que representó a Francia en varias Olimpiadas de Ajedrez.
+
+## El ajedrez y la ciencia {ajedrez y ciencia; chunks}
+
+El ajedrez interesa desde hace mucho a la ciencia. En la década de 1890 el psicólogo francés Alfred Binet estudió cómo juegan a ciegas los maestros, y en 1946 el psicólogo y maestro de ajedrez neerlandés Adriaan de Groot mostró que los grandes maestros no calculan más jugadas que los jugadores más débiles: ven primero las buenas jugadas. En uno de sus experimentos, unos maestros reconstruyeron casi sin errores una posición de una partida real tras mirarla solo unos segundos.
+
+En 1973 los investigadores estadounidenses William Chase y Herbert Simon repitieron la prueba con las piezas colocadas al azar: ahora los maestros apenas recordaban más que los principiantes. Su memoria guarda patrones típicos, los llamados *chunks*, no casillas sueltas; tras años de práctica son, según algunas estimaciones, muchas decenas de miles. Como el ajedrez se puede medir tan bien, durante mucho tiempo se lo consideró la mosca de la fruta de la investigación del pensamiento y de la inteligencia artificial.
 
 ## El ajedrez hoy {Chess960; ajedrez en línea}
 

@@ -129,6 +129,36 @@ In Marble Chess endet die Partie schon bei der dritten Wiederholung und nach fü
 
 @s k7/8/1Q6/8/8/8/8/7K | | | Schwarz am Zug ist patt.
 
+## Die dreifache Stellungswiederholung {dreifache Stellungswiederholung}
+
+Eine Stellung gilt nur dann als wiederholt, wenn sie in jeder Hinsicht dieselbe ist: dieselben Steine auf denselben Feldern, derselbe Spieler am Zug und dieselben Zugmöglichkeiten, also auch dieselben Rochaderechte und dasselbe Recht, en passant zu schlagen. Die Wiederholungen müssen nicht aufeinander folgen; es genügt, dass die Stellung im Lauf der Partie dreimal entsteht.
+
+Das Remis kommt nicht von selbst: Der Spieler am Zug beansprucht es beim Schiedsrichter, entweder weil die Stellung gerade zum dritten Mal entstanden ist oder weil sein nächster Zug sie herbeiführen wird. Im zweiten Fall schreibt er den Zug auf, ohne ihn auszuführen, und meldet dann den Anspruch an. Ist der Anspruch falsch, geht die Partie weiter, und der Gegner erhält zwei Minuten zusätzliche Bedenkzeit. Seit 2014 endet die Partie bei der fünften Wiederholung von selbst, auch wenn niemand sie beansprucht.
+
+Die Wiederholung ist eine Waffe der Verteidigung. Wer verliert, sucht ein Dauerschach oder eine Stellung, in der der Gegner der Zugwiederholung nicht ausweichen kann; wer gewinnt, muss einen Weg finden, Fortschritte zu machen.
+
+## Die Fünfzig-Züge-Regel {Fünfzig-Züge-Regel; 75-Züge-Regel}
+
+Fünfzig Züge heißt fünfzig Züge jeder Seite: hundert Halbzüge, in denen kein Bauer gezogen und nichts geschlagen wurde. Jeder Bauernzug und jeder Schlagzug lässt die Zählung von vorn beginnen. Wie bei der Wiederholung beansprucht der Spieler am Zug das Remis; seit 2014 endet die Partie nach 75 solchen Zügen von selbst, es sei denn, der letzte Zug setzte matt.
+
+Die Regel ist alt; man findet sie schon im 16. Jahrhundert. Sie ist für Endspiele gedacht, die sich nicht gewinnen, aber endlos weiterspielen lassen. Als Computer in den 1980er Jahren begannen, Endspiele vollständig zu lösen, fanden sie Stellungen, die gewonnen sind, aber mehr als fünfzig Züge brauchen, etwa König, Turm und Läufer gegen König und Turm. Für einige dieser Endspiele erlaubte die FIDE eine Zeit lang hundert Züge, kehrte aber 1992 für alle zu fünfzig zurück: In einer echten Partie spielt solche Endspiele ohnehin niemand fehlerfrei. Die heutigen Endspieldatenbanken kennen Gewinne, die mehr als fünfhundert Züge ohne Schlagzug und Bauernzug dauern.
+
+## Tote Stellungen {tote Stellung; ungenügendes Material}
+
+Eine Stellung ist *tot*, wenn keine Seite mehr mattsetzen kann, auch nicht mit der schlechtesten Hilfe des Gegners. Die Partie ist dann sofort remis, ohne dass jemand es beanspruchen muss. Bei König gegen König, König und Läufer gegen König, König und Springer gegen König und bei König und Läufer gegen König und Läufer, wenn beide Läufer auf Feldern derselben Farbe stehen, ist überhaupt kein Matt möglich.
+
+Anders bei zwei Springern gegen den einzelnen König: Erzwingen lässt sich kein Matt, aber wenn der Verteidiger patzt, kann es geschehen. Die Stellung ist darum nicht tot, und die Partie geht weiter, bis sie durch Wiederholung oder die Fünfzig-Züge-Regel remis wird.
+
+Der Unterschied zählt, wenn die Zeit abläuft. Wer seine Bedenkzeit überschreitet, verliert, es sei denn, der Gegner könnte mit keiner Folge erlaubter Züge mattsetzen. König und Springer gegen den einzelnen König sind darum auch nach Zeitüberschreitung remis, König und Springer gegen König und Bauer aber nicht: Solange der Bauer auf dem Brett steht, ist ein Matt denkbar, etwa wenn der eigene Bauer dem König das Fluchtfeld nimmt.
+
+| Material | Kann die Partie mit Matt enden? |
+| König gegen König | nein |
+| König und Läufer gegen König | nein |
+| König und Springer gegen König | nein |
+| König und zwei Springer gegen König | ja, aber nicht erzwungen |
+| König und Springer gegen König und Bauer | ja, aber fast nie erzwungen |
+| König und Turm gegen König | ja, erzwungen |
+
 # Die Uhr {Schachuhr; Zeitüberschreitung}
 
 Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die Uhr, und die Zeit des Gegners läuft. Wessen Zeit zuerst abläuft, der verliert, es sei denn, der Gegner könnte auf keine Weise mehr mattsetzen: Dann ist die Partie remis. Bei einem *Inkrement* kommen nach jedem Zug einige Sekunden hinzu. Erfunden hat es Bobby Fischer: Es bewahrt einen Spieler davor, eine gewonnene Stellung nur wegen der Zeit zu verlieren.
@@ -139,6 +169,18 @@ Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die 
 | Blitz | 10 Minuten oder weniger |
 | Bullet | weniger als drei Minuten, beliebt im Internet |
 
+## Inkrement und Verzögerung {Inkrement; Verzögerung}
+
+Beim *Inkrement* schreibt die Uhr nach jedem Zug eine feste Zahl von Sekunden gut; bei 90 Minuten plus 30 Sekunden je Zug hat ein Spieler für jeden Zug mindestens eine halbe Minute, so knapp seine Zeit auch ist. Bei der *Verzögerung*, die David Bronstein ersann, schreibt die Uhr nach jedem Zug die verbrauchte Zeit wieder gut, höchstens aber die vereinbarten Sekunden: Man gewinnt nie Zeit hinzu, aber schnelle Züge kosten keine. Die einfache Verzögerung wirkt ebenso, nur wartet die Uhr die vereinbarten Sekunden ab, bevor sie zu laufen beginnt.
+
+Inkremente wurden erst mit den elektronischen Uhren der späten 1980er Jahre möglich. Die mechanischen Uhren davor hatten ein kleines rotes *Fallblättchen*, das der Minutenzeiger anhob und das zur vollen Stunde fiel. Noch heute sagt man, das Blättchen sei gefallen, wenn die Zeit eines Spielers abgelaufen ist.
+
+## Armageddon {Armageddon}
+
+Braucht ein Wettkampf oder Turnier unbedingt einen Sieger und hat auch keiner der Stichkämpfe einen gefunden, entscheidet eine *Armageddon*-Partie: Weiß erhält mehr Bedenkzeit als Schwarz, etwa fünf gegen vier Minuten, dafür genügt Schwarz ein Remis zum Sieg. Die Farben werden oft gelost; manchmal bieten die Spieler, mit wie wenig Zeit sie sich begnügen würden, wenn ihnen dafür das Remis genügt.
+
+Berühmt wurde das Armageddon durch das Turnier Norway Chess: Dort folgte von 2019 an auf jede remis ausgegangene klassische Partie sofort eine Armageddon-Partie, damit jede Runde einen Sieger hatte.
+
 # Am Brett {berührt, geführt}
 
 - Wer einen eigenen Stein absichtlich berührt, muss mit ihm ziehen; wer einen gegnerischen berührt, muss ihn schlagen, wenn es geht. Will man einen Stein nur zurechtrücken, sagt man es vorher an: *j'adoube*.
@@ -148,6 +190,12 @@ Mit Uhr hat jeder Spieler eine feste Bedenkzeit. Nach seinem Zug drückt er die 
 - Mobiltelefone und andere elektronische Geräte sind im Turniersaal verboten; wer eines bei sich trägt, verliert in der Regel die Partie.
 - Man stört den Gegner nicht, benutzt keine Hilfsmittel und gibt sich vor und nach der Partie die Hand.
 
+## Der Schiedsrichter {Schiedsrichter}
+
+Im Turnier wacht der *Schiedsrichter* über die Regeln. Er entscheidet über Remisansprüche wegen Wiederholung oder der Fünfzig-Züge-Regel, ahndet unmögliche Züge, beobachtet in der Zeitnot die Uhren und schlichtet Streit. In schnellen Partien greift er oft erst ein, wenn ein Spieler etwas beansprucht, und Ratschläge zur Partie gibt er nie.
+
+Geht am Brett etwas schief, hält man die Uhr an und ruft den Schiedsrichter, statt mit dem Gegner zu streiten. Gegen seine Entscheidung kann man sich meist an ein Schiedsgericht wenden. Schiedsrichter werden ausgebildet und geprüft; der höchste Titel ist der des Internationalen Schiedsrichters, den die FIDE verleiht.
+
 # Schach960 {Schach960}
 
 Beim Schach960, auch Fischer-Random-Schach genannt, werden die Figuren der Grundreihe vor jeder Partie ausgelost; die Bauern stehen wie gewohnt. Dabei gelten zwei Bedingungen: Die Läufer stehen auf Feldern verschiedener Farbe, und der König steht irgendwo zwischen den beiden Türmen. Die schwarzen Figuren stehen spiegelbildlich gegenüber. So entstehen 960 mögliche Grundstellungen, eine davon die gewohnte.
@@ -155,6 +203,24 @@ Beim Schach960, auch Fischer-Random-Schach genannt, werden die Figuren der Grund
 @s bqnbrkrn/pppppppp/8/8/8/8/PPPPPPPP/BQNBRKRN | | | Eine der 960 Grundstellungen.
 
 Alle Regeln bleiben gleich, nur die Rochade wird verallgemeinert: Nach der kurzen Rochade stehen König und Turm wie im gewöhnlichen Schach auf g1 und f1, nach der langen auf c1 und d1. Alle Felder zwischen König und Turm und ihren Zielfeldern müssen frei sein, abgesehen von König und Turm selbst, und der König darf weder im Schach stehen noch über ein angegriffenes Feld ziehen.
+
+# Andere Arten zu spielen {Schachvarianten}
+
+Chess960 ist nur eine von vielen Varianten. Hunderte wurden erfunden; einige spielen viele Menschen, vor allem im Internet, und manche schärfen Fähigkeiten, die auch im gewöhnlichen Schach nützen.
+
+## Crazyhouse und Tandem {Crazyhouse; Tandem}
+
+Beim *Crazyhouse* wechselt ein geschlagener Stein die Seite: Statt zu ziehen, darf ein Spieler einen Stein, den er geschlagen hat, als eigenen auf ein beliebiges leeres Feld einsetzen, einen Bauern aber nicht auf die erste oder letzte Reihe. Die Partie wird wild, denn es gibt nie einen ruhigen Moment; im japanischen Shogi ist dieselbe Idee schon Jahrhunderte alt.
+
+*Tandem*, auf Englisch Bughouse, ist Crazyhouse zu viert: Zwei Teams zu je zwei Spielern spielen an zwei Brettern nebeneinander, die Partner mit verschiedenen Farben. Was der eine schlägt, bekommt der andere und kann es auf seinem Brett einsetzen. Die Partner sprechen während der Partie miteinander und fordern die Steine an, die sie brauchen.
+
+## Dreischach und King of the Hill {Dreischach; King of the Hill}
+
+Beim *Dreischach* gewinnt auch, wer zum dritten Mal Schach bietet. Bei *King of the Hill* gewinnt auch, wer seinen König auf eines der vier Zentrumsfelder d4, e4, d5 und e5 bringt. Beide Varianten schulen den Blick für den König: Beim Dreischach zählt jedes Schach, und bei King of the Hill marschieren die Könige kühn nach vorn, was im gewöhnlichen Schach meist Selbstmord ist.
+
+## Räuberschach {Räuberschach}
+
+Beim *Räuberschach*, auch Schlagschach genannt, ist alles umgekehrt: Schlagen ist Pflicht, der König ist ein gewöhnlicher Stein ohne Schach, und wer alle seine Steine verliert oder nicht mehr ziehen kann, gewinnt. Wer mehrere Schlagzüge hat, darf unter ihnen wählen. Starke Spieler haben die Variante gründlich erforscht; 2016 bewies ein Computer, dass Weiß nach 1.e3 gewinnt.
 
 # Turniere {Turnier}
 
@@ -501,6 +567,14 @@ Vor jedem Zug lohnt sich ein kurzer Blick nach festem Schema:
 - Welche zwei oder drei Züge kommen ernsthaft in Frage? Diese *Kandidatenzüge* vergleicht man, statt sich in den ersten zu verlieben.
 - Bevor ich ziehe: Lässt mein Zug etwas ungedeckt stehen, oder erlaubt er dem Gegner ein Schach, eine Gabel, einen Schlag?
 
+## Angreifer und Verteidiger zählen {Angreifer und Verteidiger}
+
+Bevor man schlägt oder einen Stein stehen lässt, zählt man: Wie oft ist das Feld angegriffen, wie oft gedeckt? Ist ein Stein öfter angegriffen als gedeckt, lässt er sich meist gewinnen; ist er ebenso oft gedeckt wie angegriffen, führt das Schlagen nur zu einer Reihe von Abtäuschen.
+
+Zählen allein genügt aber nicht, denn auch die Werte zählen. Ein zweimal gedeckter Turm ist trotzdem verloren, wenn ihn ein Bauer angreift. Und bei einer Folge von Schlagzügen auf einem Feld schlägt der billigste Stein zuerst: Wer mit der Dame beginnt, verliert sie oft gegen einen billigeren Stein.
+
+@ e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 | | f3e5 d4e5 c6e5 | Nach 5.d4 ist der Bauer e5 zweimal angegriffen, von Bauer und Springer, und nur einmal gedeckt; zudem greift der Bauer d4 den Läufer an. Schwarz löst beides mit 5…exd4.
+
 ## Typische Anfängerfehler {Anfängerfehler; hängende Figur}
 
 - Figuren *hängen lassen*: Eine angegriffene Figur, die nicht gedeckt ist, geht verloren.
@@ -532,6 +606,20 @@ Eine Partie, die du wegen der Zeit verlierst, ist genauso verloren wie eine, in 
 Viele Partien werden im Endspiel entschieden, und schon wenige Kenntnisse bringen dort viele halbe und ganze Punkte. Lerne zuerst die Grundmatts: das Matt mit der Dame und das Matt mit dem Turm. Wer sie sicher beherrscht, verschenkt keinen Sieg mehr, wenn der Gegner nur noch den König hat. Danach folgen König und Bauer gegen König mit der Opposition und die Quadratregel.
 
 Alle diese Stellungen erklärt die *Endspiel-Fibel*. Unter vielen Diagrammen kannst du die Stellung gegen den Computer ausspielen, bis du sie im Schlaf beherrschst.
+
+## Schachweisheiten {Schachweisheiten}
+
+Viele Faustregeln sind als Sprüche überliefert. Wie alle Regeln im Schach haben sie Ausnahmen, aber sie stimmen viel öfter, als sie irren.
+
+| Spruch | Was er meint |
+| Springer am Rand bringt Kummer und Schand. | Am Rand beherrscht ein Springer höchstens halb so viele Felder. |
+| Siehst du einen guten Zug, such einen besseren. | Spiel nicht sofort die erste gute Idee, sondern vergleiche sie mit anderen. |
+| Türme gehören hinter Freibauern. | Von hinten treibt ein Turm den eigenen Bauern voran oder hält den gegnerischen auf. |
+| Die Drohung ist stärker als die Ausführung. | Eine Drohung bindet den Gegner; ausgeführt ist sie oft nur ein Tausch. |
+| Jeder Bauernzug schafft eine Schwäche. | Bauern ziehen nie zurück; die Felder, die sie hinter sich lassen, bleiben schwach. |
+| Die Bauern sind die Seele des Schachspiels. | Die Bauernstellung entscheidet, wohin die Figuren gehören. |
+
+Der Spruch vom besseren Zug wird Emanuel Lasker zugeschrieben, der von der Drohung Aron Nimzowitsch oder Savielly Tartakower, die Regel von den Türmen Siegbert Tarrasch und die Seele des Schachspiels Philidor.
 
 ## Wie man besser wird {Training}
 
@@ -652,6 +740,14 @@ Ein *Desperado* schließlich ist ein Stein, der ohnehin verloren ist und sich vo
 Nicht jede Kombination besteht aus Schachs und Schlagzügen. Manchmal folgt mitten in einer Kombination ein unscheinbarer Zug, der nichts schlägt und kein Schach gibt, aber eine Drohung aufstellt, gegen die es keine Abwehr mehr gibt. Solche *stillen Züge* sind am schwersten zu finden, denn beim Rechnen schaut man zuerst auf die erzwingenden Züge, und der Gegner übersieht sie ebenso leicht.
 
 Typisch ist ein Zug, der dem gegnerischen König das letzte Fluchtfeld nimmt, eine Figur abschneidet oder eine weitere Figur in den Angriff bringt. Wenn eine Kombination fast funktioniert, lohnt sich die Frage: Gibt es einen ruhigen Zug, nach dem der Gegner nichts mehr tun kann? Auch im Endspiel entscheiden stille Züge, etwa Wartezüge, die den Gegner in Zugzwang bringen.
+
+## Gefangene Steine {gefangene Figur}
+
+Ein Stein ohne sicheres Feld ist *gefangen*, und oft ist er verloren, obwohl er noch gar nicht angegriffen wird. Die berühmtesten Opfer sind Läufer, die am Rand einen Bauern schlagen: Nach Lxa7 schneidet …b6 dem Läufer den Rückweg ab, und der König oder ein Turm holt ihn sich. In derselben Gefahr schweben Springer am Rand und Damen, die tief im gegnerischen Lager auf Bauernjagd gehen.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | Der Läufer auf a7 ist gefangen: b8 deckt der König, und auf b6 würde der Läufer geschlagen. Mit …Kb7 holt Schwarz ihn sich.
+
+Bevor man also tief im gegnerischen Lager einen Bauern nimmt, fragt man sich, wie der Stein zurückkommt. Umgekehrt lohnt es sich, nach Zügen zu suchen, die einem gegnerischen Stein die letzten Felder nehmen.
 
 ## Typische Mattbilder {Mattbild; Grundreihenmatt; ersticktes Matt; Arabisches Matt; Anastasias Matt; Bodens Matt; Epaulettenmatt}
 
@@ -777,6 +873,14 @@ Eine alte Regel sagt: Greife auf dem Flügel an, auf den deine Bauernkette zeigt
 Haben die Könige nach verschiedenen Seiten rochiert, der eine kurz und der andere lang, wird die Partie meist scharf. Jede Seite kann ihre Bauern gegen den gegnerischen König vorschieben, ohne den eigenen zu entblößen. Es beginnt ein Wettlauf: Wer zuerst Linien gegen den feindlichen König öffnet, gewinnt oft die Partie.
 
 In solchen Stellungen zählt jedes Tempo mehr als ein Bauer. Man opfert ohne Zögern Material, um eine Linie zu öffnen, und verteidigt sich nur so viel wie nötig, denn jeder Verteidigungszug bremst den eigenen Angriff. Ein bekanntes Beispiel ist der Jugoslawische Angriff gegen die Drachenvariante aus dem *Eröffnungslexikon*: Weiß rochiert lang und stürmt mit den Bauern h und g, Schwarz greift auf dem Damenflügel an.
+
+## Offene und geschlossene Stellungen {offene Stellung; geschlossene Stellung}
+
+Wie eine Stellung zu behandeln ist, hängt vor allem von den Zentrumsbauern ab. Sind sie getauscht, ist die Stellung *offen*: Die Linien sind frei, Läufer und Türme kommen zur Geltung, und ein Entwicklungsvorsprung zählt doppelt, weil sich der gegnerische König schnell angreifen lässt. Hier zählt jedes Tempo, und die Taktik entscheidet.
+
+Sind die Zentrumsbauern ineinander verkeilt, ist die Stellung *geschlossen*. Dann sind Springer oft besser als Läufer, das Spiel ist langsamer, und beide Seiten manövrieren hinter ihren Bauern. Den Plan zeigen die Bauernketten: Man spielt auf dem Flügel, in dessen Richtung die eigenen Bauern zeigen, so wie Weiß mit Bauern auf d4 und e5 am Königsflügel, und bereitet einen Bauernhebel vor, der dort Linien öffnet, wo die eigenen Figuren besser stehen.
+
+Dazwischen liegen Stellungen mit *halboffenen* Linien, auf denen nur noch der Gegner einen Bauern hat, wie die c-Linie für Schwarz in der Sizilianischen Verteidigung.
 
 ## Die Bauernstruktur {Bauernstruktur; Doppelbauer; isolierter Bauer; rückständiger Bauer; Freibauer; hängende Bauern; Bauernkette}
 
@@ -1015,6 +1119,12 @@ Ein Freibauer, den ein eigener Bauer deckt, heißt *geschützter Freibauer*. Im 
 
 Der eigene König hat dagegen freie Hand. Er geht auf den anderen Flügel und schlägt dort die Bauern, während der gegnerische König nur zusehen kann. Darum ist ein geschützter Freibauer oft mehr wert als ein Bauer mehr an anderer Stelle. Wer ihn gegen sich hat, muss den deckenden Bauern angreifen oder selbst einen Freibauern schaffen, bevor der gegnerische König bei den eigenen Bauern ankommt.
 
+## Abdrängen {Abdrängen}
+
+Im Wettlauf können sich die Könige gegenseitig den Weg versperren. Ein König, der sich dem gegnerischen in den Weg stellt, sodass dieser einen Umweg gehen muss, *drängt ihn ab*. Weil ein Umweg Züge kostet, entscheidet das Abdrängen oft Bauernendspiele: Der verteidigende König kommt einen Zug zu spät.
+
+Dieselbe Idee wirkt in Turmendspielen, wo der Turm den gegnerischen König mit einem Schach auf die falsche Seite drängt, und im Wettlauf zweier Freibauern. Der Weg eines Königs über das Brett ist dabei oft überraschend beweglich: Die Réti-Studie, die nun folgt, zeigt, wie ein König auf einer Diagonale zwei Ziele zugleich verfolgen kann, ohne Zeit zu verlieren.
+
 ## Die Réti-Studie {Réti-Studie; Studie}
 
 @ 7K/8/k1P5/7p/8/8/8/8 w - - 0 1 | | h8g7 | Weiß am Zug hält remis, obwohl er den schwarzen Bauern nicht einholen kann.
@@ -1114,6 +1224,12 @@ Ein Turm schlägt einen einzelnen Bauern fast immer, wenn der eigene König rech
 Mit vier Bauern gegen drei auf demselben Flügel ist ein Turmendspiel meist remis, wenn der Verteidiger genau spielt. Auch drei gegen zwei auf einem Flügel hält man oft. Viel besser stehen die Chancen, wenn der Mehrbauer ein Freibauer auf dem anderen Flügel ist. Dann bindet er den gegnerischen Turm, und der eigene König dringt in die Stellung ein.
 
 Steht der Freibauer am Rand und der eigene Turm vor ihm, etwa der Bauer auf a6 und der Turm auf a8, verteidigt sich der Gegner mit seinem Turm von der Seite, auf der sechsten Reihe hinter dem Bauern. Diese Verteidigung ist nach dem tschechischen Studienkomponisten Josef Vančura benannt, der sie 1924 beschrieb.
+
+## Zwei verbundene Freibauern gegen einen Turm {verbundene Freibauern}
+
+Zwei verbundene Freibauern nehmen es mit einem Turm auf, wenn sie weit genug vorgerückt sind und der gegnerische König fern ist. Eine Faustregel: Zwei verbundene Freibauern auf der sechsten Reihe schlagen einen Turm allein, denn sobald einer von ihnen die siebte Reihe betritt, kann der Turm ihn nur noch aufhalten, indem er sich selbst hergibt.
+
+Weiter hinten gewinnt meist der Turm: Er greift die Bauern von hinten oder von der Seite an und zwingt sie, einzeln vorzurücken, bis sein König zu Hilfe kommt. Steht der König vor den Bauern, hält der Verteidiger oft sogar gegen Bauern auf der fünften Reihe. Wie so oft im Endspiel entscheidet die Stellung der Könige.
 
 # Dame und Turm gegen weniger {Dame gegen Bauer; Dame gegen Turm}
 
@@ -1867,6 +1983,12 @@ Wo genau das Spiel entstand, ist nicht völlig sicher. Verwandte Spiele wie das 
 
 Eine bekannte Legende erzählt vom Erfinder des Spiels, der sich vom König als Lohn Weizenkörner wünschte: eines auf das erste Feld des Brettes, zwei auf das zweite, vier auf das dritte und so fort, auf jedes Feld doppelt so viele wie auf das vorige. Was bescheiden klang, war unerfüllbar: Allein auf das 64. Feld kämen mehr als neun Trillionen Körner, so viel Weizen wie in mehreren hundert Jahresernten der ganzen Welt.
 
+## Verwandte des Schachs in Asien {Xiangqi; Shogi; Makruk}
+
+Das Schach hat in ganz Asien Verwandte, die wohl meist auf dieselben indischen Wurzeln zurückgehen, und viele Millionen Menschen spielen sie bis heute. Im chinesischen Schach, dem *Xiangqi*, stehen die Steine nicht auf den Feldern, sondern auf den Schnittpunkten der Linien; ein Fluss teilt das Brett, und der General darf seinen Palast aus neun Punkten nicht verlassen. Es gibt eine Kanone, die schlägt, indem sie über genau einen Stein springt. Xiangqi gehört zu den meistgespielten Brettspielen der Welt.
+
+Das japanische *Shogi* wird auf neun mal neun Feldern gespielt. Geschlagene Steine wechseln die Seite und dürfen wieder eingesetzt werden, darum dünnt sich der Kampf nie aus; die meisten Steine können befördert werden, sobald sie die letzten drei Reihen erreichen. In Thailand spielt man *Makruk*, das dem alten Chaturanga näher steht als unser Schach: Die Dame zieht noch immer nur ein Feld schräg, und die Bauern beginnen auf der dritten Reihe. Korea hat mit dem *Janggi* eine eigene Form des Xiangqi.
+
 ## Das Schach der Araber {arabisches Schach; Mansube}
 
 In Bagdad blühte das Schach unter den Kalifen des 9. und 10. Jahrhunderts. Meister wie al-Adli und as-Suli schrieben die ersten Bücher über das Spiel, teilten die Spieler in Stärkeklassen ein und sammelten *Mansuben*: kunstvolle Stellungen mit überraschender Lösung, die Vorläufer der heutigen Schachaufgaben. As-Suli besiegte um 900 vor dem Kalifen den bisherigen Hofmeister, und noch Jahrhunderte später sagte man von einem glänzenden Spieler, er spiele wie as-Suli.
@@ -1900,6 +2022,18 @@ Im 18. Jahrhundert wurde das Café de la Régence in Paris zum Mittelpunkt der S
 ## Das romantische Zeitalter {Anderssen; Morphy; Staunton-Figuren}
 
 1851 fand in London das erste internationale Turnier statt; es gewann Adolf Anderssen aus Breslau. Im selben Jahr spielte er die »Unsterbliche Partie« gegen Lionel Kieseritzky, in der er einen Läufer, beide Türme und die Dame opferte. 1858 reiste der junge Amerikaner Paul Morphy nach Europa und besiegte die führenden Meister; nur der Engländer Howard Staunton ging einem Wettkampf mit ihm aus dem Weg. Bald darauf zog sich Morphy mit kaum mehr als zwanzig Jahren vom Schach zurück. Seit 1849 werden Schachfiguren nach dem Muster gefertigt, das Nathaniel Cooke entwarf und Staunton bekannt machte; diese *Staunton-Figuren* sind bis heute der Standard.
+
+## Klubs, Zeitschriften und Schachspalten {Schachklub; Schachzeitschrift}
+
+Im 19. Jahrhundert verließ das Schach die Salons und Kaffeehäuser und wurde ein organisiertes Spiel. Überall entstanden Klubs; die 1809 gegründete Schachgesellschaft Zürich gehört zu den ältesten, die es noch gibt. 1836 gründete der Franzose Louis-Charles de La Bourdonnais *Le Palamède*, die erste Zeitschrift, die allein dem Schach gewidmet war, und 1846 erschien in Berlin die *Schachzeitung*, die spätere *Deutsche Schachzeitung*, die bis 1988 herauskam.
+
+Zeitungen druckten Schachspalten mit Partien, Aufgaben und Neuigkeiten; die erste erschien 1813 im *Liverpool Mercury*. Howard Staunton schrieb seine Spalte in den *Illustrated London News* fast dreißig Jahre lang. Bald folgten nationale Verbände: Der Deutsche Schachbund wurde 1877 in Leipzig gegründet.
+
+## Wie die Eröffnungen zu ihren Namen kamen {Eröffnungsnamen}
+
+Viele Eröffnungen tragen die Namen von Menschen. Die Spanische Partie heißt im Englischen nach dem spanischen Priester Ruy López de Segura, der sie 1561 untersuchte. Die Russische Verteidigung, auch Petrow-Verteidigung genannt, erinnert an Alexander Petrow, den stärksten russischen Spieler seiner Zeit, und die Caro-Kann-Verteidigung an Horatio Caro und Marcus Kann, die sie 1886 untersuchten.
+
+Andere Namen erinnern an Orte und Wettkämpfe. Die Französische Verteidigung verdankt ihren Namen einem Fernwettkampf zwischen London und Paris im Jahr 1834, in dem die Pariser sie spielten, die Schottische Partie einem Fernwettkampf zwischen Edinburgh und London, der 1824 begann. Die Englische Eröffnung ist nach Howard Staunton benannt, der 1843 in seinem Wettkampf gegen Saint-Amant 1.c4 spielte. Die Holländische Verteidigung geht auf Elias Stein zurück, einen in den Niederlanden lebenden Schachmeister, der 1789 den Zug 1…f5 empfahl, und die indischen Verteidigungen auf den indischen Spieler Moheschunder Bannerjee, der in den 1850er Jahren seine Läufer gern auf den Flügeln entwickelte. Warum die Sizilianische Verteidigung sizilianisch heißt, weiß man nicht genau; italienische Autoren beschrieben sie um 1600.
 
 # Die Weltmeister
 
@@ -2011,6 +2145,14 @@ Beim *Blindschach* spielt man, ohne das Brett zu sehen: Die Züge werden angesag
 
 Später wurde daraus eine Jagd nach Rekorden. Miguel Najdorf spielte 1947 in São Paulo 45 Partien gleichzeitig blind und gewann 39 davon. Erst 2011 übertraf ihn Marc Lang mit 46 Partien, und 2016 spielte Timur Gareyev in Las Vegas gegen 48 Gegner zugleich. Auch für das Training ist Blindschach nützlich: Wer Stellungen im Kopf behält, rechnet am Brett tiefer.
 
+## Von P-K4 zu e4 {beschreibende Notation; algebraische Notation}
+
+Lange wurden Züge in Worten beschrieben. Schon 1737 schrieb der in Aleppo geborene Philipp Stamma Partien mit Buchstaben und Zahlen für Linien und Reihen auf, ganz ähnlich wie wir heute, und im 19. Jahrhundert setzte sich diese *algebraische Notation* in Deutschland und vielen anderen Ländern durch.
+
+In der englisch- und spanischsprachigen Welt hielt sich dagegen lange die *beschreibende Notation*: 1.P-K4 bedeutete Bauer auf das vierte Feld der Königslinie, gezählt von der eigenen Seite aus. Dasselbe Feld hatte darum zwei Namen, einen für Weiß und einen für Schwarz. Erst 1981 hörte die FIDE auf, die beschreibende Notation anzuerkennen.
+
+Seit 1966 druckt der *Schach-Informator* aus Belgrad Partien mit kleinen Figurensymbolen statt Buchstaben und mit Zeichen wie ! und ?, damit man ihn in jeder Sprache lesen kann. Heute reisen Partien als Dateien im Format PGN, das Anfang der 1990er Jahre entstand.
+
 ## Fernschach und Problemschach {Fernschach; Schachproblem}
 
 Schach lässt sich auch über große Entfernungen spielen. Beim *Fernschach* schickten sich die Spieler früher ihre Züge per Post, heute über das Internet. Eine Partie dauert Monate, Bücher und sogar Computer dürfen zu Rate gezogen werden, und gewonnen wird durch tiefe Planung. Seit 1951 organisiert der Weltfernschachbund ICCF die Wettbewerbe.
@@ -2022,6 +2164,12 @@ Eine eigene Kunst ist das *Problemschach*: Aufgaben wie »Weiß setzt in zwei Z�
 Schach hat Dichter, Maler und Filmemacher immer wieder angezogen. In Lewis Carrolls »Alice hinter den Spiegeln« (1871) ist die ganze Geschichte eine Schachpartie: Alice beginnt als weißer Bauer und wird auf der letzten Reihe zur Königin. Vladimir Nabokov schrieb mit »Lushins Verteidigung« (1930) den Roman eines Schachgenies, das an seinem Spiel zerbricht.
 
 Die berühmteste Schachgeschichte in deutscher Sprache ist Stefan Zweigs *Schachnovelle*. Zweig schrieb sie im brasilianischen Exil; sie erschien im Dezember 1942, zehn Monate nach seinem Tod. Darin lernt ein Gefangener der Gestapo in der Einzelhaft Schach aus einem gestohlenen Buch und spielt später auf einem Schiff gegen den Weltmeister. In Ingmar Bergmans Film »Das siebente Siegel« (1957) spielt ein Ritter Schach mit dem Tod, und der Maler Marcel Duchamp spielte so gut, dass er bei mehreren Schacholympiaden für Frankreich antrat.
+
+## Schach und Wissenschaft {Schach und Wissenschaft; Chunks}
+
+Schach beschäftigt seit Langem die Wissenschaft. In den 1890er Jahren untersuchte der französische Psychologe Alfred Binet, wie Meister blind spielen, und 1946 zeigte der niederländische Psychologe und Schachmeister Adriaan de Groot, dass Großmeister nicht mehr Züge berechnen als schwächere Spieler: Sie sehen die guten Züge zuerst. In einem seiner Versuche bauten Meister eine Stellung aus einer echten Partie nach wenigen Sekunden Hinsehen fast fehlerfrei wieder auf.
+
+1973 wiederholten die amerikanischen Forscher William Chase und Herbert Simon den Versuch mit zufällig verteilten Steinen: Nun behielten die Meister kaum mehr als Anfänger. Ihr Gedächtnis speichert typische Muster, sogenannte *Chunks*, keine einzelnen Felder; nach Jahren der Übung sind es Schätzungen zufolge viele Zehntausende. Weil sich Schach so gut messen lässt, galt es lange als die Fruchtfliege der Denkforschung und der künstlichen Intelligenz.
 
 ## Schach heute {Schach960; Online-Schach}
 

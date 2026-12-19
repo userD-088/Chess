@@ -111,6 +111,14 @@ Non tutte le combinazioni sono fatte di scacchi e catture. A volte, nel mezzo di
 
 Tipica è una mossa che toglie al re avversario l’ultima casa di fuga, taglia fuori un pezzo o porta un altro pezzo nell’attacco. Quando una combinazione funziona quasi, conviene chiedersi: c’è una mossa calma dopo la quale l’avversario non può più fare nulla? Le mosse tranquille decidono anche i finali, per esempio le mosse d’attesa che mettono l’avversario in zugzwang.
 
+## Pezzi intrappolati {pezzo intrappolato}
+
+Un pezzo che non ha più case sicure è *intrappolato*, e spesso è perso anche se non è ancora attaccato. Le vittime più famose sono gli alfieri che catturano un pedone sul bordo: dopo Axa7 la mossa …b6 taglia all’alfiere la via del ritorno, e il re o una torre vanno a prenderlo. Nello stesso pericolo si trovano i cavalli sul bordo e le donne che vanno a caccia di pedoni in fondo al campo avversario.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | L’alfiere in a7 è intrappolato: il re controlla b8, e in b6 l’alfiere verrebbe catturato. Con …Rb7 il Nero andrà a prenderlo.
+
+Prima di prendere un pedone in fondo al campo avversario, chiediti quindi come tornerà indietro il tuo pezzo. Al contrario, conviene cercare mosse che tolgano a un pezzo avversario le sue ultime case.
+
 ## Schemi di matto tipici {schema di matto; matto del corridoio; matto affogato; matto arabo; matto di Anastasia; matto di Boden; matto delle spalline}
 
 Alcuni schemi di matto si ripetono così spesso che un giocatore forte li riconosce a colpo d’occhio. Sono la meta di molte combinazioni: chi conosce l’immagine cerca la strada per arrivarci.
@@ -235,6 +243,14 @@ Una vecchia regola dice: attacca sull’ala verso cui punta la tua catena pedona
 Quando i re hanno arroccato da lati diversi, uno corto e l’altro lungo, la partita diventa di solito tagliente. Ognuno può spingere i pedoni contro il re avversario senza scoprire il proprio. Comincia una corsa: chi apre per primo linee contro il re nemico spesso vince la partita.
 
 In queste posizioni ogni tempo conta più di un pedone. Si sacrifica materiale senza esitare per aprire una colonna, e ci si difende solo quanto basta, perché ogni mossa di difesa frena il proprio attacco. Un esempio noto è l’attacco jugoslavo contro la Variante del dragone del *Lessico delle aperture*: il Bianco arrocca lungo e lancia all’assalto i pedoni h e g, mentre il Nero attacca sul lato di donna.
+
+## Posizioni aperte e chiuse {posizione aperta; posizione chiusa}
+
+Come vada trattata una posizione dipende soprattutto dai pedoni centrali. Se sono stati cambiati, la posizione è *aperta*: le linee sono libere, alfieri e torri si esprimono al meglio, e un vantaggio di sviluppo conta doppio, perché il re avversario si può attaccare in fretta. Qui ogni tempo conta, e decide la tattica.
+
+Se i pedoni centrali sono bloccati l’uno contro l’altro, la posizione è *chiusa*. Allora i cavalli sono spesso migliori degli alfieri, il gioco è più lento, e le due parti manovrano dietro i loro pedoni. Le catene pedonali indicano il piano: si gioca sull’ala verso cui puntano i propri pedoni, come il Bianco sull’ala di re con pedoni in d4 ed e5, e si prepara una rottura pedonale che apra linee là dove i propri pezzi stanno meglio.
+
+In mezzo stanno le posizioni con colonne *semiaperte*, colonne su cui solo l’avversario ha ancora un pedone, come la colonna c per il Nero nella difesa siciliana.
 
 ## La struttura pedonale {struttura pedonale; pedoni doppiati; pedone isolato; pedone arretrato; pedone passato; pedoni sospesi; catena pedonale}
 

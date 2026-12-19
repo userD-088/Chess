@@ -5,11 +5,18 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.20.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.21.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.21
+
+- **Verbindungsprüfung beim Online-Spiel:** Unter **Online spielen** steht jetzt gleich, wie viele Treffpunkte erreichbar sind und wie schnell sie antworten, etwa „Treffpunkte: 14 von 14 erreichbar · Ping 66 ms“. Ist keiner erreichbar, prüft die App selbst, woran es liegt, und sagt es in einem Satz: kein Netzwerk, eine Firewall, falsches Datum oder falsche Uhrzeit, ein Sicherheitsprogramm oder Proxy, der verschlüsselte Verbindungen aufbricht, gesperrte WebSockets, ein Filter im Router oder Netz (Kindersicherung, Schule, Arbeit) oder ein DNS-Problem, jeweils mit dem, was hilft. **Details** zeigt den ausführlichen Bericht, **Bericht kopieren** legt ihn in die Zwischenablage, **Erneut prüfen** prüft noch einmal. Die Prüfung fragt nur die Treffpunkte und die Update-Adresse ab, die die App ohnehin benutzt.
+- **Ping in der Partie:** Während einer Online-Partie zeigt die Leiste die Antwortzeit zum Gegner (grün unter 150 ms, gelb unter 400 ms, sonst rot), bei der Umleitung mit dem Zusatz „über die Treffpunkte“. Beim Warten auf den Gegner steht, mit wie vielen Treffpunkten das Spiel verbunden ist.
+- **Mehr Treffpunkte, mehr Geduld:** 14 statt 8 Treffpunkte, alle vorher einzeln mit echten Verbindungen getestet. Wer einem Code beitritt, wartet bis zu 30 Sekunden auf den Gegner, statt früher aufzugeben. Beide Spieler brauchen Version 1.21; mit einer älteren Version meldet das Spiel „Dein Gegner hat eine andere Version“.
+- **Dickere Bücher:** 21 neue Abschnitte in allen 10 Sprachen. *Die Schachregeln* erklären die dreifache Stellungswiederholung, die Fünfzig-Züge-Regel, tote Stellungen (mit Tabelle, wann ein Matt überhaupt möglich ist), Inkrement und Verzögerung, Armageddon und den Schiedsrichter, dazu ein neues Kapitel **Andere Arten zu spielen** mit Crazyhouse und Tandem, Dreischach, King of the Hill und Räuberschach. Die *Kleine Geschichte des Schachs* erzählt von den Verwandten des Schachs in Asien, von Klubs, Zeitschriften und Schachspalten, wie die Eröffnungen zu ihren Namen kamen, vom Weg von P-K4 zu e4 und von Schach und Wissenschaft. Die *Grundlagen* zeigen, wie man Angreifer und Verteidiger zählt (mit Diagramm), und sammeln Schachweisheiten. *Taktik und Strategie* hat Abschnitte über gefangene Steine (mit Diagramm) sowie offene und geschlossene Stellungen, die *Endspiel-Fibel* über das Abdrängen und zwei verbundene Freibauern gegen einen Turm. Auf Deutsch sind es 17 Seiten mehr: Regeln 34 statt 25, Geschichte 28 statt 26, Grundlagen 43 statt 41, Taktik 55 statt 52, Endspiel 47 statt 46.
 
 ## Neu in 1.20
 

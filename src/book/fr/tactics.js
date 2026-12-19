@@ -111,6 +111,14 @@ Toutes les combinaisons ne se composent pas d’échecs et de prises. Parfois, a
 
 Typique est un coup qui enlève au roi adverse sa dernière case de fuite, coupe une pièce ou amène une pièce de plus dans l’attaque. Quand une combinaison fonctionne presque, posez-vous la question : existe-t-il un coup calme après lequel l’adversaire ne peut plus rien faire ? Les coups tranquilles décident aussi des finales, par exemple les coups d’attente qui mettent l’adversaire en zugzwang.
 
+## Les pièces enfermées {pièce enfermée}
+
+Une pièce qui n’a plus de case sûre est *enfermée*, et elle est souvent perdue alors même qu’elle n’est pas encore attaquée. Les victimes les plus célèbres sont les fous qui prennent un pion au bord : après Fxa7, le coup …b6 coupe au fou le chemin du retour, et le roi ou une tour vient le chercher. Les cavaliers au bord et les dames qui partent chasser les pions au fond du camp adverse courent le même danger.
+
+@ 2kr3r/B1p2ppp/1p6/8/8/8/PPP2PPP/3R2K1 w - - 0 1 | b8 | c8b7 | Le fou a7 est enfermé : le roi contrôle b8, et en b6 le fou serait pris. Par …Rb7, les Noirs vont le chercher.
+
+Avant de prendre un pion au fond du camp adverse, demandez-vous donc comment votre pièce reviendra. Inversement, il vaut la peine de chercher des coups qui retirent à une pièce adverse ses dernières cases.
+
 ## Motifs de mat typiques {motif de mat; mat du couloir; mat à l’étouffée; mat arabe; mat d’Anastasia; mat de Boden; mat de l’épaulette}
 
 Certains motifs de mat reviennent si souvent qu’un bon joueur les reconnaît d’un coup d’œil. Ils sont le but de nombreuses combinaisons : qui connaît l’image cherche le chemin qui y mène.
@@ -235,6 +243,14 @@ Une vieille règle dit : attaquez sur l’aile vers laquelle pointe votre chaî
 Quand les rois ont roqué de côtés différents, l’un petit et l’autre grand, la partie devient le plus souvent tranchante. Chaque camp peut lancer ses pions contre le roi adverse sans dégarnir le sien. Une course commence : celui qui ouvre le premier des lignes contre le roi ennemi gagne souvent la partie.
 
 Dans de telles positions, chaque temps compte plus qu’un pion. On sacrifie du matériel sans hésiter pour ouvrir une colonne, et on ne se défend que le strict nécessaire, car chaque coup de défense freine sa propre attaque. Un exemple célèbre est l’attaque yougoslave contre la variante du dragon, dans le *Lexique des ouvertures* : les Blancs roquent grand et lancent les pions h et g à l’assaut, tandis que les Noirs attaquent à l’aile dame.
+
+## Positions ouvertes et fermées {position ouverte; position fermée}
+
+La façon de jouer une position dépend avant tout des pions centraux. Quand ils ont été échangés, la position est *ouverte* : les lignes sont libres, fous et tours donnent toute leur mesure, et une avance de développement compte double, car on peut attaquer rapidement le roi adverse. Ici, chaque temps compte, et la tactique décide.
+
+Quand les pions centraux sont bloqués les uns contre les autres, la position est *fermée*. Les cavaliers valent alors souvent mieux que les fous, le jeu est plus lent, et les deux camps manœuvrent derrière leurs pions. Les chaînes de pions indiquent le plan : on joue sur l’aile vers laquelle pointent ses pions, comme les Blancs à l’aile roi avec des pions en d4 et e5, et on prépare une rupture de pions qui ouvre des lignes là où ses propres pièces sont mieux placées.
+
+Entre les deux se trouvent les positions avec des colonnes *semi-ouvertes*, des colonnes sur lesquelles seul l’adversaire a encore un pion, comme la colonne c pour les Noirs dans la défense sicilienne.
 
 ## La structure de pions {structure de pions; pions doublés; pion isolé; pion arriéré; pion passé; pions pendants; chaîne de pions}
 
