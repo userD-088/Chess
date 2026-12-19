@@ -1223,4 +1223,26 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .net-wait .ld-line { width: 60px; flex: none; }
 .net-step { margin: 0; font: 400 14px/1.6 var(--sans); color: var(--soft); }
 .net-step.warn { color: var(--red); }
+.net-live { margin: 10px 0 0 76px; font: 400 12px/1.5 var(--sans); color: var(--muted); }
+.net-live.warn { color: var(--red); }
+/* the meeting points as seen from here (online menu), and the ping in a game: a dot green, amber or red */
+.net-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--dim); }
+.ok .net-dot { background: var(--best); }
+.wait .net-dot { background: var(--inaccuracy); }
+.warn .net-dot { background: var(--red); }
+.net-check { margin: -8px 0 22px; max-width: 460px; }
+.net-status { display: flex; align-items: center; gap: 10px; font: 400 13px/1.5 var(--sans); color: var(--soft); font-variant-numeric: tabular-nums; }
+#ui .net-status .link { margin-left: 8px; font-size: 12px; }
+.net-diag { margin: 8px 0 0 17px; font: 400 13px/1.55 var(--sans); color: var(--soft); }
+.net-check.warn .net-diag[role=alert] { color: var(--ivory); }
+.net-diag small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+.net-report {
+  margin: 10px 0 0 17px; max-height: 210px; overflow: auto; padding: 10px 12px; border: 1px solid var(--hair);
+  font: 400 11px/1.55 Consolas, ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+  user-select: text; -webkit-user-select: text; cursor: var(--cur-text);
+}
+.net-acts { display: flex; gap: 22px; margin: 8px 0 0 17px; }
+#ui .net-acts .link { font-size: 12px; }
+.net-ping { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; font: 500 10.5px/1.4 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.net-ping .net-dot { width: 6px; height: 6px; }
 .band-note { margin: 12px 0 0; font: 400 14px/1.5 var(--sans); letter-spacing: 0.04em; color: var(--soft); }

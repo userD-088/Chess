@@ -11,13 +11,14 @@
 import { schnorr } from '@noble/secp256k1';
 import { fenProblem } from './engine/chess.js';
 
-export const PROTOCOL = 2; // both sides must speak the same one, or the game says so (main.js); 2: the chat
+export const PROTOCOL = 3; // both sides must speak the same one, or the game says so (main.js); 2: the chat; 3: ping
 export const CODE_LENGTH = 16;
 const SIGNS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 signs, without 0, O, 1 and I
 // Where the two meet, and how they find their way through routers (STUN). Tests point these elsewhere.
 // electron/main.cjs lets the game reach these relays and no others (test/engine.test.js keeps the two lists in step).
 export const config = {
-  relays: ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr.bitcoiner.social', 'wss://yabu.me', 'wss://relay.snort.social'],
+  relays: ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr.bitcoiner.social', 'wss://yabu.me', 'wss://relay.snort.social',
+    'wss://nostr.oxtr.dev', 'wss://relay.nostr.net', 'wss://relay.nostrcheck.me', 'wss://relay.angor.io', 'wss://nostr.data.haus', 'wss://nostr.sathoarder.com'],
   ice: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }],
 };
 const KIND = 25050; // an ephemeral Nostr event (WebRTC signalling): relays pass it on without keeping it
@@ -163,6 +164,78 @@ class Meeting {
   }
 }
 
+// ---------- how the relays answer from here ----------
+// Each relay once: how long it takes to open (open: name lookup, connection, encryption) and to answer a question (ping:
+// there and back), or that it never opened (fail). onUpdate(list) as each one comes in; resolves with the list once all
+// have, or after ms.
+export function probeRelays(onUpdate = () => {}, ms = 8000) {
+  const sub = hex(crypto.getRandomValues(new Uint8Array(8))), topic = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const list = config.relays.map((url) => ({ url, host: new URL(url).host, open: null, ping: null, fail: false, done: false }));
+  return new Promise((resolve) => {
+    const sockets = [];
+    const end = (r, fail) => {
+      if (r.done) return;
+      Object.assign(r, { done: true, fail });
+      onUpdate(list);
+      if (!list.every((x) => x.done)) return;
+      clearTimeout(timer);
+      for (const ws of sockets) ws.close();
+      resolve(list);
+    };
+    const timer = setTimeout(() => { for (const r of list) end(r, r.open == null); }, ms);
+    for (const r of list) {
+      const t0 = performance.now();
+      let ws, asked = 0;
+      try { ws = new WebSocket(r.url); } catch { end(r, true); continue; }
+      sockets.push(ws);
+      ws.onopen = () => {
+        r.open = Math.round((asked = performance.now()) - t0);
+        ws.send(JSON.stringify(['REQ', sub, { kinds: [KIND], '#x': [topic] }]));
+      };
+      ws.onmessage = (e) => {
+        let m;
+        try { m = JSON.parse(e.data); } catch { return; }
+        if (m?.[0] !== 'EOSE' && m?.[0] !== 'CLOSED') return; // not an answer to the question (a greeting, say)
+        r.ping = Math.round(performance.now() - asked);
+        end(r, false);
+        ws.close();
+      };
+      ws.onclose = () => end(r, r.open == null);
+    }
+  });
+}
+
+// What keeps this computer from the relays, from probeRelays' list and the desktop app's check of the same hosts
+// (electron/main.cjs: names, HTTPS, certificates; null elsewhere): { key, issuer, proxy }.
+// key: 'ok' (some relay answers), 'offline', 'firewall', 'clock', 'intercept' (something breaks open the encrypted
+// connections: issuer, its certificate), 'proxy', 'websocket', 'filter', 'dns', 'blocked', or 'unknown' (no check).
+export function diagnose(probe, check) {
+  if (probe.some((r) => r.open != null)) return { key: 'ok' };
+  if (!check) return { key: 'unknown' };
+  if (!check.online) return { key: 'offline' };
+  const errors = check.hosts.flatMap((x) => [x.dnsError, x.httpsError, x.tls]).join(' ');
+  const issuer = check.hosts.find((x) => x.issuer && x.knownRoot === false)?.issuer;
+  if (/ACCESS_DENIED/.test(errors)) return { key: 'firewall' };
+  if (/DATE_INVALID/.test(errors)) return { key: 'clock' };
+  if (issuer || /CERT_|SSL_/.test(errors)) return { key: 'intercept', issuer };
+  if (check.proxy && check.proxy !== 'DIRECT') return { key: 'proxy', proxy: check.proxy };
+  if (check.hosts.some((x) => x.relay && x.https)) return { key: 'websocket' }; // they answer, but not their WebSockets
+  if (check.hosts.some((x) => x.https)) return { key: 'filter' }; // other sites answer
+  if (check.hosts.every((x) => x.dnsError)) return { key: 'dns' };
+  return { key: 'blocked' };
+}
+
+// The same as plain text, a line for each host: to show, and to pass on.
+export function netReport(probe, check) {
+  const of = new Map((check?.hosts ?? []).map((x) => [x.host, x]));
+  const row = (host, r, x) => [host,
+    r && (r.open != null ? `WSS ${r.open} ms` + (r.ping != null ? `, ping ${r.ping} ms` : '') : r.done ? 'WSS –' : 'WSS …'),
+    x && (x.dnsError ? `DNS ${x.dnsError}` : 'DNS ok'), x && (x.httpsError ? `HTTPS ${x.httpsError}` : `HTTPS ${x.https}`),
+    x?.issuer && x.knownRoot === false && `TLS ${x.issuer}`].filter(Boolean).join(' · ');
+  return [check && `online: ${check.online ? 'yes' : 'no'} · proxy: ${check.proxy}`, ...probe.map((r) => row(r.host, r, of.get(r.host))),
+    ...(check?.hosts ?? []).filter((x) => !x.relay).map((x) => row(x.host, null, x))].filter(Boolean).join('\n');
+}
+
 // ---------- the key for this game ----------
 // Each side makes a fresh ECDH key pair for the meeting; the public halves travel in the sealed offer and answer, so only
 // the holders of the code take part. From the shared secret (and the code) come the topic of the way round through the
@@ -216,8 +289,9 @@ const opened = (dc, ms) => new Promise((resolve, reject) => {
 
 // Waits for the guest with this code. onStep: 'relays' (reaching them), 'waiting', 'connecting' (a guest's offer is
 // answered), 'offline' (no relay reached yet; it keeps trying), 'clock' (a relay says this computer's clock is wrong).
-// Returns { ready: a promise of the Link, cancel() }. The guest's first message decides the way: directly, or round.
-export function hostGame(code, onStep) {
+// onLive(n, of): how many relays are open. Returns { ready: a promise of the Link, cancel() }. The guest's first
+// message decides the way: directly, or round.
+export function hostGame(code, onStep, onLive = () => {}) {
   let meeting = null, tryout = null, stopped = false, fail;
   const drop = (tr) => {
     if (!tr) return;
@@ -233,7 +307,7 @@ export function hostGame(code, onStep) {
       const offline = setTimeout(() => { if (!meeting.live && !stopped) onStep('offline'); }, 12000);
       const wait = () => onStep(meeting.clockOff ? 'clock' : 'waiting'); // a wrong clock stays said
       const again = (tr) => { if (tryout !== tr) return; drop(tr); tryout = null; if (!stopped) wait(); };
-      meeting = new Meeting((live) => { if (live && !tryout && !stopped) wait(); }, () => onStep('clock'));
+      meeting = new Meeting((live) => { if (!stopped) onLive(live, config.relays.length); if (live && !tryout && !stopped) wait(); }, () => onStep('clock'));
       meeting.on(topic, async (text) => {
         const m = await unseal(key, text);
         if (stopped || !m || m.k !== 'offer' || !isId(m.id) || !isSdp(m.sdp)) return;
@@ -278,10 +352,11 @@ export function hostGame(code, onStep) {
 }
 
 // Joins the game waiting under this code. onStep: 'relays', 'searching' (the offer is out), 'connecting', 'relay' (no
-// direct connection: round through the relays), 'clock'. Fails with 'offline' (no relay reached), 'nobody' (no game waits
-// under this code), 'clock' (the relays turn this computer's notes down for its wrong clock) or 'direct' (no connection,
-// with an older host that knows no way round). Returns { ready: a promise of the Link, cancel() }.
-export function joinGame(code, onStep) {
+// direct connection: round through the relays), 'clock'; onLive as with hostGame. Fails with 'offline' (no relay reached
+// in 20 s), 'nobody' (no game waits under this code), 'clock' (the relays turn this computer's notes down for its wrong
+// clock) or 'direct' (no connection, with an older host that knows no way round). Returns { ready: a promise of the Link,
+// cancel() }.
+export function joinGame(code, onStep, onLive = () => {}) {
   let meeting = null, pc = null, tick = null, settled = false, fail;
   const ready = new Promise((resolve, reject) => {
     fail = (err) => {
@@ -301,7 +376,10 @@ export function joinGame(code, onStep) {
       const offer = await seal(key, { k: 'offer', id, sdp: await described(pc), pub: mine.pub });
       if (settled) return;
       let answered = false, seconds = 0, everLive = false;
-      meeting = new Meeting((live) => { if (live && !answered && !settled) { everLive = true; onStep(meeting.clockOff ? 'clock' : 'searching'); } }, () => onStep('clock'));
+      meeting = new Meeting((live) => {
+        if (!settled) onLive(live, config.relays.length);
+        if (live && !answered && !settled) { everLive = true; onStep(meeting.clockOff ? 'clock' : 'searching'); }
+      }, () => onStep('clock'));
       meeting.on(topic, async (text) => {
         const m = await unseal(key, text);
         if (settled || answered || !m || m.k !== 'answer' || m.id !== id || !isSdp(m.sdp)) return;
@@ -327,11 +405,12 @@ export function joinGame(code, onStep) {
       });
       onStep('relays');
       meeting.say(topic, offer);
-      // the offer again every 5 s (a relay may have been late); given up after 25 s without an answer
+      // the offer again every 5 s (a relay may have been late); given up after 30 s without an answer, or after 20 s
+      // without any relay (a slow network, or a security program that checks each connection, takes a while)
       tick = setInterval(() => {
         if (answered) return;
         if (++seconds % 5 === 0) meeting.say(topic, offer);
-        if (seconds >= 25 || (seconds >= 12 && !everLive && !meeting.live)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
+        if (seconds >= 30 || (seconds >= 20 && !everLive)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
       }, 1000);
     })().catch(() => fail(new Error('direct')));
   });
@@ -342,10 +421,12 @@ export function joinGame(code, onStep) {
 // 'unstable' (the connection is interrupted), 'ok' (back), 'lost' (gone), 'left' (the other side said goodbye), 'bad'
 // (it sent something Marble Chess never sends: the link is cut), 'closed' (this side left). What comes before listen()
 // waits for it. via: 'direct' or 'relay'; put(text) hands a text to the way to the other side, shut() closes the way.
+// ping() asks how long a word takes there and back: the answer comes to onrtt(ms), and stays in rtt.
 export class Link {
   constructor(via, put, shut) {
     const queue = [];
     Object.assign(this, { via, put, shut, queue, state: 'ok', over: false, listening: false, burst: 0, burstAt: 0, onfirst: null, onmessage: (m) => queue.push(m), onstate: () => {} });
+    Object.assign(this, { pings: 0, pingAt: 0, rtt: null, onrtt: () => {} });
   }
 
   listen(onmessage, onstate) {
@@ -361,6 +442,11 @@ export class Link {
     const m = ++this.burst <= 30 ? parseMessage(data) : null; // more than 30 a second: a flood
     if (!m) return this.end('bad');
     if (m.t === 'bye') return this.end('left');
+    if (m.t === 'ping') return this.send({ t: 'pong', n: m.n });
+    if (m.t === 'pong') {
+      if (m.n === this.pings) this.onrtt(this.rtt = Math.round(performance.now() - this.pingAt)); // an older one is late
+      return;
+    }
     this.onmessage(m);
     const first = this.onfirst; // the meeting learns which way the guest took
     this.onfirst = null;
@@ -368,6 +454,7 @@ export class Link {
   }
 
   send(m) { if (!this.over) this.put(JSON.stringify(m)); }
+  ping() { this.pingAt = performance.now(); this.send({ t: 'ping', n: ++this.pings }); }
   set(state) { this.state = state; this.onstate(state); }
   end(state) {
     if (this.over) return;
@@ -476,6 +563,8 @@ const SHAPE = {
   // a line of the chat (cleaned where it is shown) or one of the quick words
   chat: (m) => (m.say === undefined ? typeof m.text === 'string' && m.text.length <= 2 * CHAT_MAX : m.text === undefined && QUICK.includes(m.say)),
   bye: () => true,
+  ping: (m) => int(m.n, 0, 1e9), // answered at once with a pong of the same n
+  pong: (m) => int(m.n, 0, 1e9),
 };
 
 // A message from the other computer as the game may take it, or null: unknown kinds, wrong types, values out of range.

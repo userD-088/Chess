@@ -10,7 +10,8 @@ const ROOT = path.join(__dirname, '..', 'dist');
 // What the game may load and where it may connect: its own files, the release check, and the relays where online
 // players meet (src/online.js; test/engine.test.js keeps the two lists in step). Nothing else, so even text that slipped
 // past every check could neither run code nor send anything anywhere.
-const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr.bitcoiner.social', 'wss://yabu.me', 'wss://relay.snort.social'];
+const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://nostr.bitcoiner.social', 'wss://yabu.me', 'wss://relay.snort.social',
+  'wss://nostr.oxtr.dev', 'wss://relay.nostr.net', 'wss://relay.nostrcheck.me', 'wss://relay.angor.io', 'wss://nostr.data.haus', 'wss://nostr.sathoarder.com'];
 const CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
   "media-src 'self' data: blob:", "worker-src 'self' blob:", `connect-src 'self' data: blob: https://api.github.com ${RELAYS.join(' ')}`,
@@ -22,6 +23,28 @@ const CSP = [
 app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 if (!app.requestSingleInstanceLock()) app.quit();
+
+// The connection check, for when no relay answers (src/main.js): for the fixed hosts the game uses, and no others,
+// whether their names resolve, whether they answer over HTTPS, and whose certificate they show (a security program or
+// proxy that breaks the encryption open shows its own).
+const HOSTS = [...RELAYS.map((url) => new URL(url).host), 'api.github.com'];
+const tls = new Map();
+const netError = (e) => String(e?.message ?? e).match(/net::ERR_\w+|timeout/)?.[0] ?? 'error';
+const within = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function checkHost(ses, host) {
+  const x = { host, relay: host !== 'api.github.com' };
+  try { await within(ses.resolveHost(host), 8000); } catch (e) { x.dnsError = netError(e); }
+  try { x.https = (await within(ses.fetch(`https://${host}/`, { method: 'HEAD', cache: 'no-store' }), 8000)).status; } catch (e) { x.httpsError = netError(e); }
+  const cert = tls.get(host);
+  if (cert) Object.assign(x, cert);
+  return x;
+}
+let checking = null;
+const checkNet = async () => {
+  const ses = session.defaultSession;
+  const hosts = await Promise.all(HOSTS.map((host) => checkHost(ses, host)));
+  return { online: net.isOnline(), proxy: await ses.resolveProxy('https://nos.lol/').catch(() => '?'), hosts };
+};
 
 let win = null;
 
@@ -59,6 +82,11 @@ app.whenReady().then(() => {
   const allowed = (permission) => permission === 'clipboard-sanitized-write';
   session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(allowed(permission)));
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => allowed(permission));
+  session.defaultSession.setCertificateVerifyProc((req, done) => {
+    if (HOSTS.includes(req.hostname)) tls.set(req.hostname, { issuer: req.certificate.issuerName, knownRoot: req.isIssuedByKnownRoot, tls: req.verificationResult });
+    done(-3); // Chromium's own verdict, unchanged
+  });
+  ipcMain.handle('netcheck', () => (checking ??= checkNet().finally(() => { checking = null; })));
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('fullscreen', (_e, on) => win?.setFullScreen(!!on));

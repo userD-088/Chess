@@ -10,7 +10,7 @@ import { gameStats, ratingCurve } from '../src/stats.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
-import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink } from '../src/online.js';
+import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink, Link, diagnose, netReport } from '../src/online.js';
 import { schnorr } from '@noble/secp256k1';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
@@ -596,6 +596,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'offer', what: 'draw', ply: 12 }, { t: 'answer', what: 'takeback', ply: 3, yes: false },
     { t: 'resign' }, { t: 'timeout' }, { t: 'flag' }, { t: 'abort' }, { t: 'bye' },
     { t: 'chat', text: 'Viel Glück! <b>x</b>' }, { t: 'chat', text: '😀'.repeat(200) }, { t: 'chat', say: 'gg' }, { t: 'chat', say: 'hi' },
+    { t: 'ping', n: 1 }, { t: 'pong', n: 0 },
   ];
   // what the host sends for each kind of start: the editor's own positions too
   const ed = new Position('4k3/8/8/8/8/8/8/R3K2R w - - 0 1');
@@ -618,6 +619,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'game', fen: START_FEN, start: 'standard', base: 181 * 60000, inc: 0, you: 'w' }, { t: 'move', ply: 20001, uci: 'e2e4', left: 1 },
     { t: 'offer', what: 'everything', ply: 1 }, { t: 'answer', what: 'draw', ply: 1, yes: 'yes' }, { t: 'answer', what: 'draw', ply: 1 },
     { t: 'chat' }, { t: 'chat', text: 5 }, { t: 'chat', say: 'toString' }, { t: 'chat', say: 'gg', text: 'x' }, { t: 'chat', text: 'x'.repeat(401) },
+    { t: 'ping' }, { t: 'ping', n: -1 }, { t: 'pong', n: 1.5 }, { t: 'ping', n: '1' },
   ];
   for (const m of bad) assert.equal(parseMessage(typeof m === 'string' ? m : JSON.stringify(m)), null, JSON.stringify(m));
   assert.equal(parseMessage(JSON.stringify({ t: 'hello', v: 1, name: 'x', pad: 'y'.repeat(1000) })), null, 'too long');
@@ -660,6 +662,44 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.deepEqual(states, ['closed', 'left']);
     assert.ok(lh.over && lg.over);
     console.log('relay link ok in', Date.now() - t0, 'ms');
+  }
+  // the ping: answered by the other side's link itself, never handed to the game
+  {
+    const a = new Link('direct', (x) => b.receive(x), () => {}), b = new Link('direct', (x) => setTimeout(() => a.receive(x), 20), () => {});
+    const seen = [], rtts = [];
+    a.listen((m) => seen.push(m), () => {});
+    b.listen((m) => seen.push(m), () => {});
+    a.onrtt = (ms) => rtts.push(ms);
+    a.ping();
+    a.ping(); // the first answer is then out of date
+    await new Promise((r) => setTimeout(r, 60));
+    assert.equal(rtts.length, 1, 'only the newest ping counts');
+    assert.ok(rtts[0] >= 15 && a.rtt === rtts[0], 'there and back: ' + rtts[0]);
+    assert.deepEqual(seen, [], 'pings and pongs stay in the links');
+  }
+  // why no relay answers: from the relays' own answers and the desktop app's check of the same hosts
+  {
+    const none = [{ host: 'nos.lol', open: null, ping: null, fail: true, done: true }];
+    const host = (x) => ({ host: 'nos.lol', relay: true, https: 200, ...x }), gh = (x) => ({ host: 'api.github.com', relay: false, https: 200, ...x });
+    const check = (hosts, more) => ({ online: true, proxy: 'DIRECT', hosts, ...more });
+    const cases = [
+      [[{ ...none[0], open: 300, ping: 80, fail: false }], null, 'ok'],
+      [none, null, 'unknown'],
+      [none, check([host(), gh()], { online: false }), 'offline'],
+      [none, check([host({ https: undefined, httpsError: 'net::ERR_NETWORK_ACCESS_DENIED' }), gh({ https: undefined, httpsError: 'net::ERR_NETWORK_ACCESS_DENIED' })]), 'firewall'],
+      [none, check([host({ https: undefined, httpsError: 'net::ERR_CERT_DATE_INVALID' }), gh()]), 'clock'],
+      [none, check([host({ issuer: 'Some Antivirus Root', knownRoot: false, tls: 'OK' }), gh()]), 'intercept'],
+      [none, check([host({ https: undefined, httpsError: 'net::ERR_CERT_AUTHORITY_INVALID', tls: 'net::ERR_CERT_AUTHORITY_INVALID' }), gh()]), 'intercept'],
+      [none, check([host(), gh()], { proxy: 'PROXY 10.0.0.1:8080' }), 'proxy'],
+      [none, check([host(), gh()]), 'websocket'],
+      [none, check([host({ https: undefined, httpsError: 'net::ERR_CONNECTION_TIMED_OUT' }), gh()]), 'filter'],
+      [none, check([host({ https: undefined, dnsError: 'net::ERR_NAME_NOT_RESOLVED', httpsError: 'net::ERR_NAME_NOT_RESOLVED' }), gh({ https: undefined, dnsError: 'net::ERR_NAME_NOT_RESOLVED', httpsError: 'net::ERR_NAME_NOT_RESOLVED' })]), 'dns'],
+      [none, check([host({ https: undefined, httpsError: 'timeout' }), gh({ https: undefined, httpsError: 'timeout' })]), 'blocked'],
+    ];
+    for (const [probe, c, key] of cases) assert.equal(diagnose(probe, c).key, key, key);
+    assert.equal(diagnose(none, cases[5][1]).issuer, 'Some Antivirus Root');
+    const text = netReport(none, cases[8][1]);
+    assert.match(text, /^online: yes · proxy: DIRECT\nnos\.lol · WSS – · DNS ok · HTTPS 200\napi\.github\.com · DNS ok · HTTPS 200$/, text);
   }
   // the relays the game talks to are the ones the desktop app lets it reach (electron/main.cjs)
   const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf8');

@@ -423,8 +423,26 @@ export class UI {
 
   // ---------- online ----------
   // A game with someone elsewhere: create one (and pass its code on) or enter the code you were given.
-  // o: { name, code, error, onName(text), onHost, onJoin(text) → false when it is no code, onBack }
+  // o: { name, code, error, onName(text), onHost, onJoin(text) → false when it is no code, onCheck, onBack }
+  // Returns view({ probe, checking, diag, report }) for the meeting points as seen from here (main.js checkRelays).
   showOnline(o) {
+    let st = { probe: null }, open = false, box = null;
+    const copy = async () => { try { await navigator.clipboard.writeText(st.report); this.toast(t('netCopied')); } catch { getSelection().selectAllChildren(box.querySelector('pre')); } };
+    const paint = () => {
+      if (!box) return;
+      const p = st.probe, up = p?.filter((r) => r.open != null) ?? [], pings = up.map((r) => r.ping).filter((x) => x != null);
+      const none = !!st.diag && st.diag.key !== 'ok';
+      box.className = 'net-check ' + (none ? 'warn' : up.length ? 'ok' : 'wait');
+      box.replaceChildren(...[
+        h('div', { class: 'net-status', role: 'status' }, h('i', { class: 'net-dot' }),
+          h('span', {}, !p ? t('relaysWait') : none ? t('relaysNone') : t('relaysUp', { n: up.length, m: p.length }) + (pings.length ? ' · ' + t('pingMs', { n: Math.min(...pings) }) : '')),
+          st.report && h('button', { class: 'link', 'aria-expanded': String(open), onclick: () => { open = !open; paint(); } }, t('netDetails'))),
+        st.checking && h('p', { class: 'net-diag' }, t('netChecking')),
+        none && h('p', { class: 'net-diag', role: 'alert' }, t('diag_' + st.diag.key, { proxy: st.diag.proxy }), st.diag.issuer && h('small', {}, t('certBy', { issuer: st.diag.issuer }))),
+        open && st.report && h('pre', { class: 'net-report' }, st.report),
+        (open || none) && st.report && h('div', { class: 'net-acts' },
+          h('button', { class: 'link', onclick: copy }, t('netCopy')), h('button', { class: 'link', onclick: o.onCheck }, t('netRetry')))].filter(Boolean));
+    };
     this.panel(() => {
       const name = h('input', { class: 'fen-input net-name', maxlength: 20, value: o.name, spellcheck: 'false', placeholder: t('nameHint'), 'aria-label': t('yourName') });
       name.addEventListener('change', () => o.onName(name.value));
@@ -432,10 +450,13 @@ export class UI {
       const problem = h('div', { class: 'ed-problem', role: 'alert' }, o.error || '');
       const join = () => { o.onName(name.value); if (!o.onJoin(code.value)) { problem.textContent = t('codeBad'); code.focus(); } };
       code.addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+      box = h('div', { class: 'net-check' });
+      paint();
       return h('div', { class: 'page online' },
         h('div', { class: 'overline' }, t('online')),
         h('h1', { class: 'title' }, t('playOnline')),
         h('p', { class: 'message' }, t('onlineIntro')),
+        box,
         field(t('yourName'), name),
         h('nav', { class: 'items' }, item('01', t('hostGame'), () => { o.onName(name.value); o.onHost(); }, t('hostGameSub'))),
         field(t('enterCode'), h('div', { class: 'net-join' }, code, h('button', { class: 'primary', onclick: join }, t('join')))),
@@ -443,13 +464,15 @@ export class UI {
         h('p', { class: 'net-note' }, t('onlinePrivacy')),
         h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
     }, 'veil', escTo(o.onBack));
+    return (next) => { st = next; paint(); };
   }
 
   // On the way to the other side: the host's code to pass on, and how far it got. o: { code, host, step, onCancel }.
-  // Returns step(name) for the next stage.
+  // Returns step(name) for the next stage, and step.live(n, of) for the meeting points reached.
   showWaiting(o) {
-    const note = h('p', { class: 'net-step', role: 'status' });
+    const note = h('p', { class: 'net-step', role: 'status' }), live = h('p', { class: 'net-live' });
     const step = (k) => { note.textContent = t('net_' + k); note.classList.toggle('warn', k === 'offline' || k === 'clock'); };
+    step.live = (n, of) => { live.textContent = t('relaysLive', { n, m: of }); live.classList.toggle('warn', !n); };
     step(o.step ?? 'relays');
     const copy = async () => { try { await navigator.clipboard.writeText(o.code); this.toast(t('codeCopied')); } catch { this.toast(o.code, 8000); } };
     this.panel(() => h('div', { class: 'page online' },
@@ -458,7 +481,7 @@ export class UI {
       o.host && h('p', { class: 'message' }, t('waitHint')),
       h('div', { class: 'net-code' }, o.code),
       o.host && h('div', { class: 'net-copy' }, h('button', { class: 'link', onclick: copy }, t('copyCode'))),
-      h('div', { class: 'net-wait' }, h('i', { class: 'ld-line' }), note),
+      h('div', { class: 'net-wait' }, h('i', { class: 'ld-line' }), note), live,
       h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onCancel }, t('cancel')))),
     'veil', escTo(o.onCancel));
     return step;
@@ -1399,7 +1422,8 @@ export class UI {
   }
   chatGone() { this.chatEl?.remove(); this.chatEl = null; }
 
-  // { text, kind: ''|'check'|'thinking'|'over', turn: 0|8|null, times: [w, b] | null, active, material: [w, b] points | null }
+  // { text, kind: ''|'check'|'thinking'|'over', turn: 0|8|null, times: [w, b] | null, active, material: [w, b] points | null,
+  //   ping: { ms, relay } (online: there and back to the opponent) | null }
   setStatus(st) {
     this.lastStatus = st;
     if (!this.statusEl) return;
@@ -1415,6 +1439,11 @@ export class UI {
       const [w, b] = st.material, n = (v, more) => (more ? h('b', {}, v) : v);
       kids.push(h('div', { class: 'material', title: t('materialOf', { w, b }) }, t('material'), ' ',
         h('i', { class: 'turn-dot w' }), n(w, w > b), ' : ', n(b, b > w), h('i', { class: 'turn-dot b' })));
+    }
+    if (st.ping) {
+      const { ms, relay } = st.ping;
+      kids.push(h('div', { class: 'net-ping ' + (ms < 150 ? 'ok' : ms < 400 ? 'wait' : 'warn'), title: t('pingTip') },
+        h('i', { class: 'net-dot' }), t('pingMs', { n: ms }), relay && ' · ' + t('pingRelay')));
     }
     this.statusEl.className = 'status ' + (st.kind || '');
     this.statusEl.replaceChildren(...kids.filter(Boolean));

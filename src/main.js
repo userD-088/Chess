@@ -30,7 +30,7 @@ import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { applyCursors, figurine, sprite } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
-import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, config as netConfig } from './online.js';
+import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
@@ -278,8 +278,9 @@ function updateStatus() {
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
   if (S.net) note = netNote(S.net) ?? note;
+  const link = S.net && !S.net.down ? S.net.link : null;
   ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1,
-    material: S.mode === 'drill' ? null : material((S.past || g).pos.board) });
+    material: S.mode === 'drill' ? null : material((S.past || g).pos.board), ping: link?.rtt != null ? { ms: link.rtt, relay: link.via === 'relay' } : null });
 }
 
 // The material on the board in the usual points (pawn 1, knight and bishop 3, rook 5, queen 9): [white, black].
@@ -745,13 +746,31 @@ const timeLeft = (s) => s.times[s.game.turn ? 1 : 0] - (s.running ? performance.
 const netNote = (net) => (net.down ? null : net.link.state === 'unstable' ? t('netUnstable') : net.pending && t('offered_' + net.pending.what));
 
 function showOnline(error = null, code = '') {
-  ui.showOnline({
+  const view = ui.showOnline({
     name: settings.onlineName ?? '', code, error: error && t('err_' + error),
     onName: (v) => { settings.onlineName = cleanName(v); saveSettings(settings); },
     onHost: () => showSetup('online', () => showOnline()),
     onJoin: (text) => { const c = readCode(text); if (c) joinOnline(c); return !!c; },
+    onCheck: () => checkRelays(view),
     onBack: showMainMenu,
   });
+  checkRelays(view);
+}
+
+// The meeting points as seen from here, in the online menu: how many answer, how fast, and when none does, why (the
+// desktop app asks its main process about names, HTTPS and certificates). The report goes along when copied.
+let relayRun = 0;
+async function checkRelays(view) {
+  const run = ++relayRun, show = (o) => { if (run === relayRun) view(o); };
+  const done = (probe, check) => {
+    const diag = diagnose(probe, check);
+    show({ probe, diag, report: [`Marble Chess ${version} · ${navigator.platform}`, netReport(probe, check), `diagnosis: ${diag.key}`].join('\n') });
+  };
+  show({ probe: null });
+  const probe = await probeRelays((list) => show({ probe: list }));
+  if (probe.some((r) => r.open != null) || !window.desktop?.netCheck) return done(probe, null);
+  show({ probe, checking: true });
+  done(probe, await window.desktop.netCheck().catch(() => null));
 }
 
 // The host waits under a new code; the guest looks for the game under the code it was given.
@@ -759,13 +778,13 @@ function hostOnline(setup) {
   const code = newCode();
   let job = null;
   const step = ui.showWaiting({ code: showCode(code), host: true, onCancel: () => { job.cancel(); showOnline(); } });
-  job = hostGame(code, step);
+  job = hostGame(code, step, step.live);
   job.ready.then((link) => meet(link, showCode(code), setup), netFailed());
 }
 function joinOnline(code) {
   let job = null;
   const step = ui.showWaiting({ code: showCode(code), host: false, onCancel: () => { job.cancel(); showOnline(null, code); } });
-  job = joinGame(code, step);
+  job = joinGame(code, step, step.live);
   job.ready.then((link) => meet(link, showCode(code)), netFailed(code));
 }
 const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline(['offline', 'nobody', 'clock', 'direct'].includes(e.message) ? e.message : 'lost', code); };
@@ -788,6 +807,10 @@ function meet(link, code, setup = null) {
     link.listen((m) => netMessage(net, m), (state) => netMessage(net, null, state));
     openSession(e, net);
     if (link.via === 'relay') ui.toast(t('net_viaRelay'), 6000);
+    // the ping in the status: there and back now and then (round through the relays less often), for as long as the link lasts
+    link.onrtt = () => { if (S?.net === net) updateStatus(); };
+    link.ping();
+    const pinger = setInterval(() => (match === net && !net.down ? link.ping() : clearInterval(pinger)), link.via === 'direct' ? 3000 : 10000);
   };
   ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
   link.send({ t: 'hello', v: PROTOCOL, name: myName() }); // first: the host may hold the guest's hello already and answer it with the game
