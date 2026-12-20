@@ -33,7 +33,7 @@ export default {
     rookBishop: ['endgame', 'toren tegen loper'], rookKnight: ['endgame', 'toren tegen paard'], wrongBishop: ['endgame', 'verkeerde loper'],
     insufficient: ['endgame', 'onvoldoende materiaal'], queens: ['endgame', 'dame-eindspel'],
   },
-  mine: { games: 'Jouw partijen: {n} · {p}%', none: 'Nog niet gespeeld', play: 'Spelen met', learn: 'Oefenen met', playHint: 'Een partij tegen de computer die met deze opening begint', learnHint: 'De openingstrainer laat je de zetten zien en vraagt ze daarna op. De variant komt in je repertoire en keert terug in de training.', drop: 'In je repertoire – klik om de variant eruit te halen', white: 'wit', black: 'zwart' },
+  mine: { games: 'Jouw partijen: {n} · {p}%', none: 'Nog niet gespeeld', play: 'Spelen met', learn: 'Oefenen met', playHint: 'Een partij tegen de computer die met deze opening begint', learnHint: 'De openingstrainer laat je de zetten zien en vraagt ze daarna op. De variant komt in je repertoire en keert terug in de training.', drop: 'In je repertoire: klik om de variant eruit te halen', white: 'wit', black: 'zwart' },
   see: 'zie', seeAlso: 'zie ook',
   aliases: {
     'mat': 'schaakmat', 'klok': 'schaakklok', 'isolani': 'geïsoleerde pion', 'gepend stuk': 'penning', 'damesoffer': 'offer',

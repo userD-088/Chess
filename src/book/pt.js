@@ -33,7 +33,7 @@ export default {
     queenRook: ['endgame', 'dama contra torre'], rookBishop: ['endgame', 'torre contra bispo'], rookKnight: ['endgame', 'torre contra cavalo'],
     wrongBishop: ['endgame', 'bispo da cor errada'], insufficient: ['endgame', 'material insuficiente'], queens: ['endgame', 'final de damas'],
   },
-  mine: { games: 'Suas partidas: {n} · {p}%', none: 'Ainda não jogada', play: 'Jogar de', learn: 'Treinar de', playHint: 'Uma partida contra o computador que começa com esta abertura', learnHint: 'O treino de aberturas mostra os lances e depois pergunta por eles. A linha entra no seu repertório e volta no treino.', drop: 'No seu repertório – clique para retirar a linha', white: 'brancas', black: 'pretas' },
+  mine: { games: 'Suas partidas: {n} · {p}%', none: 'Ainda não jogada', play: 'Jogar de', learn: 'Treinar de', playHint: 'Uma partida contra o computador que começa com esta abertura', learnHint: 'O treino de aberturas mostra os lances e depois pergunta por eles. A linha entra no seu repertório e volta no treino.', drop: 'No seu repertório: clique para retirar a linha', white: 'brancas', black: 'pretas' },
   see: 'ver', seeAlso: 'ver também',
   aliases: {
     'mate': 'xeque-mate', 'relógio': 'relógio de xadrez', 'isolani': 'peão isolado', 'peça cravada': 'cravada', 'sacrifício de dama': 'sacrifício',

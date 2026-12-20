@@ -21,8 +21,8 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* the mouse pointer: our drawn set or the system's own (settings: cursor, set on the root as data-cursors); the two chess
-   sets are put on the root by main.js (cursors.js), the same properties drawn around a piece */
+/* the mouse pointer: our drawn set or the system's own (settings: cursor, set on the root as data-cursors); a piece held
+   on the board shows the hand holding it, which main.js puts on the scene as --cur-hold (cursors.js) */
 :root {
   --cur-arrow: url(./cursors/arrow.svg) 4 3, default; --cur-point: url(./cursors/point.svg) 4 3, pointer;
   --cur-grab: url(./cursors/grab.svg) 16 15, grab; --cur-grabbing: url(./cursors/grabbing.svg) 16 16, grabbing; --cur-zoom: url(./cursors/zoom.svg) 12 12, zoom-in;
@@ -40,6 +40,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 #ui input:not([type=range]), #ui textarea { cursor: var(--cur-text); }
 #scene[data-cursor=grab] { cursor: var(--cur-grab); }
 #scene[data-cursor=grabbing] { cursor: var(--cur-grabbing); }
+#scene[data-cursor=hold] { cursor: var(--cur-hold, var(--cur-grabbing)); }
+:root[data-cursors=system] #scene[data-cursor=hold] { cursor: grabbing; }
 #scene[data-cursor=zoom] { cursor: var(--cur-zoom); }
 .hidden, #ui .hidden { display: none !important; }
 :focus { outline: none; }
@@ -282,6 +284,12 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .pgn-input::placeholder { color: var(--muted); opacity: 0.6; }
 .dialog.import .ed-problem { margin: 0; }
 .dialog.import .actions { align-self: flex-end; }
+/* a text to read (how the online connection works): the band grows to hold it */
+.dialog.info { flex-direction: column; align-items: stretch; gap: 16px; padding: 34px 7vw 30px; max-height: 100%; overflow-y: auto; }
+.info-text { max-width: 780px; }
+.info-text p { margin: 0 0 11px; font: 400 14px/1.65 var(--sans); color: var(--soft); }
+.info-text b { color: var(--ivory); font-weight: 600; }
+.dialog.info .actions { align-self: flex-end; }
 
 /* ---------- HUD ---------- */
 .hud { position: absolute; inset: 0; }
@@ -1213,7 +1221,7 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .net-join { display: flex; align-items: center; gap: 24px; }
 .net-join .fen-input { font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; }
 .net-name { font: 400 16px/1.3 var(--sans) !important; }
-.net-note { margin: 16px 0 0; max-width: 420px; font: 400 12px/1.6 var(--sans); color: var(--muted); }
+.net-how { margin-top: 16px; font-size: 12px; }
 .net-code {
   font: 400 clamp(26px, 2.7vw, 38px)/1.1 Consolas, ui-monospace, monospace; letter-spacing: 0.04em; color: var(--ivory); white-space: nowrap;
   margin: 4px 0 12px; user-select: text; -webkit-user-select: text; cursor: var(--cur-text);

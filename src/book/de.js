@@ -25,7 +25,7 @@ export default {
     rookBishop: ['endgame', 'Turm gegen Läufer'], rookKnight: ['endgame', 'Turm gegen Springer'], wrongBishop: ['endgame', 'falscher Läufer'],
     insufficient: ['endgame', 'ungenügendes Material'], queens: ['endgame', 'Damenendspiel'],
   },
-  mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Üben mit', playHint: 'Eine Partie gegen den Computer, die mit dieser Eröffnung beginnt', learnHint: 'Der Eröffnungstrainer zeigt dir die Züge und fragt sie dann ab. Die Linie kommt in dein Repertoire und kehrt im Training wieder.', drop: 'Im Repertoire – anklicken, um die Linie herauszunehmen', white: 'Weiß', black: 'Schwarz' },
+  mine: { games: 'Deine Partien: {n} · {p} %', none: 'Noch nicht gespielt', play: 'Spielen mit', learn: 'Üben mit', playHint: 'Eine Partie gegen den Computer, die mit dieser Eröffnung beginnt', learnHint: 'Der Eröffnungstrainer zeigt dir die Züge und fragt sie dann ab. Die Linie kommt in dein Repertoire und kehrt im Training wieder.', drop: 'Im Repertoire: anklicken, um die Linie herauszunehmen', white: 'Weiß', black: 'Schwarz' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("siehe"), a term to related
   // ones ("siehe auch"); each target is a term of some book (test/engine.test.js)

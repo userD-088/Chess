@@ -5,11 +5,17 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.21.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.22.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.22
+
+- **Vorauszüge (Premoves):** Gegen den Computer und online kannst du schon ziehen, während der Gegner noch überlegt: Figur anklicken und Zielfeld anklicken oder die Figur hinziehen. Rote Punkte zeigen, wohin sie dann ziehen könnte, der Vorauszug selbst steht rot auf dem Brett. Er wird gespielt, sobald der Gegner gezogen hat, ohne Wartezeit. Ist er dann nicht erlaubt, verfällt er einfach. Rechtsklick, Esc oder ein Klick auf ein anderes Feld nehmen ihn zurück. Ein Bauer, der so die letzte Reihe erreicht, wird zur Dame, der König auf den eigenen Turm rochiert. Eine Figur, die du während des gegnerischen Zugs aufnimmst, bleibt danach in der Hand.
+- **Die Figur in der Hand:** Wer eine Figur aufnimmt oder zieht, sieht als Mauszeiger eine Hand, die genau diese Figur hält, in ihrer Farbe. Über einer Figur, die du nehmen kannst, öffnet sich die Hand wie bisher. Die Zeigersätze **Schach** und **3D** gibt es nicht mehr, zur Wahl stehen **Normal** und **System** (dort zeigt Windows seine eigene greifende Hand).
+- **Online-Menü aufgeräumt:** Die Texte kommen ohne Gedankenstriche aus, in allen 10 Sprachen. Statt des langen Absatzes unten öffnet **Details zur Verbindung einblenden** eine Erklärung: wie der Code funktioniert, wie sich die beiden Computer über die Treffpunkte finden, wie die direkte Verbindung gesichert ist, was beim Umweg über die Treffpunkte passiert und was dein Gegner sieht.
 
 ## Neu in 1.21
 

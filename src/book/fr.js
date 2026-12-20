@@ -33,7 +33,7 @@ export default {
     queenRook: ['endgame', 'dame contre tour'], rookBishop: ['endgame', 'tour contre fou'], rookKnight: ['endgame', 'tour contre cavalier'],
     wrongBishop: ['endgame', 'fou de la mauvaise couleur'], insufficient: ['endgame', 'matériel insuffisant'], queens: ['endgame', 'finale de dames'],
   },
-  mine: { games: 'Vos parties : {n} · {p} %', none: 'Pas encore jouée', play: 'Jouer avec', learn: 'S’entraîner avec', playHint: 'Une partie contre l’ordinateur qui commence par cette ouverture', learnHint: 'L’entraînement aux ouvertures vous montre les coups, puis vous les demande. La ligne entre dans votre répertoire et revient à l’entraînement.', drop: 'Dans votre répertoire – cliquez pour retirer la ligne', white: 'les Blancs', black: 'les Noirs' },
+  mine: { games: 'Vos parties : {n} · {p} %', none: 'Pas encore jouée', play: 'Jouer avec', learn: 'S’entraîner avec', playHint: 'Une partie contre l’ordinateur qui commence par cette ouverture', learnHint: 'L’entraînement aux ouvertures vous montre les coups, puis vous les demande. La ligne entre dans votre répertoire et revient à l’entraînement.', drop: 'Dans votre répertoire : cliquez pour retirer la ligne', white: 'les Blancs', black: 'les Noirs' },
   see: 'voir', seeAlso: 'voir aussi',
   aliases: {
     'mat': 'échec et mat', 'pendule d’échecs': 'pendule', 'isolani': 'pion isolé', 'pièce clouée': 'clouage', 'sacrifice de dame': 'sacrifice',

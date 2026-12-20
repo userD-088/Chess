@@ -34,7 +34,7 @@ export default {
     rookKnight: ['endgame', 'wieża przeciw skoczkowi'], wrongBishop: ['endgame', 'niewłaściwy goniec'],
     insufficient: ['endgame', 'niewystarczający materiał'], queens: ['endgame', 'końcówka hetmańska'],
   },
-  mine: { games: 'Twoje partie: {n} · {p}%', none: 'Jeszcze nie grane', play: 'Graj', learn: 'Ćwicz', playHint: 'Partia z komputerem, która zaczyna się od tego debiutu', learnHint: 'Trening debiutów pokazuje ruchy, a potem o nie pyta. Wariant trafia do twojego repertuaru i wraca na treningu.', drop: 'W twoim repertuarze – kliknij, aby usunąć wariant', white: 'białymi', black: 'czarnymi' },
+  mine: { games: 'Twoje partie: {n} · {p}%', none: 'Jeszcze nie grane', play: 'Graj', learn: 'Ćwicz', playHint: 'Partia z komputerem, która zaczyna się od tego debiutu', learnHint: 'Trening debiutów pokazuje ruchy, a potem o nie pyta. Wariant trafia do twojego repertuaru i wraca na treningu.', drop: 'W twoim repertuarze: kliknij, aby usunąć wariant', white: 'białymi', black: 'czarnymi' },
   see: 'zob.', seeAlso: 'zob. też',
   aliases: {
     'szach-mat': 'mat', 'zegar': 'zegar szachowy', 'izolak': 'pion izolowany', 'związana figura': 'związanie', 'ofiara hetmana': 'ofiara',

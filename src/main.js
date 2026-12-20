@@ -15,7 +15,7 @@ import { Library } from './three/library.js';
 import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, QUEEN } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, endingOf, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
@@ -28,7 +28,7 @@ import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, searchBooks, motifPage, openingPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
-import { applyCursors, figurine, sprite } from './cursors.js';
+import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
 import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
@@ -49,15 +49,13 @@ try {
   throw e;
 }
 const autoQuality = detectQuality();
-for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS]]) {
+for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS], ['cursor', ['normal', 'system']]]) {
   if (!list.includes(settings[k])) settings[k] = DEFAULT_SETTINGS[k];
 }
 stage.design = { style: settings.style, pieces: settings.pieces, board: settings.board, table: settings.table };
-const sprites = new Map();
 applyCursor();
 await Promise.all([stage.ready, loadFonts()]);
 await applyQuality();
-if (settings.cursor === '3d') applyCursor();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const library = new Library(stage, BOOKS);
 const study = new Study(stage);
@@ -102,7 +100,10 @@ const capturedOf = (game) => game.moves.filter((m) => m.captured).map((m) => m.c
 const sans = (game) => game.moves.map((m) => m.san);
 const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past && !S.net?.down &&
   (S.mode === 'pvp' || S.game.turn === S.human);
-const ownsPiece = (p) => p && (p & BLACK) === S.game.turn;
+// While the opponent is to move, against the computer and online, a move can be made ahead (a premove), one at a time.
+const preTurn = () => S && (S.mode === 'ai' || S.mode === 'online') && !S.game.result && !S.paused && !S.busy && !S.past && !S.net?.down &&
+  S.game.turn !== S.human;
+const ownsPiece = (p) => p && (p & BLACK) === (preTurn() ? S.human : S.game.turn);
 // Where a move is shown and dropped: castling on the king's landing square when that is unambiguous, else on its rook (Chess960).
 function markSq(m, moves) {
   if (!(mFlags(m) & F_CASTLE)) return mTo(m);
@@ -110,6 +111,8 @@ function markSq(m, moves) {
   return kt !== mFrom(m) && !moves.some((o) => !(mFlags(o) & F_CASTLE) && mTo(o) === kt) ? kt : mTo(m);
 }
 const movesTo = (moves, sq) => moves.filter((m) => markSq(m, moves) === sq);
+// whether the piece on `from` can be put on sq: a legal move, or while the opponent is to move, one made ahead
+const goes = (from, sq) => sq >= 0 && sq !== from && (preTurn() ? premoveSquares(S.game.pos, from).includes(sq) : movesTo(S.game.movesFrom(from), sq).length > 0);
 // what the player chose for this game to help with; games from before 1.6 take the last choice
 const assist = () => S?.entry?.setup?.assist ?? settings.setup.assist;
 // the last move's squares, unless the player wants only the movement to show it, as at a real board
@@ -232,9 +235,11 @@ function refresh() {
   if (S.hudAbort !== undefined && S.hudAbort !== abortable()) showGameHud();
   const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
+  if (S.pre) marks.push({ sq: S.pre.from, kind: 'pre' }, { sq: S.pre.to, kind: 'pre' });
   if (S.selected >= 0) {
     marks.push({ sq: S.selected, kind: 'select' });
-    if (assist().showMoves) {
+    if (assist().showMoves && preTurn()) for (const sq of premoveSquares(g.pos, S.selected)) marks.push({ sq, kind: 'premove' });
+    else if (assist().showMoves) {
       const seen = new Set(), moves = g.movesFrom(S.selected);
       for (const m of moves) {
         const sq = markSq(m, moves);
@@ -435,6 +440,7 @@ async function commitMove(uci, their = null) {
   const s = S;
   backToGame();
   s.busy = true;
+  const held = s.selected; // picked up while the opponent was to move: still in hand once their move is made
   s.selected = -1; s.hint = null; s.hover = -1;
   clearNotes();
   chargeClock(their?.at);
@@ -466,8 +472,20 @@ async function commitMove(uci, their = null) {
   if (s.anaOpen) { startAnalysis(); showGameHud(); }
   if (s.game.result) return finishGame();
   if (s.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
+  if (held >= 0 && mover !== s.human && ownsPiece(s.game.pos.board[held])) s.selected = held;
+  else if (canvas.dataset.cursor === 'hold' && !drag) canvas.dataset.cursor = '';
   refresh();
-  maybeComputerMove();
+  if (s.pre) playPre(s); else maybeComputerMove();
+}
+
+// The move made ahead, now that it is the player's turn: played if it is legal (a pawn reaching the end becomes a queen;
+// the king onto its own rook castles), else dropped.
+function playPre(s) {
+  const { from, to } = s.pre, moves = humanTurn() ? s.game.movesFrom(from) : [];
+  const options = [...movesTo(moves, to), ...moves.filter((m) => mFlags(m) & F_CASTLE && mTo(m) === to)];
+  s.pre = null;
+  const m = options.find((x) => mPromo(x) === QUEEN) ?? options[0];
+  if (m) commitMove(toUci(m)); else refresh();
 }
 
 async function maybeComputerMove() {
@@ -542,7 +560,7 @@ function finishGame() {
   s.running = false;
   if (s.net) { s.net.pending = null; if (s.asked && s.asked.what !== 'rematch') ui.cancelDialog?.(); }
   s.thinking = false;
-  s.selected = -1;
+  s.selected = -1; s.pre = null;
   ai.cancel();
   save();
   showGameHud();
@@ -582,7 +600,7 @@ async function takeBack() {
   ai.cancel();
   const s = S, recs = [];
   chargeClock(); // the time spent so far stays spent: a take-back gives no time back
-  s.thinking = false; s.hint = null; s.selected = -1;
+  s.thinking = false; s.hint = null; s.selected = -1; s.pre = null;
   if (s.mode === 'ai') {
     do { const r = s.game.undo(); if (!r) break; recs.push(r); } while (s.game.turn !== s.human && s.game.moves.length);
   } else recs.push(s.game.undo());
@@ -1048,23 +1066,8 @@ function leaveOnline(keep = null) {
   net.link.close();
 }
 
-// The mouse pointers of the settings (style.css draws them). The 3D set needs the stage's pieces: until they are loaded,
-// or if its picture fails, it is drawn around the flat figurine. sprites: the pictures made, by piece set and piece.
-function applyCursor() {
-  const set = settings.cursor, root = document.documentElement;
-  root.dataset.cursors = set;
-  if (set !== 'chess' && set !== '3d') return applyCursors(root, null);
-  const type = set === '3d' ? settings.cursor3d : settings.cursorChess;
-  let p = figurine(type);
-  if (set === '3d' && stage.mats) {
-    const key = [stage.design.style, stage.design.pieces, type].join();
-    try {
-      if (!sprites.has(key)) sprites.set(key, stage.pieceSprite(type));
-      p = sprite(sprites.get(key));
-    } catch (e) { console.warn(e); }
-  }
-  applyCursors(root, p);
-}
+// The mouse pointers of the settings: style.css draws ours or the system's own.
+function applyCursor() { document.documentElement.dataset.cursors = settings.cursor; }
 
 function showSettings(back) {
   ui.showSettings(settings, (key, value) => {
@@ -1079,7 +1082,7 @@ function showSettings(back) {
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
-    if (key.startsWith('cursor') || ((key === 'style' || key === 'pieces') && settings.cursor === '3d')) applyCursor();
+    if (key === 'cursor') applyCursor();
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
   }, back, () => arrangeTable(() => showSettings(back)));
 }
@@ -2459,16 +2462,24 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(true); return; }
-  if (e.button === 2 && S) { S.selected = -1; refresh(); return; }
+  if (e.button === 2 && S) { S.selected = -1; S.pre = null; refresh(); return; }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { openLibrary(); return; }
   if (e.button === 0 && decor.lamp.visible && stage.hits(e.clientX, e.clientY, decor.lamp.hitTargets)) { switchLamp(); return; }
-  if (e.button !== 0 || !canMove() || ui.dialogOpen) return;
+  const pre = preTurn();
+  if (e.button !== 0 || !(pre || canMove()) || ui.dialogOpen) return;
+  const dropped = S.pre; // a click on the board takes back the move made ahead (and may make another)
+  S.pre = null;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
-  const legalTo = (sq) => S.selected >= 0 && sq >= 0 && movesTo(S.game.movesFrom(S.selected), sq).length > 0;
-  const moveTo = (sq) => { stage.controls.enabled = false; tryMove(S.selected, sq).finally(applyControls); };
-  // priority: move onto the clicked piece (capture, or castle onto the own rook) > pick up an own piece > move to the clicked square > own piece on that square
+  const legalTo = (sq) => S.selected >= 0 && goes(S.selected, sq);
+  const moveTo = (sq) => {
+    if (pre) { S.pre = { from: S.selected, to: sq }; S.selected = -1; canvas.dataset.cursor = ''; return refresh(); }
+    stage.controls.enabled = false;
+    tryMove(S.selected, sq).finally(applyControls);
+  };
+  // priority: move onto the clicked piece (capture, castle onto the own rook, or ahead onto an own piece that may be taken
+  // first) > pick up an own piece > move to the clicked square > own piece on that square
   if (piece && legalTo(piece.userData.sq)) return moveTo(piece.userData.sq);
   let own = piece && ownsPiece(piece.userData.piece) ? piece : null;
   if (!own && legalTo(boardSq)) return moveTo(boardSq);
@@ -2479,12 +2490,14 @@ canvas.addEventListener('pointerdown', (e) => {
     const wasSelected = S.selected === sq;
     S.selected = sq;
     if (!S.drill) S.hint = null; // the trainer's mark stays until its move is played
+    canvas.style.setProperty('--cur-hold', holdCursor(own.userData.piece));
+    canvas.dataset.cursor = 'hold';
     refresh();
     drag = { g: own, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
     canvas.setPointerCapture(e.pointerId);
     return;
   }
-  if (S.selected >= 0) { S.selected = -1; refresh(); }
+  if (S.selected >= 0 || dropped) { S.selected = -1; refresh(); }
 });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -2492,12 +2505,13 @@ canvas.addEventListener('pointermove', (e) => {
   if (lib) return libraryPointer(e, false);
   if (den) return studyPointer(e, false);
   if (drag) {
-    if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; canvas.dataset.cursor = 'grabbing'; }
+    if (stage.pieces.get(drag.from) !== drag.g) return; // taken by the opponent's move that came in meanwhile
+    if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.active = true;
     if (drag.active) {
       const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
       if (p) {
         stage.dragTo(drag.g, Math.max(-4.6, Math.min(4.6, p.x)), Math.max(-4.6, Math.min(4.6, p.z)));
-        const hov = movesTo(S.game.movesFrom(drag.from), p.sq).length ? p.sq : -1;
+        const hov = goes(drag.from, p.sq) ? p.sq : -1;
         if (hov !== S.hover) { S.hover = hov; refresh(); }
       }
     }
@@ -2515,9 +2529,11 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   if (e.buttons || !S) return;
-  const piece = canMove() ? stage.pickPiece(e.clientX, e.clientY) : null;
-  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) ? 'grab' : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
-    : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : '';
+  // an open hand over a piece that can be picked up, the hand holding the piece picked up (over a square it can go to too)
+  const piece = canMove() || preTurn() ? stage.pickPiece(e.clientX, e.clientY) : null, sq = piece?.userData.sq, held = S.selected >= 0;
+  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) && sq !== S.selected && !(held && goes(S.selected, sq)) ? 'grab'
+    : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
+    : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : held ? 'hold' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
@@ -2525,18 +2541,19 @@ canvas.addEventListener('pointerup', async (e) => {
   if (!drag) return;
   const d = drag;
   drag = null;
-  canvas.dataset.cursor = '';
   S.hover = -1;
-  if (d.active) {
+  if (stage.pieces.get(d.from) !== d.g) { S.selected = -1; refresh(); } // taken by the opponent's move meanwhile
+  else if (d.active) {
     const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
-    if (p && p.sq >= 0 && p.sq !== d.from && movesTo(S.game.movesFrom(d.from), p.sq).length) {
-      await tryMove(d.from, p.sq);
-    } else {
+    if (p && goes(d.from, p.sq) && preTurn()) { S.pre = { from: d.from, to: p.sq }; S.selected = -1; refresh(); await stage.dropBack(d.g); }
+    else if (p && goes(d.from, p.sq)) await tryMove(d.from, p.sq);
+    else {
       await stage.dropBack(d.g);
       if (p && p.sq !== d.from) sound.illegal();
       refresh();
     }
   } else if (d.wasSelected) { S.selected = -1; refresh(); }
+  canvas.dataset.cursor = S?.selected >= 0 ? 'hold' : '';
   applyControls();
 });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -2571,6 +2588,7 @@ window.addEventListener('keydown', (e) => {
   if (ui.keys?.(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') {
     if (S?.promo) return S.promo(null);
+    if (S?.pre) { S.pre = null; refresh(); return; }
     if (S?.past && !ui.panelOpen) return backToGame(true);
     if (S?.vari) return S.training ? retry() : replayJump(S.vari.base);
     if (S?.training) return endTraining();

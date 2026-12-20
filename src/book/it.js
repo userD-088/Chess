@@ -33,7 +33,7 @@ export default {
     queenRook: ['endgame', 'donna contro torre'], rookBishop: ['endgame', 'torre contro alfiere'], rookKnight: ['endgame', 'torre contro cavallo'],
     wrongBishop: ['endgame', 'alfiere sbagliato'], insufficient: ['endgame', 'materiale insufficiente'], queens: ['endgame', 'finale di donna'],
   },
-  mine: { games: 'Le tue partite: {n} · {p}%', none: 'Non ancora giocata', play: 'Gioca con il', learn: 'Allenati con il', playHint: 'Una partita contro il computer che inizia con questa apertura', learnHint: 'L’allenamento aperture ti mostra le mosse e poi te le chiede. La linea entra nel tuo repertorio e torna nell’allenamento.', drop: 'Nel tuo repertorio – clicca per togliere la linea', white: 'Bianco', black: 'Nero' },
+  mine: { games: 'Le tue partite: {n} · {p}%', none: 'Non ancora giocata', play: 'Gioca con il', learn: 'Allenati con il', playHint: 'Una partita contro il computer che inizia con questa apertura', learnHint: 'L’allenamento aperture ti mostra le mosse e poi te le chiede. La linea entra nel tuo repertorio e torna nell’allenamento.', drop: 'Nel tuo repertorio: clicca per togliere la linea', white: 'Bianco', black: 'Nero' },
   see: 'vedi', seeAlso: 'vedi anche',
   aliases: {
     'matto': 'scacco matto', 'orologio da scacchi': 'orologio', 'isolani': 'pedone isolato', 'pezzo inchiodato': 'inchiodatura',

@@ -26,7 +26,7 @@ export default {
     queenRook: ['endgame', 'queen against rook'], rookBishop: ['endgame', 'rook against bishop'], rookKnight: ['endgame', 'rook against knight'],
     wrongBishop: ['endgame', 'wrong bishop'], insufficient: ['endgame', 'insufficient material'], queens: ['endgame', 'queen ending'],
   },
-  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Practise as', playHint: 'A game against the computer that starts with this opening', learnHint: 'The opening trainer shows you the moves, then asks them. The line goes into your repertoire and comes back in the training.', drop: 'In your repertoire – click to take the line out', white: 'White', black: 'Black' },
+  mine: { games: 'Your games: {n} · {p}%', none: 'Not played yet', play: 'Play as', learn: 'Practise as', playHint: 'A game against the computer that starts with this opening', learnHint: 'The opening trainer shows you the moves, then asks them. The line goes into your repertoire and comes back in the training.', drop: 'In your repertoire: click to take the line out', white: 'White', black: 'Black' },
 
   // the index's cross references: a word that is no term points to the terms it is under ("see"), a term to related ones
   // ("see also"); each target is a term of some book (test/engine.test.js)

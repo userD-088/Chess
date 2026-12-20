@@ -32,6 +32,29 @@ export const castleSquares = (m) => {
   return { kt: rank | (short ? 6 : 2), rt: rank | (short ? 5 : 3) };
 };
 
+// The squares the piece on sq may be sent to ahead of its side's turn (a premove), whatever stands in the way or on them by
+// then: the move is checked against the position only once that turn has come. A king with a castling right may castle,
+// onto its rook or its landing square.
+export function premoveSquares(pos, sq) {
+  const p = pos.board[sq], type = p & 7, black = p & BLACK, out = new Set();
+  const step = (dirs) => { for (const d of dirs) if (!((sq + d) & 0x88)) out.add(sq + d); };
+  if (type === PAWN) {
+    const f = black ? 16 : -16;
+    step([f - 1, f, f + 1]);
+    if (sq >> 4 === (black ? 1 : 6)) out.add(sq + 2 * f);
+  } else if (type === KNIGHT) step(N_DIRS);
+  else if (type === KING) {
+    step(K_DIRS);
+    for (let i = black ? 2 : 0; i < (black ? 4 : 2); i++) {
+      if (pos.castling & (1 << i)) out.add(pos.rookSq[i]).add(castleSquares(mk(sq, pos.rookSq[i], 0, 0)).kt);
+    }
+  } else {
+    for (const d of type === BISHOP ? B_DIRS : type === ROOK ? R_DIRS : K_DIRS) for (let t = sq + d; !(t & 0x88); t += d) out.add(t);
+  }
+  out.delete(sq);
+  return [...out];
+}
+
 // Zobrist keys as two 32-bit halves (no BigInt: it is slow in hot loops).
 let seed = 0x9e3779b9;
 const rnd = () => {

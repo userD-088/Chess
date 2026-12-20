@@ -33,7 +33,7 @@ export default {
     rookBishop: ['endgame', 'fil karşısında kale'], rookKnight: ['endgame', 'at karşısında kale'], wrongBishop: ['endgame', 'yanlış fil'],
     insufficient: ['endgame', 'yetersiz materyal'], queens: ['endgame', 'vezir oyun sonu'],
   },
-  mine: { games: 'Oyunların: {n} · %{p}', none: 'Henüz oynanmadı', play: 'Oyna:', learn: 'Çalış:', playHint: 'Bu açılışla başlayan, bilgisayara karşı bir oyun', learnHint: 'Açılış antrenmanı hamleleri gösterir, sonra sorar. Varyant repertuvarına girer ve antrenmanda yeniden karşına çıkar.', drop: 'Repertuvarında – varyantı çıkarmak için tıkla', white: 'Beyaz', black: 'Siyah' },
+  mine: { games: 'Oyunların: {n} · %{p}', none: 'Henüz oynanmadı', play: 'Oyna:', learn: 'Çalış:', playHint: 'Bu açılışla başlayan, bilgisayara karşı bir oyun', learnHint: 'Açılış antrenmanı hamleleri gösterir, sonra sorar. Varyant repertuvarına girer ve antrenmanda yeniden karşına çıkar.', drop: 'Repertuvarında: varyantı çıkarmak için tıkla', white: 'Beyaz', black: 'Siyah' },
   see: 'bkz.', seeAlso: 'ayrıca bkz.',
   aliases: {
     'mat': 'şah mat', 'saat': 'satranç saati', 'yalnız piyon': 'izole piyon', 'açmazdaki taş': 'açmaz', 'vezir fedası': 'feda',

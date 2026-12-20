@@ -1,6 +1,6 @@
 // Self-check for the chess engine: perft (move generation), SAN, draws, AI sanity. Run: npm test
 import assert from 'node:assert/strict';
-import { Position, toUci, fen960, fenProblem, START_FEN, WHITE } from '../src/engine/chess.js';
+import { Position, toUci, fen960, fenProblem, START_FEN, WHITE, premoveSquares, sqName, sqFromName } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
@@ -93,6 +93,19 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   const r = new Game('4k3/8/8/R7/8/8/8/R3K3 w - - 0 1');
   assert.equal(r.pos.san(r.pos.moveFromUci('a1a3')), 'R1a3');
   console.log('san ok');
+}
+
+// Premoves: every square the piece's way of moving reaches, through and onto any piece; castling while the right lasts
+{
+  const pre = (fen, sq) => premoveSquares(new Position(fen), sqFromName(sq)).map(sqName).sort().join(' ');
+  assert.equal(pre(START_FEN, 'e2'), 'd3 e3 e4 f3');
+  assert.equal(pre(START_FEN, 'b1'), 'a3 c3 d2');
+  assert.equal(pre(START_FEN, 'a1'), 'a2 a3 a4 a5 a6 a7 a8 b1 c1 d1 e1 f1 g1 h1');
+  assert.equal(pre(START_FEN, 'e1'), 'a1 c1 d1 d2 e2 f1 f2 g1 h1');
+  assert.equal(pre('4k2r/8/8/8/8/8/8/R3K3 b k - 0 1', 'e8'), 'd7 d8 e7 f7 f8 g8 h8');
+  assert.equal(pre('4k3/8/8/8/8/8/p7/4K3 b - - 0 1', 'a2'), 'a1 b1');
+  assert.equal(pre('4k3/8/8/8/8/8/8/1B2K3 w - - 0 1', 'b1'), 'a2 c2 d3 e4 f5 g6 h7');
+  console.log('premoves ok');
 }
 
 // Chess960: start positions, castling onto the rook's square, king and rook swapping, legacy king-target castles
