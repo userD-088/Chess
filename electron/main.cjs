@@ -78,13 +78,15 @@ async function readArchive() {
   return text;
 }
 
-// A backup (src/storage.js) goes to the file the player picks, and comes from the one they pick: no other path.
-const JSON_FILES = [{ name: 'Marble Chess', extensions: ['json'] }];
+// A backup (src/storage.js) or games in PGN go to the file the player picks, and a backup comes from the one they pick:
+// no other path. The name proposed says which kind of file it is.
+const JSON_FILES = [{ name: 'Marble Chess', extensions: ['json'] }], PGN_FILES = [{ name: 'PGN', extensions: ['pgn'] }];
 const label = (title) => String(title).slice(0, 80);
-async function saveBackup(text, name, title) {
-  if (typeof text !== 'string') throw new TypeError('backup');
+async function saveFile(text, name, title) {
+  if (typeof text !== 'string') throw new TypeError('file');
   const file = String(name).replace(/[^\w.-]/g, '').slice(0, 80) || 'MarbleChess.json';
-  const { canceled, filePath } = await dialog.showSaveDialog(win, { title: label(title), defaultPath: path.join(app.getPath('documents'), file), filters: JSON_FILES });
+  const filters = file.endsWith('.pgn') ? PGN_FILES : JSON_FILES;
+  const { canceled, filePath } = await dialog.showSaveDialog(win, { title: label(title), defaultPath: path.join(app.getPath('documents'), file), filters });
   if (canceled || !filePath) return null;
   await fs.writeFile(filePath, text);
   return path.basename(filePath);
@@ -139,7 +141,7 @@ app.whenReady().then(() => {
   ipcMain.handle('netcheck', () => (checking ??= checkNet().finally(() => { checking = null; })));
   ipcMain.handle('archive:read', () => readArchive());
   ipcMain.handle('archive:write', (_e, text) => saveArchive(text));
-  ipcMain.handle('backup:save', (_e, text, name, title) => saveBackup(text, name, title));
+  ipcMain.handle('file:save', (_e, text, name, title) => saveFile(text, name, title));
   ipcMain.handle('backup:load', (_e, title) => loadBackup(title));
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());

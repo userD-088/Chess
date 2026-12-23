@@ -650,6 +650,7 @@ export class Stage {
       hover: ['soft', 0xffffff, 0.22, 1],
       pre: ['soft', 0xd2483a, 0.55, 1],
       premove: ['dot', 0xd2483a, 0.75, 1],
+      hanging: ['glow', 0xff9416, 0.9, 1.35], // a piece of the player's the opponent wins by taking it (main.js: hangingNow)
       'ring-green': ['ring', 0x2f9e44, 0.9, 0.92], // what the player draws (main.js: INK)
       'ring-red': ['ring', 0xe03131, 0.9, 0.92],
       'ring-blue': ['ring', 0x1c5fd6, 0.9, 0.92],

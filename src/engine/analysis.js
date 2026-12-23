@@ -2,7 +2,7 @@
 // … blunder), accuracy, a rating per part of the game and a rough playing strength.
 // Scores here are search scores from white's point of view (centipawns; mates as ±(MATE − plies to mate)).
 import { MATE } from './search.js';
-import { Position, START_FEN, findUci, mFrom, mTo, mFlags, mPromo, F_EP, F_CAPTURE, WHITE, BLACK, PAWN, BISHOP, KING } from './chess.js';
+import { Position, START_FEN, findUci, mFrom, mTo, mFlags, mPromo, F_EP, F_CAPTURE, WHITE, BLACK, PAWN, KNIGHT, BISHOP, QUEEN, KING } from './chess.js';
 
 const MATE_CP = 1000; // a mate counts as a ten-pawn edge, as on lichess
 export const isMate = (s) => Math.abs(s) > MATE - 500;
@@ -101,6 +101,22 @@ export function materialAfter(pos, m) {
   const lost = captureGain(pos, 0, 99, 6);
   pos.unmake();
   return won - lost;
+}
+
+// The squares of the pieces of `color` (pawns and the king aside) that the other side wins material by taking: not
+// defended, or not enough. With `color` to move, as if it passed (nothing while it is in check). pos is left as it was.
+// shortcut: as blind to pins and mates as captureGain; enough for a warning at the board.
+export function hangingSquares(pos, color) {
+  const pass = pos.side === color;
+  if (pass && pos.inCheck()) return [];
+  if (pass) pos.makeNull();
+  const out = new Set();
+  for (const m of pos.legalMoves()) {
+    const p = pos.board[mTo(m)];
+    if (mFlags(m) & F_CAPTURE && p && (p & BLACK) === color && (p & 7) >= KNIGHT && (p & 7) <= QUEEN && !out.has(mTo(m)) && materialAfter(pos, m) > 0) out.add(mTo(m));
+  }
+  if (pass) pos.unmakeNull();
+  return [...out];
 }
 
 // The square a move forks from: the piece it moves then attacks two enemy pieces or more, each the king, worth more

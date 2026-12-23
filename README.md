@@ -5,11 +5,17 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.23.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.24.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.24
+
+- **Ungedeckte Figuren:** Eine neue Spielhilfe legt einen orangen Schein unter deine Figuren, die der Gegner mit Gewinn schlagen könnte, weil sie ungedeckt oder nicht genug gedeckt sind. Gegen den Computer gilt sie für deine Figuren, zu zweit für die Seite am Zug. Bauern und König markiert sie nicht, und sie rechnet nur die Schlagfolge auf dem Feld durch: Fesselungen und Mattdrohungen sieht sie nicht. In neuen Partien ist sie an, unter **Neue Partie → Spielhilfen** lässt sie sich abschalten. Online bleibt sie aus, wie Tipps und Analyse.
+- **Mehrere Vorauszüge:** Während der Gegner überlegt, kannst du jetzt mehrere Züge hintereinander vorausplanen, auch mit derselben Figur weiter. Jeder steht als gestrichelter roter Pfeil auf dem Brett. Sobald du am Zug bist, wird der erste gespielt, die übrigen folgen in deinen nächsten Zügen. Ist einer nicht erlaubt, wenn er an der Reihe ist, verfallen er und alle danach. Rechtsklick, Esc oder ein Klick daneben nehmen alle zurück. Unter **Einstellungen → Allgemein** lassen sich Vorauszüge ganz abschalten, ein kurzer Text dort erklärt, wie sie gehen. Der Hinweis zur ersten Partie nennt jetzt auch das Malen mit der rechten Maustaste.
+- **PGN bequemer:** Zieh eine PGN-Datei einfach ins Fenster: Das Archiv öffnet sich und importiert ihre Partien, eine laufende Partie wartet so lange angehalten (mitten in einer Online-Partie geht das nicht). Im Archiv schreibt **Alle als PGN speichern …** alle Partien in eine PGN-Datei deiner Wahl, **Als PGN speichern …** nur die ausgewählten (Strg oder Umschalt + Klick).
 
 ## Neu in 1.23
 

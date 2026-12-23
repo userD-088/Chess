@@ -17,7 +17,7 @@ import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, QUEEN } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
-import { review, judge, grade, motifOf, endingOf, ERRORS } from './engine/analysis.js';
+import { review, judge, grade, motifOf, endingOf, hangingSquares, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
@@ -104,10 +104,22 @@ const capturedOf = (game) => game.moves.filter((m) => m.captured).map((m) => m.c
 const sans = (game) => game.moves.map((m) => m.san);
 const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused && !S.busy && !S.past && !S.net?.down &&
   (S.mode === 'pvp' || S.game.turn === S.human);
-// While the opponent is to move, against the computer and online, a move can be made ahead (a premove), one at a time.
-const preTurn = () => S && (S.mode === 'ai' || S.mode === 'online') && !S.game.result && !S.paused && !S.busy && !S.past && !S.net?.down &&
-  S.game.turn !== S.human;
+// While the opponent is to move, against the computer and online, moves can be made ahead (premoves), several in a row
+// (S.pre, in their order), unless the player turned them off.
+const preTurn = () => settings.premoves && S && (S.mode === 'ai' || S.mode === 'online') && !S.game.result && !S.paused && !S.busy && !S.past &&
+  !S.net?.down && S.game.turn !== S.human;
 const ownsPiece = (p) => p && (p & BLACK) === (preTurn() ? S.human : S.game.turn);
+// The board as the moves made ahead leave it, for choosing the next one: each piece where it was sent (a castling king
+// alone, and no castling after it), whatever stands there now; each move is checked once its turn comes (playPre).
+function ahead() {
+  const pos = S.game.pos;
+  if (!S.pre) return pos;
+  const board = pos.board.slice();
+  for (const p of S.pre) { board[p.to] = board[p.from]; board[p.from] = 0; }
+  return { board, castling: pos.castling & (S.human ? 3 : 12), rookSq: pos.rookSq };
+}
+// whether the player can pick up the piece on sq (ahead of the game: on the board as the moves made ahead leave it)
+const mineAt = (sq) => sq >= 0 && !!ownsPiece((preTurn() ? ahead() : S.game.pos).board[sq]);
 // Where a move is shown and dropped: castling on the king's landing square when that is unambiguous, else on its rook (Chess960).
 function markSq(m, moves) {
   if (!(mFlags(m) & F_CASTLE)) return mTo(m);
@@ -116,7 +128,7 @@ function markSq(m, moves) {
 }
 const movesTo = (moves, sq) => moves.filter((m) => markSq(m, moves) === sq);
 // whether the piece on `from` can be put on sq: a legal move, or while the opponent is to move, one made ahead
-const goes = (from, sq) => sq >= 0 && sq !== from && (preTurn() ? premoveSquares(S.game.pos, from).includes(sq) : movesTo(S.game.movesFrom(from), sq).length > 0);
+const goes = (from, sq) => sq >= 0 && sq !== from && (preTurn() ? premoveSquares(ahead(), from).includes(sq) : movesTo(S.game.movesFrom(from), sq).length > 0);
 // what the player chose for this game to help with; games from before 1.6 take the last choice
 const assist = () => S?.entry?.setup?.assist ?? settings.setup.assist;
 // the last move's squares, unless the player wants only the movement to show it, as at a real board
@@ -239,10 +251,10 @@ function refresh() {
   if (S.hudAbort !== undefined && S.hudAbort !== abortable()) showGameHud();
   const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
-  if (S.pre) marks.push({ sq: S.pre.from, kind: 'pre' }, { sq: S.pre.to, kind: 'pre' });
+  for (const p of S.pre ?? []) marks.push({ sq: p.from, kind: 'pre' }, { sq: p.to, kind: 'pre' });
   if (S.selected >= 0) {
     marks.push({ sq: S.selected, kind: 'select' });
-    if (assist().showMoves && preTurn()) for (const sq of premoveSquares(g.pos, S.selected)) marks.push({ sq, kind: 'premove' });
+    if (assist().showMoves && preTurn()) for (const sq of premoveSquares(ahead(), S.selected)) marks.push({ sq, kind: 'premove' });
     else if (assist().showMoves) {
       const seen = new Set(), moves = g.movesFrom(S.selected);
       for (const m of moves) {
@@ -256,15 +268,26 @@ function refresh() {
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
   if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
   const fen = g.pos.fen();
+  for (const sq of hangingNow(g, fen)) marks.push({ sq, kind: 'hanging' });
   if (S.drawn?.length && S.drawnAt !== fen) S.drawn = []; // a new position: the drawing goes
   const drawn = [...(S.drawn ?? []), ...(pen ? [pen] : [])]; // the one being drawn shows as it goes
   for (const d of drawn) if (d.from === d.to) marks.push({ sq: d.from, kind: 'ring-' + d.color });
   stage.setMarks(marks);
   const view = anaShown() ? S.anaView : null, style = settings.arrows;
   stage.setArrows([...(view?.arrows ?? []).filter((a) => style[a.kind] !== 'off').map((a) => ({ ...a, color: a.kind === 'better' ? GREEN : BLUE, style: style[a.kind] })),
-    ...drawn.filter((d) => d.from !== d.to).map((d) => ({ from: d.from, to: d.to, color: INK[d.color], style: 'solid' }))]);
+    ...drawn.filter((d) => d.from !== d.to).map((d) => ({ from: d.from, to: d.to, color: INK[d.color], style: 'solid' })),
+    ...(S.pre ?? []).map((p) => ({ from: p.from, to: p.to, color: PRE, style: 'dashed' }))]);
   showBadge(view?.badge);
   updateStatus();
+}
+
+// The assist's warning: the player's pieces the opponent wins material by taking (between two players the side to
+// move's), worked out once for each position.
+function hangingNow(g, fen) {
+  if (!assist().showHanging || S.past || S.game.result || (S.mode !== 'ai' && S.mode !== 'pvp')) return [];
+  const color = S.mode === 'pvp' ? g.turn : S.human, key = fen + color;
+  if (S.hangKey !== key) { S.hangKey = key; S.hang = hangingSquares(new Position(fen), color); }
+  return S.hang;
 }
 
 function liveTimes() {
@@ -484,16 +507,16 @@ async function commitMove(uci, their = null) {
   if (held >= 0 && mover !== s.human && ownsPiece(s.game.pos.board[held])) s.selected = held;
   else if (canvas.dataset.cursor === 'hold' && !drag) canvas.dataset.cursor = '';
   refresh();
-  if (s.pre) playPre(s); else maybeComputerMove();
+  if (s.pre && humanTurn()) playPre(s); else maybeComputerMove();
 }
 
-// The move made ahead, now that it is the player's turn: played if it is legal (a pawn reaching the end becomes a queen;
-// the king onto its own rook castles), else dropped.
+// The first move made ahead, now that it is the player's turn: played if it is legal (a pawn reaching the end becomes a
+// queen; the king onto its own rook castles), the others waiting for the turns after it; else all are dropped.
 function playPre(s) {
-  const { from, to } = s.pre, moves = humanTurn() ? s.game.movesFrom(from) : [];
+  const [{ from, to }, ...rest] = s.pre, moves = s.game.movesFrom(from);
   const options = [...movesTo(moves, to), ...moves.filter((m) => mFlags(m) & F_CASTLE && mTo(m) === to)];
-  s.pre = null;
   const m = options.find((x) => mPromo(x) === QUEEN) ?? options[0];
+  s.pre = m && rest.length ? rest : null;
   if (m) commitMove(toUci(m)); else refresh();
 }
 
@@ -767,7 +790,7 @@ let match = null;
 let netTimer = 0;
 const LAG = 1000; // what the opponent's clock may say beyond the time measured here: the way there and back
 const GRACE = 2000; // how far past their time this side waits for the opponent's own word that it ran out
-const ONLINE_ASSIST = { allowUndo: false, allowHints: false, liveAnalysis: false }; // no engine at the board while it is played
+const ONLINE_ASSIST = { allowUndo: false, allowHints: false, liveAnalysis: false, showHanging: false }; // no engine at the board while it is played
 const myName = () => cleanName(settings.onlineName);
 const timeLeft = (s) => s.times[s.game.turn ? 1 : 0] - (s.running ? performance.now() - s.lastTick : 0); // under 0 once it ran out
 const netNote = (net) => (net.again ? t('netAgain', { s: Math.max(0, Math.ceil((net.again.until - Date.now()) / 1000)) })
@@ -1175,14 +1198,15 @@ function showSettings(back) {
     if (key === 'camera') applyCameraMode();
     if (key === 'cursor') applyCursor();
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
-  }, back, () => arrangeTable(() => showSettings(back)), window.desktop?.backupSave && { save: saveBackup, load: loadBackup });
+    if (key === 'premoves' && S) S.pre = null;
+  }, back, () => arrangeTable(() => showSettings(back)), desktop?.saveFile && { save: saveBackup, load: loadBackup });
 }
 
 // A backup of everything in a file the player picks, and back from one (storage.js, electron/main.cjs). After loading,
 // the game starts afresh with what it holds.
 async function saveBackup() {
   try {
-    const file = await window.desktop.backupSave(backupText(), `MarbleChess-${new Date().toISOString().slice(0, 10)}.json`, t('backupSaveTitle'));
+    const file = await desktop.saveFile(backupText(), `MarbleChess-${new Date().toISOString().slice(0, 10)}.json`, t('backupSaveTitle'));
     if (file) ui.toast(t('backupSaved', { file }), 6000);
   } catch (e) { console.error(e); ui.toast(t('backupFailed'), 6000); }
 }
@@ -1204,7 +1228,8 @@ async function loadBackup() {
   location.reload();
 }
 
-function showArchive(back) {
+// dropped: the text of a file dropped on the window, imported at once
+function showArchive(back, dropped = null) {
   // the running game holds its own copy of its entry: keep it in step, or its next save would undo the change
   const change = (ids, patch) => {
     patchEntries(ids, patch);
@@ -1225,18 +1250,43 @@ function showArchive(back) {
       if (S?.entry && ids.includes(S.entry.id)) S.entry.gone = true;
     },
     onCopy: async (e) => {
-      const g = gameOf(e);
-      const d = sheetData(e, g);
-      const op = openingOf(g.startFen, g.ucis());
-      const pgn = g.pgn({
-        ...(e.mode === 'import' ? e.tags : { Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black }),
-        ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
-        ...(op && { ECO: op.eco, Opening: op.name }),
-      });
+      const pgn = pgnOf(e);
       try { await navigator.clipboard.writeText(pgn); ui.toast(t('copied')); } catch { ui.toast(pgn, 8000); }
     },
+    onSavePgn: desktop?.saveFile && savePgn,
+    dropped,
   });
 }
+
+// A game in PGN: an imported one with its own tags, the player's own with those of its score sheet.
+function pgnOf(e) {
+  const g = gameOf(e), d = sheetData(e, g), op = openingOf(g.startFen, g.ucis());
+  return g.pgn({
+    ...(e.mode === 'import' ? e.tags : { Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black }),
+    ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
+    ...(op && { ECO: op.eco, Opening: op.name }),
+  });
+}
+// Games as one PGN file where the player wants it (the desktop app).
+// shortcut: made in one go on the main thread; fine for a few thousand games, in parts with a progress note beyond.
+async function savePgn(list) {
+  try {
+    const file = await desktop.saveFile(list.map(pgnOf).join('\n\n'), `MarbleChess-${new Date().toISOString().slice(0, 10)}.pgn`, t('savePgnTitle'));
+    if (file) ui.toast(t('pgnSaved', { file }), 6000);
+  } catch (e) { console.error(e); ui.toast(t('saveFailed'), 6000); }
+}
+
+// A PGN file dropped on the window: the archive imports its games (the game, if one is on, waits paused under it; not
+// in the middle of an online game, nor in the library or the study).
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer?.files?.[0];
+  if (!f || S?.net || lib || den || arranging || ui.dialogOpen) return;
+  if (f.size > 20e6) return ui.toast(t('fileTooBig'));
+  const text = await f.text();
+  if (S && S.mode !== 'replay') { openPause(); showArchive(() => openPause(), text); } else { if (S) goMainMenu(false); showArchive(showMainMenu, text); }
+});
 
 // ---------- statistics ----------
 let batch = null; // games being analysed from the statistics or training page (it stops when the page closes)
@@ -1993,6 +2043,7 @@ const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
 const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6 }; // what the player draws on the board (stage.js has the circles' too)
+const PRE = 0xd2483a; // the moves made ahead (stage.js: the 'pre' marks)
 // moves after which the engine's own choice is worth an arrow: everything short of the best
 const SHOW_BETTER = ['excellent', 'good', ...ERRORS];
 
@@ -2602,36 +2653,37 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.button === 0 && decor.lamp.visible && stage.hits(e.clientX, e.clientY, decor.lamp.hitTargets)) { switchLamp(); return; }
   const pre = preTurn();
   if (e.button !== 0 || !(pre || canMove()) || ui.dialogOpen) return;
-  const dropped = S.pre; // a click on the board takes back the move made ahead (and may make another)
-  S.pre = null;
   const piece = stage.pickPiece(e.clientX, e.clientY);
   const boardSq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
   const legalTo = (sq) => S.selected >= 0 && goes(S.selected, sq);
   const moveTo = (sq) => {
-    if (pre) { S.pre = { from: S.selected, to: sq }; S.selected = -1; canvas.dataset.cursor = ''; return refresh(); }
+    if (pre) { S.pre = [...(S.pre ?? []), { from: S.selected, to: sq }]; S.selected = -1; canvas.dataset.cursor = ''; return refresh(); }
     stage.controls.enabled = false;
     tryMove(S.selected, sq).finally(applyControls);
   };
   // priority: move onto the clicked piece (capture, castle onto the own rook, or ahead onto an own piece that may be taken
   // first) > pick up an own piece > move to the clicked square > own piece on that square
   if (piece && legalTo(piece.userData.sq)) return moveTo(piece.userData.sq);
-  let own = piece && ownsPiece(piece.userData.piece) ? piece : null;
-  if (!own && legalTo(boardSq)) return moveTo(boardSq);
-  if (!own && boardSq >= 0 && ownsPiece(S.game.pos.board[boardSq])) own = stage.pieces.get(boardSq);
-  if (own) {
-    const sq = own.userData.sq;
-    stage.controls.enabled = false;
+  let sq = piece && mineAt(piece.userData.sq) ? piece.userData.sq : -1;
+  if (sq < 0 && legalTo(boardSq)) return moveTo(boardSq);
+  if (sq < 0 && mineAt(boardSq)) sq = boardSq;
+  if (sq >= 0) {
+    // its figure is dragged, unless a move made ahead sent the piece there: then it is picked up by a click alone
+    const g = stage.pieces.get(sq), real = g && ownsPiece(g.userData.piece) && !S.pre?.some((p) => p.to === sq);
     const wasSelected = S.selected === sq;
+    if (!real && wasSelected) { S.selected = -1; refresh(); return; }
     S.selected = sq;
     if (!S.drill) S.hint = null; // the trainer's mark stays until its move is played
-    canvas.style.setProperty('--cur-hold', holdCursor(own.userData.piece));
+    canvas.style.setProperty('--cur-hold', holdCursor((pre ? ahead() : S.game.pos).board[sq]));
     canvas.dataset.cursor = 'hold';
     refresh();
-    drag = { g: own, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
+    if (!real) return;
+    stage.controls.enabled = false;
+    drag = { g, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
     canvas.setPointerCapture(e.pointerId);
     return;
   }
-  if (S.selected >= 0 || dropped) { S.selected = -1; refresh(); }
+  if (S.selected >= 0 || S.pre) { S.selected = -1; S.pre = null; refresh(); } // a click elsewhere takes back the moves made ahead
 });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -2671,7 +2723,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.buttons || !S) return;
   // an open hand over a piece that can be picked up, the hand holding the piece picked up (over a square it can go to too)
   const piece = canMove() || preTurn() ? stage.pickPiece(e.clientX, e.clientY) : null, sq = piece?.userData.sq, held = S.selected >= 0;
-  canvas.dataset.cursor = piece && ownsPiece(piece.userData.piece) && sq !== S.selected && !(held && goes(S.selected, sq)) ? 'grab'
+  canvas.dataset.cursor = piece && mineAt(sq) && sq !== S.selected && !(held && goes(S.selected, sq)) ? 'grab'
     : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
     : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : held ? 'hold' : '';
 });
@@ -2691,7 +2743,7 @@ canvas.addEventListener('pointerup', async (e) => {
   if (stage.pieces.get(d.from) !== d.g) { S.selected = -1; refresh(); } // taken by the opponent's move meanwhile
   else if (d.active) {
     const p = stage.pickBoard(e.clientX, e.clientY, 0.45);
-    if (p && goes(d.from, p.sq) && preTurn()) { S.pre = { from: d.from, to: p.sq }; S.selected = -1; refresh(); await stage.dropBack(d.g); }
+    if (p && goes(d.from, p.sq) && preTurn()) { S.pre = [...(S.pre ?? []), { from: d.from, to: p.sq }]; S.selected = -1; refresh(); await stage.dropBack(d.g); }
     else if (p && goes(d.from, p.sq)) await tryMove(d.from, p.sq);
     else {
       await stage.dropBack(d.g);

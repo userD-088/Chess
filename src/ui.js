@@ -210,7 +210,7 @@ export class UI {
       }, names[k]);
       const help = (k, hint = t(k + 'Hint')) => hinted(t(k), hint, check(t(k), s.assist[k], (v) => { s.assist[k] = v; }));
       if (on === 'assist') {
-        fields.push(help('showMoves'), help('showLast'), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
+        fields.push(help('showMoves'), help('showLast'), help('showHanging'), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
       }
       if (on === 'game' && mode !== 'pvp') {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
@@ -340,6 +340,7 @@ export class UI {
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
         row(t('cursor'), choice([['normal', t('cur_normal')], ['system', t('cur_system')]], settings.cursor, (v) => onChange('cursor', v))),
+        hinted(t('premoves'), t('premovesHint'), check(t('premoves'), settings.premoves, set('premoves'))),
         ...['better', 'next'].map((kind) => row(t(kind === 'better' ? 'arrowBetter' : 'arrowNext'), choice(ARROW_STYLES.map((v) => [v, v === 'off' ? t('arr_off') : '']),
           settings.arrows[kind], (v) => onChange('arrows', { ...settings.arrows, [kind]: v }),
           { cls: 'arrows ' + kind, deco: (v) => v !== 'off' && h('i', { html: arrowIcon(v) }), label: (v) => t('arr_' + v) }))),
@@ -509,7 +510,8 @@ export class UI {
   // click opens; the wastebasket takes dragged or deleted games (a sheet, a day's folder, a month's drawer or a year's
   // whole cabinet) and gives them back until it is emptied. A search narrows the open drawer down.
   // Imported games (PGN) lie in a box file of their own beside the cabinet, apart from the player's games.
-  // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onImport(text), onBack }
+  // cb: { paper(entry), onOpen(entry), onMark(ids, on), onTrash(ids), onRestore(ids), onDelete(ids), onCopy(entry), onImport(text), onBack,
+  // onSavePgn(entries) (or none), dropped: the text of a file dropped on the window, imported at once }
   showArchive(entries, cb) {
     entries = [...entries].sort((a, b) => b.created - a.created);
     const monthOf = (e) => { const d = new Date(e.created); return d.getFullYear() * 12 + d.getMonth(); };
@@ -553,8 +555,8 @@ export class UI {
       select([e.id]);
     };
     const open = (e) => (e.trashed ? null : cb.onOpen(e));
-    const importPgn = async () => {
-      const r = await this.importDialog(cb.onImport);
+    const importPgn = async (text = null) => {
+      const r = await this.importDialog(cb.onImport, text);
       if (!r) return;
       entries.unshift(...r.list);
       setView('import');
@@ -744,7 +746,7 @@ export class UI {
               h('button', { class: 'link', onclick: () => restore(trashed()) }, t('restoreAll')),
               h('button', { class: 'link danger', onclick: () => destroy(trashed(), t('confirmEmpty')) }, t('emptyTrash'))]
             : [n > 1 && h('button', { class: 'link', onclick: () => select(shown().map((e) => e.id)) }, t('selectAll')),
-              isImport && h('button', { class: 'link', onclick: importPgn }, t('importPgn'))]),
+              isImport && h('button', { class: 'link', onclick: () => importPgn() }, t('importPgn'))]),
         days());
       return deskEl;
     };
@@ -765,6 +767,7 @@ export class UI {
               h('button', { class: 'link danger', onclick: () => destroy(list, t('confirmDeleteN', { n: list.length })) }, t('deleteForever')),
             ] : [
               h('button', { class: 'link', onclick: () => mark(list) }, list.every((e) => e.marked) ? t('unmark') : t('mark')),
+              cb.onSavePgn && h('button', { class: 'link', onclick: () => cb.onSavePgn(list) }, t('savePgn')),
               h('button', { class: 'link danger', onclick: () => toBasket(list) }, t('toTrash')),
             ],
             h('button', { class: 'link', onclick: () => select([]) }, t('clearSelection'))),
@@ -856,7 +859,8 @@ export class UI {
               class: 'tab' + (v === filter ? ' on' : ''), role: 'tab', 'aria-selected': String(v === filter),
               onclick: () => { filter = v; if (!months().includes(view)) view = months()[0] ?? view; picked = new Set(); this.render(); },
             }, label, h('sup', {}, entries.filter((x) => own(x) && matches(x, v)).length)))),
-            h('button', { class: 'link', onclick: importPgn }, t('importPgn')),
+            h('button', { class: 'link', onclick: () => importPgn() }, t('importPgn')),
+            cb.onSavePgn && h('button', { class: 'link', onclick: () => cb.onSavePgn(entries.filter((e) => !e.trashed)) }, t('saveAllPgn')),
             h('button', { class: 'link', onclick: cb.onBack }, t('back')))),
         body,
         reading && (() => {
@@ -885,6 +889,7 @@ export class UI {
       if (ev.key === 'Enter' && list.length === 1 && document.activeElement?.tagName !== 'BUTTON') { open(list[0]); return true; }
       return false;
     });
+    if (cb.dropped != null) importPgn(cb.dropped);
   }
 
   // ---------- training: a worksheet ----------
@@ -1276,9 +1281,10 @@ export class UI {
     close.focus();
   }
 
-  // PGN import: paste the text or open a file. onImport(text) reads and stores the games and says what came of it
-  // ({ list, dup, failed, bad, more, full }); the dialog closes once games went in, or says why none did.
-  importDialog(onImport) {
+  // PGN import: paste the text or open a file (or `text`, a file's dropped on the window). onImport(text) reads and stores
+  // the games and says what came of it ({ list, dup, failed, bad, more, full }); the dialog closes once games went in, or
+  // says why none did.
+  importDialog(onImport, text = null) {
     return new Promise((resolve) => {
       const done = (v) => { this.dialogEl.classList.add('hidden'); this.dialogEl.replaceChildren(); this.cancelDialog = null; resolve(v); };
       const area = h('textarea', { class: 'pgn-input', spellcheck: 'false', 'aria-label': 'PGN', placeholder: '[White "…"]\n[Black "…"]\n\n1. e4 e5 2. Nf3 Nc6 …' });
@@ -1308,6 +1314,7 @@ export class UI {
       this.dialogEl.classList.remove('hidden');
       this.cancelDialog = () => done(null);
       area.focus();
+      if (text !== null) go(text);
     });
   }
 

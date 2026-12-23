@@ -1,9 +1,9 @@
 // Self-check for the chess engine: perft (move generation), SAN, draws, AI sanity. Run: npm test
 import assert from 'node:assert/strict';
-import { Position, toUci, fen960, fenProblem, START_FEN, WHITE, premoveSquares, sqName, sqFromName } from '../src/engine/chess.js';
+import { Position, toUci, fen960, fenProblem, START_FEN, WHITE, BLACK, premoveSquares, sqName, sqFromName } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
-import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
+import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, hangingSquares, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
 import { parsePgn, sanMove } from '../src/pgn.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
@@ -260,6 +260,15 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(sac('4k3/8/8/3p4/8/8/8/2R1K3 w - - 0 1', 'c1c4'), -5, 'the rook put where a pawn takes it');
   assert.equal(sac('4k3/8/8/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), 1, 'a free pawn');
   assert.equal(sac('4k3/8/4p3/3p4/8/8/8/3RK3 w - - 0 1', 'd1d5'), -4, 'a rook for a defended pawn');
+  // the assist's warning: pieces the other side wins material by taking (the side to move's too, as if it passed)
+  const hang = (fen, color) => { const p = new Position(fen), out = hangingSquares(p, color).map(sqName).sort(); assert.equal(p.fen(), fen, 'left as it was'); return out.join(); };
+  assert.equal(hang('4k3/8/8/3n4/8/8/8/3QK3 w - - 0 1', BLACK), 'd5', 'an undefended knight');
+  assert.equal(hang('4k3/8/4p3/3n4/8/8/8/3QK3 w - - 0 1', BLACK), '', 'defended against the queen');
+  assert.equal(hang('4k3/8/4p3/3n4/4P3/8/8/4K3 w - - 0 1', BLACK), 'd5', 'defended, but a pawn takes it');
+  assert.equal(hang('4k3/8/8/3q4/8/8/7K/3R4 w - - 0 1', WHITE), 'd1', 'the side to move: what the other could take');
+  assert.equal(hang('4k3/8/8/3q4/8/8/7K/3R4 w - - 0 1', BLACK), 'd5', 'and the queen the rook may take');
+  assert.equal(hang('4k3/8/8/8/8/8/3q4/3RK3 w - - 0 1', WHITE), '', 'in check: nothing');
+  assert.equal(hang(START_FEN, WHITE) + hang(START_FEN, BLACK), '');
   // what a mistake was about: (position, played, best, the answer to it, score before, after)
   const mo = (fen, ...rest) => motifOf(new Position(fen), ...rest)?.key;
   assert.equal(mo('r3k3/8/8/3N4/4p3/8/8/4K3 w - - 0 1', 'd5e3', 'd5c7', null, 500, 0), 'fork', 'Nc7+ forks king and rook');

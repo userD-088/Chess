@@ -6,6 +6,6 @@ contextBridge.exposeInMainWorld('desktop', {
   onFullscreen: (cb) => ipcRenderer.on('fullscreen', (_e, on) => cb(!!on)),
   netCheck: () => ipcRenderer.invoke('netcheck'), // the connection check (electron/main.cjs)
   archive: { read: () => ipcRenderer.invoke('archive:read'), write: (text) => ipcRenderer.invoke('archive:write', text) }, // src/storage.js
-  backupSave: (text, name, title) => ipcRenderer.invoke('backup:save', text, name, title),
+  saveFile: (text, name, title) => ipcRenderer.invoke('file:save', text, name, title), // a backup or PGN, where the player picks
   backupLoad: (title) => ipcRenderer.invoke('backup:load', title),
 });
