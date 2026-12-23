@@ -31,7 +31,7 @@ import { playedGame } from './book/markup.js';
 import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
 import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -39,6 +39,9 @@ if (!window.desktop) settings.fullscreen = false; // a browser always starts win
 else if (settings.fullscreen) window.desktop.setFullscreen(true);
 const canvas = document.getElementById('scene');
 const ui = new UI(document.getElementById('ui'));
+// a change to the archive that could not be written is said at once, not found out later
+onArchiveError((e) => { console.error(e); ui.toast(t('archiveError', { why: String(e?.message ?? e).match(/\bE[A-Z]{2,}\b/)?.[0] ?? '?' }), 9000); });
+await initArchive();
 let stage;
 try {
   stage = new Stage(canvas);
@@ -72,6 +75,7 @@ const ai = new AI();
 const desktop = window.desktop; // set by the Electron preload script
 
 let S = null; // the current session (game being played or replayed)
+let pen = null; // an arrow or circle being drawn on the board (draw())
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- quality ----------
@@ -251,9 +255,14 @@ function refresh() {
   }
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
   if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
+  const fen = g.pos.fen();
+  if (S.drawn?.length && S.drawnAt !== fen) S.drawn = []; // a new position: the drawing goes
+  const drawn = [...(S.drawn ?? []), ...(pen ? [pen] : [])]; // the one being drawn shows as it goes
+  for (const d of drawn) if (d.from === d.to) marks.push({ sq: d.from, kind: 'ring-' + d.color });
   stage.setMarks(marks);
   const view = anaShown() ? S.anaView : null, style = settings.arrows;
-  stage.setArrows((view?.arrows ?? []).filter((a) => style[a.kind] !== 'off').map((a) => ({ ...a, color: a.kind === 'better' ? GREEN : BLUE, style: style[a.kind] })));
+  stage.setArrows([...(view?.arrows ?? []).filter((a) => style[a.kind] !== 'off').map((a) => ({ ...a, color: a.kind === 'better' ? GREEN : BLUE, style: style[a.kind] })),
+    ...drawn.filter((d) => d.from !== d.to).map((d) => ({ from: d.from, to: d.to, color: INK[d.color], style: 'solid' }))]);
   showBadge(view?.badge);
   updateStatus();
 }
@@ -558,7 +567,7 @@ function finishGame() {
   closeReader();
   backToGame();
   s.running = false;
-  if (s.net) { s.net.pending = null; if (s.asked && s.asked.what !== 'rematch') ui.cancelDialog?.(); }
+  if (s.net) { s.net.pending = null; stopAgain(s.net); if (s.asked && s.asked.what !== 'rematch') ui.cancelDialog?.(); }
   s.thinking = false;
   s.selected = -1; s.pre = null;
   ai.cancel();
@@ -761,7 +770,8 @@ const GRACE = 2000; // how far past their time this side waits for the opponent'
 const ONLINE_ASSIST = { allowUndo: false, allowHints: false, liveAnalysis: false }; // no engine at the board while it is played
 const myName = () => cleanName(settings.onlineName);
 const timeLeft = (s) => s.times[s.game.turn ? 1 : 0] - (s.running ? performance.now() - s.lastTick : 0); // under 0 once it ran out
-const netNote = (net) => (net.down ? null : net.link.state === 'unstable' ? t('netUnstable') : net.pending && t('offered_' + net.pending.what));
+const netNote = (net) => (net.again ? t('netAgain', { s: Math.max(0, Math.ceil((net.again.until - Date.now()) / 1000)) })
+  : net.down ? null : net.link.state === 'unstable' ? t('netUnstable') : net.pending && t('offered_' + net.pending.what));
 
 function showOnline(error = null, code = '') {
   const view = ui.showOnline({
@@ -809,7 +819,7 @@ const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline([
 
 // Both say hello (protocol and name); then the host sends the game it set up, and both sit down to it.
 function meet(link, code, setup = null) {
-  const net = { link, host: !!setup, name: '', setup, pending: null, down: null, queue: Promise.resolve(), chat: [], chatOpen: false, unread: 0 };
+  const net = { link, code: readCode(code), host: !!setup, name: '', setup, pending: null, down: null, again: null, queue: Promise.resolve(), chat: [], chatOpen: false, unread: 0 };
   let hello = false, over = false;
   const fail = (why) => {
     if (over) return;
@@ -825,10 +835,7 @@ function meet(link, code, setup = null) {
     link.listen((m) => netMessage(net, m), (state) => netMessage(net, null, state));
     openSession(e, net);
     if (link.via === 'relay') ui.toast(t('net_viaRelay'), 6000);
-    // the ping in the status: there and back now and then (round through the relays less often), for as long as the link lasts
-    link.onrtt = () => { if (S?.net === net) updateStatus(); };
-    link.ping();
-    const pinger = setInterval(() => (match === net && !net.down ? link.ping() : clearInterval(pinger)), link.via === 'direct' ? 3000 : 10000);
+    pingLink(net);
   };
   ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
   link.send({ t: 'hello', v: PROTOCOL, name: myName() }); // first: the host may hold the guest's hello already and answer it with the game
@@ -846,6 +853,14 @@ function meet(link, code, setup = null) {
     if (m.t === 'game' && hello && !net.host) return start(onlineEntry(net, null, m));
     fail('bad');
   }, (state) => { if (state !== 'ok' && state !== 'unstable') fail(state === 'bad' ? 'bad' : 'lost'); });
+}
+
+// The ping in the status: there and back now and then (round through the relays less often), for as long as the link lasts.
+function pingLink(net) {
+  const link = net.link;
+  link.onrtt = () => { if (S?.net === net) updateStatus(); };
+  link.ping();
+  const pinger = setInterval(() => (match === net && net.link === link && !link.over ? link.ping() : clearInterval(pinger)), link.via === 'direct' ? 3000 : 10000);
 }
 
 // The game as this side keeps it: the host's from its setup, the guest's from the host's message (under its own id).
@@ -949,7 +964,17 @@ function netState(net, state) {
     refresh();
     return;
   }
-  // before both have moved the game is called off; later the clocks stop and the player may claim the win or leave it open
+  chargeClock();
+  s.running = false;
+  s.selected = -1;
+  if (state === 'lost') return meetAgain(s, net);
+  netGone(s, net);
+}
+
+// The link is gone for good: before both have moved the game is called off; later the clocks stay stopped and the player
+// may claim the win or leave the game open.
+function netGone(s, net) {
+  const state = net.down;
   if (s.game.moves.length < 2) {
     s.entry.gone = true;
     deleteEntries([s.entry.id]);
@@ -957,14 +982,79 @@ function netState(net, state) {
     goMainMenu();
     return;
   }
-  chargeClock();
-  s.running = false;
-  s.selected = -1;
   closeReader();
   backToGame();
   showGameHud();
   refresh();
   showNetLost(s);
+}
+
+// The link broke off in the middle of a game: the two sides look for each other again under the game's code, the host
+// waiting and the guest asking, for up to AGAIN_MS (one side may notice the break a minute after the other: round through
+// the relays a link is given up after a minute of silence). The first message on the new link tells how far each game
+// has come (resume); where one side lacks the other's last move, it takes it, and each clock goes on with the time its
+// player's own computer counted, as with every move. Only when that fails does the question come (netGone).
+const AGAIN_MS = 120000;
+function meetAgain(s, net) {
+  const again = net.again = { until: Date.now() + AGAIN_MS, job: null, link: null };
+  const live = () => net.again === again && match === net && S === s && !s.game.result;
+  const fail = () => { if (net.again !== again) return; stopAgain(net); if (match === net && S === s && !s.game.result) netGone(s, net); };
+  const quiet = () => {};
+  const look = () => {
+    if (!live()) return;
+    again.job = net.host ? hostGame(net.code, quiet) : joinGame(net.code, quiet, quiet, Math.max(5, (again.until - Date.now()) / 1000)); // asking all the while
+    again.job.ready.then((link) => resumeOn(s, net, again, link, look), () => { if (live()) again.timer2 = setTimeout(look, 1000); });
+  };
+  again.timer = setInterval(() => (Date.now() >= again.until ? fail() : S === s && updateStatus()), 1000);
+  again.fail = fail;
+  look();
+  showGameHud();
+  refresh();
+}
+function stopAgain(net) {
+  const again = net.again;
+  if (!again) return;
+  net.again = null;
+  clearInterval(again.timer);
+  clearTimeout(again.timer2);
+  again.job?.cancel();
+  if (again.link && net.link !== again.link) again.link.close();
+}
+// The new link: the guest speaks first (its first message decides the host's way, as at the first meeting), the host in
+// answer; then each side compares the other's game with its own.
+function resumeOn(s, net, again, link, look) {
+  if (net.again !== again || match !== net || S !== s || s.game.result) return link.drop();
+  again.job = null;
+  again.link = link;
+  const g = s.game, ucis = g.ucis();
+  link.send({ t: 'resume', ply: ucis.length, tail: ucis.slice(-8), times: s.clock ? s.times.map((x) => Math.max(0, Math.round(x))) : null });
+  link.listen((m) => {
+    if (net.again !== again) return;
+    if (m.t !== 'resume') return again.fail(); // nothing else is said before
+    const n = ucis.length, k = m.tail.length, same = (a, b) => a.join() === b.join();
+    const theirs = m.ply === n + 1 && g.turn !== s.human && same(ucis.slice(n - k + 1), m.tail.slice(0, -1)); // their last move did not come
+    const ours = m.ply === n - 1 && g.turn !== s.human && same(ucis.slice(n - 1 - k, n - 1), m.tail); // ours did not reach them
+    if (!theirs && !ours && !(m.ply === n && same(ucis.slice(n - k), m.tail))) return again.fail(); // the two games have parted
+    net.again = null;
+    clearInterval(again.timer);
+    clearTimeout(again.timer2);
+    net.link = link;
+    net.down = null;
+    link.listen((x) => netMessage(net, x), (state) => netMessage(net, null, state));
+    pingLink(net);
+    ui.toast(t('netBack'), 4000);
+    if (s.clock && m.times) s.times = s.times.map((x, i) => (i === (s.human ? 1 : 0) ? x : m.times[i])); // their time as they counted it
+    showGameHud();
+    if (theirs) return commitMove(m.tail.at(-1), { left: s.clock ? s.times[s.human ? 0 : 1] : null, at: performance.now() });
+    s.running = !!s.clock;
+    s.lastTick = performance.now();
+    refresh();
+  }, (state) => {
+    if (net.again !== again || state === 'ok' || state === 'unstable') return;
+    again.link = null;
+    if (state === 'bad' || state === 'left') return again.fail();
+    look(); // the new link broke off as well: look again while there is time
+  });
 }
 
 function showNetLost(s) {
@@ -977,7 +1067,7 @@ function showNetLost(s) {
 }
 // back to the game from its menu (online, once the link is gone: to the question what now)
 function backFromMenu() {
-  if (S?.net?.down && !S.game.result && !S.entry.gone) showNetLost(S);
+  if (S?.net?.down && !S.net.again && !S.game.result && !S.entry.gone) showNetLost(S);
   else { ui.closePanel(); resume(); }
 }
 
@@ -1056,6 +1146,7 @@ function leaveOnline(keep = null) {
   match = null;
   clearInterval(netTimer);
   netTimer = 0;
+  stopAgain(net);
   const s = S?.net === net ? S : null;
   if (s && !s.game.result && !s.entry.gone && !net.down) {
     s.game.finish(s.human === WHITE ? '0-1' : '1-0', 'resign');
@@ -1084,7 +1175,33 @@ function showSettings(back) {
     if (key === 'camera') applyCameraMode();
     if (key === 'cursor') applyCursor();
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
-  }, back, () => arrangeTable(() => showSettings(back)));
+  }, back, () => arrangeTable(() => showSettings(back)), window.desktop?.backupSave && { save: saveBackup, load: loadBackup });
+}
+
+// A backup of everything in a file the player picks, and back from one (storage.js, electron/main.cjs). After loading,
+// the game starts afresh with what it holds.
+async function saveBackup() {
+  try {
+    const file = await window.desktop.backupSave(backupText(), `MarbleChess-${new Date().toISOString().slice(0, 10)}.json`, t('backupSaveTitle'));
+    if (file) ui.toast(t('backupSaved', { file }), 6000);
+  } catch (e) { console.error(e); ui.toast(t('backupFailed'), 6000); }
+}
+async function loadBackup() {
+  let b;
+  try {
+    const text = await window.desktop.backupLoad(t('backupLoadTitle'));
+    if (!text) return;
+    b = readBackup(text);
+  } catch (e) {
+    const none = e instanceof SyntaxError || e.message === 'no backup'; // the file picked is no backup
+    if (!none) console.error(e);
+    ui.toast(t(none ? 'backupBad' : 'backupFailed'), 6000);
+    return;
+  }
+  const date = new Date(b.at).toLocaleDateString(getLang());
+  if (!(await ui.confirm(t('backupAsk', { date, n: b.archive.length })))) return;
+  await restoreBackup(b);
+  location.reload();
 }
 
 function showArchive(back) {
@@ -1875,6 +1992,7 @@ const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).p
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
+const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6 }; // what the player draws on the board (stage.js has the circles' too)
 // moves after which the engine's own choice is worth an arrow: everything short of the best
 const SHOW_BETTER = ['excellent', 'good', ...ERRORS];
 
@@ -2449,6 +2567,15 @@ function arrangeTurn(e) {
 
 // ---------- input ----------
 let drag = null;
+// The right mouse button draws on the board: pulled from one square to another an arrow, on one square a circle; green,
+// with Shift red, with Ctrl blue. The same again takes it away, a left click on the board takes all, and so does a move.
+// pen: the one being drawn ({ from, to, color }); S.drawn: those drawn on the position S.drawnAt.
+function draw(p) {
+  const list = S.drawn ?? [], i = list.findIndex((d) => d.from === p.from && d.to === p.to);
+  if (i < 0) list.push(p); else if (list[i].color === p.color) list.splice(i, 1); else list[i] = p;
+  S.drawn = list;
+  S.drawnAt = (S.past || S.game).pos.fen();
+}
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
   if (arranging) return arrangeDown(e);
@@ -2462,7 +2589,14 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(true); return; }
-  if (e.button === 2 && S) { S.selected = -1; S.pre = null; refresh(); return; }
+  if (e.button === 2 && S) {
+    const sq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
+    S.selected = -1; S.pre = null;
+    pen = sq >= 0 ? { from: sq, to: sq, color: e.shiftKey ? 'red' : e.ctrlKey ? 'blue' : 'green' } : null;
+    refresh();
+    return;
+  }
+  if (e.button === 0 && S?.drawn?.length && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { S.drawn = []; refresh(); }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { openLibrary(); return; }
   if (e.button === 0 && decor.lamp.visible && stage.hits(e.clientX, e.clientY, decor.lamp.hitTargets)) { switchLamp(); return; }
@@ -2504,6 +2638,12 @@ canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
   if (lib) return libraryPointer(e, false);
   if (den) return studyPointer(e, false);
+  if (pen) {
+    if (!(e.buttons & 2)) { pen = null; refresh(); return; } // the button came up where the board did not hear it
+    const sq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
+    if (sq >= 0 && sq !== pen.to) { pen.to = sq; refresh(); }
+    return;
+  }
   if (drag) {
     if (stage.pieces.get(drag.from) !== drag.g) return; // taken by the opponent's move that came in meanwhile
     if (!drag.active && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.active = true;
@@ -2538,6 +2678,12 @@ canvas.addEventListener('pointermove', (e) => {
 
 canvas.addEventListener('pointerup', async (e) => {
   if (arranging?.drag) return arrangeUp();
+  if (pen && e.button === 2) {
+    const p = pen;
+    pen = null;
+    if (S) { draw(p); refresh(); }
+    return;
+  }
   if (!drag) return;
   const d = drag;
   drag = null;

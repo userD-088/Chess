@@ -11,7 +11,7 @@
 import { schnorr } from '@noble/secp256k1';
 import { fenProblem } from './engine/chess.js';
 
-export const PROTOCOL = 3; // both sides must speak the same one, or the game says so (main.js); 2: the chat; 3: ping
+export const PROTOCOL = 4; // both sides must speak the same one, or the game says so (main.js); 2: the chat; 3: ping; 4: meeting again
 export const CODE_LENGTH = 16;
 const SIGNS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 signs, without 0, O, 1 and I
 // Where the two meet, and how they find their way through routers (STUN). Tests point these elsewhere.
@@ -287,6 +287,10 @@ const opened = (dc, ms) => new Promise((resolve, reject) => {
   dc.addEventListener('close', () => { clearTimeout(timer); reject(new Error('direct')); }, { once: true });
 });
 
+// The offers this computer took up, by id. Some relays keep notes after all and hand them out again: when the two meet
+// again under the same code (after a break), the offer of an earlier meeting would hold the real guest off for 45 s.
+const takenUp = new Set();
+
 // Waits for the guest with this code. onStep: 'relays' (reaching them), 'waiting', 'connecting' (a guest's offer is
 // answered), 'offline' (no relay reached yet; it keeps trying), 'clock' (a relay says this computer's clock is wrong).
 // onLive(n, of): how many relays are open. Returns { ready: a promise of the Link, cancel() }. The guest's first
@@ -312,6 +316,7 @@ export function hostGame(code, onStep, onLive = () => {}) {
         const m = await unseal(key, text);
         if (stopped || !m || m.k !== 'offer' || !isId(m.id) || !isSdp(m.sdp)) return;
         if (tryout?.id === m.id) { if (tryout.answer) meeting.say(topic, tryout.answer); return; } // asked again: the answer got lost
+        if (takenUp.has(m.id)) return; // an old offer handed out again: its guest has long gone
         if (tryout && Date.now() - tryout.at < 45000) return; // one guest at a time
         drop(tryout);
         const tr = tryout = { id: m.id, at: Date.now(), ...peer() };
@@ -319,6 +324,7 @@ export function hostGame(code, onStep, onLive = () => {}) {
         const decide = (link) => {
           if (tryout !== tr || stopped) return link.drop();
           stopped = true;
+          takenUp.add(tr.id);
           tryout = null; // the connection now belongs to the link: a late cancel() must leave it alone
           clearTimeout(tr.timer);
           clearTimeout(offline);
@@ -353,10 +359,10 @@ export function hostGame(code, onStep, onLive = () => {}) {
 
 // Joins the game waiting under this code. onStep: 'relays', 'searching' (the offer is out), 'connecting', 'relay' (no
 // direct connection: round through the relays), 'clock'; onLive as with hostGame. Fails with 'offline' (no relay reached
-// in 20 s), 'nobody' (no game waits under this code), 'clock' (the relays turn this computer's notes down for its wrong
-// clock) or 'direct' (no connection, with an older host that knows no way round). Returns { ready: a promise of the Link,
-// cancel() }.
-export function joinGame(code, onStep, onLive = () => {}) {
+// in 20 s), 'nobody' (no game waits under this code: no answer in `patience` seconds), 'clock' (the relays turn this
+// computer's notes down for its wrong clock) or 'direct' (no connection, with an older host that knows no way round).
+// Returns { ready: a promise of the Link, cancel() }.
+export function joinGame(code, onStep, onLive = () => {}, patience = 30) {
   let meeting = null, pc = null, tick = null, settled = false, fail;
   const ready = new Promise((resolve, reject) => {
     fail = (err) => {
@@ -405,12 +411,12 @@ export function joinGame(code, onStep, onLive = () => {}) {
       });
       onStep('relays');
       meeting.say(topic, offer);
-      // the offer again every 5 s (a relay may have been late); given up after 30 s without an answer, or after 20 s
-      // without any relay (a slow network, or a security program that checks each connection, takes a while)
+      // the offer again every 5 s (a relay may have been late); given up after `patience` s without an answer, or after
+      // 20 s without any relay (a slow network, or a security program that checks each connection, takes a while)
       tick = setInterval(() => {
         if (answered) return;
         if (++seconds % 5 === 0) meeting.say(topic, offer);
-        if (seconds >= 30 || (seconds >= 20 && !everLive)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
+        if (seconds >= patience || (seconds >= 20 && !everLive)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
       }, 1000);
     })().catch(() => fail(new Error('direct')));
   });
@@ -563,6 +569,10 @@ const SHAPE = {
   // a line of the chat (cleaned where it is shown) or one of the quick words
   chat: (m) => (m.say === undefined ? typeof m.text === 'string' && m.text.length <= 2 * CHAT_MAX : m.text === undefined && QUICK.includes(m.say)),
   bye: () => true,
+  // after the link broke off, how far the sender's game has come: its number of moves, the last of them (up to 8) and
+  // its clock as [white, black] (null: none)
+  resume: (m) => int(m.ply, 0, MAX_PLY) && Array.isArray(m.tail) && m.tail.length === Math.min(8, m.ply) && m.tail.every((u) => typeof u === 'string' && UCI.test(u)) &&
+    (m.times === null || (Array.isArray(m.times) && m.times.length === 2 && m.times.every((x) => int(x, 0, 2e9)))),
   ping: (m) => int(m.n, 0, 1e9), // answered at once with a pong of the same n
   pong: (m) => int(m.n, 0, 1e9),
 };

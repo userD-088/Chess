@@ -636,8 +636,8 @@ export class Stage {
     return this.overlayMats.get(key);
   }
 
-  // marks: [{ sq, kind: 'last'|'select'|'move'|'capture'|'check'|'hint'|'hover'|'pre'|'premove' }] (pre: the move made ahead,
-  // premove: where it can go)
+  // marks: [{ sq, kind: 'last'|'select'|'move'|'capture'|'check'|'hint'|'hover'|'pre'|'premove'|'ring-green'|'ring-red'|'ring-blue' }]
+  // (pre: the move made ahead, premove: where it can go, ring: a circle the player drew)
   setMarks(marks) {
     this.overlays.clear();
     const style = {
@@ -650,6 +650,9 @@ export class Stage {
       hover: ['soft', 0xffffff, 0.22, 1],
       pre: ['soft', 0xd2483a, 0.55, 1],
       premove: ['dot', 0xd2483a, 0.75, 1],
+      'ring-green': ['ring', 0x2f9e44, 0.9, 0.92], // what the player draws (main.js: INK)
+      'ring-red': ['ring', 0xe03131, 0.9, 0.92],
+      'ring-blue': ['ring', 0x1c5fd6, 0.9, 0.92],
     };
     for (const m of marks) {
       const [tex, color, opacity, size] = style[m.kind];

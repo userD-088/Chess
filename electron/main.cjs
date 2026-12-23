@@ -1,5 +1,6 @@
-const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell, session } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, shell, session, dialog } = require('electron');
 const path = require('node:path');
+const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 
 // file:// can't load ES-module workers, so the built game is served from app://game/
@@ -46,6 +47,55 @@ const checkNet = async () => {
   return { online: net.isOnline(), proxy: await ses.resolveProxy('https://nos.lol/').catch(() => '?'), hosts };
 };
 
+// The game archive (src/storage.js): a file in the user's folder, replaced whole on each change. It is written beside
+// the old one first and then moved over it, so a crash leaves the old or the new archive, never half of one. Writes go
+// one after another, and of those waiting only the newest is written. At each start the archive is copied aside (a way
+// back should something go wrong later); a file that no longer reads is put aside, never written over.
+const archivePath = (s = '') => path.join(app.getPath('userData'), `archive${s}.json`);
+let pending = null, writing = null;
+async function writeArchive() {
+  while (pending !== null) {
+    const text = pending, tmp = archivePath('.tmp');
+    pending = null;
+    const fh = await fs.open(tmp, 'w');
+    try { await fh.writeFile(text); await fh.sync(); } finally { await fh.close(); }
+    await fs.rename(tmp, archivePath());
+  }
+}
+function saveArchive(text) {
+  if (typeof text !== 'string') throw new TypeError('archive');
+  pending = text;
+  return (writing ??= writeArchive().finally(() => { writing = null; }));
+}
+async function readArchive() {
+  let text;
+  try { text = await fs.readFile(archivePath(), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  try { JSON.parse(text); } catch {
+    await fs.rename(archivePath(), archivePath(`.broken-${Date.now()}`));
+    return fs.readFile(archivePath('.previous'), 'utf8').catch(() => null);
+  }
+  await fs.writeFile(archivePath('.previous'), text);
+  return text;
+}
+
+// A backup (src/storage.js) goes to the file the player picks, and comes from the one they pick: no other path.
+const JSON_FILES = [{ name: 'Marble Chess', extensions: ['json'] }];
+const label = (title) => String(title).slice(0, 80);
+async function saveBackup(text, name, title) {
+  if (typeof text !== 'string') throw new TypeError('backup');
+  const file = String(name).replace(/[^\w.-]/g, '').slice(0, 80) || 'MarbleChess.json';
+  const { canceled, filePath } = await dialog.showSaveDialog(win, { title: label(title), defaultPath: path.join(app.getPath('documents'), file), filters: JSON_FILES });
+  if (canceled || !filePath) return null;
+  await fs.writeFile(filePath, text);
+  return path.basename(filePath);
+}
+async function loadBackup(title) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, { title: label(title), properties: ['openFile'], filters: JSON_FILES });
+  if (canceled || !filePaths?.[0]) return null;
+  if ((await fs.stat(filePaths[0])).size > 200e6) throw new Error('too big');
+  return fs.readFile(filePaths[0], 'utf8');
+}
+
 let win = null;
 
 function createWindow() {
@@ -87,6 +137,10 @@ app.whenReady().then(() => {
     done(-3); // Chromium's own verdict, unchanged
   });
   ipcMain.handle('netcheck', () => (checking ??= checkNet().finally(() => { checking = null; })));
+  ipcMain.handle('archive:read', () => readArchive());
+  ipcMain.handle('archive:write', (_e, text) => saveArchive(text));
+  ipcMain.handle('backup:save', (_e, text, name, title) => saveBackup(text, name, title));
+  ipcMain.handle('backup:load', (_e, title) => loadBackup(title));
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('fullscreen', (_e, on) => win?.setFullScreen(!!on));
@@ -94,3 +148,5 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => app.quit());
+// the archive's last change is written before the game ends
+app.on('will-quit', (e) => { if (writing) { e.preventDefault(); writing.catch(() => {}).then(() => app.quit()); } });

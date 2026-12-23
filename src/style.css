@@ -1222,6 +1222,7 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .net-join .fen-input { font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; }
 .net-name { font: 400 16px/1.3 var(--sans) !important; }
 .net-how { margin-top: 16px; font-size: 12px; }
+.backup { display: flex; gap: 26px; }
 .net-code {
   font: 400 clamp(26px, 2.7vw, 38px)/1.1 Consolas, ui-monospace, monospace; letter-spacing: 0.04em; color: var(--ivory); white-space: nowrap;
   margin: 4px 0 12px; user-select: text; -webkit-user-select: text; cursor: var(--cur-text);

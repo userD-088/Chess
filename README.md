@@ -5,11 +5,17 @@
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.22.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.23.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.23
+
+- **Archiv als eigene Datei, mit Sicherung:** Deine Partien liegen jetzt in einer eigenen Datei (`%APPDATA%\Marble Chess\archive.json`) statt im begrenzten internen Speicher der App. Der konnte bei einem großen Archiv voll werden, und dann löschte das Spiel ohne Hinweis Partien, zuerst importierte, dann die ältesten eigenen. Beim ersten Start von 1.23 zieht das Archiv von selbst um. Bei jedem Start legt das Spiel eine Kopie daneben (`archive.previous.json`), eine Datei, die sich nicht mehr lesen lässt, wird beiseitegelegt statt überschrieben, und klappt das Speichern einmal nicht, etwa bei vollem Laufwerk, sagt das Spiel es sofort. Unter **Einstellungen → Allgemein → Sicherung** schreibt **Speichern …** alles in eine Datei deiner Wahl: Archiv, Einstellungen, Training, Repertoire und Lesefortschritt. **Laden …** holt eine Sicherung zurück, etwa auf einem neuen PC: Ihre Partien kommen zu deinem Archiv dazu, ohne dass eine verloren geht, Einstellungen und Fortschritt kommen aus der Sicherung.
+- **Online wiederverbinden:** Reißt die Verbindung mitten in der Partie ab, halten die Uhren an, und beide Computer suchen sich mit dem Code der Partie von selbst wieder, bis zu zwei Minuten lang. Die Leiste zählt die Sekunden herunter. Danach gleichen sie die Züge ab: Ging der letzte Zug unterwegs verloren, wird er nachgeholt, und jede Uhr läuft mit der Zeit weiter, die der Computer ihres Spielers gezählt hat. Erst wenn das nicht klappt, kommt wie bisher die Frage nach **Sieg beanspruchen** oder **Ohne Ergebnis verlassen**. Wer die Partie selbst verlässt, wird nicht gesucht. Beide Spieler brauchen 1.23; trifft 1.23 auf eine ältere Version, meldet das Spiel die andere Version.
+- **Pfeile und Kreise malen:** Mit gedrückter rechter Maustaste von einem Feld zum anderen ziehen malt einen Pfeil, ein Rechtsklick auf ein Feld einen Kreis, normal in Grün, mit Umschalt in Rot, mit Strg in Blau. Dasselbe noch einmal nimmt es wieder weg, in einer anderen Farbe färbt es um. Ein Linksklick aufs Brett oder der nächste Zug räumt alles ab. Das geht in der Partie, beim Zurückblättern und in der Analyse.
 
 ## Neu in 1.22
 

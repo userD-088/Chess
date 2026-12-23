@@ -1,5 +1,8 @@
-// Settings and the game archive, kept in localStorage (persisted by Electron in the user's profile folder).
-import { START_FEN } from './engine/chess.js';
+// Settings and the game archive. Settings, training and the like are kept in localStorage (persisted by Electron in the
+// user's profile folder). The archive grows with every game: in the desktop app it is a file of its own in that folder
+// (electron/main.cjs), read once at the start and written again after each change; in a plain browser (npm run dev) it
+// stays in localStorage.
+import { START_FEN, fenProblem } from './engine/chess.js';
 
 const SETTINGS_KEY = 'marblechess.settings.v1';
 const ARCHIVE_KEY = 'marblechess.archive.v1';
@@ -30,41 +33,75 @@ export function loadSettings() {
 }
 export const saveSettings = (s) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 
-// shortcut: whole archive is one JSON array in localStorage (~2 KB per game, room for thousands); move to files if it ever gets huge.
-export const loadArchive = () => read(ARCHIVE_KEY, []);
+// shortcut: the whole archive is one JSON text, written whole after each change (~2 KB per game); split it into a file
+// per month should writing it ever take too long.
+let disk = globalThis.desktop?.archive, archiveText = null; // the desktop app: the archive file's text, as written last
+let onFail = console.error;
+export const onArchiveError = (fn) => { onFail = fn; };
+const getArchive = () => (disk ? archiveText : localStorage.getItem(ARCHIVE_KEY));
+function setArchive(text) {
+  if (!disk) return localStorage.setItem(ARCHIVE_KEY, text);
+  archiveText = text;
+  return disk.write(text).catch(onFail);
+}
+export function loadArchive() {
+  try { return JSON.parse(getArchive()) ?? []; } catch { return []; }
+}
+
+// At the start: the archive file. At the first start with it (1.23) the archive moves there from localStorage; should
+// both hold games (after going back to an older version and forth again), the games of both are kept.
+export async function initArchive() {
+  if (!disk) return;
+  try { archiveText = (await disk.read()) ?? '[]'; }
+  catch (e) { disk = null; onFail(e); return; } // unreadable now: this time games go to localStorage, and into the file at the next start
+  const old = localStorage.getItem(ARCHIVE_KEY);
+  if (old === null) return;
+  let games = [];
+  try { games = JSON.parse(old) ?? []; } catch { /* nothing readable to move */ }
+  archiveText = JSON.stringify(mergeGames(loadArchive(), games));
+  try { await disk.write(archiveText); localStorage.removeItem(ARCHIVE_KEY); } catch (e) { onFail(e); }
+}
+
+// Two archives as one: every game of both, and of a game in both its later state.
+function mergeGames(a, b) {
+  const by = new Map();
+  for (const e of [...a, ...b]) if (!(by.get(e.id)?.updated >= e.updated)) by.set(e.id, e);
+  return [...by.values()].sort((x, y) => y.updated - x.updated);
+}
 
 export function saveEntry(entry) {
   const all = loadArchive().filter((e) => e.id !== entry.id);
   all.unshift(entry);
   all.sort((a, b) => b.updated - a.updated);
   try {
-    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(all));
+    setArchive(JSON.stringify(all));
   } catch {
     // storage full: drop imported games first, then the oldest own ones, rather than losing the current one
     const own = all.filter((e) => e.mode !== 'import');
     const keep = [...own, ...all.filter((e) => e.mode === 'import')].slice(0, Math.max(10, Math.floor(all.length * 0.8)));
-    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(keep));
+    setArchive(JSON.stringify(keep));
   }
 }
 
-// Imported games go in only while the archive stays well under the storage limit (about 5 million characters), so
-// there is always room left for the player's own games. False when they do not fit.
-const IMPORT_BUDGET = 3_000_000;
+// Imported games go in only while the archive stays well under what it can hold, so there is always room left for the
+// player's own games: localStorage holds about 5 million characters; the file holds more, but it is read and written
+// whole after each change. False when they do not fit.
+const IMPORT_BUDGET = 3_000_000, FILE_BUDGET = 12_000_000;
 export function addEntries(list) {
   const text = JSON.stringify([...list, ...loadArchive()]);
-  if (text.length > IMPORT_BUDGET) return false;
-  try { localStorage.setItem(ARCHIVE_KEY, text); return true; } catch { return false; }
+  if (text.length > (disk ? FILE_BUDGET : IMPORT_BUDGET)) return false;
+  try { setArchive(text); return true; } catch { return false; }
 }
 
 // Set fields on several games without moving them (a field set to undefined is dropped by JSON).
 export function patchEntries(ids, patch) {
   const set = new Set(ids);
-  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().map((e) => (set.has(e.id) ? { ...e, ...patch } : e))));
+  setArchive(JSON.stringify(loadArchive().map((e) => (set.has(e.id) ? { ...e, ...patch } : e))));
 }
 
 export function deleteEntries(ids) {
   const set = new Set(ids);
-  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(loadArchive().filter((e) => !set.has(e.id))));
+  setArchive(JSON.stringify(loadArchive().filter((e) => !set.has(e.id))));
 }
 
 // Training: when each puzzle (game id:ply) was first solved.
@@ -90,3 +127,29 @@ export const saveRepertoire = (r) => localStorage.setItem(REPERTOIRE_KEY, JSON.s
 const READING_KEY = 'marblechess.reading.v1';
 export const loadReading = () => read(READING_KEY, {});
 export const saveReading = (r) => localStorage.setItem(READING_KEY, JSON.stringify(r));
+
+// A backup: everything the game keeps (settings, archive, training, quiz tasks, repertoire, reading) in one text.
+const KEYS = [SETTINGS_KEY, TRAINING_KEY, FILED_KEY, QUIZ_KEY, REPERTOIRE_KEY, READING_KEY];
+export const backupText = () => JSON.stringify({
+  app: 'Marble Chess', backup: 1, at: Date.now(), archive: loadArchive(),
+  data: Object.fromEntries(KEYS.map((k) => [k, read(k, null)]).filter(([, v]) => v)),
+});
+
+// A backup's text read back: { at, archive, data }, its games those that look like games. Throws if it is none.
+const UCI = /^[a-h][1-8][a-h][1-8][nbrq]?$/;
+export function readBackup(text) {
+  const b = JSON.parse(text);
+  if (b?.app !== 'Marble Chess' || !Array.isArray(b.archive) || !b.data || typeof b.data !== 'object') throw new Error('no backup');
+  const game = (e) => typeof e?.id === 'string' && Number.isFinite(e.created) && Number.isFinite(e.updated) && Array.isArray(e.moves) &&
+    e.moves.every((m) => typeof m === 'string' && UCI.test(m)) && (e.startFen === undefined || !fenProblem(e.startFen));
+  return { at: +b.at || 0, archive: b.archive.filter(game), data: b.data };
+}
+
+// Puts a backup over what is there: its games join the archive (of a game in both, the later state stays); of the rest
+// its values win, and what only this computer has stays.
+const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const merge = (a, b) => (plain(a) && plain(b) ? { ...a, ...Object.fromEntries(Object.entries(b).map(([k, v]) => [k, merge(a[k], v)])) } : b);
+export function restoreBackup(b) {
+  for (const k of KEYS) if (plain(b.data[k])) localStorage.setItem(k, JSON.stringify(merge(read(k, {}), b.data[k])));
+  return setArchive(JSON.stringify(mergeGames(loadArchive(), b.archive)));
+}

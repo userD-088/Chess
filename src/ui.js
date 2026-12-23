@@ -323,7 +323,8 @@ export class UI {
   // ---------- settings ----------
   // Two tabs: general (language, sound, screen) · table (pieces, board, table, clock, pen). Changes apply at once; the
   // scene to the right shows them. What a game helps with is chosen for each game in the new-game dialog.
-  showSettings(settings, onChange, onBack, onArrange) {
+  // backup: { save, load } in the desktop app, which keeps a backup in a file
+  showSettings(settings, onChange, onBack, onArrange, backup) {
     const set = (k) => (v) => onChange(k, v);
     const opts = (list, prefix) => list.map((k) => [k, t(prefix + k)]);
     const tabs = {
@@ -334,6 +335,8 @@ export class UI {
         row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
         row(t('fullscreen') + ' · F11', Object.assign(check(t('fullscreen'), !!settings.fullscreen, set('fullscreen')), { id: 'fullscreen-check' })),
         row(t('updates'), check(t('updates'), settings.updates, set('updates'))),
+        backup && row(t('backup'), h('div', { class: 'backup' }, h('button', { class: 'link', onclick: backup.save }, t('backupSave')),
+          h('button', { class: 'link', onclick: backup.load }, t('backupLoad')))),
         row(t('graphics'), choice([['auto', t('qAuto')], ['low', t('qLow')], ['medium', t('qMedium')], ['high', t('qHigh')], ['ultra', t('qUltra')]], settings.quality, set('quality'))),
         row(t('camera'), choice([['free', t('camFree')], ['fixed', t('camFixed')], ['auto', t('camAuto')]], settings.camera, set('camera'))),
         row(t('cursor'), choice([['normal', t('cur_normal')], ['system', t('cur_system')]], settings.cursor, (v) => onChange('cursor', v))),

@@ -610,6 +610,8 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'resign' }, { t: 'timeout' }, { t: 'flag' }, { t: 'abort' }, { t: 'bye' },
     { t: 'chat', text: 'Viel Glück! <b>x</b>' }, { t: 'chat', text: '😀'.repeat(200) }, { t: 'chat', say: 'gg' }, { t: 'chat', say: 'hi' },
     { t: 'ping', n: 1 }, { t: 'pong', n: 0 },
+    { t: 'resume', ply: 0, tail: [], times: null }, { t: 'resume', ply: 3, tail: ['e2e4', 'e7e5', 'g1f3'], times: [299000, 300000] },
+    { t: 'resume', ply: 120, tail: ['a2a3', 'h7h6', 'b2b3', 'g7g6', 'c2c3', 'f7f6', 'd2d3', 'e7e8q'], times: [0, 2e9] },
   ];
   // what the host sends for each kind of start: the editor's own positions too
   const ed = new Position('4k3/8/8/8/8/8/8/R3K2R w - - 0 1');
@@ -633,6 +635,9 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'offer', what: 'everything', ply: 1 }, { t: 'answer', what: 'draw', ply: 1, yes: 'yes' }, { t: 'answer', what: 'draw', ply: 1 },
     { t: 'chat' }, { t: 'chat', text: 5 }, { t: 'chat', say: 'toString' }, { t: 'chat', say: 'gg', text: 'x' }, { t: 'chat', text: 'x'.repeat(401) },
     { t: 'ping' }, { t: 'ping', n: -1 }, { t: 'pong', n: 1.5 }, { t: 'ping', n: '1' },
+    { t: 'resume', ply: 2, tail: ['e2e4'], times: null }, { t: 'resume', ply: 9, tail: Array(9).fill('e2e4'), times: null }, // the tail is the last 8, no more, no less
+    { t: 'resume', ply: 1, tail: ['e2e9'], times: null }, { t: 'resume', ply: 1, tail: 'e2e4', times: null }, { t: 'resume', ply: 0, tail: [] },
+    { t: 'resume', ply: 0, tail: [], times: [1] }, { t: 'resume', ply: 0, tail: [], times: [1, -1] }, { t: 'resume', ply: 0, tail: [], times: [1, '2'] },
   ];
   for (const m of bad) assert.equal(parseMessage(typeof m === 'string' ? m : JSON.stringify(m)), null, JSON.stringify(m));
   assert.equal(parseMessage(JSON.stringify({ t: 'hello', v: 1, name: 'x', pad: 'y'.repeat(1000) })), null, 'too long');
