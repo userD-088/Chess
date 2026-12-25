@@ -16,12 +16,13 @@ export class Stockfish {
   constructor() {
     this.worker = new Worker('./stockfish/stockfish-19-lite-single.js');
     this.worker.onerror = () => this.onerror();
-    this.worker.onmessage = ({ data }) => this.hear(String(data));
+    this.silent = setTimeout(() => this.onerror(), 12000); // it says nothing when its own file does not load
+    this.worker.onmessage = ({ data }) => { clearTimeout(this.silent); this.hear(String(data)); };
     for (const c of ['uci', 'setoption name UCI_Chess960 value true', 'setoption name MultiPV value 3']) this.worker.postMessage(c);
   }
 
   postMessage(job) { this.job = { ...job, plies: [...job.plies] }; this.next(); }
-  terminate() { this.worker.terminate(); }
+  terminate() { clearTimeout(this.silent); this.worker.terminate(); }
 
   next() {
     const { startFen, ucis, plies, nodes, timeMs } = this.job;

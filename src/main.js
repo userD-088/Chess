@@ -1297,7 +1297,10 @@ function showSettings(back) {
     if (key === 'cursor') applyCursor();
     if (key === 'updates') { update = null; if (value) checkUpdate(); }
     if (key === 'premoves' && S) S.pre = null;
-  }, back, () => arrangeTable(() => showSettings(back)), desktop?.saveFile && { save: saveBackup, load: loadBackup });
+  }, back, () => arrangeTable(() => showSettings(back)), desktop?.saveFile && { save: saveBackup, load: loadBackup }, async () => {
+    const files = await Promise.all(['CREDITS', 'stockfish/README', 'stockfish/Copying'].map(async (f) => (await fetch(`./${f}.txt`)).text()));
+    ui.showCredits(files.join('\n\n\n'), () => showSettings(back));
+  });
 }
 
 // A backup of everything in a file the player picks, and back from one (storage.js, electron/main.cjs). After loading,
@@ -2112,7 +2115,7 @@ function keepAnalysis(e, a, ucis) {
 
 // Analyses the finished games of these modes that have no review yet, newest first, one after another.
 // onStep(finished) after each; the scores of an interrupted game are lost, the finished ones are kept.
-const unreviewed = (modes) => (e) => modes.includes(e.mode) && e.result && !e.trashed && !e.analysis?.acc && e.moves.length;
+const unreviewed = (modes) => (e) => modes.includes(e.mode) && e.result && !e.trashed && !e.analysis?.acc && e.moves.length && !VARIANTS.includes(e.setup?.start); // neither the statistics nor the training use those
 function analyseMissing(onStep, modes = ['ai']) {
   const todo = loadArchive().filter(unreviewed(modes));
   const run = { done: 0, total: todo.length, job: null, stopped: false, cancel() { this.stopped = true; this.job?.cancel(); } };

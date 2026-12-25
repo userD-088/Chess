@@ -353,7 +353,7 @@ export class UI {
   // Two tabs: general (language, sound, screen) · table (pieces, board, table, clock, pen). Changes apply at once; the
   // scene to the right shows them. What a game helps with is chosen for each game in the new-game dialog.
   // backup: { save, load } in the desktop app, which keeps a backup in a file
-  showSettings(settings, onChange, onBack, onArrange, backup) {
+  showSettings(settings, onChange, onBack, onArrange, backup, onCredits) {
     const set = (k) => (v) => onChange(k, v);
     const opts = (list, prefix) => list.map((k) => [k, t(prefix + k)]);
     const tabs = {
@@ -399,7 +399,7 @@ export class UI {
         class: 'tab' + (k === this.settingsTab ? ' on' : ''), role: 'tab', 'aria-selected': String(k === this.settingsTab), onclick: () => show(k),
       }, t('tab_' + k)))),
       h('div', { class: 'fields set-rows', role: 'tabpanel' }, tabs[this.settingsTab]()),
-      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: onBack }, t('back')))),
+      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: onBack }, t('back')), h('button', { class: 'link', onclick: onCredits }, t('credits')))),
     'veil', (e) => {
       if (e.key === 'Escape') { onBack(); return true; }
       // Ctrl + Tab / Ctrl + PageDown step through the tabs, as in a browser
@@ -409,6 +409,16 @@ export class UI {
       show(keys[(keys.indexOf(this.settingsTab) + d + keys.length) % keys.length]);
       return true;
     });
+  }
+
+  // where the pictures, sounds and programs in the game come from, and their licences
+  showCredits(text, onBack) {
+    this.panel(() => h('div', { class: 'page settings' },
+      h('div', { class: 'overline' }, 'Marble Chess'),
+      h('h1', { class: 'title' }, t('credits')),
+      h('pre', { class: 'fields credits', tabindex: 0 }, text),
+      h('div', { class: 'actions' }, h('button', { class: 'link', onclick: onBack }, t('back')))),
+    'veil', (e) => { if (e.key !== 'Escape') return false; onBack(); return true; });
   }
 
   // ---------- pause ----------
@@ -1008,7 +1018,7 @@ export class UI {
             o.onRestore && h('button', { class: 'link', onclick: o.onRestore }, t('unfileSheet')),
             !o.cabinet && o.stored > 0 && h('button', { class: 'link', onclick: () => o.onCabinet(true) }, t('toCabinet', { n: o.stored })),
             o.cabinet && o.archive && h('button', { class: 'link', onclick: () => o.onCabinet(false) }, t('toFolder')),
-            h('button', { class: 'link', onclick: o.onBack }, t(o.archive ? 'archive' : o.cabinet ? 'toFolder' : 'mainMenu'))),
+            h('button', { class: 'link', onclick: o.onBack }, t(o.archive ? 'archive' : o.cabinet ? 'toFolder' : 'back'))),
           // the opening trainer: the repertoire picked in the lexicon, asked again when due
           !o.cabinet && h('div', { class: 'ws-rep' },
             h('div', { class: 'overline' }, t('dr_title')),

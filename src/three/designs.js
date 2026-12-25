@@ -52,7 +52,7 @@ function speckled(hex, amount, size = 512) {
 }
 
 // Value noise that repeats after p cells, so a picture made of it tiles without an edge.
-function lattice(seed, N = 32) {
+export function lattice(seed, N = 32) {
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const grid = Float32Array.from({ length: N * N }, rand);
   return (x, y, p = N) => {

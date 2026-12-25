@@ -30,6 +30,9 @@ import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Stockfish, readInfo } from '../src/stockfish.js';
+import { LESSONS, Task } from '../src/school.js';
+import { AMBIENCES } from '../src/sound.js';
+import { lattice } from '../src/three/designs.js';
 
 function perft(pos, depth) {
   if (depth === 0) return 1;
@@ -406,6 +409,30 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(eloFor(90, 9), null, 'too short a game for a guess');
   console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map((a) => eloFor(a)) }));
 }
+// the chess school: every task can be solved, and in just as many moves as it names
+{
+  for (const l of LESSONS) l.tasks.forEach((_, k) => {
+    const task = new Task(l, k);
+    if (task.before) task.play(task.before);
+    assert.equal(task.solve()?.length, task.par, `${l.id} ${k + 1}`);
+  });
+  console.log('school ok', LESSONS.reduce((n, l) => n + l.tasks.length, 0));
+}
+
+// what repeats has no seam: the noise the table tops are made of, and the loops of rain and fire
+{
+  const noise = lattice(7);
+  for (const p of [4, 32]) for (let y = 0; y < p; y += 0.37) assert.ok(Math.abs(noise(0, y, p) - noise(p, y, p)) + Math.abs(noise(y, 0, p) - noise(y, p, p)) < 1e-6, `table noise ${p} ${y}`);
+  for (const [name, make] of Object.entries(AMBIENCES)) {
+    const n = 48000 * 6, d = make(n, 48000), step = (i) => Math.abs(d[i] - d[(i + 1) % n]);
+    assert.ok(d.length === n && d.every((v) => Math.abs(v) < 1), `${name}: finite and never clipped`);
+    let usual = 0;
+    for (let i = 0; i < n; i++) usual += step(i) / n;
+    assert.ok(step(n - 1) < 12 * usual, `${name}: from its end back to its start like anywhere else`);
+  }
+  console.log('seams ok');
+}
+
 // Stockfish: its lines understood, and the shipped engine itself (public/stockfish) answering through the game's own side
 {
   assert.deepEqual(readInfo('info depth 12 seldepth 20 multipv 2 score cp -31 nodes 9 nps 9 pv d7d5 e4d5'), { k: 2, uci: 'd7d5', score: -31 });
@@ -606,6 +633,11 @@ console.log(`perft ok (${Date.now() - t} ms)`);
 {
   const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));
   const LIBS = { en: bookEn, de: bookDe, fr: bookFr, es: bookEs, it: bookIt, pt: bookPt, pl: bookPl, tr: bookTr, ru: bookRu, nl: bookNl };
+  // the chess school names a book's headings by their number: so they must be as many in every language
+  for (const id of new Set(LESSONS.map((l) => l.book[0]))) {
+    const heads = Object.values(LIBS).map((lib) => parse(lib.books[id].text).filter((b) => b.type === 'h1' || b.type === 'h2').length);
+    assert.ok(heads.every((n) => n === heads[0]) && LESSONS.every(({ book: [b, n] }) => b !== id || n < heads[0]), `${id}: headings ${heads}`);
+  }
   for (const [k, lang] of Object.entries(LIBS)) assert.deepEqual(Object.keys(lang.books), BOOKS.map((b) => b.id), `the ${k} books are the shelf`);
   // the motifs the analysis names are index terms of headings in the books they point at
   for (const lang of Object.values(LIBS)) for (const [id, term] of Object.values(lang.motifs)) {

@@ -691,6 +691,7 @@ const S = {
     photoTaking: 'Exposing {n} %',
     photoSaved: 'Photo saved: {file}',
     bestMoves: 'Best moves',
+    credits: 'Credits & licences',
   },
   de: {
     name: 'Deutsch', tagline: 'Hochglanz-3D-Schach', playComputer: 'Gegen Computer', twoPlayers: 'Zwei Spieler', continueGame: 'Fortsetzen',
@@ -1383,6 +1384,7 @@ const S = {
     photoTaking: 'Belichtet {n} %',
     photoSaved: 'Foto gespeichert: {file}',
     bestMoves: 'Beste Züge',
+    credits: 'Quellen & Lizenzen',
   },
   fr: {
     name: 'Français', tagline: 'Échecs 3D haute brillance', playComputer: 'Contre l’ordinateur', twoPlayers: 'Deux joueurs', continueGame: 'Continuer',
@@ -2075,6 +2077,7 @@ const S = {
     photoTaking: 'Pose {n} %',
     photoSaved: 'Photo enregistrée : {file}',
     bestMoves: 'Meilleurs coups',
+    credits: 'Crédits & licences',
   },
   es: {
     name: 'Español', tagline: 'Ajedrez 3D de alto brillo', playComputer: 'Contra el ordenador', twoPlayers: 'Dos jugadores', continueGame: 'Continuar',
@@ -2767,6 +2770,7 @@ const S = {
     photoTaking: 'Exponiendo {n} %',
     photoSaved: 'Foto guardada: {file}',
     bestMoves: 'Mejores jugadas',
+    credits: 'Créditos y licencias',
   },
   it: {
     name: 'Italiano', tagline: 'Scacchi 3D ad alta lucentezza', playComputer: 'Contro il computer', twoPlayers: 'Due giocatori', continueGame: 'Continua',
@@ -3459,6 +3463,7 @@ const S = {
     photoTaking: 'Esposizione {n} %',
     photoSaved: 'Foto salvata: {file}',
     bestMoves: 'Mosse migliori',
+    credits: 'Crediti e licenze',
   },
   pt: {
     name: 'Português', tagline: 'Xadrez 3D de alto brilho', playComputer: 'Contra o computador', twoPlayers: 'Dois jogadores', continueGame: 'Continuar',
@@ -4151,6 +4156,7 @@ const S = {
     photoTaking: 'Expondo {n} %',
     photoSaved: 'Foto salva: {file}',
     bestMoves: 'Melhores lances',
+    credits: 'Créditos e licenças',
   },
   pl: {
     name: 'Polski', tagline: 'Szachy 3D w wysokim połysku', playComputer: 'Gra z komputerem', twoPlayers: 'Dwóch graczy', continueGame: 'Kontynuuj',
@@ -4843,6 +4849,7 @@ const S = {
     photoTaking: 'Naświetlanie {n} %',
     photoSaved: 'Zdjęcie zapisane: {file}',
     bestMoves: 'Najlepsze ruchy',
+    credits: 'Źródła i licencje',
   },
   tr: {
     name: 'Türkçe', tagline: 'Parlak cilalı 3D satranç', playComputer: 'Bilgisayara karşı', twoPlayers: 'İki oyuncu', continueGame: 'Devam et',
@@ -5535,6 +5542,7 @@ const S = {
     photoTaking: 'Pozlanıyor {n} %',
     photoSaved: 'Fotoğraf kaydedildi: {file}',
     bestMoves: 'En iyi hamleler',
+    credits: 'Kaynaklar ve lisanslar',
   },
   ru: {
     name: 'Русский', tagline: 'Глянцевые 3D-шахматы', playComputer: 'Игра с компьютером', twoPlayers: 'Два игрока', continueGame: 'Продолжить',
@@ -6227,6 +6235,7 @@ const S = {
     photoTaking: 'Экспозиция {n} %',
     photoSaved: 'Фото сохранено: {file}',
     bestMoves: 'Лучшие ходы',
+    credits: 'Источники и лицензии',
   },
   nl: {
     name: 'Nederlands', tagline: 'Hoogglans 3D-schaak', playComputer: 'Tegen de computer', twoPlayers: 'Twee spelers', continueGame: 'Doorgaan',
@@ -6919,6 +6928,7 @@ const S = {
     photoTaking: 'Belicht {n} %',
     photoSaved: 'Foto opgeslagen: {file}',
     bestMoves: 'Beste zetten',
+    credits: 'Bronnen & licenties',
   },
 };
 
