@@ -188,7 +188,7 @@ export class UI {
       return h('div', { class: 'page main' },
         h('div', { class: 'overline' }, 'Marble Chess'),
         h('h1', { class: 'title' }, title),
-        h('nav', { class: 'items' }, items.map(([label, onclick, sub]) => item(n(), label, onclick, sub))),
+        h('nav', { class: 'items' + (items.length > 8 ? ' many' : '') }, items.map(([label, onclick, sub]) => item(n(), label, onclick, sub))),
         h('button', { class: 'link quit', onclick: onBack }, t('back')));
     }, 'veil', escTo(onBack));
   }
@@ -1384,7 +1384,7 @@ export class UI {
           o.chat && h('button', { class: 'hud-btn' + (o.chat.open ? ' on' : ''), 'aria-label': t('chat'), 'data-label': t('chat'), onclick: o.chat.onToggle, html: ICON.chat },
             o.chat.unread > 0 && h('span', { class: 'hud-badge' }, o.chat.unread > 9 ? '9+' : o.chat.unread)),
           o.pen && btn(ICON.pen, t('penTool'), o.pen.onToggle, true, o.pen.on),
-          o.peek && btn(ICON.eye, t(o.peek.on ? 'unpeek' : 'peek'), o.peek.onToggle, true, o.peek.on),
+          o.peek && btn(ICON.eye, o.peek.label ?? t(o.peek.on ? 'unpeek' : 'peek'), o.peek.onToggle, true, o.peek.on),
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, o.undoLabel || t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
@@ -1395,6 +1395,7 @@ export class UI {
         o.pen?.on && this.penBar(o.pen),
         o.replay && this.replayBar(o.replay),
         o.training && this.trainingBar(o.training),
+        o.lesson && this.lessonBar(o.lesson),
       ].filter(Boolean));
       if (o.analysis) {
         const panel = this.analysisPanel(o.analysis);
@@ -1729,6 +1730,15 @@ export class UI {
   }
 
   // training: { n, m (of the sheet), no, sheet, back (label), onPrev, onNext, onEnd }
+  lessonBar(o) {
+    return h('div', { class: 'replay lesson' },
+      h('div', { class: 'replay-progress' }, h('span', { style: `width:${(100 * o.n) / o.m}%` })),
+      h('p', {}, o.text),
+      h('div', { class: 'replay-row' },
+        h('span', { class: 'replay-pos' }, t('sc_task', { n: o.n, m: o.m })),
+        h('button', { class: 'link', onclick: o.onBook }, t('sc_book')),
+        h('button', { class: 'link replay-close', onclick: o.onEnd }, t('school'))));
+  }
   trainingBar(r) {
     const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: !fn });
     return h('div', { class: 'replay' },

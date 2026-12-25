@@ -79,7 +79,7 @@ export class Position {
     this.board = new Int8Array(128);
     this.stack = []; // undo info
     this.checkStack = []; // in three-check: the checks given before each move
-    this.kings = [0, 0];
+    this.kings = [-200, -200]; // a side without a king (the chess school): off the board, where nothing can attack it
     this.setFen(fen);
   }
 

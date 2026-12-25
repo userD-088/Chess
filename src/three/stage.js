@@ -649,7 +649,7 @@ export class Stage {
   }
 
   // marks: [{ sq, kind: 'last'|'select'|'move'|'capture'|'check'|'hint'|'hover'|'pre'|'premove' }]
-  // (pre: the move made ahead, premove: where it can go, ring: a circle the player drew)
+  // (pre: the move made ahead, premove: where it can go)
   setMarks(marks) {
     this.overlays.clear();
     const style = {
@@ -661,6 +661,8 @@ export class Stage {
       hill: ['frame', 0xffc75a, 0.9, 1], // king of the hill: the squares to reach
       hint: ['soft', 0x48b8ff, 0.6, 1],
       hover: ['soft', 0xffffff, 0.22, 1],
+      right: ['soft', 0x63c46b, 0.75, 1], // coordinate training: the square asked for, or another one
+      wrong: ['soft', 0xe0392b, 0.75, 1],
       pre: ['soft', 0xd2483a, 0.55, 1],
       premove: ['dot', 0xd2483a, 0.75, 1],
       hanging: ['glow', 0xff9416, 0.9, 1.35], // a piece of the player's the opponent wins by taking it (main.js: hangingNow)
@@ -672,6 +674,33 @@ export class Stage {
       o.scale.setScalar(size * 0.98);
       o.renderOrder = 2;
       this.overlays.add(o);
+    }
+    this.invalidate();
+  }
+
+  // The chess school's stars: gold ones swaying over these squares, turned to White's seat. One that is gone from the
+  // list was collected.
+  setStars(squares = []) {
+    this.stars ??= new Map();
+    for (const [sq, m] of this.stars) {
+      if (squares.includes(sq)) continue;
+      this.stars.delete(sq);
+      this.tween(480, (t) => { m.position.y = 0.4 + t * 0.9; m.rotation.y += 0.25; m.scale.setScalar(1 - t * t); }).then(() => this.scene.remove(m));
+    }
+    for (const sq of squares) {
+      if (this.stars.has(sq)) continue;
+      this.starGeo ??= new THREE.ExtrudeGeometry(new THREE.Shape(Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 0.125 : 0.3, a = i * Math.PI / 5;
+        return new THREE.Vector2(Math.sin(a) * r, Math.cos(a) * r);
+      })), { depth: 0.05, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 3 }).center();
+      this.starMat ??= new THREE.MeshPhysicalMaterial({ color: 0xffb52e, metalness: 1, roughness: 0.22, emissive: 0x6b3a00, emissiveIntensity: 0.6 });
+      const m = new THREE.Mesh(this.starGeo, this.starMat);
+      m.castShadow = true;
+      m.rotation.order = 'YXZ';
+      m.rotation.x = -0.8;
+      sqToWorld(sq, m.position).y = 0.4;
+      this.stars.set(sq, m);
+      this.scene.add(m);
     }
     this.invalidate();
   }
@@ -837,6 +866,10 @@ export class Stage {
       if (!m.userData.pulse) continue;
       m.material.opacity = 0.5 + 0.38 * Math.sin(now / 260);
       m.children[0].material.opacity = m.material.opacity * 0.32;
+      this.dirty = true;
+    }
+    if (this.stars?.size) {
+      for (const [sq, m] of this.stars) m.rotation.y = Math.sin(now / 800 + sq) * 0.6;
       this.dirty = true;
     }
     if (this.promo) {

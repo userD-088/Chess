@@ -13,7 +13,8 @@ export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true, cursor: 'normal', premoves: true,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed', own: 'solid' }, // how the analysis draws the better and the next move, and the pen the player's
-  draw: false, ink: 'green', voice: 'f', // the pen that draws on the board: on, its colour
+  draw: false, ink: 'green', // the pen that draws on the board: on, its colour
+  voice: 'f', coordLabels: true, // the voice; the letters and numbers on the frame during coordinate training
   setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
 // before 1.5 the table's surface came with the board design

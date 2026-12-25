@@ -10,12 +10,12 @@ import './style.css';
 import { Vector3 } from 'three';
 import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
-import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, makeLamp, CLOCK_TYPES, PENS } from './three/props.js';
+import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, makeLamp, formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { Library } from './three/library.js';
 import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, QUEEN, VARIANTS, HILL } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, PAWN, QUEEN, VARIANTS, HILL } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, endingOf, hangingSquares, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
@@ -26,15 +26,16 @@ import { Voice, moveWords } from './voice.js';
 import { gameStats, outcome, dayKey } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { loadTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from './tactics.js';
+import { LESSONS, Task } from './school.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
-import { openBook, bookInfo, searchBooks, motifPage, openingPage, BOOKS } from './book.js';
+import { openBook, bookInfo, searchBooks, motifPage, openingPage, headingPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
 import { GAMES } from './book/games.js';
 import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
 import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire, loadTactic, saveTactic } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire, loadTactic, saveTactic, loadCoords, saveCoords, loadSchool, saveSchool } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -251,6 +252,7 @@ const showSheetBar = () => ui.sheetBar({
 
 // ---------- marks & status ----------
 function refresh() {
+  stage.setStars(S?.game.stars);
   if (!S) { stage.setMarks([]); return; }
   if (S.hudAbort !== undefined && S.hudAbort !== abortable()) showGameHud();
   const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
@@ -313,7 +315,7 @@ function updateStatus() {
   else if (S.promo) text = t('promoteTo');
   else if (S.drill?.done) { text = S.drill.done; note = S.drill.note; }
   else {
-    text = S.drill?.tactic ? t(g.turn === S.human ? 'tac_find' : 'opponentToMove') : S.mode === 'drill' ? t(g.turn !== S.human ? 'dr_bookMove' : S.hint || S.drill?.learn ? 'dr_playMarked' : 'dr_recall') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
+    text = S.drill?.task ? t('sg_' + g.goal) : S.drill?.tactic ? t(g.turn === S.human ? 'tac_find' : 'opponentToMove') : S.mode === 'drill' ? t(g.turn !== S.human ? 'dr_bookMove' : S.hint || S.drill?.learn ? 'dr_playMarked' : 'dr_recall') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
       : S.mode === 'ai' || S.mode === 'online' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
     if (S.drill) note = S.drill.note;
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
@@ -403,6 +405,7 @@ function newEntry(mode, setup) {
   };
 }
 
+let helped = false; // how to play is said once
 // net: the online opponent this game is played against
 function openSession(entry, net = null) {
   leaveOnline(net);
@@ -411,7 +414,7 @@ function openSession(entry, net = null) {
   closeReader(false);
   ai.cancel();
   stopAnalysis();
-  const game = new Game(entry.startFen, entry.moves);
+  const game = entry.drill?.task ?? new Game(entry.startFen, entry.moves);
   if (entry.result) game.finish(entry.result, entry.reason);
   S = {
     mode: entry.mode, entry, game, human: entry.human, level: entry.level, clock: entry.clock,
@@ -426,7 +429,7 @@ function openSession(entry, net = null) {
   stage.orbiting = false;
   stage.setPosition(game.pos.board, capturedOf(game));
   clock3d.visible = !!S.clock;
-  sheet.visible = true;
+  sheet.visible = !S.drill?.task;
   showDecor();
   clock3d.state = '';
   if (S.clock) clock3d.update(S.times, -1);
@@ -436,7 +439,7 @@ function openSession(entry, net = null) {
   refresh();
   sound.start();
   if (S.blind) { voice.load(); ui.toast(t('blindHelp', { m: localSan('Nf3') }), 7000); }
-  else if (!loadArchive().some((e) => e.mode !== 'import' && (e.result || e.moves.length))) ui.toast(t('help'), 9000);
+  else if (!helped && !S.drill?.task && !loadArchive().some((e) => e.mode !== 'import' && (e.result || e.moves.length))) { helped = true; ui.toast(t('help'), 9000); }
   maybeComputerMove();
 }
 
@@ -448,7 +451,8 @@ function showGameHud() {
     onMenu: openPause,
     onAnalysis: assist().liveAnalysis || S.game.result ? toggleLiveAnalysis : null,
     analysis,
-    onSheet: openReader,
+    onSheet: S.drill?.task ? null : openReader,
+    lesson: S.drill?.task && lessonHud(),
     onUndo: net ? () => offer('takeback') : undo,
     undoLabel: net && t('askTakeback'),
     onHint: hint,
@@ -538,7 +542,7 @@ function playPre(s) {
 
 async function maybeComputerMove() {
   const s = S;
-  if (s?.drill) return s.game.result ? finishDrill() : drillStep(); // a puzzle may end in mate
+  if (s?.drill) return s.drill.task ? lessonStep() : s.game.result ? finishDrill() : drillStep(); // a puzzle may end in mate
   if (!s || s.mode !== 'ai' || s.game.result || s.game.turn === s.human || s.thinking) return;
   s.thinking = true;
   refresh();
@@ -752,6 +756,7 @@ function latestOngoing() { return loadArchive().find((e) => !e.result && !e.tras
 
 function goMainMenu(view = true) {
   leaveOnline();
+  endCoords();
   if (S && S.mode !== 'replay' && S.mode !== 'drill' && !S.game.result && S.game.moves.length && !S.entry?.gone) { save(); ui.toast(t('saved')); } // a drill is never saved
   closeReader(false);
   ai.cancel();
@@ -762,7 +767,7 @@ function goMainMenu(view = true) {
   stage.setBlind(false);
   ui.hideHud();
   stage.setPosition(new Position().board);
-  stage.setMarks([]);
+  refresh();
   clock3d.visible = false;
   sheet.visible = false; // the menu shows only the board
   showDecor();
@@ -805,6 +810,8 @@ function showTrainingMenu() {
   liveBoard();
   ui.showMenu(t('training'), [
     [t('tactics'), () => openTactic(), t('ratingN', { r: loadTactic().rating })],
+    [t('coords'), showCoords, t('coordsSub')],
+    [t('school'), showSchool, t('schoolSub')],
     [t('worksheets'), () => { cabinet = fromArchive = false; showTraining(showTrainingMenu); }, t('worksheetsSub')],
   ], showMainMenu);
 }
@@ -814,7 +821,7 @@ function showTrainingMenu() {
 let living = null; // the replay that is running
 const menuInset = () => -Math.round(Math.min(360, window.innerWidth * 0.22)); // most of the menu's column: the board may reach a little under it
 async function liveBoard() {
-  if (S) return;
+  if (S || coords) return;
   stage.setInset(menuInset());
   if (living) return;
   const run = living = {}, on = () => living === run, ids = Object.keys(GAMES).sort(() => Math.random() - 0.5);
@@ -2101,8 +2108,9 @@ function bookRef(key, find) {
   const k = `${key}:${getLang()}`, s = S;
   if (!(k in pageRefs)) { pageRefs[k] = null; find().then((r) => { pageRefs[k] = r; if (S === s) showAnaHud(); }); }
   const r = S.net ? null : pageRefs[k];
-  return r && { term: r.term, label: t('bookRef', { book: r.title, p: r.page }), open: () => { saveReading({ ...loadReading(), [`${r.book}:${r.lang}`]: Math.floor(r.page / 2) }); openLibrary(r.book); } };
+  return r && { term: r.term, label: t('bookRef', { book: r.title, p: r.page }), open: () => openPage(r) };
 }
+const openPage = (r) => { saveReading({ ...loadReading(), [`${r.book}:${r.lang}`]: Math.floor(r.page / 2) }); openLibrary(r.book); };
 // A mistake's motif in words (a fork missed, a piece left hanging, ...) and the book page that explains it.
 function motifLine(ucis, played, best, reply, before, after) {
   const m = motifOf(new Game(S.entry.startFen, ucis).pos, played, best, reply, before, after);
@@ -2395,7 +2403,7 @@ function openPuzzle(list, i) {
   if (!entry) return list.length > 1 && p ? openPuzzle(list.filter((x) => x !== p), Math.min(i, list.length - 2)) : endTraining();
   openReplay(entry, { list, i, color: p.white ? WHITE : BLACK, solved: false, peeked: false });
 }
-function endTraining() { const book = S?.entry.book; closeReplay(); fromArchive = false; if (!book) showTraining(showMainMenu); }
+function endTraining() { const book = S?.entry.book; closeReplay(); fromArchive = false; if (!book) showTraining(showTrainingMenu); }
 
 function checkPuzzle(s) {
   const tr = s.training, p = tr.list[tr.i], v = s.vari;
@@ -2446,8 +2454,8 @@ function openDrill(list, i, practice = false, book = null) {
   openSession({ id: 'drill', mode: 'drill', level: null, human: x.color === 'black' ? BLACK : WHITE, startFen: START_FEN, moves: [], result: null, reason: null,
     clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard', book: book ?? false }, drill: { line: x, note: `${x.eco} ${x.name}`, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
 }
-function endDrill() { goMainMenu(); fromArchive = false; showTraining(showMainMenu); }
-const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); updateStatus(); };
+function endDrill() { goMainMenu(); fromArchive = false; showTraining(showTrainingMenu); }
+const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.task ? s.game.solve()[0] : s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); updateStatus(); };
 // after every move: the book plays the other side's, a new line marks the player's, the end of the line ends it
 async function drillStep() {
   const s = S, n = s.game.moves.length, line = s.drill.line.ucis;
@@ -2459,6 +2467,7 @@ async function drillStep() {
 }
 // the player's move: the line's own, or a mistake (and the line's move marked, to be played now)
 function drillOk(uci) {
+  if (S.drill.task) return taskOk(uci);
   const s = S, m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]);
   if (uci === toUci(m) || (s.drill.tactic && mates(uci))) return true;
   s.drill.mistakes++;
@@ -2533,6 +2542,147 @@ async function finishTactic() {
       onNext: () => openTactic(), onAgain: () => openTactic(p, d.back), onBack: () => d.back(), onClose: () => ui.closePanel(),
     });
   }, 700);
+}
+
+// ---------- the chess school ----------
+// A lesson (school.js) runs like a line of the opening trainer, one task after the other. A move that misses the task is
+// not played; what a lesson took more than needed (moves, wrong tries, hints) costs it stars, and its best is kept.
+const PIECE_LESSONS = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+const lessonTitle = (l) => t(PIECE_LESSONS.includes(l.id) ? `pc_${PIECE_LESSONS.indexOf(l.id) + 1}` : 'sc_' + l.id);
+const starsOf = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+const schoolMenu = () => { goMainMenu(); showSchool(); };
+function showSchool() {
+  liveBoard();
+  const done = loadSchool();
+  ui.showMenu(t('school'), LESSONS.map((l, i) => [lessonTitle(l), () => openLesson(i), starsOf(done[l.id] ?? 0)]), showTrainingMenu);
+}
+function openLesson(i, k = 0, extra = 0) {
+  const task = new Task(LESSONS[i], k), now = Date.now();
+  openSession({ id: 'drill', mode: 'drill', level: null, human: WHITE, startFen: task.startFen, moves: [], result: null, reason: null, clock: null, timeLog: null, created: now, updated: now,
+    setup: { start: 'custom', assist: { ...settings.setup.assist, showMoves: true, liveAnalysis: false } },
+    drill: { task, i, k, extra, mistakes: 0, note: lessonTitle(LESSONS[i]) } });
+}
+function lessonHud() {
+  const { i, k } = S.drill, l = LESSONS[i];
+  return { text: t('sch_' + l.id), n: k + 1, m: l.tasks.length, onBook: () => headingPage(...l.book).then(openPage), onEnd: schoolMenu };
+}
+function taskOk(uci) {
+  if (S.game.right(uci)) return true;
+  S.drill.mistakes++;
+  ui.toast(t(new Game(S.game.pos.fen(), [uci]).result?.reason === 'stalemate' ? 'sc_patt' : 'tac_wrong'));
+  sound.illegal();
+  return false;
+}
+async function lessonStep() {
+  const s = S, { i, k, extra, mistakes } = s.drill, g = s.game, l = LESSONS[i], last = g.moves.at(-1);
+  if (g.before && !last) {
+    await sleep(1100);
+    await whenResumed(s);
+    if (S === s) commitMove(g.before);
+    return;
+  }
+  if (g.stars.length && last && (last.piece & 7) === PAWN && !(g.solve()?.length <= g.par)) { // it ran past a star: only a new queen could still fetch it
+    s.busy = true;
+    ui.toast(t('sc_stuck'));
+    await sleep(1400);
+    if (S === s) openLesson(i, k, extra + mistakes + 1);
+    return;
+  }
+  if (!g.solved()) return;
+  s.busy = true;
+  sound.promote();
+  await sleep(1000);
+  if (S !== s) return;
+  const more = extra + mistakes + (g.many ? g.moves.length - g.par : 0);
+  if (k + 1 < l.tasks.length) return openLesson(i, k + 1, more);
+  const stars = more ? (more < 4 ? 2 : 1) : 3, done = loadSchool();
+  ui.updateHud({ lesson: null });
+  saveSchool({ ...done, [l.id]: Math.max(stars, done[l.id] ?? 0) });
+  ui.showDrillDone({
+    ok: true, title: t('sc_done'), subtitle: `${lessonTitle(l)} · ${starsOf(stars)}`, labels: ['sc_next', 'school'],
+    onNext: LESSONS[i + 1] && (() => openLesson(i + 1)), onAgain: () => openLesson(i), onBack: schoolMenu, onClose: schoolMenu,
+  });
+}
+
+// ---------- coordinate training ----------
+// A minute to click the squares named, on an empty board; the voice says them too. The best result for each side is kept.
+let coords = null; // { side, sq, right, wrong, end, timer }
+const COORDS_MS = 60000;
+const coordsMenu = () => { goMainMenu(); showCoords(); };
+function showCoords() {
+  liveBoard();
+  const best = loadCoords();
+  ui.showMenu(t('coords'), ['white', 'black', 'random'].map((side) => [t(side), () => startCoords(side), t('coordsBest', { n: best[side] ?? 0 })]), showTrainingMenu);
+}
+async function startCoords(side) {
+  const color = side === 'black' || (side === 'random' && Math.random() < 0.5) ? BLACK : WHITE;
+  const c = coords = { side, sq: -1, right: 0, wrong: 0 };
+  stopLiving();
+  ui.closePanel();
+  applyControls();
+  stage.orbiting = false;
+  stage.setPosition(new Int8Array(128));
+  stage.setMarks([]);
+  stage.setInset(0);
+  clock3d.visible = true;
+  clock3d.update([COORDS_MS, COORDS_MS], -1);
+  const labels = () => {
+    stage.labels.visible = settings.coordLabels;
+    stage.invalidate();
+    ui.showHud({
+      onMenu: coordsMenu, onView: () => stage.setView(color),
+      peek: { on: settings.coordLabels, label: t('coordLabels'), onToggle: () => { settings.coordLabels = !settings.coordLabels; saveSettings(settings); labels(); } },
+    });
+  };
+  labels();
+  ui.setStatus({ text: t('coords') });
+  ui.toast(t('coordsHelp'), 5000);
+  await Promise.all([stage.setView(color, true), voice.load()]);
+  if (coords !== c) return;
+  c.end = performance.now() + COORDS_MS;
+  c.timer = setInterval(coordsTick, 100);
+  nextCoord();
+}
+function nextCoord() {
+  const last = coords.sq;
+  while (coords.sq === last) coords.sq = Math.floor(Math.random() * 8) * 16 + Math.floor(Math.random() * 8);
+  voice.hush();
+  voice.say(sqName(coords.sq));
+  coordsTick();
+}
+function coordsTick() {
+  const left = Math.max(0, coords.end - performance.now());
+  clock3d.update([left, left], left ? 0 : -1);
+  ui.setStatus({ kind: 'coords', text: sqName(coords.sq), note: `${t('coordsHits', { n: coords.right })} · ${formatTime(left)}` });
+  if (left) return;
+  const { side, right, wrong } = endCoords(), best = loadCoords(), record = right > (best[side] ?? 0);
+  if (record) saveCoords({ ...best, [side]: right });
+  sound.end();
+  ui.showDrillDone({
+    ok: record, title: t('coordsHits', { n: right }), labels: [null, 'training'],
+    subtitle: [record ? t('coordsNew') : t('coordsBest', { n: best[side] }), t('dr_mistakes', { n: wrong })].join(' · '),
+    onAgain: () => startCoords(side), onBack: tacticsMenu, onClose: coordsMenu,
+  });
+}
+function endCoords() {
+  const c = coords;
+  if (!c) return null;
+  coords = null;
+  clearInterval(c.timer);
+  voice.hush();
+  stage.labels.visible = true;
+  stage.setMarks([]);
+  canvas.dataset.cursor = '';
+  return c;
+}
+function coordsPress(e) {
+  const sq = e.button === 0 && coords.end ? stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1 : -1;
+  if (sq < 0) return;
+  const right = sq === coords.sq;
+  stage.setMarks([{ sq, kind: right ? 'right' : 'wrong' }]);
+  clearTimeout(coords.flash);
+  coords.flash = setTimeout(() => { if (coords) stage.setMarks([]); }, 350);
+  if (right) { coords.right++; sound.move(); nextCoord(); } else { coords.wrong++; sound.illegal(); }
 }
 
 // ---------- the training sheet on the clipboard ----------
@@ -2767,6 +2917,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (arranging) return arrangeDown(e);
   if (lib) return libraryPointer(e, true);
   if (den) return studyPointer(e, true);
+  if (coords) return coordsPress(e);
   if (reading) {
     // click the open page to turn it, the turned pile to turn back; anywhere off the clipboard (or right-click) goes back
     const part = e.button === 0 ? sheet.partAt(e.clientX, e.clientY) : null;
@@ -2834,6 +2985,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
   if (lib) return libraryPointer(e, false);
   if (den) return studyPointer(e, false);
+  if (coords) { canvas.dataset.cursor = stage.pickBoard(e.clientX, e.clientY)?.sq >= 0 ? 'pointer' : ''; return; }
   if (pen) {
     if (!(e.buttons & (pen.button || 1))) { pen = null; applyControls(); refresh(); return; } // the button came up where the board did not hear it
     const sq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
@@ -2914,8 +3066,9 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 // The camera is away from the board: at the study, the books, the score sheet or above the table. A flight back from one
-// of them ends after the next may have begun: neither the controls nor the menu's slow turn may come back on then.
-const away = () => !!(den || lib || reading || arranging);
+// of them ends after the next may have begun: neither the controls nor the menu's slow turn may come back on then. In
+// coordinate training it stands still too.
+const away = () => !!(den || lib || reading || arranging || coords);
 function applyControls() { stage.controls.enabled = settings.camera !== 'fixed' && !away(); }
 function orbit(on) { stage.orbiting = on && !S && !away(); }
 
@@ -2926,6 +3079,7 @@ window.addEventListener('keydown', (e) => {
   if (arranging) { if (e.key === 'Escape') endArrange(); return; }
   if (lib) return libraryKey(e);
   if (den) return studyKey(e);
+  if (coords) { if (e.key === 'Escape') coordsMenu(); return; }
   if (ui.dialogOpen) { if (e.key === 'Escape') ui.cancelDialog(); return; }
   if (reading) {
     const d = { ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ArrowRight: 1, ArrowDown: 1, PageDown: 1 }[e.key];

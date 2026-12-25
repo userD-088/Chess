@@ -99,6 +99,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 .item-sub { font: 400 12px/1.5 var(--sans); letter-spacing: 0.08em; color: var(--muted); margin-top: 3px; }
 .item:hover, .item:focus-visible { color: var(--ivory); transform: translateX(8px); }
 .item:hover .num { color: var(--ivory); }
+/* a long list (the chess school's lessons) in two columns */
+.items.many { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; }
+.items.many .item { padding: 5px 0; }
+.items.many .item-label { font-size: clamp(18px, 1.55vw, 22px); }
+.items.many .item-sub { margin-top: 1px; letter-spacing: 0.16em; color: #d9a441; }
 .quit { margin-top: auto !important; align-self: flex-start; }
 .update-note { align-self: flex-start; margin-top: 22px; padding-bottom: 3px; font: 400 12.5px/1.5 var(--sans); letter-spacing: 0.06em; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--hair2); transition: color 0.2s, border-color 0.2s; }
 .update-note:hover { color: var(--ivory); border-bottom-color: var(--ivory); }
@@ -305,6 +310,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .status { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.6); transition: left 0.42s var(--ease); }
 .status-line { display: flex; align-items: center; justify-content: center; gap: 12px; font: italic 500 26px/1.2 var(--serif); }
 .status.check .status-text { color: var(--red); }
+.status.coords .status-text { font: 600 74px/1 var(--serif); font-variant-numeric: lining-nums; }
 .status-note { margin-top: 5px; font: 500 10.5px/1.4 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .turn-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(236, 230, 218, 0.55); display: inline-block; flex: none; box-sizing: border-box; }
 .turn-dot.w { background: var(--ivory); }
@@ -330,7 +336,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 /* blindfold chess: the box to type moves in */
 .type-box { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; background: rgba(9, 9, 10, 0.88); border: 1px solid var(--hair); pointer-events: auto; }
 .type-box label { display: flex; align-items: center; gap: 14px; font: 500 11px var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
-.type-move { width: 132px; padding: 4px 2px 5px; background: none; border: 0; border-bottom: 1px solid var(--hair2); color: var(--ivory); font: 500 24px/1.1 var(--serif); }
+#ui .type-move { width: 132px; padding: 4px 2px 5px; background: none; border: 0; border-bottom: 1px solid var(--hair2); color: var(--ivory); font: 500 24px/1.1 var(--serif); }
 .type-move:focus { outline: none; border-bottom-color: var(--ivory); }
 .type-move::placeholder { color: var(--dim); }
 .type-box button { width: 24px; height: 24px; color: var(--soft); }
@@ -357,6 +363,10 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .replay-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .replay-pos { min-width: 140px; text-align: center; font: 400 11.5px var(--sans); letter-spacing: 0.22em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted); }
 .replay-close { margin-left: 22px !important; }
+.lesson p { margin: 0 0 10px; text-align: center; text-wrap: balance; font: 400 15.5px/1.5 var(--sans); color: var(--soft); }
+.lesson .replay-row { gap: 26px; }
+.lesson .replay-pos { min-width: 0; }
+.lesson .replay-close { margin-left: 0 !important; }
 /* reading the score sheet: only the status stays, page turning sits at the bottom */
 .hud.reading .hud-menu, .hud.reading .hud-actions, .hud.reading .pen-bar, .hud.reading .replay { display: none !important; }
 .sheet-bar { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 4px; animation: rise 0.5s var(--ease); }

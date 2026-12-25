@@ -81,6 +81,13 @@ export async function openingPage(name) {
   return page ? { book: id, title: all.books[id].title, page, lang } : null;
 }
 
+// The page of a book's nth heading, counted through (the same in every language): { book, title, page, lang }.
+export async function headingPage(id, n) {
+  const lang = bookLang(), all = await texts(lang), spec = BOOKS.find((b) => b.id === id);
+  const doc = (cache[`${id}:${lang}`] ??= await layout({ ...all, ...all.books[id], glyph: spec.glyph }, lang));
+  return { book: id, title: all.books[id].title, page: doc.heads[n], lang };
+}
+
 // Every page of the books (the register aside) where `q` stands, in shelf order: [{ book, title, lang, page, head, before,
 // hit, after }] (laying them all out once, as the register does). Case and accents do not matter.
 export async function searchBooks(q) {
@@ -409,7 +416,8 @@ async function layout(text, lang) {
   while (pages.length - tocStart + 1 < tocPages) pages.push({ kind: 'toc', head: '', html: '' });
   pages.push(...tail.slice(tocPages));
   host.remove();
-  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, board: text.board, terms, refs };
+  return { lang, pages, toc: tocStart, index: anchors.index, title: text.title, subtitle: text.subtitle, glyph: text.glyph, ragged, mine: text.mine, board: text.board, terms, refs,
+    heads: main.filter((b) => b.type === 'h1' || b.type === 'h2').map((b) => anchors[(b.chapter ?? b).anchor]) };
 }
 
 // ---------- the open book ----------
