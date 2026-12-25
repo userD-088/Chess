@@ -1384,7 +1384,7 @@ window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', async (e) => {
   e.preventDefault();
   const f = e.dataTransfer?.files?.[0];
-  if (!f || S?.net || lib || den || arranging || photo || ui.dialogOpen) return;
+  if (!f || S?.net || lib || den || arranging || photo || coords || ui.dialogOpen) return;
   if (f.size > 20e6) return ui.toast(t('fileTooBig'));
   const text = await f.text();
   if (S && S.mode !== 'replay') { openPause(); showArchive(() => openPause(), text); } else { if (S) goMainMenu(false); showArchive(showMainMenu, text); }
@@ -2202,7 +2202,7 @@ const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).p
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
 // the engine's best moves in a position, the best first: { uci, move, score, arrow } (the others' arrows are fainter)
-const bestMoves = (ucis, best, score, alts = []) => (best ? [[best, score], ...alts] : []).map(([uci, x], i) => (
+const bestMoves = (ucis, best, score, alts) => (best ? [[best, score], ...(alts ?? [])] : []).map(([uci, x], i) => (
   { uci, move: `${moveLabel(ucis.length)} ${sanAt(ucis, uci)}`, score: x, arrow: { ...arrowAt(ucis, uci, 'next'), faint: i > 0 } }));
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
 const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6, yellow: 0xf0a800 }; // what the player draws on the board
@@ -2243,7 +2243,7 @@ function analysisView() {
       motif: ERRORS.includes(kind) && !hide && (!live || s.game.result) ? motifLine(vu.slice(0, -1), last.uci, best, v.best[i], before, after) : null,
     };
     evalNow = after;
-    if (!s.game.result) next = bestMoves(vu, v.best[i], v.evals[i], s.training ? [] : v.alts[i]);
+    if (!s.game.result) next = bestMoves(vu, v.best[i], v.evals[i], s.training ? null : v.alts[i]);
     if (coach.better) better = arrowAt(vu.slice(0, -1), best, 'better');
     if (kind !== 'pending') badge = { sq: last.to, kind };
   } else if (s.retry === p && !live) {
@@ -2582,7 +2582,7 @@ function finishDrill() {
 // ---------- tactics puzzles ----------
 // They run like a line of the opening trainer, whose moves are the solution. The first try counts for the puzzle rating,
 // a puzzle seen before is practice.
-const today = () => dayKey(Date.now()), yesterday = () => dayKey(Date.now() - 864e5);
+const today = () => dayKey(Date.now()), yesterday = () => dayKey(new Date().setHours(12) - 864e5); // from noon: the days the clocks change are 23 and 25 hours long
 const tacticsMenu = () => { goMainMenu(); showTrainingMenu(); };
 async function openTactic(p = null, back = tacticsMenu) {
   const { rating, seen } = loadTactic(), puzzle = p ?? nextPuzzle(await loadTactics(), rating, seen), now = Date.now();

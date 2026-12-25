@@ -350,7 +350,7 @@ export class UI {
   }
 
   // ---------- settings ----------
-  // Two tabs: general (language, sound, screen) · table (pieces, board, table, clock, pen). Changes apply at once; the
+  // Three tabs: general (language, screen) · table (pieces, board, table, clock, pen) · room and sound. Changes apply at once; the
   // scene to the right shows them. What a game helps with is chosen for each game in the new-game dialog.
   // backup: { save, load } in the desktop app, which keeps a backup in a file
   showSettings(settings, onChange, onBack, onArrange, backup, onCredits) {
@@ -1779,7 +1779,7 @@ export class UI {
       h('div', { class: 'ana-moves' }, rows));
   }
 
-  // training: { n, m (of the sheet), no, sheet, back (label), onPrev, onNext, onEnd }
+  // the chess school: { text (what the lesson explains), n, m (task n of m), onBook, onEnd }
   lessonBar(o) {
     return h('div', { class: 'replay lesson' },
       h('div', { class: 'replay-progress' }, h('span', { style: `width:${(100 * o.n) / o.m}%` })),
@@ -1789,6 +1789,7 @@ export class UI {
         h('button', { class: 'link', onclick: o.onBook }, t('sc_book')),
         h('button', { class: 'link replay-close', onclick: o.onEnd }, t('school'))));
   }
+  // training: { n, m (of the sheet), no, sheet, back (label), onPrev, onNext, onEnd }
   trainingBar(r) {
     const b = (icon, fn, label) => h('button', { class: 'hud-btn', onclick: fn, html: icon, 'aria-label': label, title: label, disabled: !fn });
     return h('div', { class: 'replay' },

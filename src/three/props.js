@@ -276,7 +276,6 @@ function analogClock(stage, skeleton = false) {
   };
 }
 
-// UVs projected along each vertex's main normal axis, so the wood grain runs straight across every face of a case.
 // The works of the skeleton clock, seen through its dials: the wheel train from the barrel over the centre, third and
 // fourth wheel to the escape wheel, the lever, and the balance swinging twice a second with its hairspring; rubies in the
 // bearings. Each wheel turns as fast as in a real movement. run(s, going): s seconds on the dial.
@@ -358,6 +357,7 @@ function clockworks(brass) {
   };
 }
 
+// UVs projected along each vertex's main normal axis, so the wood grain runs straight across every face of a case.
 export function boxUV(geo, scale) {
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) {

@@ -34,3 +34,4 @@ jobs:
           body: |
             Download **MarbleChess-${{ steps.v.outputs.version }}-portable.exe** below and double-click it. No installation needed.
             Windows SmartScreen may warn because the file is not code-signed: click "More info" → "Run anyway".
+            It comes with Stockfish 19 for the game reviews, a program of its own under the GPL 3: [source code](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2).

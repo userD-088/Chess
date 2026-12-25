@@ -1,15 +1,31 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2200 Elo), zu zweit an einem PC oder online gegen einen Freund, mit Schachuhr, Partieformular, Archiv, Analyse, Training, Statistik, einer Bibliothek mit acht Schachbüchern, Schach960 und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2600 Elo), zu zweit an einem PC oder online gegen einen Freund, auch als Blindschach und in drei Varianten, mit Schachuhr, Partieformular, Archiv, Analyse durch Stockfish, Taktikaufgaben, Schachschule, Statistik, einer Bibliothek mit acht Schachbüchern, Fotomodus und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.24.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.25.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.25
+
+- **Neues Hauptmenü:** **Neue Partie** öffnet jetzt eine Auswahl mit allem, was man spielen kann: **Gegen Computer**, **Zwei Spieler**, **Online spielen**, **Blindschach** und **Variantenschach**. Unter **Training** liegen **Taktikaufgaben**, **Koordinatentraining**, **Schachschule** und deine Arbeitsblätter mit dem Eröffnungstrainer. **Zurück** steht immer ganz unten. **Fortsetzen** bleibt, **Weiterlesen** ist weg. Hinter dem Menü spielt das Brett leise die unsterblichen Partien nach, unten rechts steht, welche gerade läuft.
+- **Analyse mit Stockfish 19:** Deine Partien rechnet jetzt Stockfish durch, eine der stärksten Schachengines der Welt. Fehler und brillante Züge erkennt die Analyse damit sicherer. Im Reiter **Züge** stehen zu jeder Stellung die drei besten Züge mit ihrer Bewertung, auf dem Brett zeigen Pfeile sie an, und ein Klick probiert einen davon aus. Ältere Analysen rechnet das Spiel neu, sobald du die Partie wieder öffnest. Der Computergegner und die Tipps nutzen weiter die eigene Engine, deren Stufen auf Elo geeicht sind. Sie wertet auch König der Hügel und Dreimal Schach aus, deren Regeln Stockfish nicht kennt. Zur Lizenz siehe [unten](#lizenz).
+- **Taktikaufgaben mit Wertung:** 4.630 Aufgaben aus der freien Sammlung von Lichess. Deine Aufgabenwertung beginnt bei 1200, wächst mit und bestimmt, wie schwer die nächste Aufgabe ist. Im Hauptmenü wartet jeden Tag eine **Aufgabe des Tages**, für alle dieselbe. Löst du sie mehrere Tage hintereinander, zählt das Spiel mit.
+- **Schachschule für Einsteiger:** 15 Lektionen mit 69 kleinen Aufgaben auf dem 3D-Brett: Sammle mit dem Turm alle Sterne ein, schlage, was am meisten bringt, gib Schach, setze matt, rochiere, schlage en passant. **Im Buch nachlesen** schlägt zu jeder Lektion die passende Seite auf.
+- **Koordinatentraining:** Das Spiel nennt ein Feld, du klickst es an, eine Minute lang. Du wählst, von welcher Seite du aufs Brett schaust und ob Buchstaben und Zahlen am Rand stehen. Dein Bestwert bleibt gespeichert.
+- **Blindschach:** Die Figuren sind unsichtbar, und eine Stimme sagt die Züge an. Du ziehst per Klick auf die Felder oder tippst den Zug ein, etwa „Sf3“. **Figuren zeigen** deckt das Brett auf, wenn du den Faden verlierst. Statt der Windows-Sprachausgabe spricht eine KI-Stimme, für jede der 10 Sprachen eine weibliche und eine männliche. Welche, wählst du unter **Einstellungen → Raum & Klang**. Sie ist fest eingebaut und braucht kein Internet.
+- **Varianten:** Bei **König der Hügel** gewinnt auch, wer seinen König auf eines der vier mittleren Felder bringt, bei **Dreimal Schach**, wer zum dritten Mal Schach gibt. Dazu Schach960. Das geht gegen den Computer, zu zweit und online, wobei online beide 1.25 brauchen. Partien nach König der Hügel und Dreimal Schach zählen nicht für Wertung, Pokale und Statistik.
+- **Räume und Klänge:** Unter **Einstellungen → Raum & Klang** steht der Tisch wahlweise im **Studio** (wie bisher), im **Kaminzimmer**, im **Café** oder im **Garten**. Dazu gibt es auf Wunsch **Regen** oder **Kaminfeuer** im Hintergrund, mit eigener Lautstärke.
+- **Fotomodus:** Die Kamera oben rechts öffnet ihn, in der Partie wie in der Analyse. Sechs fertige Perspektiven stehen bereit: **Hochglanz**, **Duell**, **Nahaufnahme**, **Profil**, **Von oben** und **Totale**. Von dort geht es frei weiter: Ziehen dreht, die rechte Maustaste verschiebt, das Mausrad zoomt, ein Klick stellt scharf. **Brennweite** und **Tiefenschärfe** arbeiten wie an einer echten Kamera. **Als PNG speichern** belichtet das Bild sauber nach, auf „Hoch“ in 4K-Breite.
+- **Stift für Pfeile und Kreise:** Der Stift oben rechts schaltet das Zeichnen ein und aus, anfangs ist es aus. Ist es an, malt Ziehen auf dem Brett einen Pfeil und ein Rechtsklick einen Kreis, die Ansicht dreht sich dabei nicht mehr mit, und gezogen wird per Klick. Neben dem Stift wählst du die Farbe (Grün, Rot, Blau, Gelb) und die Art (durchgezogen, gestrichelt, gepunktet, pulsierend).
+- **Uhren:** Die Zeiger der analogen Schachuhr sind kräftiger und besser zu lesen. Neu ist die Uhr **Skelett** mit offenem Zifferblatt: Darunter laufen Federhaus, Zahnräder und Unruh mit.
+- **Tischflächen ohne Nähte:** Schiefer, Leder und schwarzer Marmor sind neu gemacht: Man sieht keine Kanten mehr, an denen sich das Muster wiederholt. Schiefer und Leder haben jetzt auch ein Relief, das im Licht zu sehen ist.
+- **Quellen & Lizenzen:** Ein Link unten in den Einstellungen zeigt, woher Bilder, Klänge, Stimmen, Aufgaben und Programme stammen.
 
 ## Neu in 1.24
 
@@ -256,5 +272,15 @@ Jeder Push baut über GitHub Actions eine neue exe und veröffentlicht sie als R
 - Figuren und Brett: „Chess Set“ von Riley Queen, [Poly Haven](https://polyhaven.com/a/chess_set), CC0.
 - Licht: „Monochrome Studio 02“, [Poly Haven](https://polyhaven.com/a/monochrome_studio_02), CC0.
 - Tischholz: „Wood Table 001“ von Dimitrios Savva und Rico Cilliers, [Poly Haven](https://polyhaven.com/a/wood_table_001), CC0.
+- Räume: „Fireplace“ und „Pond“ von Greg Zaal, „Warm Restaurant Night“ von Greg Zaal und Jarod Guest, [Poly Haven](https://polyhaven.com/hdris), CC0, gedreht und abgedunkelt.
+- Taktikaufgaben: Auswahl aus der [Lichess-Aufgabendatenbank](https://database.lichess.org/#puzzles), CC0.
+- Stimmen: am Computer erzeugt mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) von Supertone, Lizenz BigScience Open RAIL-M.
+- Analyse: [Stockfish 19](https://github.com/nmrugg/stockfish.js), GPL 3, siehe unten.
 - Klänge: Aufnahmen von [freesound.org](https://freesound.org), CC0, gekürzt und normalisiert. Die einzelnen Quellen stehen in `public/CREDITS.txt`.
 - Schriften Cormorant Garamond, Jost und Caveat: SIL Open Font License 1.1, siehe `public/CREDITS.txt`.
+
+## Lizenz
+
+Marble Chess: alle Rechte vorbehalten.
+
+Die Analyse erledigt Stockfish, freie Software unter der GNU General Public License, Version 3. Marble Chess liefert es unverändert als eigenes Programm mit (`public/stockfish`) und tauscht mit ihm nur Text im UCI-Protokoll aus, wie andere Schachoberflächen auch. Für diesen Ordner gilt die GPL: Du darfst die Dateien nach ihren Regeln nutzen, ändern und weitergeben. Der Lizenztext liegt in `public/stockfish/Copying.txt`, der Quelltext genau dieser Fassung steht unter [github.com/nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2) (Release v19.0.2).
