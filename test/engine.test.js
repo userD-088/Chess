@@ -436,7 +436,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
 // Stockfish: its lines understood, and the shipped engine itself (public/stockfish) answering through the game's own side
 {
   assert.deepEqual(readInfo('info depth 12 seldepth 20 multipv 2 score cp -31 nodes 9 nps 9 pv d7d5 e4d5'), { k: 2, uci: 'd7d5', score: -31 });
-  assert.equal(readInfo('info depth 12 multipv 1 score cp 130 lowerbound nodes 9 pv e2e4'), null, 'not a score yet');
+  assert.deepEqual(readInfo('info depth 12 multipv 1 score cp 130 lowerbound nodes 9 pv e2e4'), { k: 1, uci: 'e2e4', score: 130 }, 'a guess');
   assert.equal(readInfo('info depth 9 multipv 1 score mate 2 pv a1a8').score, MATE - 3, 'mate in 2 moves is 3 plies away');
   assert.equal(readInfo('info depth 9 multipv 1 score mate -2 pv a1a8').score, -(MATE - 4));
   assert.deepEqual(readInfo('info depth 0 score mate 0'), { k: 1, uci: null, score: -MATE }, 'mated');
@@ -457,6 +457,13 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   });
   // castling comes as king takes rook, as the game writes it
   const castle = await new Promise((done) => { sf.onmessage = ({ data }) => data.ply === 0 && done(data); sf.postMessage({ ...job, startFen: '4k3/8/8/8/8/8/7r/R3K3 w Q - 0 1', ucis: [], plies: [0], nodes: 30000 }); });
+  // stopped halfway through a depth: its last lines count, every move once and the best first
+  const cut = await new Promise((done) => {
+    Object.assign(sf, { job: { ...job, plies: [1] }, next() {}, onmessage: ({ data }) => done(data) });
+    for (const l of ['1 score cp 50 pv a1a2', '2 score cp 40 pv b1b2', '3 score cp -181 pv c1c2', '1 score cp 60 pv b1b2', '2 score cp -200 upperbound pv a1a2', '3 score cp -181 pv c1c2']) sf.hear(`info depth 9 multipv ${l}`);
+    sf.hear('bestmove b1b2');
+  });
+  assert.deepEqual([cut.best, cut.score, cut.alts], ['b1b2', 60, [['c1c2', -181], ['a1a2', -200]]]);
   sf.terminate();
   delete globalThis.Worker;
   assert.deepEqual(got.map((x) => x.ply), [0, 1, 2]);

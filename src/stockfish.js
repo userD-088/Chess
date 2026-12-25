@@ -2,9 +2,10 @@
 // spoken to only in UCI, the text protocol of chess programs. The computer opponent and the hints stay with our own engine.
 import { MATE } from './engine/search.js';
 
-// One line of its thoughts: { k: which of the best moves, 1 first, uci, score for the side to move }, or null.
+// One line of its thoughts: { k: which of the best moves, 1 first, uci, score for the side to move }, or null. A score
+// it was still working on (a "lowerbound" or "upperbound") is its best guess.
 export function readInfo(line) {
-  const m = /^info .*\bscore (cp|mate) (-?\d+)(?!\d| \w+bound)/.exec(line);
+  const m = /^info .*\bscore (cp|mate) (-?\d+)/.exec(line);
   if (!m) return null;
   const n = +m[2]; // a mate counts moves, ours plies
   return { k: +(/ multipv (\d+)/.exec(line)?.[1] ?? 1), uci: / pv (\S+)/.exec(line)?.[1] ?? null, score: m[1] === 'cp' ? n : n > 0 ? MATE + 1 - 2 * n : -MATE - 2 * n };
@@ -34,8 +35,11 @@ export class Stockfish {
 
   hear(line) {
     const x = readInfo(line);
-    if (x) this.lines[x.k - 1] = x;
-    else if (line.startsWith('bestmove')) {
+    if (x) { // it names all its best moves together, the first one first
+      if (x.k === 1) this.lines = [];
+      this.lines.push(x);
+    } else if (line.startsWith('bestmove')) {
+      this.lines.sort((a, b) => b.score - a.score); // stopped halfway through a depth, some scores are of the one before
       const ply = this.job.plies.shift(), white = (ply % 2 === 0) === (this.job.startFen.split(' ')[1] !== 'b');
       const [{ uci, score }, ...alts] = this.lines.map((l) => ({ ...l, score: white ? l.score : -l.score }));
       this.onmessage({ data: { ply, score, best: uci, alts: alts.map((l) => [l.uci, l.score]) } });
