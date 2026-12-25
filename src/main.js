@@ -13,6 +13,7 @@ import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/design
 import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, makeLamp, formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { Library } from './three/library.js';
 import { Study } from './three/study.js';
+import { Photo, VIEWS } from './three/photo.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
 import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, PAWN, QUEEN, VARIANTS, HILL } from './engine/chess.js';
@@ -67,6 +68,7 @@ await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const library = new Library(stage, BOOKS);
 const study = new Study(stage);
+const darkroom = new Photo(stage);
 const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
@@ -263,6 +265,7 @@ const showSheetBar = () => ui.sheetBar({
 function refresh() {
   stage.setStars(S?.game.stars);
   if (!S) { stage.setMarks([]); return; }
+  if (photo) { stage.setMarks([]); clearNotes(); return; }
   if (S.hudAbort !== undefined && S.hudAbort !== abortable()) showGameHud();
   const g = S.past || S.game, marks = lastMarks(g.moves.at(-1));
   if (S.hint) marks.push({ sq: S.hint.from, kind: 'hint' }, { sq: S.hint.to, kind: 'hint' });
@@ -466,6 +469,7 @@ function showGameHud() {
     undoLabel: net && t('askTakeback'),
     onHint: hint,
     onView: () => lookFromSeat(),
+    onPhoto: S.drill || (net && live) ? null : openPhoto, // online the game goes on
     onResign: resign,
     onAbort: S.hudAbort ? abortGame : null,
     onDraw: net ? () => offer('draw') : agreeDraw,
@@ -1377,7 +1381,7 @@ window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', async (e) => {
   e.preventDefault();
   const f = e.dataTransfer?.files?.[0];
-  if (!f || S?.net || lib || den || arranging || ui.dialogOpen) return;
+  if (!f || S?.net || lib || den || arranging || photo || ui.dialogOpen) return;
   if (f.size > 20e6) return ui.toast(t('fileTooBig'));
   const text = await f.text();
   if (S && S.mode !== 'replay') { openPause(); showArchive(() => openPause(), text); } else { if (S) goMainMenu(false); showArchive(showMainMenu, text); }
@@ -1591,6 +1595,55 @@ function openPause() {
     onSettings: () => showSettings(back),
     onMainMenu: net && !s.game.result && !net.down ? async () => { if (await ui.confirm(t('confirmLeave')) && S === s) goMainMenu(); } : goMainMenu,
   });
+}
+
+// ---------- photo mode ----------
+// A free camera over the table, a lens and perspectives to choose from; what it sees is saved as a PNG (photo.js).
+let photo = null; // { waits, pos, target, down: the press that may become a click }
+function openPhoto() {
+  if (away() || drag || S?.promo) return;
+  const g = S.past || S.game, to = g.moves.at(-1)?.to ?? -1, seat = stage.viewColor;
+  photo = { waits: !S.paused && S.mode !== 'replay' && !S.game.result, pos: stage.camera.position.clone(), target: stage.controls.target.clone() };
+  if (photo.waits) pause();
+  stopAutoplay();
+  S.selected = S.hover = -1;
+  ui.hideHud();
+  stage.setInset(0);
+  document.body.classList.add('photo');
+  canvas.dataset.cursor = '';
+  refresh();
+  darkroom.open(g.pos.board[to] ? to : g.kingSquare(seat), g.kingSquare(seat === BLACK ? WHITE : BLACK), Object.values(PROPS).filter((p) => p.visible));
+  photoView('gloss');
+  ui.toast(t('photoHint'), 8000);
+}
+function photoView(view) {
+  const { lens, f } = darkroom.view(view);
+  ui.photoBar({
+    views: Object.keys(VIEWS), view, lens, f, onView: photoView, onLens: (mm) => darkroom.set({ lens: mm }), onAperture: (n) => darkroom.set({ f: n }),
+    onSave: savePhoto, onBack: closePhoto,
+  });
+}
+async function savePhoto(onStep) {
+  const name = `MarbleChess-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`;
+  try {
+    const png = await darkroom.shoot(onStep);
+    let file = name;
+    if (desktop?.saveFile) file = await desktop.saveFile(new Uint8Array(await png.arrayBuffer()), name, t('photoSave'));
+    else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(png), download: name }); a.click(); URL.revokeObjectURL(a.href); }
+    if (file) ui.toast(t('photoSaved', { file }), 6000);
+  } catch (e) { console.error(e); ui.toast(t('saveFailed'), 6000); }
+}
+function closePhoto() {
+  if (darkroom.shooting) return;
+  const p = photo;
+  darkroom.close();
+  photo = null;
+  ui.photoBar(null);
+  document.body.classList.remove('photo');
+  stage.cancelTweens();
+  stage.flyTo(p.pos, p.target).then(applyControls);
+  if (S.mode === 'replay') showReplayHud(); else showGameHud();
+  if (p.waits) resume(); else refresh();
 }
 
 // ---------- the library ----------
@@ -2239,7 +2292,7 @@ window.addEventListener('resize', () => { if (S?.mode === 'replay' || S?.anaOpen
 function showReplayHud() {
   const view = S.anaView = analysisView();
   ui.showHud({
-    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: view,
+    onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), onPhoto: S.training ? null : openPhoto, showResign: false, analysis: view,
     training: view.training, pen: penHud(),
     replay: !S.training && {
       ply: S.vari ? S.vari.base : S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
@@ -2927,6 +2980,7 @@ let penHint = false; // said once that the pen is off
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
   if (arranging) return arrangeDown(e);
+  if (photo) { photo.down = e; return; }
   if (lib) return libraryPointer(e, true);
   if (den) return studyPointer(e, true);
   if (coords) return coordsPress(e);
@@ -2995,6 +3049,7 @@ function press(e, pull = true) {
 
 canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
+  if (photo) return;
   if (lib) return libraryPointer(e, false);
   if (den) return studyPointer(e, false);
   if (coords) { canvas.dataset.cursor = stage.pickBoard(e.clientX, e.clientY)?.sq >= 0 ? 'pointer' : ''; return; }
@@ -3039,6 +3094,7 @@ canvas.addEventListener('pointermove', (e) => {
 
 canvas.addEventListener('pointerup', async (e) => {
   if (arranging?.drag) return arrangeUp();
+  if (photo) { if (e.button === 0 && photo.down && Math.hypot(e.clientX - photo.down.clientX, e.clientY - photo.down.clientY) < 5) darkroom.focusAt(e.clientX, e.clientY); return; }
   if (pen && e.button === pen.button) {
     const p = pen;
     pen = null;
@@ -3080,7 +3136,7 @@ canvas.addEventListener('wheel', (e) => {
 // The camera is away from the board: at the study, the books, the score sheet or above the table. A flight back from one
 // of them ends after the next may have begun: neither the controls nor the menu's slow turn may come back on then. In
 // coordinate training it stands still too.
-const away = () => !!(den || lib || reading || arranging || coords);
+const away = () => !!(den || lib || reading || arranging || coords || photo);
 function applyControls() { stage.controls.enabled = settings.camera !== 'fixed' && !away(); }
 function orbit(on) { stage.orbiting = on && !S && !away(); }
 
@@ -3089,6 +3145,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
   if (e.target instanceof HTMLInputElement && e.key !== 'Escape') return; // typing a FEN or number: Ctrl+Z, A, arrows stay in the field
   if (arranging) { if (e.key === 'Escape') endArrange(); return; }
+  if (photo) { if (e.key === 'Escape') closePhoto(); return; }
   if (lib) return libraryKey(e);
   if (den) return studyKey(e);
   if (coords) { if (e.key === 'Escape') coordsMenu(); return; }

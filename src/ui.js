@@ -46,6 +46,7 @@ const ICON = {
   chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
   chat: svg('<path d="M4 5h16v10.5h-8.5L7 19.5v-4H4z"/>'),
   eye: svg('<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  camera: svg('<path d="M3.5 7.5h4L9.1 5h5.8l1.6 2.5h4v11.5h-17z"/><circle cx="12" cy="13" r="3.5"/>'),
   pen: svg('<path d="M4 20l1.2-4.6L16.6 4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.6 6l3.4 3.4"/>'),
 };
 
@@ -1399,6 +1400,7 @@ export class UI {
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
           btn(ICON.chart, t('analysis') + ' (A)', o.onAnalysis, !!o.onAnalysis, !!o.analysis),
           btn(ICON.view, t('resetView'), o.onView, true),
+          btn(ICON.camera, t('photo'), o.onPhoto, !!o.onPhoto),
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': o.drawLabel || t('draw'), 'data-label': o.drawLabel || t('draw'), onclick: o.onDraw }, '½'),
           o.onAbort ? btn(ICON.close, t('abort'), o.onAbort, true) : btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
         o.pen?.on && this.penBar(o.pen),
@@ -1610,6 +1612,33 @@ export class UI {
       o.light && h('button', { class: 'opt' + (o.light.on ? ' on' : ''), role: 'switch', 'aria-checked': String(o.light.on), onclick: o.light.onToggle }, t('decor_light')),
       h('button', { class: 'link', onclick: o.onReset }, t('resetLayout')),
       h('button', { class: 'link replay-close', onclick: o.onDone }, t('done')));
+    this.root.append(this.barEl);
+  }
+
+  // Photo mode's bar. o: { views, view (the one chosen), lens, f, onView(name), onLens(mm), onAperture(f),
+  // onSave(step) → once saved, onBack }
+  photoBar(o) {
+    this.barEl?.remove();
+    this.barEl = null;
+    if (!o) return;
+    // lenses and apertures grow by factors
+    const dial = (label, [from, to], value, show, set) => {
+      const out = h('b', {}, show(value)), k = Math.log(to / from);
+      return h('label', { class: 'dial' }, h('span', {}, label, out),
+        volume(Math.log(value / from) / k, (x) => { const v = from * Math.exp(k * x); out.textContent = show(v); set(v); }, label, 0.01));
+    };
+    const save = h('button', { class: 'primary', onclick: async () => {
+      save.disabled = true;
+      await o.onSave((part) => { save.textContent = t('photoTaking', { n: Math.round(part * 100) }); });
+      save.disabled = false;
+      save.textContent = t('photoSave');
+    } }, t('photoSave'));
+    this.barEl = h('div', { class: 'sheet-bar photo-bar', role: 'group', 'aria-label': t('photo') },
+      h('div', {}, o.views.map((v) => h('button', { class: 'opt' + (v === o.view ? ' on' : ''), 'aria-pressed': String(v === o.view), onclick: () => o.onView(v) }, t('ph_' + v)))),
+      h('div', {},
+        dial(t('photoLens'), [18, 135], o.lens, (v) => Math.round(v) + ' mm', o.onLens),
+        dial(t('photoBlur'), [22, 1.2], o.f, (v) => 'f/' + (v < 10 ? v.toFixed(1) : Math.round(v)), o.onAperture),
+        save, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
     this.root.append(this.barEl);
   }
 
@@ -1893,8 +1922,8 @@ function check(label, value, onChange) {
   return b;
 }
 
-function volume(value, onChange, label) {
-  const r = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value, class: 'range', 'aria-label': label });
+function volume(value, onChange, label, step = 0.05) {
+  const r = h('input', { type: 'range', min: 0, max: 1, step, value, class: 'range', 'aria-label': label });
   r.addEventListener('input', () => onChange(+r.value));
   return r;
 }

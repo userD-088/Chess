@@ -377,6 +377,16 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .arrange-bar .opt::before { content: '○ '; }
 .arrange-bar .opt.on { color: var(--ivory) !important; border-bottom-color: var(--hair2) !important; }
 .arrange-bar .opt.on::before { content: '● '; }
+/* photo mode (UI.photoBar): the perspectives, lens and aperture; the picture shows as it will be saved */
+.photo-bar { flex-wrap: wrap; gap: 6px 44px; width: max-content; max-width: calc(100vw - 100px); margin: 0 auto; padding: 10px 26px; background: rgba(8, 8, 9, 0.82); border: 1px solid var(--hair); pointer-events: auto; animation: fade 0.4s; }
+.photo-bar > div { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.photo-bar .dial { font: 400 12.5px var(--sans); color: var(--muted); }
+.photo-bar .dial span { display: flex; justify-content: space-between; gap: 18px; white-space: nowrap; }
+.photo-bar .dial b { font-weight: 400; color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }
+.photo-bar .range { display: block; width: 160px; }
+.photo-bar .primary { min-width: 200px; padding: 11px 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.photo #vignette { opacity: 0; }
+body.photo .toast { bottom: 150px; }
 /* the chat beside an online game (UI.chat) */
 .hud-badge { position: absolute; top: 5px; right: 3px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--red); color: #fff; font: 600 9.5px/15px var(--sans); text-align: center; pointer-events: none; }
 .chat {

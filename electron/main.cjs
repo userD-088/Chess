@@ -80,15 +80,16 @@ async function readArchive() {
 
 // A backup (src/storage.js) or games in PGN go to the file the player picks, and a backup comes from the one they pick:
 // no other path. The name proposed says which kind of file it is.
-const JSON_FILES = [{ name: 'Marble Chess', extensions: ['json'] }], PGN_FILES = [{ name: 'PGN', extensions: ['pgn'] }];
+const JSON_FILES = [{ name: 'Marble Chess', extensions: ['json'] }], PGN_FILES = [{ name: 'PGN', extensions: ['pgn'] }], PNG_FILES = [{ name: 'PNG', extensions: ['png'] }];
 const label = (title) => String(title).slice(0, 80);
-async function saveFile(text, name, title) {
-  if (typeof text !== 'string') throw new TypeError('file');
+async function saveFile(content, name, title) {
+  const png = content instanceof Uint8Array; // the photo mode's pictures; all else is text
+  if (!png && typeof content !== 'string') throw new TypeError('file');
   const file = String(name).replace(/[^\w.-]/g, '').slice(0, 80) || 'MarbleChess.json';
-  const filters = file.endsWith('.pgn') ? PGN_FILES : JSON_FILES;
-  const { canceled, filePath } = await dialog.showSaveDialog(win, { title: label(title), defaultPath: path.join(app.getPath('documents'), file), filters });
+  const filters = png ? PNG_FILES : file.endsWith('.pgn') ? PGN_FILES : JSON_FILES;
+  const { canceled, filePath } = await dialog.showSaveDialog(win, { title: label(title), defaultPath: path.join(app.getPath(png ? 'pictures' : 'documents'), file), filters });
   if (canceled || !filePath) return null;
-  await fs.writeFile(filePath, text);
+  await fs.writeFile(filePath, content);
   return path.basename(filePath);
 }
 async function loadBackup(title) {
@@ -141,7 +142,7 @@ app.whenReady().then(() => {
   ipcMain.handle('netcheck', () => (checking ??= checkNet().finally(() => { checking = null; })));
   ipcMain.handle('archive:read', () => readArchive());
   ipcMain.handle('archive:write', (_e, text) => saveArchive(text));
-  ipcMain.handle('file:save', (_e, text, name, title) => saveFile(text, name, title));
+  ipcMain.handle('file:save', (_e, content, name, title) => saveFile(content, name, title));
   ipcMain.handle('backup:load', (_e, title) => loadBackup(title));
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());

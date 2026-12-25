@@ -948,6 +948,7 @@ export class Stage {
       this.dirty = true;
     }
     if (this.controls.enabled && this.controls.update()) this.dirty = true;
+    if (this.photo) { this.photo.frame(dt); return; }
     if (!this.dirty || this.covered?.()) return; // nothing new, or hidden behind a full-screen page
     this.dirty = false;
     const t0 = performance.now();
