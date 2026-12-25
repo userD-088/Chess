@@ -42,6 +42,7 @@ const ICON = {
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
   chat: svg('<path d="M4 5h16v10.5h-8.5L7 19.5v-4H4z"/>'),
+  eye: svg('<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
   pen: svg('<path d="M4 20l1.2-4.6L16.6 4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.6 6l3.4 3.4"/>'),
 };
 
@@ -118,7 +119,8 @@ export class UI {
     this.toastEl = h('div', { class: 'toast', role: 'status' });
     this.dialogEl = h('div', { class: 'dialog-layer hidden' });
     this.busyEl = h('div', { class: 'busy', role: 'status' });
-    root.append(this.hudEl, this.layer, this.dialogEl, this.toastEl, this.busyEl);
+    this.captionEl = h('div', { class: 'caption' });
+    root.append(this.captionEl, this.hudEl, this.layer, this.dialogEl, this.toastEl, this.busyEl);
     this.render = null;
     this.keys = null;
   }
@@ -158,7 +160,7 @@ export class UI {
   }
 
   // ---------- main menu ----------
-  showMain({ canContinue, continueInfo, onContinue, onRead, readInfo, update, onComputer, onFriend, onOnline, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
+  showMain({ canContinue, continueInfo, onContinue, update, onPlay, onDaily, dailyInfo, onTraining, onBook, onArchive, onStats, onSettings, onQuit }) {
     this.panel(() => {
       const n = counter();
       return h('div', { class: 'page main' },
@@ -166,10 +168,8 @@ export class UI {
         h('h1', { class: 'title brand' }, 'Marble', h('br'), h('em', {}, 'Chess')),
         h('nav', { class: 'items' },
           canContinue && item(n(), t('continueGame'), onContinue, continueInfo),
-          onRead && item(n(), t('readOn'), onRead, readInfo()),
-          item(n(), t('playComputer'), onComputer),
-          item(n(), t('twoPlayers'), onFriend),
-          item(n(), t('playOnline'), onOnline),
+          item(n(), t('newGame'), onPlay),
+          item(n(), t('daily'), onDaily, dailyInfo),
           item(n(), t('training'), onTraining),
           item(n(), t('book'), onBook),
           item(n(), t('archive'), onArchive),
@@ -181,6 +181,21 @@ export class UI {
     });
   }
 
+  // What a line of the main menu opens: a list of its own, items as [label, onclick, sub], and the way back below it.
+  showMenu(title, items, onBack) {
+    this.panel(() => {
+      const n = counter();
+      return h('div', { class: 'page main' },
+        h('div', { class: 'overline' }, 'Marble Chess'),
+        h('h1', { class: 'title' }, title),
+        h('nav', { class: 'items' }, items.map(([label, onclick, sub]) => item(n(), label, onclick, sub))),
+        h('button', { class: 'link quit', onclick: onBack }, t('back')));
+    }, 'veil', escTo(onBack));
+  }
+
+  // The game the board replays behind the menu, named in the corner (null: none).
+  caption(text) { this.captionEl.textContent = text ?? ''; this.captionEl.classList.toggle('on', !!text); }
+
   // Shown instead of the menu when the game cannot run (no WebGL 2).
   showMessage(text) {
     this.panel(() => h('div', { class: 'page' },
@@ -191,13 +206,15 @@ export class UI {
 
   // ---------- new game setup ----------
   // cb.onPreview(fen) shows the chosen start position on the 3D board
-  showSetup(mode, setup, cb) {
+  // kind: 'variant' (a chess variant) or 'blind' (blindfold chess), which ask for the opponent here too, '' a usual game
+  showSetup(mode, setup, cb, kind = '') {
     const { onStart, onBack, onPreview } = cb, s = { ...setup, assist: { ...setup.assist } };
     if (fenProblem(s.fen || '')) s.fen = START_FEN; // settings come from storage
+    const again = (m, x = s) => this.showSetup(m, x, cb, kind);
     if (s.start === '960') s.n960 = roll960(); // a fresh shuffle for every new game; the number field picks a given one
     const edit = () => this.showEditor(s.fen, {
-      onDone: (fen) => { s.fen = fen; this.showSetup(mode, s, cb); },
-      onBack: () => this.showSetup(mode, s, cb),
+      onDone: (fen) => { s.fen = fen; again(mode); },
+      onBack: () => again(mode),
     });
     // tabs: the game itself · its clock (with the other choices against the computer the page gets too tall for a laptop)
     // · what it helps with; everything is kept for the next game
@@ -211,7 +228,14 @@ export class UI {
       }, names[k]);
       const help = (k, hint = t(k + 'Hint')) => hinted(t(k), hint, check(t(k), s.assist[k], (v) => { s.assist[k] = v; }));
       if (on === 'assist') {
-        fields.push(help('showMoves'), help('showLast'), help('showHanging'), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
+        fields.push(...(kind === 'blind' ? [help('showLast')] : [help('showMoves'), help('showLast'), help('showHanging')]), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
+      }
+      if (on === 'game' && kind) {
+        fields.push(field(t('opponent'), choice([['ai', t('computer')], ['pvp', t('twoPlayers')], ...(kind === 'variant' ? [['online', t('playOnline')]] : [])], mode, (m) => again(m))));
+      }
+      if (on === 'game' && kind === 'variant') { // first: what is played
+        const rule = h('p', { class: 'ed-hint rule' });
+        fields.unshift(field(t('variant'), [startPicker(s, rule, onPreview, edit, true), rule]));
       }
       if (on === 'game' && mode !== 'pvp') {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
@@ -230,17 +254,17 @@ export class UI {
         const tcName = h('em');
         fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
       }
-      if (on === 'game') {
+      if (on === 'game' && kind !== 'variant') {
         const startName = h('em');
         fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
       }
       return h('div', { class: 'page' },
         h('div', { class: 'overline' }, t(mode === 'online' ? 'online' : 'newGame')),
-        h('h1', { class: 'title' }, t({ ai: 'playComputer', online: 'hostGame' }[mode] ?? 'twoPlayers')),
+        h('h1', { class: 'title' }, t({ blind: 'blind', variant: 'variants' }[kind] ?? { ai: 'playComputer', online: 'hostGame' }[mode] ?? 'twoPlayers')),
         h('div', { class: 'tablist set-tabs', role: 'tablist' }, tabs.map(tab)),
         h('div', { class: 'fields' + (on === 'assist' ? ' set-rows' : ''), role: 'tabpanel' }, fields),
         h('div', { class: 'actions' },
-          h('button', { class: 'primary', onclick: () => onStart({ ...s }) }, t(mode === 'online' ? 'createGame' : 'start')),
+          h('button', { class: 'primary', onclick: () => onStart({ ...s }, mode) }, t(mode === 'online' ? 'createGame' : 'start')),
           h('button', { class: 'link', onclick: onBack }, t('back'))));
     }, 'veil', escTo(onBack));
   }
@@ -419,9 +443,9 @@ export class UI {
         h('div', { class: 'overline' }, o.subtitle),
         h('h1', { class: 'title' }, o.title)),
       h('div', { class: 'actions' },
-        o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t('dr_next')),
+        o.onNext && h('button', { class: 'primary', onclick: o.onNext }, t(o.labels?.[0] ?? 'dr_next')),
         h('button', { class: o.onNext ? 'link' : 'primary', onclick: o.onAgain }, t('dr_again')),
-        h('button', { class: 'link', onclick: o.onBack }, t(o.toBook ? 'toBook' : 'dr_toTraining'))),
+        h('button', { class: 'link', onclick: o.onBack }, t(o.labels?.[1] ?? (o.toBook ? 'toBook' : 'dr_toTraining')))),
       h('button', { class: 'close', title: t('close'), 'aria-label': t('close'), onclick: o.onClose, html: ICON.close })),
     'band');
   }
@@ -1351,7 +1375,7 @@ export class UI {
       const keep = prev?.querySelector('.ana-moves')?.scrollTop, keepRep = prev?.querySelector('.rep-body')?.scrollTop, barW = prev?.querySelector('.eval-bar span')?.style.width;
       const score = prev?.querySelector('.ana-eval')?.textContent;
       this.statusEl ??= h('div', { class: 'status', 'aria-live': 'polite' });
-      for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && c !== this.chatEl && !c.classList.contains('leave')) c.remove();
+      for (const c of [...this.hudEl.children]) if (c !== this.statusEl && c !== prev && c !== this.chatEl && c !== this.typeEl && !c.classList.contains('leave')) c.remove();
       if (!this.statusEl.isConnected) this.hudEl.prepend(this.statusEl);
       this.hudEl.classList.toggle('ana', !!o.analysis);
       this.statusEl.before(h('button', { class: 'hud-menu', onclick: o.onMenu }, h('span', { class: 'ico', html: ICON.menu }), t('menu')));
@@ -1360,6 +1384,7 @@ export class UI {
           o.chat && h('button', { class: 'hud-btn' + (o.chat.open ? ' on' : ''), 'aria-label': t('chat'), 'data-label': t('chat'), onclick: o.chat.onToggle, html: ICON.chat },
             o.chat.unread > 0 && h('span', { class: 'hud-badge' }, o.chat.unread > 9 ? '9+' : o.chat.unread)),
           o.pen && btn(ICON.pen, t('penTool'), o.pen.onToggle, true, o.pen.on),
+          o.peek && btn(ICON.eye, t(o.peek.on ? 'unpeek' : 'peek'), o.peek.onToggle, true, o.peek.on),
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, o.undoLabel || t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
@@ -1385,6 +1410,8 @@ export class UI {
         setTimeout(() => prev.remove(), 320);
       }
       if (o.chat?.open) this.chat(o.chat); else this.chatGone();
+      // the box to type moves in stays in place across redraws, with what is half typed
+      if (!o.typing) { this.typeEl?.remove(); this.typeEl = null; } else if (!this.typeEl) this.typeBox(o.typing.example);
       this.setStatus(this.lastStatus || {});
       // the eval bar grows from where it was; while the new position is being scored, bar and number stay as they were
       const bar = this.hudEl.querySelector('.analysis:not(.leave) .eval-bar span');
@@ -1403,11 +1430,24 @@ export class UI {
       const rep = this.hudEl.querySelector('.analysis:not(.leave) .rep-body');
       if (rep && keepRep) rep.scrollTop = keepRep;
     };
+    this.hudEl.classList.remove('hidden'); // first: a hidden box takes no focus
     this.hudRender();
-    this.hudEl.classList.remove('hidden');
   }
 
   updateHud(patch) { Object.assign(this.hudOpts, patch); this.hudRender(); }
+
+  // Blindfold chess: a move typed in and Enter. onMove says whether there is such a move; if not, the text stays to be put right.
+  typeBox(example) {
+    const input = h('input', { class: 'type-move', type: 'text', maxlength: 12, spellcheck: 'false', autocomplete: 'off', placeholder: t('typeEx', { m: example }), 'aria-label': t('typeMove') });
+    this.typeEl = h('form', { class: 'type-box' }, h('label', {}, t('typeMove'), input), h('button', { 'aria-label': t('typeMove'), html: ICON.tick }));
+    this.typeEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = !input.value.trim() || this.hudOpts.typing.onMove(input.value.trim());
+      if (ok) input.value = ''; else input.select();
+    });
+    this.hudEl.append(this.typeEl);
+    input.focus();
+  }
 
   // The pen's colours and line styles, below the buttons while it is on. o: { color, style, inks: { name: colour }, onColor, onStyle }
   penBar(o) {
@@ -1799,22 +1839,23 @@ function editorFen(pos) {
 }
 
 // Standard, a Chess960 shuffle (its number, or a new one) or an own position from the editor, with a photo of it.
-function startPicker(s, nameEl, onPreview, onEdit) {
+// variants: a choice of the chess variants, each with its rule in a line, instead of the start positions
+function startPicker(s, nameEl, onPreview, onEdit, variants = false) {
   const tools = h('div', { class: 'start-tools' }), photoBox = h('div', { class: 'start-photo' });
   const show = () => {
     const fen = s.start === '960' ? fen960(s.n960) : s.start === 'custom' ? s.fen : START_FEN;
-    nameEl.textContent = s.start === '960' ? `${t('chess960')} · ${t('number')} ${s.n960}` : t(s.start === 'custom' ? 'customPos' : 'standard');
+    nameEl.textContent = variants ? t({ 960: 'chess960Hint', hill: 'hillHint', '3check': 'threeCheckHint' }[s.start]) : s.start === '960' ? `${t('chess960')} · ${t('number')} ${s.n960}` : t(s.start === 'custom' ? 'customPos' : 'standard');
     const photo = h('canvas', { width: 168, height: 168 });
     drawDiagram(photo.getContext('2d'), 0, 0, 168, new Position(fen).board);
     const num = h('input', { class: 'num-input', type: 'number', min: 0, max: 959, value: s.n960, 'aria-label': t('chess960') + ' ' + t('number') });
     num.addEventListener('change', () => { const n = Math.round(+num.value); if (n >= 0 && n <= 959) s.n960 = n; show(); });
-    photoBox.replaceChildren(...(s.start === 'standard' ? [] : [h('div', { class: 'card-photo' }, photo)]));
+    photoBox.replaceChildren(...(s.start !== '960' && s.start !== 'custom' ? [] : [h('div', { class: 'card-photo' }, photo)]));
     tools.replaceChildren(...(s.start === '960'
       ? [h('span', { class: 'tc-unit' }, t('number')), num, h('button', { class: 'link', onclick: () => { s.n960 = roll960(); show(); } }, t('shuffle'))]
       : s.start === 'custom' ? [h('button', { class: 'link', onclick: onEdit }, t('editPos'))] : []));
     onPreview?.(fen);
   };
-  const el = h('div', { class: 'start-pick' }, h('div', {}, choice([['standard', t('standard')], ['960', t('chess960')], ['custom', t('customPos')]], s.start,
+  const el = h('div', { class: 'start-pick' }, h('div', {}, choice(variants ? [['hill', t('hill')], ['3check', t('threeCheck')], ['960', t('chess960')]] : [['standard', t('standard')], ['960', t('chess960')], ['custom', t('customPos')]], s.start,
     (v) => { s.start = v; if (v === '960') s.n960 = roll960(); show(); }), tools), photoBox);
   show();
   return el;

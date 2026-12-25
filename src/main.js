@@ -15,23 +15,26 @@ import { Library } from './three/library.js';
 import { Study } from './three/study.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, QUEEN } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, QUEEN, VARIANTS, HILL } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, endingOf, hangingSquares, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
 import { Sound } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
-import { parsePgn, PGN_MAX_GAMES } from './pgn.js';
-import { gameStats, outcome } from './stats.js';
+import { parsePgn, typedMove, PGN_MAX_GAMES } from './pgn.js';
+import { Voice, moveWords } from './voice.js';
+import { gameStats, outcome, dayKey } from './stats.js';
 import { puzzles, logTries } from './training.js';
+import { loadTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from './tactics.js';
 import { UI, parseTc, badgeCanvas, ARROW_STYLES } from './ui.js';
 import { openBook, bookInfo, searchBooks, motifPage, openingPage, BOOKS } from './book.js';
 import { version } from '../package.json';
 import { playedGame } from './book/markup.js';
+import { GAMES } from './book/games.js';
 import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
 import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire } from './storage.js';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire, loadTactic, saveTactic } from './storage.js';
 
 const settings = loadSettings();
 setLang(settings.lang);
@@ -66,6 +69,7 @@ const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
 sound.setMaterial(settings.pieces);
+const voice = new Voice(sound, settings.voice);
 loadOpenings().then(() => { if (S) drawSheet(false); }); // names appear once the table is in
 clock3d.setType(settings.clock);
 sheet.setPen(settings.pen);
@@ -106,7 +110,7 @@ const humanTurn = () => S && S.mode !== 'replay' && !S.game.result && !S.paused 
   (S.mode === 'pvp' || S.game.turn === S.human);
 // While the opponent is to move, against the computer and online, moves can be made ahead (premoves), several in a row
 // (S.pre, in their order), unless the player turned them off.
-const preTurn = () => settings.premoves && S && (S.mode === 'ai' || S.mode === 'online') && !S.game.result && !S.paused && !S.busy && !S.past &&
+const preTurn = () => settings.premoves && S && !S.blind && (S.mode === 'ai' || S.mode === 'online') && !S.game.result && !S.paused && !S.busy && !S.past &&
   !S.net?.down && S.game.turn !== S.human;
 const ownsPiece = (p) => p && (p & BLACK) === (preTurn() ? S.human : S.game.turn);
 // The board as the moves made ahead leave it, for choosing the next one: each piece where it was sent (a castling king
@@ -157,18 +161,18 @@ function applyCameraMode() {
 }
 
 // What the score sheet shows for a game: names, date, mode, moves, result and its stamp.
-const variantOf = (entry) => ({ 960: 'chess960', custom: 'customPos' })[entry.setup?.start];
+const variantOf = (entry) => ({ 960: 'chess960', custom: 'customPos', hill: 'hill', '3check': 'threeCheck' })[entry.setup?.start];
 
 function sheetData(entry, game, current = -1) {
   const tag = (k) => (entry.tags?.[k] && entry.tags[k] !== '?' ? entry.tags[k] : ''); // an imported game's PGN tags
   const imported = entry.mode === 'import';
   const name = (color) => (imported && tag(color === WHITE ? 'White' : 'Black')) ||
     (entry.mode === 'online' && (entry.human === color ? entry.me || t('you') : entry.opponent || t('opponent'))) ||
-    (entry.mode === 'ai' || entry.mode === 'drill' ? (entry.human === color ? t('you') : t(entry.mode === 'ai' ? 'computer' : 'dr_book')) : t(color === WHITE ? 'white' : 'black'));
+    (entry.mode === 'ai' || entry.mode === 'drill' ? (entry.human === color ? t('you') : t(entry.mode === 'ai' ? 'computer' : entry.drill.tactic ? 'opponent' : 'dr_book')) : t(color === WHITE ? 'white' : 'black'));
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
   const v = variantOf(entry);
   const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
-    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t('dr_title') : entry.mode === 'online' ? t('online') : t('twoPlayers'),
+    : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t(entry.drill.tactic ? 'tactics' : 'dr_title') : entry.mode === 'online' ? t('online') : t('twoPlayers'),
       entry.mode === 'ai' && STYLES[entry.setup?.style] && t('char_' + entry.setup.style), clock, v && t(v)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
@@ -266,7 +270,8 @@ function refresh() {
     }
   }
   if (S.hover >= 0 && S.hover !== S.selected) marks.push({ sq: S.hover, kind: 'hover' });
-  if (g.inCheck()) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
+  if (g.inCheck() && !stage.blind) marks.push({ sq: g.kingSquare(g.turn), kind: 'check' });
+  if (g.pos.variant === 'hill') for (const sq of HILL) marks.push({ sq, kind: 'hill' });
   const fen = g.pos.fen();
   for (const sq of hangingNow(g, fen)) marks.push({ sq, kind: 'hanging' });
   if (S.drawn?.length && S.drawnAt !== fen) S.drawn = []; // a new position: the drawing goes
@@ -306,17 +311,20 @@ function updateStatus() {
   else if (g.result) { text = resultTitle(); kind = 'over'; }
   else if (S.thinking) { text = t('thinking'); kind = 'thinking'; }
   else if (S.promo) text = t('promoteTo');
-  else if (S.drill?.done) { text = S.drill.done; note = `${S.drill.line.eco} ${S.drill.line.name}`; }
+  else if (S.drill?.done) { text = S.drill.done; note = S.drill.note; }
   else {
-    text = S.mode === 'drill' ? t(g.turn !== S.human ? 'dr_bookMove' : S.hint || S.drill?.learn ? 'dr_playMarked' : 'dr_recall') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
+    text = S.drill?.tactic ? t(g.turn === S.human ? 'tac_find' : 'opponentToMove') : S.mode === 'drill' ? t(g.turn !== S.human ? 'dr_bookMove' : S.hint || S.drill?.learn ? 'dr_playMarked' : 'dr_recall') : S.mode === 'online' && g.turn !== S.human ? t('opponentToMove')
       : S.mode === 'ai' || S.mode === 'online' ? t('yourMove') : t(g.turn === WHITE ? 'whiteToMove' : 'blackToMove');
-    if (S.drill) note = `${S.drill.line.eco} ${S.drill.line.name}`;
+    if (S.drill) note = S.drill.note;
     if (g.inCheck()) { text = t('check') + ' ' + text; kind = 'check'; }
   }
+  const at = (S.past || g).pos, last = S.blind && g.moves.at(-1);
+  if (last) note ??= t('lastMoveWas', { m: moveLabel(g.moves.length - 1) + ' ' + localSan(last.san) });
+  if (at.variant === '3check') note ??= t('checksGiven', { w: at.checksBy(WHITE), b: at.checksBy(BLACK) });
   if (S.net) note = netNote(S.net) ?? note;
   const link = S.net && !S.net.down ? S.net.link : null;
   ui.setStatus({ text, kind, note, turn: g.result || S.mode === 'replay' ? null : g.turn, times: S.mode === 'replay' ? null : liveTimes(), active: S.running ? g.turn : -1,
-    material: S.mode === 'drill' ? null : material((S.past || g).pos.board), ping: link?.rtt != null ? { ms: link.rtt, relay: link.via === 'relay' } : null });
+    material: S.mode === 'drill' || S.blind ? null : material((S.past || g).pos.board), ping: link?.rtt != null ? { ms: link.rtt, relay: link.via === 'relay' } : null });
 }
 
 // The material on the board in the usual points (pawn 1, knight and bishop 3, rook 5, queen 9): [white, black].
@@ -389,7 +397,7 @@ function newEntry(mode, setup) {
   const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
   return {
     id: newId(), mode, level: setup.level, human,
-    startFen: setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN,
+    startFen: VARIANTS.includes(setup.start) ? `${START_FEN} ${setup.start}` : setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN,
     moves: [], result: null, reason: null, clock,
     timeLog: clock ? [[clock.base, clock.base]] : null, created: Date.now(), updated: Date.now(), setup,
   };
@@ -398,6 +406,7 @@ function newEntry(mode, setup) {
 // net: the online opponent this game is played against
 function openSession(entry, net = null) {
   leaveOnline(net);
+  stopLiving();
   if (net) { match = net; net.pending = null; netTimer ||= setInterval(netTick, 250); ui.cancelDialog?.(); } // the clock is watched in the background too
   closeReader(false);
   ai.cancel();
@@ -409,8 +418,9 @@ function openSession(entry, net = null) {
     timeLog: entry.timeLog ? entry.timeLog.map((x) => [...x]) : null,
     times: entry.timeLog ? [...entry.timeLog.at(-1)] : null,
     running: false, lastTick: performance.now(), selected: -1, hover: -1, hint: null, busy: false, paused: false, thinking: false,
-    warned: [false, false], drill: entry.drill ?? null, net,
+    warned: [false, false], drill: entry.drill ?? null, net, blind: !!entry.setup?.blind && !entry.result,
   };
+  stage.setBlind(S.blind);
   S.running = !!S.clock && game.moves.length > 0 && !game.result;
   ui.closePanel();
   stage.orbiting = false;
@@ -425,7 +435,8 @@ function openSession(entry, net = null) {
   showGameHud();
   refresh();
   sound.start();
-  if (!loadArchive().some((e) => e.mode !== 'import' && (e.result || e.moves.length))) ui.toast(t('help'), 9000);
+  if (S.blind) { voice.load(); ui.toast(t('blindHelp', { m: localSan('Nf3') }), 7000); }
+  else if (!loadArchive().some((e) => e.mode !== 'import' && (e.result || e.moves.length))) ui.toast(t('help'), 9000);
   maybeComputerMove();
 }
 
@@ -452,6 +463,10 @@ function showGameHud() {
     showResign: live && S.mode !== 'drill',
     chat: net && chatHud(net),
     pen: penHud(),
+    ...(S.blind && {
+      typing: { example: localSan('Nf3'), onMove: typeMove },
+      peek: { on: !stage.blind, onToggle: () => { stage.setBlind(!stage.blind); showGameHud(); refresh(); } },
+    }),
   });
   stage.setInset(analysis ? panelInset() : 0);
 }
@@ -498,11 +513,12 @@ async function commitMove(uci, their = null) {
   if (rec.promo) sound.promote();
   if (s.game.inCheck() && !s.game.result) sound.check();
   if (s.clock) sound.clockPress();
+  if (s.blind) voice.say(...moveWords(rec.san, rec.uci), ...(s.game.result ? [s.game.result.result] : []));
   drawSheet();
   save();
   s.busy = false;
   if (s.anaOpen) { startAnalysis(); showGameHud(); }
-  if (s.game.result) return finishGame();
+  if (s.game.result && !s.drill) return finishGame();
   if (s.mode === 'pvp' && settings.camera === 'auto') lookFromSeat();
   if (held >= 0 && mover !== s.human && ownsPiece(s.game.pos.board[held])) s.selected = held;
   else if (canvas.dataset.cursor === 'hold' && !drag) canvas.dataset.cursor = '';
@@ -522,7 +538,7 @@ function playPre(s) {
 
 async function maybeComputerMove() {
   const s = S;
-  if (s?.drill && !s.game.result) return drillStep();
+  if (s?.drill) return s.game.result ? finishDrill() : drillStep(); // a puzzle may end in mate
   if (!s || s.mode !== 'ai' || s.game.result || s.game.turn === s.human || s.thinking) return;
   s.thinking = true;
   refresh();
@@ -564,6 +580,15 @@ async function tryMove(from, to) {
   return true;
 }
 
+// Blindfold chess: a move typed in (ui.js: typeBox). false: there is no such move now.
+function typeMove(text) {
+  if (!humanTurn()) return false;
+  const m = typedMove(S.game.pos, text, t('pieceLetters').split(' '));
+  if (m) commitMove(toUci(m));
+  else { ui.toast(t('typeBad', { m: text })); voice.say('no'); }
+  return !!m;
+}
+
 // The pawn steps onto its promotion square and the four choices float above it.
 // Resolves with the chosen piece type, or null when the player clicks elsewhere / presses Esc.
 function choosePromotion(from, to) {
@@ -575,7 +600,7 @@ function choosePromotion(from, to) {
     S.promo = (type) => {
       S.promo = null;
       stage.hidePromotion();
-      if (victim) victim.visible = true;
+      if (victim) victim.visible = !stage.blind;
       if (!type) stage.hop(g, sqToWorld(from), 180, 0.25);
       resolve(type);
     };
@@ -593,6 +618,7 @@ function finishGame() {
   if (s.net) { s.net.pending = null; stopAgain(s.net); if (s.asked && s.asked.what !== 'rematch') ui.cancelDialog?.(); }
   s.thinking = false;
   s.selected = -1; s.pre = null;
+  s.blind = false; stage.setBlind(false); // the board is shown again
   ai.cancel();
   save();
   showGameHud();
@@ -732,6 +758,8 @@ function goMainMenu(view = true) {
   stopAutoplay();
   stopAnalysis();
   S = null;
+  voice.hush();
+  stage.setBlind(false);
   ui.hideHud();
   stage.setPosition(new Position().board);
   stage.setMarks([]);
@@ -744,41 +772,87 @@ function goMainMenu(view = true) {
 }
 
 function showMainMenu() {
-  const ongoing = latestOngoing(), last = loadReading().last; // the book read last: "read on" opens it at its ribbon
+  const ongoing = latestOngoing();
+  liveBoard();
   ui.showMain({
     canContinue: !!ongoing,
     continueInfo: ongoing && `${ongoing.mode === 'ai' ? t('level', { n: LEVEL_ELO[ongoing.level] }) : t('twoPlayers')} · ${t('movesN', { n: Math.ceil(ongoing.moves.length / 2) })}`,
     onContinue: () => openSession(latestOngoing()),
-    onRead: last && (() => openLibrary(last)),
-    readInfo: () => { const b = titles?.[last], at = b && loadReading()[`${last}:${b.lang}`]; return b && (at > 0 ? t('readAt', { book: b.title, n: 2 * at }) : b.title); },
     update: () => update,
-    onComputer: () => showSetup('ai'),
-    onFriend: () => showSetup('pvp'),
-    onOnline: () => showOnline(),
+    onPlay: showPlay,
+    onDaily: openDaily, dailyInfo: dailyInfo(),
     onArchive: () => showArchive(showMainMenu),
     onStats: () => { ui.statsView = null; showStats(showMainMenu); },
-    onTraining: () => { cabinet = fromArchive = false; showTraining(showMainMenu); },
+    onTraining: showTrainingMenu,
     onBook: () => openLibrary(),
     onSettings: () => showSettings(showMainMenu),
     onQuit: desktop ? () => desktop.quit() : null,
   });
 }
 
-function showSetup(mode, back = showMainMenu) {
+function showPlay() {
+  liveBoard();
+  ui.showMenu(t('newGame'), [
+    [t('playComputer'), () => showSetup('ai', showPlay)],
+    [t('twoPlayers'), () => showSetup('pvp', showPlay)],
+    [t('playOnline'), () => showOnline()],
+    [t('blind'), () => showSetup('ai', showPlay, 'blind'), t('blindSub')],
+    [t('variants'), () => showSetup('ai', showPlay, 'variant'), `${t('hill')} · ${t('threeCheck')} · ${t('chess960')}`],
+  ], showMainMenu);
+}
+
+function showTrainingMenu() {
+  liveBoard();
+  ui.showMenu(t('training'), [
+    [t('tactics'), () => openTactic(), t('ratingN', { r: loadTactic().rating })],
+    [t('worksheets'), () => { cabinet = fromArchive = false; showTraining(showTrainingMenu); }, t('worksheetsSub')],
+  ], showMainMenu);
+}
+
+// Behind the main menu and the lists it opens the board quietly replays the famous games out of the books, one after the
+// other, until something else needs the board (stopLiving).
+let living = null; // the replay that is running
+const menuInset = () => -Math.round(Math.min(360, window.innerWidth * 0.22)); // most of the menu's column: the board may reach a little under it
+async function liveBoard() {
+  if (S) return;
+  stage.setInset(menuInset());
+  if (living) return;
+  const run = living = {}, on = () => living === run, ids = Object.keys(GAMES).sort(() => Math.random() - 0.5);
+  // it waits while a page covers the board or the window is hidden
+  const beat = async (ms) => { do await sleep(ms); while (on() && (document.hidden || stage.covered())); return on(); };
+  for (let k = 0; on(); k++) {
+    const g = playedGame(ids[k % ids.length]), game = new Game(START_FEN);
+    stage.setPosition(game.pos.board);
+    ui.caption([g.white, g.black, `${g.site} ${g.date.slice(0, 4)}`].join(' · '));
+    if (!await beat(2600)) return;
+    for (const uci of g.ucis) {
+      await stage.animateMove(game.play(uci), { speed: 1.7 });
+      if (!await beat(1300)) return;
+    }
+    if (game.result) stage.topple(game.kingSquare(game.turn));
+    if (!await beat(6000)) return;
+  }
+}
+function stopLiving() { living = null; ui.caption(null); }
+
+function showSetup(mode, back = showMainMenu, kind = '') {
+  stopLiving();
   // the 3D board shows the chosen start position; a running game (paused under the menu) gets its own back
-  const preview = (fen) => { stage.setPosition(new Position(fen).board); stage.setMarks([]); };
-  ui.showSetup(mode, settings.setup, {
+  const preview = (fen) => { stage.setBlind(false); stage.setPosition(new Position(fen).board); stage.setMarks([]); };
+  const last = settings.setup;
+  ui.showSetup(mode, kind === 'variant' ? { ...last, start: last.variant ?? 'hill' } : last, {
     onPreview: preview,
     onBack: () => {
-      if (S) { const g = S.past || S.game; stage.setPosition(g.pos.board, capturedOf(g)); refresh(); } else preview(START_FEN);
+      if (S) { const g = S.past || S.game; stage.setBlind(!!S.blind); stage.setPosition(g.pos.board, capturedOf(g)); refresh(); } else preview(START_FEN);
       back();
     },
-    onStart: (setup) => {
-      settings.setup = { ...settings.setup, ...setup };
+    onStart: (setup, mode) => {
+      settings.setup = { ...last, ...setup, ...(kind === 'variant' && { start: last.start, variant: setup.start }) }; // the variant is asked for here only
       saveSettings(settings);
+      if (kind === 'blind') Object.assign(setup, { blind: true, assist: { ...setup.assist, showMoves: false, showHanging: false } });
       if (mode === 'online') hostOnline(setup); else openSession(newEntry(mode, setup));
     },
-  });
+  }, kind);
 }
 
 // ---------- online ----------
@@ -803,7 +877,7 @@ function showOnline(error = null, code = '') {
     onHost: () => showSetup('online', () => showOnline()),
     onJoin: (text) => { const c = readCode(text); if (c) joinOnline(c); return !!c; },
     onCheck: () => checkRelays(view),
-    onBack: showMainMenu,
+    onBack: showPlay,
   });
   checkRelays(view);
 }
@@ -861,7 +935,7 @@ function meet(link, code, setup = null) {
     pingLink(net);
   };
   ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
-  link.send({ t: 'hello', v: PROTOCOL, name: myName() }); // first: the host may hold the guest's hello already and answer it with the game
+  link.send({ t: 'hello', v: PROTOCOL, name: myName(), goals: true }); // first: the host may hold the guest's hello already and answer it with the game
   link.listen((m) => {
     if (over) return;
     if (m.t === 'hello' && !hello) {
@@ -869,6 +943,7 @@ function meet(link, code, setup = null) {
       hello = true;
       net.name = cleanName(m.name);
       if (!net.host) return;
+      if (VARIANTS.includes(setup.start) && !m.goals) return fail('version'); // before 1.25 the variants were not known
       const e = onlineEntry(net, setup);
       link.send(gameMessage(e));
       return start(e);
@@ -1258,12 +1333,13 @@ function showArchive(back, dropped = null) {
   });
 }
 
+const PGN_VARIANT = { 960: 'Chess960', hill: 'King of the Hill', '3check': 'Three-check' };
 // A game in PGN: an imported one with its own tags, the player's own with those of its score sheet.
 function pgnOf(e) {
   const g = gameOf(e), d = sheetData(e, g), op = openingOf(g.startFen, g.ucis());
   return g.pgn({
     ...(e.mode === 'import' ? e.tags : { Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black }),
-    ...(variantOf(e) === 'chess960' && { Variant: 'Chess960' }),
+    ...(PGN_VARIANT[e.setup?.start] && { Variant: PGN_VARIANT[e.setup.start] }),
     ...(op && { ECO: op.eco, Opening: op.name }),
   });
 }
@@ -1312,6 +1388,7 @@ const framed = (st) => { st.cert = st.milestones.find((m) => m.entry && certId(m
 // one on the wall; Esc puts it back, then leaves. A game opened from there is replayed on the board.
 let den = null; // { back, things, pos, target, fit, orbit, busy, item, hovered }
 function showStats(back) {
+  stopLiving();
   const stop = () => { batch?.cancel(); batch = null; };
   Promise.all([loadOpenings(), bookInfo()]).then(([, info]) => {
     const things = ui.statsThings(framed(gameStats(loadArchive(), (e) => openingOf(e.startFen, e.moves), playerSide, shelfBooks(info))), {
@@ -1467,7 +1544,7 @@ function importGames(text) {
       startFen: g.fen, moves: g.ucis, result, reason: game.result?.reason ?? (end === 'timeout' && result === '1/2-1/2' ? 'timeoutDraw' : end || null),
       clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(),
       tags: Object.fromEntries(KEEP_TAGS.filter((k) => g.tags[k]).map((k) => [k, g.tags[k].replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80)])),
-      setup: { start: /960|fischer/i.test(g.tags.Variant || '') ? '960' : g.fen === START_FEN ? 'standard' : 'custom' },
+      setup: { start: VARIANTS.find((v) => g.fen.endsWith(' ' + v)) ?? (/960|fischer/i.test(g.tags.Variant || '') ? '960' : g.fen === START_FEN ? 'standard' : 'custom') },
     };
     if (seen.has(gameKey(e))) { dup++; return; }
     seen.add(gameKey(e));
@@ -1513,6 +1590,7 @@ function titleBooks() {
 }
 
 function openLibrary(bookId) {
+  stopLiving();
   if (lib || den || reading || arranging || drag || S?.promo || S?.net) return; // online the game would go on unseen
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
   if (waits) pause();
@@ -1887,6 +1965,8 @@ function stopAutoplay() { clearInterval(autoplay); autoplay = null; }
 // at: the ply it opens at (a puzzle's own, or 0)
 function openReplay(entry, training = null, at = training ? training.list[training.i].ply : 0) {
   leaveOnline();
+  stopLiving();
+  stage.setBlind(false);
   closeReader(false);
   ai.cancel();
   stopAutoplay();
@@ -2134,7 +2214,7 @@ function analysisView() {
 
 // by layout, not on screen: the panel may still be sliding in
 const panelInset = () => { const el = document.querySelector('.analysis:not(.leave)'); return el ? Math.round(innerWidth - el.offsetLeft) : 0; };
-window.addEventListener('resize', () => { if (S?.mode === 'replay' || S?.anaOpen) stage.setInset(panelInset()); });
+window.addEventListener('resize', () => { if (S?.mode === 'replay' || S?.anaOpen) stage.setInset(panelInset()); else if (living) stage.setInset(menuInset()); });
 
 function showReplayHud() {
   const view = S.anaView = analysisView();
@@ -2364,7 +2444,7 @@ function openDrill(list, i, practice = false, book = null) {
   const x = list[i], now = Date.now();
   if (!x) return endDrill();
   openSession({ id: 'drill', mode: 'drill', level: null, human: x.color === 'black' ? BLACK : WHITE, startFen: START_FEN, moves: [], result: null, reason: null,
-    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard', book: book ?? false }, drill: { line: x, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
+    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'standard', book: book ?? false }, drill: { line: x, note: `${x.eco} ${x.name}`, list, i, mistakes: 0, learn: x.box < 0 && !practice, practice } });
 }
 function endDrill() { goMainMenu(); fromArchive = false; showTraining(showMainMenu); }
 const markNext = (s) => { const m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]); s.hint = { from: mFrom(m), to: markSq(m, s.game.movesFrom(mFrom(m))) }; refresh(); updateStatus(); };
@@ -2373,22 +2453,25 @@ async function drillStep() {
   const s = S, n = s.game.moves.length, line = s.drill.line.ucis;
   if (n >= line.length) return finishDrill();
   if (s.game.turn === s.human) { if (s.drill.learn) markNext(s); return; }
-  await sleep(450);
+  await sleep(s.drill.tactic && !n ? 1100 : 450); // a puzzle's position is looked at first
   await whenResumed(s);
   if (S === s && s.game.moves.length === n) await commitMove(line[n]);
 }
 // the player's move: the line's own, or a mistake (and the line's move marked, to be played now)
 function drillOk(uci) {
-  const s = S, want = s.drill.line.ucis[s.game.moves.length];
-  if (uci === want) return true;
+  const s = S, m = s.game.pos.moveFromUci(s.drill.line.ucis[s.game.moves.length]);
+  if (uci === toUci(m) || (s.drill.tactic && mates(uci))) return true;
   s.drill.mistakes++;
-  const m = s.game.pos.moveFromUci(want);
+  if (s.drill.tactic) { ui.toast(t('tac_wrong')); sound.illegal(); return false; } // to be found, not shown: the hint does that
   ui.toast(t('dr_wrong', { move: `${moveLabel(s.game.moves.length)} ${localSan(s.game.pos.san(m, s.game.legalMoves()))}` }), 3500);
   sound.illegal();
   markNext(s);
   return false;
 }
+// in a puzzle any mate will do, not only the one of the solution
+const mates = (uci) => new Game(S.game.pos.fen(), [uci]).result?.reason === 'checkmate';
 function finishDrill() {
+  if (S.drill.tactic) return finishTactic();
   const s = S, d = s.drill, r = loadRepertoire(), x = r[d.line.key] ?? d.line, clean = !d.learn && !d.mistakes;
   d.done = d.learn ? t('dr_learnt') : d.mistakes ? t('dr_mistakes', { n: d.mistakes }) : t('dr_clean');
   s.busy = true; // the line is through: no more moves, hints or looking back
@@ -2409,6 +2492,47 @@ function finishDrill() {
       toBook: !!bookOf(s), onBack: bookOf(s) ? () => backToBook(bookOf(s)) : endDrill, onClose: () => ui.closePanel(),
     });
   }, 500);
+}
+
+// ---------- tactics puzzles ----------
+// They run like a line of the opening trainer, whose moves are the solution. The first try counts for the puzzle rating,
+// a puzzle seen before is practice.
+const today = () => dayKey(Date.now()), yesterday = () => dayKey(Date.now() - 864e5);
+const tacticsMenu = () => { goMainMenu(); showTrainingMenu(); };
+async function openTactic(p = null, back = tacticsMenu) {
+  const { rating, seen } = loadTactic(), puzzle = p ?? nextPuzzle(await loadTactics(), rating, seen), now = Date.now();
+  if (!puzzle) return ui.toast(t('tac_none'));
+  const white = puzzle.fen.split(' ')[1] === 'b'; // the first move is the opponent's
+  openSession({ id: 'drill', mode: 'drill', level: null, human: white ? WHITE : BLACK, startFen: puzzle.fen, moves: [], result: null, reason: null,
+    clock: null, timeLog: null, created: now, updated: now, setup: { start: 'custom', assist: { ...settings.setup.assist, showMoves: true, liveAnalysis: false } },
+    drill: { tactic: puzzle, line: puzzle, note: `${t(white ? 'whiteToMove' : 'blackToMove')} · ${t('ratingN', { r: rating })}`, mistakes: 0, back } });
+}
+async function openDaily() {
+  const list = await loadTactics();
+  if (list.length) openTactic(dailyPuzzle(list, today()), goMainMenu); else ui.toast(t('tac_none'));
+}
+function dailyInfo() {
+  const { day, streak } = loadTactic(), on = day === today(), row = streak > 1 && (on || day === yesterday()) && t('dailyStreak', { n: streak });
+  return [t(on ? 'solved' : 'dailyOpen'), row].filter(Boolean).join(' · ');
+}
+async function finishTactic() {
+  const s = S, d = s.drill, p = d.tactic, st = loadTactic(), rated = !st.seen.includes(p.id), before = st.rating;
+  d.done = t(d.mistakes ? 'tac_late' : 'solved');
+  s.busy = true;
+  if (rated) { st.rating = ratePuzzle(before, st.seen.length, p.rating, !d.mistakes); st.seen.push(p.id); }
+  if (p.id === dailyPuzzle(await loadTactics(), today()).id && st.day !== today()) { st.streak = st.day === yesterday() ? st.streak + 1 : 1; st.day = today(); }
+  saveTactic(st);
+  if (S !== s) return;
+  if (!d.mistakes) sound.promote();
+  const diff = st.rating - before;
+  d.note = [rated ? `${t('ratingN', { r: st.rating })} (${diff < 0 ? '−' : '+'}${Math.abs(diff)})` : t('ratingN', { r: st.rating }), t('tac_puzzle', { r: p.rating })].join(' · ');
+  updateStatus();
+  setTimeout(() => {
+    if (S === s) ui.showDrillDone({
+      ok: !d.mistakes, title: d.done, subtitle: d.note, labels: ['nextPuzzle', d.back === goMainMenu ? 'mainMenu' : 'training'],
+      onNext: () => openTactic(), onAgain: () => openTactic(p, d.back), onBack: () => d.back(), onClose: () => ui.closePanel(),
+    });
+  }, 700);
 }
 
 // ---------- the training sheet on the clipboard ----------
@@ -2658,7 +2782,7 @@ canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
   } else if (sq >= 0 && e.button === 2 && !penHint) { penHint = true; ui.toast(t('penOff'), 5000); }
   if (pen || e.button === 2) { if (S) refresh(); return; }
-  press(e);
+  press(e, !S?.blind);
 });
 
 // A press on the board or a thing on the table. pull: a piece pressed on can be dragged (not with the pen, which draws then).
@@ -2691,8 +2815,10 @@ function press(e, pull = true) {
     if (!(real && pull) && wasSelected) { S.selected = -1; refresh(); return; }
     S.selected = sq;
     if (!S.drill) S.hint = null; // the trainer's mark stays until its move is played
-    canvas.style.setProperty('--cur-hold', holdCursor((pre ? ahead() : S.game.pos).board[sq]));
-    canvas.dataset.cursor = 'hold';
+    if (!stage.blind) { // the hand would show which piece it holds
+      canvas.style.setProperty('--cur-hold', holdCursor((pre ? ahead() : S.game.pos).board[sq]));
+      canvas.dataset.cursor = 'hold';
+    }
     refresh();
     if (!real || !pull) return;
     stage.controls.enabled = false;
@@ -2700,6 +2826,7 @@ function press(e, pull = true) {
     canvas.setPointerCapture(e.pointerId);
     return;
   }
+  if (S.blind && boardSq >= 0) { if (S.selected >= 0) voice.say('no'); else sound.illegal(); } // nothing of theirs there, or it cannot go there
   if (S.selected >= 0 || S.pre) { S.selected = -1; S.pre = null; refresh(); } // a click elsewhere takes back the moves made ahead
 }
 

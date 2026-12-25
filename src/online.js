@@ -9,7 +9,7 @@
 // sealed offer and answer), numbered and acknowledged. Either way the relays see only sealed text. Whatever arrives is
 // checked here before the game sees it (parseMessage), and main.js checks every move with its own rules.
 import { schnorr } from '@noble/secp256k1';
-import { fenProblem } from './engine/chess.js';
+import { fenProblem, VARIANTS } from './engine/chess.js';
 
 export const PROTOCOL = 4; // both sides must speak the same one, or the game says so (main.js); 2: the chat; 3: ping; 4: meeting again
 export const CODE_LENGTH = 16;
@@ -548,15 +548,16 @@ export function relayLink(meeting, session) {
 
 // ---------- what the other side may say ----------
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
-const FEN = /^[1-8pnbrqkPNBRQK]{1,8}(\/[1-8pnbrqkPNBRQK]{1,8}){7} [wb] (-|[KQkqA-Ha-h]{1,4}) (-|[a-h][36]) \d{1,3} \d{1,4}$/;
+const FEN = /^[1-8pnbrqkPNBRQK]{1,8}(\/[1-8pnbrqkPNBRQK]{1,8}){7} [wb] (-|[KQkqA-Ha-h]{1,4}) (-|[a-h][36]) \d{1,3} \d{1,4}( hill| 3check)?$/;
 export const OFFERS = ['draw', 'takeback', 'rematch'];
 const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 const MAX_PLY = 20000; // longer than any game the fifty-move rule allows
 const SHAPE = {
+  // goals: it knows the variants with a goal of their own (king of the hill, three-check; since 1.25)
   hello: (m) => int(m.v, 1, 1e6) && typeof m.name === 'string' && m.name.length <= 200,
   // the game the host sets up: start position, clock (base 0: none; whole minutes and seconds, as the setup has them)
   // and the guest's colour
-  game: (m) => typeof m.fen === 'string' && FEN.test(m.fen) && !fenProblem(m.fen) && ['standard', '960', 'custom'].includes(m.start) &&
+  game: (m) => typeof m.fen === 'string' && FEN.test(m.fen) && !fenProblem(m.fen) && ['standard', '960', 'custom', ...VARIANTS].includes(m.start) &&
     (m.you === 'w' || m.you === 'b') && (m.base === 0 ? m.inc === 0 : int(m.base / 60000, 1, 180) && int(m.inc / 1000, 0, 60)),
   // ply: the moves before it; left: the mover's time after it, as the mover's own clock has it (null: no clock)
   move: (m) => int(m.ply, 0, MAX_PLY) && typeof m.uci === 'string' && UCI.test(m.uci) && (m.left === null || int(m.left, 0, 2e9)),

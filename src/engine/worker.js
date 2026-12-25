@@ -17,7 +17,7 @@ self.onmessage = ({ data }) => {
   }
   const g = new Game(data.startFen, data.ucis);
   // the opening variety is for the usual start only: a shuffled or set-up position needs the full search
-  const opts = data.level ? levelOptions(data.level, data.startFen === START_FEN ? g.pos.fullmove : Infinity) : data.opts;
+  const opts = data.level ? levelOptions(data.level, data.startFen.startsWith(START_FEN) ? g.pos.fullmove : Infinity) : data.opts;
   // with a clock: at most a thirtieth of the time left and most of the increment, so a long thought never loses on time
   if (data.clockMs != null) opts.timeMs = Math.min(opts.timeMs ?? Infinity, data.clockMs / 30 + (data.incMs ?? 0) * 0.8);
   const r = searcher.search(g.pos, { ...opts, style: data.style, gameHashes: g.hashes.slice(0, -2) });

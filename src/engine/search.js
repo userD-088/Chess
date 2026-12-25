@@ -1,7 +1,7 @@
 // AI: alpha-beta search (PVS, transposition table, null move, LMR, quiescence) + simple tapered evaluation.
 import {
   Position, WHITE, BLACK, PAWN, BISHOP, QUEEN, KING,
-  F_CAPTURE, mFrom, mTo, mPromo, mFlags, to64,
+  F_CAPTURE, HILL, mFrom, mTo, mPromo, mFlags, to64,
 } from './chess.js';
 
 const VAL = [0, 100, 320, 330, 500, 900, 0];
@@ -92,8 +92,17 @@ export function evaluate(pos, style = null, me = WHITE) {
     eg += me === WHITE ? traded : -traded;
   }
   if (phase > 24) phase = 24;
+  if (pos.variant) { const v = goalScore(pos); mg += v; eg += v; }
   const score = ((mg * phase + eg * (24 - phase)) / 24) | 0;
   return pos.side === WHITE ? score : -score;
+}
+
+// How far each side is on the way to a variant's own goal, for white: the king's steps to the hill, or the checks given.
+const STEPS = [0, 130, 45, 0], CHECKS = [0, 110, 320, 0];
+const toHill = (k) => Math.min(...HILL.map((h) => dist(k, h)));
+function goalScore(pos) {
+  if (pos.variant === '3check') return CHECKS[pos.checksBy(WHITE)] - CHECKS[pos.checksBy(BLACK)];
+  return STEPS[toHill(pos.kings[0])] - STEPS[toHill(pos.kings[1])];
 }
 
 const TT_BITS = 20, TT_SIZE = 1 << TT_BITS, TT_MASK = TT_SIZE - 1;
@@ -115,8 +124,8 @@ export class Searcher {
     this.pos = pos;
     this.style = STYLES[style] ?? null;
     this.me = pos.side;
-    // the scores kept from another style, or for the other side's style, would mislead this search
-    const key = this.style ? `${style}:${pos.side}` : '';
+    // the scores kept from another style, for the other side's style or under a variant's rules would mislead this search
+    const key = pos.variant + (this.style ? `${style}:${pos.side}` : '');
     if (key !== (this.styleKey ?? '')) { this.ttKey.fill(0); this.styleKey = key; }
     this.nodes = 0;
     this.stop = false;
@@ -194,6 +203,7 @@ export class Searcher {
   negamax(depth, alpha, beta, ply, allowNull) {
     const pos = this.pos;
     if (this.checkTime()) return 0;
+    if (pos.variant && pos.goalReached()) return -MATE + ply;
     if (pos.halfmove >= 100 || this.isRepetition() || pos.insufficientMaterial()) return 0;
     const inCheck = pos.inCheck();
     if (inCheck) depth++;
@@ -269,6 +279,7 @@ export class Searcher {
   quiesce(alpha, beta, ply) {
     const pos = this.pos;
     if (this.checkTime()) return 0;
+    if (pos.variant && pos.goalReached()) return -MATE + ply;
     const stand = evaluate(pos, this.style, this.me);
     if (stand >= beta) return stand;
     if (stand > alpha) alpha = stand;

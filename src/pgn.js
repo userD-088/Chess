@@ -1,12 +1,13 @@
 // Games from PGN text (one or many): the tags, then the moves in SAN, each checked against the legal moves.
 // Comments, variations, NAGs and move numbers are skipped. A game that goes wrong (an impossible move, a bad start
 // position, an unknown variant) comes back with an error and no moves.
-import { Position, START_FEN, fenProblem, toUci, mFrom, mTo, mFlags, mPromo, sqName, F_CASTLE, WHITE } from './engine/chess.js';
+import { Position, START_FEN, fenProblem, findUci, toUci, mFrom, mTo, mFlags, mPromo, sqName, F_CASTLE, WHITE } from './engine/chess.js';
 
 export const PGN_MAX_GAMES = 300;
 const MAX_PLIES = 1200;
 // lichess and chess.com name these; anything else (Crazyhouse, Atomic, …) has rules this board does not know
-const VARIANTS = /^(|standard|chess960|fischerandom|fischer random|from position|freestyle)$/i;
+const KNOWN = /^(|standard|chess960|fischerandom|fischer random|from position|freestyle)$/i;
+const GOAL = [[/^king of the hill$/i, ' hill'], [/^(three|3)[- ]?checks?$/i, ' 3check']]; // our name for them, a field of the FEN
 
 const TOKEN = /\[\s*([A-Za-z0-9_]+)\s+"((?:[^"\\]|\\.)*)"\s*\]|\{[^}]*\}?|;[^\n]*|^%[^\n]*|\(|\)|\$\d+|(1-0|0-1|1\/2-1\/2|½-½|\*)(?![\w-])|\d+[.…]+|[^\s{}()[\];$]+/gm;
 const SAN = /^([PNBRQK])?([a-h])?([1-8])?x?([a-h][1-8])(?:=?([NBRQnbrq]))?$/;
@@ -28,6 +29,18 @@ export function sanMove(pos, text, legal = pos.legalMoves()) {
       (!p[2] || from[0] === p[2]) && (!p[3] || from[1] === p[3]);
   });
   return list.length === 1 ? list[0] : null;
+}
+
+// The move a player typed: in the notation of their language (letters: its king, queen, rook, bishop and knight), in the
+// English one where the letter is not one of theirs, or from square to square. null: there is no such move.
+export function typedMove(pos, text, letters) {
+  const legal = pos.legalMoves(), s = text.replace(/\s/g, ''), uci = s.toLowerCase().replace('-', '');
+  if (/^([a-h][1-8]){2}[qrbn]?$/.test(uci)) return findUci(legal, uci) ?? findUci(legal, uci + 'q');
+  const own = letters.map((l, i) => [l, 'KQRBN'[i]]).sort((a, b) => b[0].length - a[0].length); // Russian: Кр before К
+  const letter = (x) => own.find(([l]) => x.startsWith(l));
+  const typed = /^[a-h]/.test(s) ? s : s[0]?.toUpperCase() + s.slice(1); // "sf3" is "Sf3", but "bxc3" is the pawn
+  const l = letter(typed), san = (l ? l[1] + typed.slice(l[0].length) : typed).replace(/^[o0](-?[o0]){1,2}$/i, (x) => (x.replace(/-/g, '').length > 2 ? 'O-O-O' : 'O-O'));
+  return sanMove(pos, san.replace(/([18])=?([^\d=+#]+)([+#]?)$/, (_, r, p, end) => `${r}=${letter(p.toUpperCase())?.[1] ?? p}${end}`), legal);
 }
 
 // { games: [{ tags, fen, ucis, result ('1-0' | '0-1' | '1/2-1/2' | null), error: null | { key, move } }], more }
@@ -56,11 +69,13 @@ export function parsePgn(text) {
     g.moved = true;
     if (g.error) continue;
     if (!pos) {
-      if (!VARIANTS.test(g.tags.Variant || '')) { fail('pgnVariant', g.tags.Variant); continue; }
+      const goal = GOAL.find(([name]) => name.test(g.tags.Variant || ''))?.[1] ?? '';
+      if (!goal && !KNOWN.test(g.tags.Variant || '')) { fail('pgnVariant', g.tags.Variant); continue; }
       if (g.tags.FEN) {
         if (fenProblem(g.tags.FEN)) { fail('pgnFen'); continue; }
         g.fen = new Position(g.tags.FEN.trim()).fen();
       }
+      g.fen += goal;
       pos = new Position(g.fen);
     }
     const mv = sanMove(pos, tok);

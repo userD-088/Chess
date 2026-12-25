@@ -11,6 +11,7 @@ export function puzzles(entries, quiz = {}) {
   for (const e of entries) {
     if (e.trashed || !['ai', 'pvp', 'online'].includes(e.mode) || !e.analysis?.acc) continue; // a complete review only
     const { evals, best } = e.analysis, wf = e.startFen.split(' ')[1] !== 'b', pos = new Position(e.startFen);
+    if (pos.variant) continue; // right there may be wrong in chess
     review(evals, best, e.moves, e.startFen).judgements.forEach((j, ply) => {
       const white = (ply % 2 === 0) === wf;
       if ((j === 'mistake' || j === 'blunder') && best[ply] && (e.mode === 'pvp' || white === (e.human === WHITE))) {

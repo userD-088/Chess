@@ -66,17 +66,27 @@ for (let i = 0; i < Z_PIECE_LO.length; i++) { Z_PIECE_LO[i] = rnd(); Z_PIECE_HI[
 const Z_CASTLE_LO = Int32Array.from({ length: 16 }, rnd), Z_CASTLE_HI = Int32Array.from({ length: 16 }, rnd);
 const Z_EP_LO = Int32Array.from({ length: 8 }, rnd), Z_EP_HI = Int32Array.from({ length: 8 }, rnd);
 const Z_SIDE_LO = rnd(), Z_SIDE_HI = rnd();
+const Z_CHECKS_LO = Int32Array.from({ length: 16 }, (_, i) => (i ? rnd() : 0)), Z_CHECKS_HI = Int32Array.from({ length: 16 }, (_, i) => (i ? rnd() : 0));
+
+// Variants with a goal of their own besides checkmate, named by a seventh field of the start position's FEN: 'hill', the
+// king on one of the four centre squares wins; '3check', the third check wins. So the variant goes wherever a game's
+// start position goes (archive, workers, replays).
+export const VARIANTS = ['hill', '3check'];
+export const HILL = [0x33, 0x34, 0x43, 0x44];
 
 export class Position {
   constructor(fen = START_FEN) {
     this.board = new Int8Array(128);
     this.stack = []; // undo info
+    this.checkStack = []; // in three-check: the checks given before each move
     this.kings = [0, 0];
     this.setFen(fen);
   }
 
   setFen(fen) {
-    const [placement, side, castling, ep, half, full] = fen.trim().split(/\s+/);
+    const [placement, side, castling, ep, half, full, variant] = fen.trim().split(/\s+/);
+    this.variant = VARIANTS.includes(variant) ? variant : '';
+    this.checks = 0; // three-check: the checks given by white, plus four times black's
     this.board.fill(0);
     let sq = 0;
     for (const ch of placement) {
@@ -96,7 +106,7 @@ export class Position {
     this.ep = ep && ep !== '-' ? sqFromName(ep) : -1;
     this.halfmove = +half || 0;
     this.fullmove = +full || 1;
-    this.stack.length = 0;
+    this.stack.length = this.checkStack.length = 0;
     this.computeHash();
   }
 
@@ -138,7 +148,7 @@ export class Position {
     this.epHashed = this.ep >= 0 && this.epCapturable(this.ep, this.side);
     if (this.epHashed) { lo ^= Z_EP_LO[this.ep & 7]; hi ^= Z_EP_HI[this.ep & 7]; }
     if (this.side === BLACK) { lo ^= Z_SIDE_LO; hi ^= Z_SIDE_HI; }
-    this.hashLo = lo; this.hashHi = hi;
+    this.hashLo = lo ^ Z_CHECKS_LO[this.checks]; this.hashHi = hi ^ Z_CHECKS_HI[this.checks];
   }
 
   // shortcut: ep square counts for the hash only when an enemy pawn stands beside the pushed pawn (pins ignored); fine for repetition.
@@ -297,6 +307,7 @@ export class Position {
     let captured = flags & F_CASTLE ? 0 : b[to], capSq = to;
     if (flags & F_EP) { capSq = to + (us === WHITE ? 16 : -16); captured = b[capSq]; }
     this.stack.push(m, captured, this.castling, this.ep, this.epHashed, this.halfmove, this.hashLo, this.hashHi);
+    if (this.variant === '3check') this.checkStack.push(this.checks);
 
     if (flags & F_CASTLE) {
       // lift both, then set both: in Chess960 the king and the rook can land on each other's squares
@@ -333,7 +344,21 @@ export class Position {
     this.hashLo ^= Z_SIDE_LO; this.hashHi ^= Z_SIDE_HI;
 
     if (this.attacked(this.kings[us ? 1 : 0], this.side)) { this.unmake(); return false; }
+    if (this.variant === '3check' && this.inCheck()) {
+      this.hashLo ^= Z_CHECKS_LO[this.checks]; this.hashHi ^= Z_CHECKS_HI[this.checks];
+      this.checks += us ? 4 : 1;
+      this.hashLo ^= Z_CHECKS_LO[this.checks]; this.hashHi ^= Z_CHECKS_HI[this.checks];
+    }
     return true;
+  }
+
+  // the checks a side has given (three-check)
+  checksBy(color) { return (color ? this.checks >> 2 : this.checks) & 3; }
+
+  // In a variant: whether the side that has just moved has reached its goal, and so won.
+  goalReached() {
+    if (this.variant === 'hill') return HILL.includes(this.kings[this.side ? 0 : 1]);
+    return this.variant === '3check' && this.checksBy(this.side ^ BLACK) === 3;
   }
 
   unmake() {
@@ -358,6 +383,7 @@ export class Position {
     }
     this.castling = castling; this.ep = ep; this.epHashed = epHashed; this.halfmove = halfmove;
     this.hashLo = hashLo; this.hashHi = hashHi;
+    if (this.variant === '3check') this.checks = this.checkStack.pop();
   }
 
   // Null move for search (side to move passes).
@@ -418,6 +444,7 @@ export class Position {
   }
 
   insufficientMaterial() {
+    if (this.variant === 'hill') return false; // a bare king can still climb it
     const minors = [];
     for (let sq = 0; sq < 128; sq++) {
       if (sq & 0x88) { sq += 7; continue; }
@@ -426,6 +453,7 @@ export class Position {
       if (t === PAWN || t === ROOK || t === QUEEN) return false;
       minors.push({ t, light: ((sq >> 4) + (sq & 7)) & 1 });
     }
+    if (this.variant === '3check') return !minors.length; // a lone minor piece can still give checks
     if (minors.length <= 1) return true;
     // Only bishops, all on the same square colour.
     return minors.every((x) => x.t === BISHOP && x.light === minors[0].light);

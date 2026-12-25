@@ -307,9 +307,9 @@ export class Stage {
   // A side panel takes the right `inset` px (insetNow while it slides): frame and centre the scene in the rest.
   fitView() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-    const inset = Math.min(this.insetNow || 0, w * 0.45);
+    const inset = Math.min(Math.abs(this.insetNow || 0), w * 0.45);
     this.camera.aspect = (w - inset) / h;
-    if (inset) this.camera.setViewOffset(w - inset, h, 0, 0, w, h);
+    if (inset) this.camera.setViewOffset(w - inset, h, this.insetNow < 0 ? -inset : 0, 0, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     // keep the board framed when the window shape changes
@@ -340,8 +340,15 @@ export class Stage {
     g.add(shadow);
     g.userData.mesh = mesh; g.userData.shadow = shadow;
     this.dressPiece(g);
+    g.visible = !this.blind;
     this.scene.add(g);
     return g;
+  }
+  // Blindfold chess: the pieces stand where they are but are not drawn, and cannot be felt for with the mouse (pickPiece).
+  setBlind(on) {
+    this.blind = on;
+    for (const g of [...this.pieces.values(), ...this.captured]) g.visible = !on;
+    this.invalidate();
   }
 
   dressPiece(g) {
@@ -619,7 +626,11 @@ export class Stage {
       g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, w);
     });
-    this.overlayTex = { soft, dot, ring, glow };
+    const frame = canvasTexture(128, 128, (ctx, w) => {
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = w * 0.045;
+      ctx.strokeRect(w * 0.06, w * 0.06, w * 0.88, w * 0.88);
+    });
+    this.overlayTex = { soft, dot, ring, glow, frame };
     this.overlayGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     this.overlays = new THREE.Group();
     this.scene.add(this.overlays);
@@ -647,6 +658,7 @@ export class Stage {
       move: ['dot', 0xf2c14e, 0.85, 1],
       capture: ['ring', 0xf2c14e, 0.9, 1],
       check: ['glow', 0xff2a2a, 0.95, 1.5],
+      hill: ['frame', 0xffc75a, 0.9, 1], // king of the hill: the squares to reach
       hint: ['soft', 0x48b8ff, 0.6, 1],
       hover: ['soft', 0xffffff, 0.22, 1],
       pre: ['soft', 0xd2483a, 0.55, 1],
@@ -666,6 +678,7 @@ export class Stage {
 
   // The view slides along with the panel; the framing distance (fitFactor) already follows the final width, so a
   // camera move started at the same time ends right.
+  // The view frames the board in what is left beside a panel this wide: at the right edge, or (below zero) at the left one.
   setInset(px) {
     if (px === (this.inset || 0)) return;
     this.inset = px;
@@ -738,7 +751,7 @@ export class Stage {
   // keeps clock and sheet in frame on 16:10 and 4:3 too, and beside the panel
   fitFactor() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
-    return Math.max(1, (1.8 * h) / (w - Math.min(this.inset || 0, w * 0.45)));
+    return Math.max(1, (1.8 * h) / (w - Math.min(Math.abs(this.inset || 0), w * 0.45)));
   }
 
   seat(color) {
@@ -786,6 +799,7 @@ export class Stage {
 
   // Precise: tests the real piece shapes, so a click on visible board between pieces is not stolen.
   pickPiece(clientX, clientY) {
+    if (this.blind) return null;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(this.ndc(clientX, clientY), this.camera);
     const hit = ray.intersectObjects([...this.pieces.values()].map((g) => g.userData.mesh), false)[0];

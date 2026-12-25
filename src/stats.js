@@ -1,7 +1,7 @@
 // The numbers behind the statistics desk: the player's finished games against the computer (thrown-away and imported
 // games left out), as a rating over time, a cross table by level, trophies, a calendar, an opening book, a monthly
 // report card, the balance of white against black and certificates for milestones.
-import { WHITE, BLACK } from './engine/chess.js';
+import { WHITE, BLACK, VARIANTS } from './engine/chess.js';
 import { LEVEL_ELO } from './engine/search.js';
 
 export const outcome = (e) => (e.result === '1/2-1/2' ? 'd' : (e.result === '1-0') === (e.human === WHITE) ? 'w' : 'l');
@@ -12,7 +12,7 @@ const groups = (list, key) => {
   for (const e of list) { const k = key(e); if (k != null) m.set(k, [...(m.get(k) || []), e]); }
   return [...m];
 };
-const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 // A rating that follows the results (Elo against the computer's strength): it starts at the first opponent's, moves
 // fast for the first 20 games (K 40) and steadier after (K 20). A new best from the fifth game on earns a stamp.
@@ -73,8 +73,9 @@ function milestones(games, side, rating) {
 // ({ report, counts, acc }) for an analysed game, else null · books: [{ id, title, read: when read through, or null }],
 // a certificate for each (its entry { created, book })
 export function gameStats(entries, opening = () => null, side = () => null, books = []) {
-  // a position played out from a book is practice: it counts for no rating and wins no trophy
-  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book).sort((a, b) => a.created - b.created);
+  // a position played out from a book is practice, and a variant with a goal of its own another game: they count for no
+  // rating and win no trophy
+  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book && !VARIANTS.includes(e.setup?.start)).sort((a, b) => a.created - b.created);
   const rating = ratingCurve(games);
   const colors = [WHITE, BLACK].map((color) => {
     const x = tally(games.filter((e) => e.human === color));

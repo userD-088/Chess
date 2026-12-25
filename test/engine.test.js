@@ -5,8 +5,11 @@ import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, hangingSquares, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
 import { openingOf } from '../src/openings.js';
-import { parsePgn, sanMove } from '../src/pgn.js';
+import { parsePgn, sanMove, typedMove } from '../src/pgn.js';
+import { moveWords, PHRASES, VOICES } from '../src/voice.js';
+import { LANGS } from '../src/i18n.js';
 import { gameStats, ratingCurve } from '../src/stats.js';
+import { parseTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from '../src/tactics.js';
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
@@ -184,6 +187,68 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(u.pos.fen(), new Position().fen());
   assert.ok(new Game(undefined, ['e2e4', 'e7e5']).pgn().includes('1. e4 e5 *'));
   console.log('results ok');
+}
+
+// Variants, named by a seventh field of the start FEN: king of the hill and three-check
+{
+  const hill = new Game(START_FEN + ' hill', ['e2e4', 'a7a6', 'e1e2', 'a6a5', 'e2e3', 'a5a4']);
+  assert.equal(hill.result, null);
+  hill.play('e3d4');
+  assert.deepEqual(hill.result, { result: '1-0', reason: 'hill' });
+  hill.undo();
+  assert.equal(hill.result, null);
+  const three = new Game('4k3/8/8/8/8/8/8/R3K3 w - - 0 1 3check', ['a1a8', 'e8e7', 'a8a7', 'e7e6']);
+  assert.deepEqual([three.pos.checksBy(WHITE), three.pos.checksBy(BLACK), three.result], [2, 0, null]);
+  assert.ok(['a7a6', 'a7e7'].includes(toUci(new Searcher().search(three.pos, { depth: 2 }).move)), 'the computer gives the third check');
+  three.play('a7a6');
+  assert.deepEqual(three.result, { result: '1-0', reason: 'threeCheck' });
+  const { hashLo, hashHi } = three.pos;
+  three.pos.computeHash();
+  assert.deepEqual([three.pos.hashLo, three.pos.hashHi], [hashLo, hashHi], 'the checks are part of the hash');
+  three.undo();
+  assert.equal(three.pos.checksBy(WHITE), 2);
+  const climb = new Searcher().search(new Position('r3k3/8/8/8/8/4K3/8/8 w - - 0 1 hill'), { depth: 2 });
+  assert.ok(['e3d4', 'e3e4'].includes(toUci(climb.move)) && climb.score > MATE - 100, 'and climbs the hill');
+  const bare = (fen) => new Position(fen).insufficientMaterial();
+  assert.deepEqual([bare('4k3/8/8/8/8/8/8/4K3 w - - 0 1 hill'), bare('4k3/8/8/8/8/8/8/4KN2 w - - 0 1 3check'), bare('4k3/8/8/8/8/8/8/4K3 w - - 0 1 3check')], [false, false, true]);
+  assert.ok(!hill.pgn({ Variant: 'King of the Hill' }).includes('[FEN'), 'the usual start, with the variant as a tag');
+  for (const [tag, field] of [['King of the Hill', 'hill'], ['Three-check', '3check']]) assert.equal(parsePgn(`[Variant "${tag}"]\n\n1. e4 e5 *`).games[0].fen, `${START_FEN} ${field}`);
+  // online the variant goes with the start position, and nothing else does
+  const setUp = (fen, start) => parseMessage(JSON.stringify({ t: 'game', fen, start, base: 0, inc: 0, you: 'w' }));
+  assert.ok(setUp(START_FEN + ' hill', 'hill') && setUp(START_FEN, 'standard') && !setUp(START_FEN + ' atomic', 'custom'));
+  console.log('variants ok');
+}
+
+// Blindfold chess: moves as the player types them, and as the voice says them
+{
+  const de = 'K D T L S'.split(' '), ru = 'Кр Ф Л С К'.split(' '), fr = 'R D T F C'.split(' '), typed = (fen, text, letters) => { const m = typedMove(new Position(fen), text, letters); return m && toUci(m); };
+  for (const [text, uci] of [['Sf3', 'g1f3'], ['sf3', 'g1f3'], ['Nf3', 'g1f3'], ['g1f3', 'g1f3'], ['g1-f3', 'g1f3'], ['e4', 'e2e4'], ['Lc4', null], ['Quatsch', null], ['', null]]) assert.equal(typed(START_FEN, text, de), uci, text);
+  assert.equal(typed(START_FEN, 'Кf3', ru), 'g1f3');
+  const castle = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+  assert.deepEqual(['0-0', 'o-o-o', 'Крf1', 'Кf1'].map((x) => typed(castle, x, ru)), ['e1h1', 'e1a1', 'e1f1', null], 'the king is Кр, the knight К');
+  assert.equal(typed(castle, 'Rd1', fr), 'e1d1', 'in French R is the king, never the rook');
+  const pawn = '3r3k/2P5/8/8/8/8/1B6/7K w - - 0 1';
+  assert.deepEqual(['cxd8D', 'c8=S', 'c8D', 'c7c8', 'bxc3'].map((x) => typed(pawn, x, de)), ['c7d8q', 'c7c8n', 'c7c8q', 'c7c8q', null]);
+  assert.deepEqual([moveWords('Nbxd2+', 'b1d2'), moveWords('exd8=Q#', 'e7d8q'), moveWords('O-O-O+', 'e1a1'), moveWords('e4', 'e2e4')], [['N', 'b1', 'xd2', '+'], ['e7', 'xd8', '=Q', '#'], ['O-O-O', '+'], ['e4']]);
+  const files = JSON.parse(readFileSync(new URL('../public/voices/index.json', import.meta.url)));
+  for (const l of LANGS) for (const v of VOICES) assert.equal(files[`${l.code}-${v}`]?.length, PHRASES.length, `voice ${l.code}-${v}`);
+  console.log('blindfold ok');
+}
+
+// Tactics puzzles: every one of the collection can be played, the rating and the choice of puzzles
+{
+  const list = parseTactics(readFileSync(new URL('../public/puzzles.csv', import.meta.url), 'utf8'));
+  assert.ok(list.length > 4000 && new Set(list.map((p) => p.id)).size === list.length);
+  for (const p of list) {
+    assert.ok(p.rating >= 400 && p.rating < 2900 && p.ucis.length % 2 === 0, p.id); // the last move is the player's
+    try { new Game(p.fen, p.ucis); } catch (e) { assert.fail(`puzzle ${p.id}: ${e.message}`); }
+  }
+  assert.ok(ratePuzzle(1200, 0, 1200, true) === 1240 && ratePuzzle(1200, 100, 1200, false) === 1190 && ratePuzzle(1200, 100, 2400, true) === 1220);
+  assert.equal(dailyPuzzle(list, '2026-12-25'), dailyPuzzle(list, '2026-12-25'));
+  assert.equal(new Set(Array.from({ length: 365 }, (_, i) => dailyPuzzle(list, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)).id)).size, 365, 'another one every day of a year');
+  const near = nextPuzzle(list, 1500, [list[0].id]);
+  assert.ok(Math.abs(near.rating - 1500) < 60 && nextPuzzle([list[0]], 1500, [list[0].id]) === list[0]);
+  console.log(`tactics ok ${list.length}`);
 }
 
 // AI: finds mate in 1 / wins a hanging queen, every level returns a legal move quickly

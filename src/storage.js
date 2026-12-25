@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true, cursor: 'normal', premoves: true,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed', own: 'solid' }, // how the analysis draws the better and the next move, and the pen the player's
-  draw: false, ink: 'green', // the pen that draws on the board: on, its colour
+  draw: false, ink: 'green', voice: 'f', // the pen that draws on the board: on, its colour
   setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
 // before 1.5 the table's surface came with the board design
@@ -125,12 +125,26 @@ export const saveQuiz = (q) => localStorage.setItem(QUIZ_KEY, JSON.stringify(q))
 const REPERTOIRE_KEY = 'marblechess.repertoire.v1';
 export const loadRepertoire = () => read(REPERTOIRE_KEY, {});
 export const saveRepertoire = (r) => localStorage.setItem(REPERTOIRE_KEY, JSON.stringify(r));
+
+// The tactics puzzles: the rating, the puzzles seen (their ids), the last day the puzzle of the day was solved and how
+// many days in a row by then.
+const TACTIC_KEY = 'marblechess.tactics.v1';
+export const loadTactic = () => ({ rating: 1200, seen: [], day: '', streak: 0, ...read(TACTIC_KEY, {}) });
+export const saveTactic = (x) => localStorage.setItem(TACTIC_KEY, JSON.stringify(x));
+
+// The coordinate training's best result for each side looked from ({ white, black, random }), and the chess school's
+// stars for each lesson done ({ id: 1 to 3 }).
+const COORDS_KEY = 'marblechess.coords.v1', SCHOOL_KEY = 'marblechess.school.v1';
+export const loadCoords = () => read(COORDS_KEY, {});
+export const saveCoords = (x) => localStorage.setItem(COORDS_KEY, JSON.stringify(x));
+export const loadSchool = () => read(SCHOOL_KEY, {});
+export const saveSchool = (x) => localStorage.setItem(SCHOOL_KEY, JSON.stringify(x));
 const READING_KEY = 'marblechess.reading.v1';
 export const loadReading = () => read(READING_KEY, {});
 export const saveReading = (r) => localStorage.setItem(READING_KEY, JSON.stringify(r));
 
 // A backup: everything the game keeps (settings, archive, training, quiz tasks, repertoire, reading) in one text.
-const KEYS = [SETTINGS_KEY, TRAINING_KEY, FILED_KEY, QUIZ_KEY, REPERTOIRE_KEY, READING_KEY];
+const KEYS = [SETTINGS_KEY, TRAINING_KEY, FILED_KEY, QUIZ_KEY, REPERTOIRE_KEY, READING_KEY, TACTIC_KEY, COORDS_KEY, SCHOOL_KEY];
 export const backupText = () => JSON.stringify({
   app: 'Marble Chess', backup: 1, at: Date.now(), archive: loadArchive(),
   data: Object.fromEntries(KEYS.map((k) => [k, read(k, null)]).filter(([, v]) => v)),

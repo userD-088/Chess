@@ -65,6 +65,7 @@ export class Game {
 
   detectResult() {
     const pos = this.pos;
+    if (pos.goalReached()) return { result: pos.side === WHITE ? '0-1' : '1-0', reason: pos.variant === 'hill' ? 'hill' : 'threeCheck' };
     if (!this.legalMoves().length) {
       if (pos.inCheck()) return { result: pos.side === WHITE ? '0-1' : '1-0', reason: 'checkmate' };
       return { result: '1/2-1/2', reason: 'stalemate' };
@@ -82,6 +83,7 @@ export class Game {
   kingSquare(color) { return this.pos.kings[color ? 1 : 0]; }
   hasMatingMaterial(color) {
     // used for "flag fall vs. lone king" draws
+    if (this.pos.variant === 'hill') return true;
     const b = this.pos.board;
     for (let sq = 0; sq < 128; sq++) {
       if (sq & 0x88) { sq += 7; continue; }
@@ -96,7 +98,8 @@ export class Game {
   pgn(tags = {}) {
     const result = this.result ? this.result.result : '*';
     const head = { Event: 'Marble Chess', Site: 'Local', ...tags, Result: result };
-    if (this.startFen !== START_FEN) { head.SetUp = '1'; head.FEN = this.startFen; }
+    const fen = this.startFen.split(' ').slice(0, 6).join(' '); // the variant is the caller's tag
+    if (fen !== START_FEN) { head.SetUp = '1'; head.FEN = fen; }
     let out = Object.entries(head).map(([k, v]) => `[${k} "${String(v).replace(/"/g, "'")}"]`).join('\n') + '\n\n';
     const start = new Position(this.startFen);
     let n = start.fullmove, black = start.side !== WHITE, line = '';
