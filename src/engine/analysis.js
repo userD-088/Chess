@@ -268,11 +268,11 @@ export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0, a
 }
 
 // A rough playing strength from a game's accuracy, on the scale of the computer's levels: fitted to games of the levels
-// against their neighbours, 36 reviewed by Stockfish, 68 by our own engine (own: the variants), which finds fewer faults;
+// against their neighbours, 63 reviewed by Stockfish, 68 by our own engine (own: the variants), which finds fewer faults;
 // so whoever plays as accurately as a level is put at its strength. None for fewer than ten moves.
 // shortcut: one curve, blind to the opponent and the length of the game; fair over several games at best. Upgrade:
 // rate the moves' losses against the opponent's known strength.
-const ELO_AT = [[0, 100], [45, 200], [54, 400], [60, 600], [69, 800], [77.5, 1000], [80.5, 1200], [82.5, 1400], [84, 1600], [86, 1800], [87.5, 2000], [90.5, 2200], [95, 2400], [100, 2600]];
+const ELO_AT = [[0, 100], [42, 200], [50, 400], [58, 600], [69, 800], [75.5, 1000], [80.5, 1200], [84, 1400], [86.5, 1600], [88, 1800], [89, 2000], [91, 2200], [95, 2400], [100, 2600]];
 const ELO_OWN = [[0, 100], [45, 200], [60, 400], [72, 600], [77, 800], [83, 1000], [88, 1200], [93.5, 1400], [97, 1600], [99, 1800], [99.7, 2000], [100, 2200]];
 export function eloFor(acc, moves = Infinity, own = false) {
   if (acc == null || moves < 10) return null;
