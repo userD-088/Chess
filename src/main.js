@@ -1395,7 +1395,7 @@ function playerSide(e) {
   if (!e.analysis?.acc) return null;
   const key = e.id + ':' + e.analysis.acc;
   if (!sides.has(key)) {
-    const i = e.human === WHITE ? 0 : 1, rv = review(e.analysis.evals, e.analysis.best, e.moves, e.startFen, openingOf(e.startFen, e.moves)?.ply);
+    const i = e.human === WHITE ? 0 : 1, rv = review(e.analysis.evals, e.analysis.best, e.moves, e.startFen, openingOf(e.startFen, e.moves)?.ply, e.analysis.alts);
     sides.set(key, rv.acc[i] == null ? null : { report: rv.report[i], counts: rv.counts[i], acc: rv.acc[i] });
   }
   return sides.get(key);
@@ -2064,8 +2064,8 @@ function openReplay(entry, training = null, at = training ? training.list[traini
 // what each move was worth and draws the better move (green) or the engine's next move (blue) on the board. In a
 // review the player can try moves of their own (a variation, scored and judged as it goes) or retry a mistake; during
 // a game the same panel follows the game and the moves looked back at.
-let anaJob = null, anaFrame = 0, anaAi = null;
-const ANA_VERSION = 2; // 2: castles are king-takes-rook UCIs (Chess960), so older best moves no longer compare equal
+let anaJob = null, anaFrame = 0, tryJob = null;
+const ANA_VERSION = 3; // 2: castles are king-takes-rook UCIs (Chess960), so older best moves no longer compare equal; 3: by Stockfish, with alts
 const whiteFirst = (fen) => fen.split(' ')[1] !== 'b';
 const mainLine = () => (S.mode === 'replay' ? S.full : S.game);
 const anaShown = () => !!S?.ana && (S.mode === 'replay' || !!S.anaOpen);
@@ -2074,26 +2074,30 @@ const anaShown = () => !!S?.ana && (S.mode === 'replay' || !!S.anaOpen);
 // gets two workers and less time per position, so the computer's own search keeps most of the CPU.
 function startAnalysis() {
   const s = S, e = s.entry, live = s.mode !== 'replay', ucis = mainLine().ucis(), n = ucis.length + 1;
-  const old = e.analysis?.v === ANA_VERSION ? e.analysis : null;
-  const a = s.ana ??= { evals: [], best: [], review: null };
-  for (let i = 0; i < n; i++) if (a.evals[i] == null) { a.evals[i] = old?.evals[i] ?? null; a.best[i] = old?.best[i] ?? null; }
-  a.evals.length = a.best.length = n;
+  const puzzle = s.training?.list[s.training.i];
+  const old = e.analysis?.v >= (puzzle ? 2 : ANA_VERSION) ? e.analysis : null; // a puzzle goes by the review it was taken from
+  const a = s.ana ??= { evals: [], best: [], alts: [], review: null };
+  for (let i = 0; i < n; i++) if (a.evals[i] == null) { a.evals[i] = old?.evals[i] ?? null; a.best[i] = old?.best[i] ?? null; a.alts[i] = old?.alts?.[i]; }
+  a.evals.length = a.best.length = a.alts.length = n;
+  const dated = puzzle && old && old.v < ANA_VERSION;
+  if (dated) a.evals[puzzle.ply] = null; // a try is scored by Stockfish: so must be what it is compared with
   anaJob?.cancel();
   anaJob = null;
   const plies = [];
   a.evals.forEach((v, i) => { if (v == null) plies.push(i); });
   reviewAnalysis(a, ucis, e.startFen);
   if (!plies.length) return;
-  const job = anaJob = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best) => {
+  const job = anaJob = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best, alts) => {
     a.evals[ply] = score;
-    a.best[ply] = best;
+    a.best[ply] = dated ? a.best[ply] : best;
+    a.alts[ply] = alts;
     reviewAnalysis(a, ucis, e.startFen);
     if (!anaFrame) anaFrame = requestAnimationFrame(() => { anaFrame = 0; if (S === s) showAnaHud(); });
-  }, live ? { timeMs: 450, workers: 2 } : {});
+  }, live ? { nodes: 250e3, timeMs: 500, workers: 2 } : {});
   job.done.then((ok) => {
     if (!ok || S !== s || anaJob !== job) return;
     anaJob = null;
-    keepAnalysis(e, a, ucis);
+    if (!dated) keepAnalysis(e, a, ucis);
     showAnaHud();
   });
 }
@@ -2102,7 +2106,7 @@ function startAnalysis() {
 function keepAnalysis(e, a, ucis) {
   if (e.result === '1/2-1/2' && e.reason && e.reason !== 'agreement') a.evals[ucis.length] = 0;
   reviewAnalysis(a, ucis, e.startFen);
-  e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
+  e.analysis = { v: ANA_VERSION, evals: [...a.evals], best: [...a.best], alts: [...a.alts], ...(a.review?.complete ? { acc: a.review.acc } : {}) };
   try { patchEntries([e.id], { analysis: e.analysis }); } catch { /* storage full: the review just isn't kept */ }
 }
 
@@ -2115,9 +2119,9 @@ function analyseMissing(onStep, modes = ['ai']) {
   (async () => {
     for (const e of todo) {
       const ucis = e.moves, n = ucis.length + 1, old = e.analysis?.v === ANA_VERSION ? e.analysis : null;
-      const a = { evals: Array.from({ length: n }, (_, i) => old?.evals[i] ?? null), best: Array.from({ length: n }, (_, i) => old?.best[i] ?? null), review: null };
+      const a = { evals: Array.from({ length: n }, (_, i) => old?.evals[i] ?? null), best: Array.from({ length: n }, (_, i) => old?.best[i] ?? null), alts: Array.from({ length: n }, (_, i) => old?.alts[i]), review: null };
       const plies = a.evals.flatMap((v, i) => (v == null ? [i] : []));
-      run.job = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best) => { a.evals[ply] = score; a.best[ply] = best; });
+      run.job = analyseGame({ startFen: e.startFen, ucis, plies }, (ply, score, best, alts) => { a.evals[ply] = score; a.best[ply] = best; a.alts[ply] = alts; });
       if (run.stopped || !(await run.job.done) || run.stopped) return;
       keepAnalysis(e, a, ucis);
       run.done++;
@@ -2131,20 +2135,20 @@ function analyseMissing(onStep, modes = ['ai']) {
 function reviewAnalysis(a, ucis, fen) {
   let k = a.evals.findIndex((v) => v == null);
   if (k < 0) k = a.evals.length;
-  a.review = k > 1 ? { ...review(a.evals.slice(0, k), a.best.slice(0, k), ucis.slice(0, k - 1), fen, openingOf(fen, ucis)?.ply), complete: k === a.evals.length } : null;
+  a.review = k > 1 ? { ...review(a.evals.slice(0, k), a.best.slice(0, k), ucis.slice(0, k - 1), fen, openingOf(fen, ucis)?.ply, a.alts), complete: k === a.evals.length } : null;
 }
 
 function stopAnalysis() {
   anaJob?.cancel();
   anaJob = null;
-  anaAi?.cancel();
+  tryJob?.cancel();
   clearNotes();
   stage.setInset(0);
 }
 
 // A take-back makes the scores after it worthless.
 function forgetAnalysisAfter(n) {
-  for (const a of [S.ana, S.entry.analysis]) if (a) { a.evals.length = Math.min(a.evals.length, n + 1); a.best.length = a.evals.length; delete a.acc; }
+  for (const a of [S.ana, S.entry.analysis]) if (a) { a.evals.length = Math.min(a.evals.length, n + 1); a.best.length = a.evals.length; a.alts?.splice(a.evals.length); delete a.acc; }
 }
 
 function showAnaHud() {
@@ -2194,6 +2198,9 @@ function openingLine(ucis, explain) {
 const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).play(uci); } catch { return null; } };
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
+// the engine's best moves in a position, the best first: { uci, move, score, arrow } (the others' arrows are fainter)
+const bestMoves = (ucis, best, score, alts = []) => (best ? [[best, score], ...alts] : []).map(([uci, x], i) => (
+  { uci, move: `${moveLabel(ucis.length)} ${sanAt(ucis, uci)}`, score: x, arrow: { ...arrowAt(ucis, uci, 'next'), faint: i > 0 } }));
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
 const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6, yellow: 0xf0a800 }; // what the player draws on the board
 const PRE = 0xd2483a; // the moves made ahead (stage.js: the 'pre' marks)
@@ -2217,7 +2224,7 @@ function analysisView() {
   const p = v ? v.base : (s.past || s.game).moves.length; // where the board is on the game's own line
   const ucis = main.ucis(), wf = whiteFirst(fen), d = sheetData(s.entry, main);
   const whiteMove = (ply) => (ply % 2 === 0) === wf;
-  let coach, evalNow, next = null, better = null, nextArrow = null, badge = null;
+  let coach, evalNow, next = [], better = null, badge = null;
   if (v) {
     // the player's own line: its newest move judged against the engine's view of the position before it
     const i = s.game.moves.length - v.base, ply = v.base + i - 1, vu = s.game.ucis(), last = s.game.moves.at(-1);
@@ -2233,7 +2240,7 @@ function analysisView() {
       motif: ERRORS.includes(kind) && !hide && (!live || s.game.result) ? motifLine(vu.slice(0, -1), last.uci, best, v.best[i], before, after) : null,
     };
     evalNow = after;
-    if (v.best[i] && !s.game.result) { next = `${moveLabel(ply + 1)} ${sanAt(vu, v.best[i])}`; nextArrow = arrowAt(vu, v.best[i], 'next'); }
+    if (!s.game.result) next = bestMoves(vu, v.best[i], v.evals[i], s.training ? [] : v.alts[i]);
     if (coach.better) better = arrowAt(vu.slice(0, -1), best, 'better');
     if (kind !== 'pending') badge = { sq: last.to, kind };
   } else if (s.retry === p && !live) {
@@ -2252,7 +2259,7 @@ function analysisView() {
     evalNow = a.evals[p];
     const over = p === ucis.length && !!main.result;
     // during a game the engine's move stays hidden until asked for
-    if (a.best[p] && !over && (!live || s.showBest === p)) { next = `${moveLabel(p)} ${sanAt(ucis.slice(0, p), a.best[p])}`; nextArrow = arrowAt(ucis.slice(0, p), a.best[p], 'next'); }
+    if (!over && (!live || s.showBest === p)) next = bestMoves(ucis.slice(0, p), a.best[p], a.evals[p], a.alts[p]);
     if (coach.better) better = arrowAt(ucis.slice(0, p - 1), a.best[p - 1], 'better');
     if (known) badge = { sq: main.moves[p - 1].to, kind };
   }
@@ -2261,7 +2268,8 @@ function analysisView() {
     live, ply: p, sans: main.moves.map((m) => localSan(m.san)), firstNo: +fen.split(' ')[5] || 1, wf,
     opening: openingLine(v ? s.game.ucis() : ucis.slice(0, p), !live || !!s.game.result),
     evals: a.evals, review: a.review, progress: a.evals.filter((x) => x != null).length / a.evals.length,
-    names: [d.white, d.black], eval: evalNow, coach, next: next && { move: next }, arrows: [better, nextArrow].filter(Boolean), badge,
+    by: a.alts.some(Boolean) ? 'Stockfish 19' : null, names: [d.white, d.black], eval: evalNow, coach, next, arrows: [better, ...next.map((x) => x.arrow)].filter(Boolean), badge,
+    onTry: live ? null : (uci) => { if (canMove()) explore(uci); },
     arrowStyle: settings.arrows, onArrowStyle: (kind) => {
       const k = ARROW_STYLES.indexOf(settings.arrows[kind]);
       settings.arrows = { ...settings.arrows, [kind]: ARROW_STYLES[(k + 1) % ARROW_STYLES.length] };
@@ -2280,7 +2288,7 @@ function analysisView() {
     // a finished game's review opens on the report; going through the moves shows them
     tab: live || s.training ? 'moves' : s.anaTab ?? 'report',
     onTab: live || s.training ? null : (k) => { s.anaTab = k; showReplayHud(); },
-    onShowBest: live && assist().allowHints && !next && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
+    onShowBest: live && assist().allowHints && !next.length && a.best[p] && !(p === ucis.length && main.result) ? () => { s.showBest = p; showAnaHud(); } : null,
     onClose: live ? toggleLiveAnalysis : null,
   };
 }
@@ -2349,7 +2357,7 @@ async function explore(uci) {
   s.selected = -1; s.hover = -1;
   s.anaTab = 'moves';
   if (!s.vari && s.retry == null && s.full.moves[s.game.moves.length]?.uci === uci) return replayStep(1);
-  s.vari ??= { base: s.game.moves.length, evals: [], best: [] };
+  s.vari ??= { base: s.game.moves.length, evals: [], best: [], alts: [] };
   s.busy = true;
   const rec = s.game.play(uci);
   stage.setMarks(lastMarks(rec));
@@ -2362,11 +2370,11 @@ async function explore(uci) {
   showReplayHud();
   refresh();
   const i = s.game.moves.length - s.vari.base, ucis = s.game.ucis();
-  anaAi ??= new AI();
-  const r = await anaAi.think({ startFen: s.entry.startFen, ucis, opts: { depth: 64, timeMs: 800 } });
-  if (!r || S !== s || !s.vari || s.game.ucis().join() !== ucis.join()) return; // moved on meanwhile
-  s.vari.evals[i] = s.game.turn === WHITE ? r.score : -r.score;
-  s.vari.best[i] = r.uci;
+  tryJob?.cancel();
+  let r;
+  tryJob = analyseGame({ startFen: s.entry.startFen, ucis, plies: [ucis.length] }, (_, ...got) => { r = got; });
+  if (!(await tryJob.done) || S !== s || !s.vari || s.game.ucis().join() !== ucis.join()) return; // moved on meanwhile
+  [s.vari.evals[i], s.vari.best[i], s.vari.alts[i]] = r;
   if (s.training && i === 1) checkPuzzle(s);
   showReplayHud();
   refresh();

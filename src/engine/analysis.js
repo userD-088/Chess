@@ -226,11 +226,12 @@ const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : nu
 export const rate = (acc) => (acc == null ? null : acc >= 95 ? 'best' : acc >= 85 ? 'excellent' : acc >= 70 ? 'good' : acc >= 55 ? 'inaccuracy' : acc >= 40 ? 'mistake' : 'blunder');
 
 // Everything the review shows, from the scores of positions 0..n and the engine's best move in each; book: how many of
-// the first moves are known theory. Per move i: classes[i], judgements[i] (the plain error, as judge() has it, for
+// the first moves are known theory; alts: the next best moves of each position, [[uci, score], …], where they are known
+// (none: there was only one move): they tell whether a move was the only good one. Per move i: classes[i], judgements[i] (the plain error, as judge() has it, for
 // training), best[i] (the engine's own move). Per side, [white, black]: counts of each class, acc, and the report:
 // parts [opening, middlegame, endgame] and strategy (quiet moves) rated, tactics { used, chances, rating }: a chance
 // being the move after the other side's mistake or blunder.
-export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0) {
+export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0, alts = []) {
   const wf = startFen.split(' ')[1] !== 'b', pos = new Position(startFen);
   const classes = [], judgements = [], best = [], counts = [zero(), zero()];
   const parts = [[[], [], []], [[], [], []]], quiet = [[], []], chances = [[0, 0], [0, 0]], bookOnly = [true, true];
@@ -242,10 +243,12 @@ export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0) {
     const mine = (s) => (white ? winPercent(s) : 100 - winPercent(s));
     const j = isBest ? null : judge(evals[i], evals[i + 1], white); // the engine's own move is never its error
     const chance = judgements[i - 1] === 'mistake' || judgements[i - 1] === 'blunder';
+    const forced = alts[i]?.length === 0, second = isBest ? alts[i]?.[0]?.[1] : null; // what the best other move was worth
     let c = i < book ? 'book' : grade(evals[i], evals[i + 1], white, isBest);
     if (chance && (c === 'inaccuracy' || c === 'mistake')) c = 'miss'; // the other side's error not punished
-    else if ((c === 'best' || c === 'excellent') && mine(evals[i]) < 92 && mine(evals[i + 1]) >= 50 && materialAfter(pos, m) <= -2) c = 'brilliant';
-    else if (c === 'best' && chance && mine(evals[i + 1]) - mine(evals[i - 1]) >= 10) c = 'great'; // and it was punished
+    else if (!forced && (c === 'best' || c === 'excellent') && mine(second ?? evals[i]) < 92 && mine(evals[i + 1]) >= 50 && materialAfter(pos, m) <= -2) c = 'brilliant';
+    else if (!forced && c === 'best' && (chance && mine(evals[i + 1]) - mine(evals[i - 1]) >= 10 // and it was punished
+      || second != null && Math.abs(evals[i + 1]) < MATE && mine(evals[i + 1]) >= 40 && mine(evals[i + 1]) - mine(second) >= 20 && materialAfter(pos, m) <= 0)) c = 'great'; // or the only good move, neither the mate itself nor a mere capture
     phase = Math.max(phase, phaseOf(pos));
     const acc = isBest ? 100 : moveAccuracy(mine(evals[i]), mine(evals[i + 1]));
     parts[side][phase].push(acc);

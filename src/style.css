@@ -467,6 +467,7 @@ body.photo .toast { bottom: 150px; }
 @keyframes ana-in { from { opacity: 0; transform: translateX(40px); } }
 @keyframes ana-out { to { opacity: 0; transform: translateX(40px); } }
 .ana-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; }
+.ana-by { margin-left: auto; font: 400 11.5px var(--sans); color: var(--dim); }
 .ana-close { width: 28px; height: 28px; margin: -6px -8px -6px 0; display: grid !important; place-items: center; color: var(--muted) !important; }
 .ana-close svg { width: 16px; height: 16px; }
 .ana-close:hover { color: var(--ivory) !important; }
@@ -517,7 +518,12 @@ body.photo .toast { bottom: 150px; }
 .coach-actions .link, .rep-go { font-size: 10.5px !important; letter-spacing: 0.18em; color: var(--ivory) !important; border-bottom-color: var(--hair) !important; padding: 6px 0 4px !important; }
 .ana-line b { font-weight: 500; }
 .ana-line.better { color: #82d692; }
-.ana-line.next { flex: none; color: #8cc2ff; }
+.ana-line.next { flex: none; display: flex; height: 57px; line-height: 19px; color: #8cc2ff; font-variant-numeric: lining-nums tabular-nums; }
+.ana-line.next ol { flex: 1; margin: 0; padding: 0; list-style: none; }
+.ana-line.next li button { display: flex; justify-content: space-between; width: 100%; }
+#ui .ana-line.next li button:disabled { cursor: inherit; }
+#ui .ana-line.next li button:not(:disabled):hover { background: rgba(140, 194, 255, 0.14); }
+.ana-line.next li + li { opacity: 0.62; }
 /* the arrow's picture in its style (a button: a click changes the style), also in the settings */
 .swatch { all: unset; display: inline-grid; place-items: center; width: 30px; height: 18px; margin: 0 6px 0 -4px; vertical-align: -4px; cursor: var(--cur-point); }
 .swatch:hover { background: rgba(236, 230, 218, 0.08); }
@@ -530,8 +536,8 @@ body.photo .toast { bottom: 150px; }
 .choice.arrows.better i { color: #82d692; }
 .choice.arrows.next i { color: #8cc2ff; }
 .ana-tip { flex: none; font-size: 12px; color: var(--muted); }
-.ana-mid { flex: none; height: 236px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: thin; }
-@media (max-height: 800px) { .ana-mid { height: 196px; } }
+.ana-mid { flex: none; height: 208px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: thin; }
+@media (max-height: 800px) { .ana-mid { height: 168px; } }
 /* the moves: a heading with a step back and on, then the list */
 .ana-moves-head { flex: none; display: flex; align-items: center; justify-content: space-between; margin: -2px 0 -10px; }
 .ana-moves-head .overline { font-size: 10px; letter-spacing: 0.26em; }

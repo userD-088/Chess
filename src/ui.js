@@ -1663,6 +1663,7 @@ export class UI {
     });
     const head = h('div', { class: 'ana-head' },
       h('div', { class: 'overline' }, busy ? t('analysing', { n: Math.min(99, Math.round(a.progress * 100)) }) : t('analysis')),
+      a.by && h('span', { class: 'ana-by' }, a.by),
       a.onClose && h('button', { class: 'ana-close', onclick: a.onClose, html: ICON.close, 'aria-label': t('close'), title: t('close') }));
     const tabs = a.onTab && h('div', { class: 'tablist ana-tabs', role: 'tablist' }, [['report', t('reportTab')], ['moves', t('movesTab')]].map(([k, label]) =>
       h('button', { class: 'tab' + (a.tab === k ? ' on' : ''), role: 'tab', 'aria-selected': String(a.tab === k), onclick: () => a.onTab(k) }, label)));
@@ -1758,9 +1759,10 @@ export class UI {
       a.opening && h('div', { class: 'ana-opening' }, h('span', { class: 'eco' }, a.opening.tag), a.opening.name,
         a.opening.ref && [' → ', h('button', { onclick: a.opening.ref.open }, a.opening.ref.label)]),
       score,
-      // the coach and what follows it keep one height, whatever the move: the graph and the list below stay put
+      // the engine's three best moves, then the coach: both keep one height, whatever the move, so all below stays put
+      (a.next.length > 0 || !a.live) && h('div', { class: 'ana-line next' }, a.next.length > 0 && arrowKey('next'), h('ol', { 'aria-label': t('bestMoves') }, a.next.map((x) => h('li', {},
+        h('button', { onclick: a.onTry && (() => a.onTry(x.uci)), disabled: !a.onTry }, h('b', {}, x.move), h('span', {}, formatEval(x.score))))))),
       h('div', { class: 'ana-mid' }, coach,
-        a.next && h('p', { class: 'ana-line next' }, arrowKey('next'), bold(t('suggestion', { move: a.next.move }), a.next.move)),
         a.tip && h('p', { class: 'ana-tip' }, a.tip)),
       graph,
       h('div', { class: 'ana-moves-head' }, h('span', { class: 'overline' }, t('movesTab')), nav),

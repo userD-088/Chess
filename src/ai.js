@@ -1,3 +1,6 @@
+import { VARIANTS } from './engine/chess.js';
+import { Stockfish } from './stockfish.js';
+
 // Main-thread side of the AI worker. A new request (or cancel) abandons the old one by restarting the worker.
 export class AI {
   constructor() { this.id = 0; this.spawn(); }
@@ -32,29 +35,36 @@ export class AI {
   }
 }
 
-// Scores a game's positions on several workers at once: `plies` (default all, 0..n), in chunks of neighbours so each
-// worker's hash table helps with the next one. onEval(ply, score, best) fires as positions finish; `done` resolves
-// true when all have. `workers` caps the number of workers (a game in progress leaves room for the computer's search).
-// shortcut: our own engine at 0.7 s a position judges less surely than Stockfish; bundle a Stockfish WASM build if verdicts feel off.
-export function analyseGame({ startFen, ucis, plies = Array.from({ length: ucis.length + 1 }, (_, i) => i) }, onEval, { timeMs = 700, workers: max = 6 } = {}) {
+// Scores a game's positions with Stockfish on several workers at once: `plies` (default all, 0..n), in chunks of
+// neighbours so each worker's hash table helps with the next one. onEval(ply, score, best, alts) fires as positions
+// finish; `done` resolves true when all have. A position gets `nodes`, on a slow computer at most `timeMs`. `workers`
+// caps the number of workers (a game in progress leaves room for the computer's search).
+// Our own engine does it (without alts) for the variants, whose rules Stockfish does not know, and should it not run.
+export function analyseGame({ startFen, ucis, plies = Array.from({ length: ucis.length + 1 }, (_, i) => i) }, onEval, { nodes = 500e3, timeMs = 1000, workers: max = 6 } = {}) {
   const n = plies.length, CHUNK = 6;
   const count = Math.max(1, Math.min(max, (navigator.hardwareConcurrency || 4) - 1, Math.ceil(n / CHUNK)));
-  let next = 0, busy = count, stopped = false, finish;
+  let own = VARIANTS.includes(startFen.split(' ')[6]), workers = [], next, busy, finish;
   const done = new Promise((r) => { finish = r; });
-  const workers = Array.from({ length: count }, () => new Worker(new URL('./engine/worker.js', import.meta.url), { type: 'module' }));
+  const stop = () => { workers.forEach((w) => w.terminate()); workers = []; };
   const feed = (w) => {
     if (next < n) {
       const chunk = plies.slice(next, next + CHUNK);
       next += chunk.length;
-      return w.postMessage({ type: 'analyse', startFen, ucis, plies: chunk, depth: 64, timeMs });
+      return w.postMessage({ type: 'analyse', startFen, ucis, plies: chunk, depth: 64, nodes, timeMs });
     }
     w.terminate();
     if (--busy === 0) finish(true);
   };
-  for (const w of workers) {
-    w.onmessage = ({ data }) => { if (stopped) return; if (data.done) feed(w); else onEval(data.ply, data.score, data.best); };
-    w.onerror = () => { if (!stopped) { stopped = true; workers.forEach((x) => x.terminate()); finish(false); } };
-    feed(w);
-  }
-  return { done, cancel() { if (stopped) return; stopped = true; workers.forEach((w) => w.terminate()); finish(false); } };
+  const start = () => {
+    next = 0;
+    busy = count;
+    workers = Array.from({ length: count }, () => (own ? new Worker(new URL('./engine/worker.js', import.meta.url), { type: 'module' }) : new Stockfish()));
+    for (const w of workers) {
+      w.onmessage = ({ data }) => { if (!workers.includes(w)) return; if (data.done) feed(w); else onEval(data.ply, data.score, data.best, data.alts); };
+      w.onerror = () => { if (!workers.includes(w)) return; stop(); if (own) finish(false); else { own = true; start(); } };
+      feed(w);
+    }
+  };
+  start();
+  return { done, cancel() { stop(); finish(false); } };
 }

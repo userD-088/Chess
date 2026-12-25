@@ -27,6 +27,9 @@ import bookRu from '../src/book/ru.js';
 import bookNl from '../src/book/nl.js';
 import { BOOKS } from '../src/book/shelf.js';
 import { readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { Stockfish, readInfo } from '../src/stockfish.js';
 
 function perft(pos, depth) {
   if (depth === 0) return 1;
@@ -385,6 +388,14 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual(great.report[0].tactics, { used: 1, chances: 1, rating: 'best' });
   assert.equal(review(evals(400), best('b1c3'), [...line, 'd2d4']).classes[4], 'miss');
   assert.equal(review(evals(600), best('f3e5'), [...line, 'f3e5']).classes[4], 'brilliant', 'Nxe5, the knight for a pawn');
+  // with the next best moves known: the only good move is great, a forced one is not, and a sacrifice that mates is
+  // brilliant although the position was won, as long as it was won by this move alone
+  const fifth = (from, to, move, alts) => review([20, 30, 20, 20, from, to], best(move), [...line, move], START_FEN, 4, [, , , , alts]).classes[4];
+  assert.equal(fifth(30, 30, 'b1c3', [['d2d4', -300]]), 'great');
+  assert.equal(fifth(30, 30, 'b1c3', [['d2d4', 10]]), 'best');
+  assert.equal(fifth(30, 30, 'b1c3', []), 'best');
+  assert.equal(fifth(MATE - 5, MATE - 4, 'f3e5', [['d2d4', 200]]), 'brilliant');
+  assert.equal(fifth(MATE - 5, MATE - 4, 'f3e5', [['d2d4', 900]]), 'great');
   const opening = review(evals(600), best('d2d4'), [...line, 'd2d4'], START_FEN, 3);
   assert.deepEqual(opening.classes.slice(0, 4), ['book', 'book', 'book', 'blunder']);
   assert.equal(opening.counts[0].book, 2);
@@ -395,6 +406,41 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(eloFor(90, 9), null, 'too short a game for a guess');
   console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map((a) => eloFor(a)) }));
 }
+// Stockfish: its lines understood, and the shipped engine itself (public/stockfish) answering through the game's own side
+{
+  assert.deepEqual(readInfo('info depth 12 seldepth 20 multipv 2 score cp -31 nodes 9 nps 9 pv d7d5 e4d5'), { k: 2, uci: 'd7d5', score: -31 });
+  assert.equal(readInfo('info depth 12 multipv 1 score cp 130 lowerbound nodes 9 pv e2e4'), null, 'not a score yet');
+  assert.equal(readInfo('info depth 9 multipv 1 score mate 2 pv a1a8').score, MATE - 3, 'mate in 2 moves is 3 plies away');
+  assert.equal(readInfo('info depth 9 multipv 1 score mate -2 pv a1a8').score, -(MATE - 4));
+  assert.deepEqual(readInfo('info depth 0 score mate 0'), { k: 1, uci: null, score: -MATE }, 'mated');
+  globalThis.Worker = class {
+    constructor(file) {
+      const sf = this.sf = spawn(process.execPath, [fileURLToPath(new URL(`../public/${file}`, import.meta.url))]);
+      let text = '';
+      sf.stdout.on('data', (d) => { const lines = (text + d).split(/\r?\n/); text = lines.pop(); for (const data of lines) this.onmessage({ data }); });
+    }
+    postMessage(c) { this.sf.stdin.write(c + '\n'); }
+    terminate() { this.sf.kill(); }
+  };
+  // black, a knight up, walks into a corridor mate: the position before that, the mate to be found, and on the board
+  const got = [], sf = new Stockfish(), job = { startFen: '6k1/5ppp/8/7n/8/8/r4PPP/1R4K1 b - - 0 1', ucis: ['a2a3', 'b1b8'], plies: [0, 1, 2], nodes: 30000, timeMs: 5000 };
+  await new Promise((done) => {
+    sf.onmessage = ({ data }) => (data.done ? done() : got.push(data));
+    sf.postMessage(job);
+  });
+  // castling comes as king takes rook, as the game writes it
+  const castle = await new Promise((done) => { sf.onmessage = ({ data }) => data.ply === 0 && done(data); sf.postMessage({ ...job, startFen: '4k3/8/8/8/8/8/7r/R3K3 w Q - 0 1', ucis: [], plies: [0], nodes: 30000 }); });
+  sf.terminate();
+  delete globalThis.Worker;
+  assert.deepEqual(got.map((x) => x.ply), [0, 1, 2]);
+  assert.equal(got[0].alts.length, 2, 'three moves in all');
+  assert.ok(got[0].score < -100, "black's advantage counts below zero");
+  assert.deepEqual([got[1].best, got[1].score], ['b1b8', MATE - 1]);
+  assert.deepEqual([got[2].best, got[2].score, got[2].alts], [null, MATE, []]);
+  assert.ok([castle.best, ...castle.alts.map((x) => x[0])].every((u) => new Game('4k3/8/8/8/8/8/7r/R3K3 w Q - 0 1').play(u)), 'moves the game understands');
+  console.log('stockfish ok', JSON.stringify(got[0]));
+}
+
 // opening names: the deepest named position wins, transpositions count, other starts get none
 {
   const table = JSON.parse(readFileSync(new URL('../public/openings.json', import.meta.url), 'utf8'));

@@ -798,15 +798,15 @@ export class Stage {
         else shapes.push(bar(l0, end));
       }
       const m = new THREE.Mesh(new THREE.ShapeGeometry(shapes, len ? 12 : 40).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.82, depthWrite: false, toneMapped: false }));
+        new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: a.faint ? 0.34 : 0.82, depthWrite: false, toneMapped: false }));
       // a faint copy drawn through the pieces: a short arrow mostly hides under its own piece otherwise
-      const ghost = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.26, depthTest: false, depthWrite: false, toneMapped: false }));
+      const ghost = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: a.faint ? 0.1 : 0.26, depthTest: false, depthWrite: false, toneMapped: false }));
       ghost.renderOrder = 4;
       m.add(ghost);
       m.position.set(p.x, 0.02 + i * 0.002, p.z);
       m.rotation.y = -Math.atan2(dz, dx);
       m.renderOrder = 3;
-      m.userData.pulse = a.style === 'pulse';
+      m.userData.pulse = a.style === 'pulse' && (a.faint ? 0.4 : 1);
       this.scene.add(m);
       return m;
     });
@@ -919,7 +919,7 @@ export class Stage {
     for (const fn of this.listeners) fn(now, dt);
     for (const m of this.arrows ?? []) {
       if (!m.userData.pulse) continue;
-      m.material.opacity = 0.5 + 0.38 * Math.sin(now / 260);
+      m.material.opacity = (0.5 + 0.38 * Math.sin(now / 260)) * m.userData.pulse;
       m.children[0].material.opacity = m.material.opacity * 0.32;
       this.dirty = true;
     }
