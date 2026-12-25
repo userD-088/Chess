@@ -237,7 +237,11 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual(['cxd8D', 'c8=S', 'c8D', 'c7c8', 'bxc3'].map((x) => typed(pawn, x, de)), ['c7d8q', 'c7c8n', 'c7c8q', 'c7c8q', null]);
   assert.deepEqual([moveWords('Nbxd2+', 'b1d2'), moveWords('exd8=Q#', 'e7d8q'), moveWords('O-O-O+', 'e1a1'), moveWords('e4', 'e2e4')], [['N', 'b1', 'xd2', '+'], ['e7', 'xd8', '=Q', '#'], ['O-O-O', '+'], ['e4']]);
   const files = JSON.parse(readFileSync(new URL('../public/voices/index.json', import.meta.url)));
-  for (const l of LANGS) for (const v of VOICES) assert.equal(files[`${l.code}-${v}`]?.length, PHRASES.length, `voice ${l.code}-${v}`);
+  for (const l of LANGS) for (const v of VOICES) {
+    const clips = files[`${l.code}-${v}`];
+    assert.equal(clips?.length, PHRASES.length, `voice ${l.code}-${v}`);
+    assert.ok(clips.every(([, seconds]) => seconds < 1.6), `voice ${l.code}-${v} babbles on`);
+  }
   console.log('blindfold ok');
 }
 
@@ -405,7 +409,8 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.equal(review(evals(600), best('d2d4'), [...line, 'd2d4'], START_FEN, 5).report[0].parts[0], 'book', "white's opening all theory");
   assert.ok(eloFor(50) < eloFor(80) && eloFor(80) < eloFor(95) && eloFor(0) >= 100 && eloFor(100) <= 3000, 'strength rises with accuracy');
   // the levels' own accuracy in games against each other gives back their strength
-  assert.deepEqual([60, 72, 83, 93.5, 99].map((a) => eloFor(a)), [400, 600, 1000, 1400, 1800], 'calibrated on the levels');
+  assert.deepEqual([60, 77.5, 82.5, 86, 90.5].map((a) => eloFor(a)), [600, 1000, 1400, 1800, 2200], 'calibrated on the levels');
+  assert.deepEqual([60, 72, 83, 93.5, 99].map((a) => eloFor(a, 40, true)), [400, 600, 1000, 1400, 1800], 'our own engine finds fewer faults');
   assert.equal(eloFor(90, 9), null, 'too short a game for a guess');
   console.log('classes ok', JSON.stringify({ elo: [50, 80, 95].map((a) => eloFor(a)) }));
 }

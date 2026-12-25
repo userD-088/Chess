@@ -267,14 +267,15 @@ export function review(evals, bestMoves, ucis, startFen = START_FEN, book = 0, a
   return { classes, judgements, best, counts, report, acc: accuracy(evals.slice(0, classes.length + 1), wf, best) };
 }
 
-// A rough playing strength from a game's accuracy, on the scale of the computer's levels: fitted to 68 games of the
-// levels against their neighbours, reviewed as here (400 played at about 60 %, 600 at 72, 1000 at 83, 1400 at 94,
-// 1800 at 99), so whoever plays as accurately as a level is put at its strength. None for fewer than ten moves.
+// A rough playing strength from a game's accuracy, on the scale of the computer's levels: fitted to games of the levels
+// against their neighbours, 36 reviewed by Stockfish, 68 by our own engine (own: the variants), which finds fewer faults;
+// so whoever plays as accurately as a level is put at its strength. None for fewer than ten moves.
 // shortcut: one curve, blind to the opponent and the length of the game; fair over several games at best. Upgrade:
 // rate the moves' losses against the opponent's known strength.
-const ELO_AT = [[0, 100], [45, 200], [60, 400], [72, 600], [77, 800], [83, 1000], [88, 1200], [93.5, 1400], [97, 1600], [99, 1800], [99.7, 2000], [100, 2200]];
-export function eloFor(acc, moves = Infinity) {
+const ELO_AT = [[0, 100], [45, 200], [54, 400], [60, 600], [69, 800], [77.5, 1000], [80.5, 1200], [82.5, 1400], [84, 1600], [86, 1800], [87.5, 2000], [90.5, 2200], [95, 2400], [100, 2600]];
+const ELO_OWN = [[0, 100], [45, 200], [60, 400], [72, 600], [77, 800], [83, 1000], [88, 1200], [93.5, 1400], [97, 1600], [99, 1800], [99.7, 2000], [100, 2200]];
+export function eloFor(acc, moves = Infinity, own = false) {
   if (acc == null || moves < 10) return null;
-  const k = ELO_AT.findIndex(([a]) => a >= acc), [a1, e1] = ELO_AT[Math.max(1, k)], [a0, e0] = ELO_AT[Math.max(1, k) - 1];
+  const at = own ? ELO_OWN : ELO_AT, k = Math.max(1, at.findIndex(([a]) => a >= acc)), [a0, e0] = at[k - 1], [a1, e1] = at[k];
   return Math.round((e0 + ((e1 - e0) * (Math.min(100, acc) - a0)) / (a1 - a0)) / 50) * 50;
 }

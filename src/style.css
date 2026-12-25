@@ -302,7 +302,10 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 
 /* ---------- HUD ---------- */
 .hud { position: absolute; inset: 0; }
-.hud::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); }
+.hud::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 60px, rgba(0, 0, 0, 0)); }
+/* small print lies on the table itself, which a light wood or a lit room makes bright */
+.status, .replay, .sheet-bar { --muted: #d2cabd; --dim: #aaa294; }
+.replay::before { content: ''; position: absolute; z-index: -1; inset: -34px -70px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 60%, transparent); }
 .hud-menu {
   position: absolute; top: 24px; left: 28px; display: flex !important; align-items: center; gap: 12px; color: var(--soft) !important;
   font: 500 11px var(--sans) !important; letter-spacing: 0.3em; text-transform: uppercase; padding: 6px 0 !important;

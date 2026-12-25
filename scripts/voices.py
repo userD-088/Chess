@@ -15,12 +15,12 @@ STYLES = {'m': 'M2', 'f': 'F1'}  # deep and calm, both
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'voices'
 
 # files a to h, ranks 1 to 8, "takes <square>", knight to king, check, mate, castling short and long, promoted to knight
-# to queen, white wins, black wins, draw, not possible. Letters are spelled out where the plain letter would be misread.
+# to queen, white wins, black wins, draw, not possible. Letters are spelled out where the plain letter would be misread (a lone G makes the voice babble).
 WORDS = {
     'en': ('Ay B C D E F G aitch', 'one two three four five six seven eight', 'takes {}', 'Knight|Bishop|Rook|Queen|King', 'Check|Checkmate',
            'Castles kingside|Castles queenside', 'becomes a knight|becomes a bishop|becomes a rook|becomes a queen', 'White wins|Black wins|Draw|Not possible'),
     'de': ('Ah Beh Zeh Deh Eh Eff Geh Hah', 'eins zwei drei vier fünf sechs sieben acht', 'schlägt {}', 'Springer|Läufer|Turm|Dame|König', 'Schach|Schachmatt',
-           'Kurze Rochade|Lange Rochade', 'wird Springer|wird Läufer|wird Turm|wird Dame', 'Weiß gewinnt|Schwarz gewinnt|Remis|Das geht nicht'),
+           'Kurze Rochade|Lange Rochade', 'wird zum Springer|wird zum Läufer|wird zum Turm|wird zur Dame', 'Weiß gewinnt|Schwarz gewinnt|Remis|Das geht nicht'),
     'fr': ('ah bé cé dé eux effe gé ache', 'un deux trois quatre cinq six sept huit', 'prend {}', 'Cavalier|Fou|Tour|Dame|Roi', 'Échec|Échec et mat',
            'Petit roque|Grand roque', 'devient cavalier|devient fou|devient tour|devient dame', 'Les Blancs gagnent|Les Noirs gagnent|Partie nulle|Coup impossible'),
     'es': ('a be ce de e efe ge hache', 'uno dos tres cuatro cinco seis siete ocho', 'por {}', 'Caballo|Alfil|Torre|Dama|Rey', 'Jaque|Jaque mate',
@@ -35,7 +35,7 @@ WORDS = {
            'Kısa rok|Uzun rok', 'at oldu|fil oldu|kale oldu|vezir oldu', 'Beyaz kazandı|Siyah kazandı|Berabere|Bu hamle olmaz'),
     'ru': ('а бэ цэ дэ е эф жэ аш', 'один два три четыре пять шесть семь восемь', 'бьёт {}', 'Конь|Слон|Ладья|Ферзь|Король', 'Шах|Шах и мат',
            'Короткая рокировка|Длинная рокировка', 'становится конём|становится слоном|становится ладьёй|становится ферзём', 'Белые выиграли|Чёрные выиграли|Ничья|Так нельзя'),
-    'nl': ('A B C D E F G H', 'één twee drie vier vijf zes zeven acht', 'slaat {}', 'Paard|Loper|Toren|Dame|Koning', 'Schaak|Schaakmat',
+    'nl': ('Aa Bee Cee Dee Ee Ef Gee Haa', 'één twee drie vier vijf zes zeven acht', 'slaat {}', 'Paard|Loper|Toren|Dame|Koning', 'Schaak|Schaakmat',
            'Korte rokade|Lange rokade', 'wordt paard|wordt loper|wordt toren|wordt dame', 'Wit wint|Zwart wint|Remise|Dat kan niet'),
 }
 # the phrases' names in the order they lie in the file: a1 … h8, xa1 … xh8, then these (src/voice.js puts moves together from them)
@@ -73,7 +73,7 @@ SOUND = {p: k for k, ps in ALIKE.items() for p in ps.split()}
 
 
 class Ear:
-    """How far what a clip sounds like is from how espeak pronounces the text, 0 (the same) to 1."""
+    """How far what a clip sounds like is from how espeak pronounces the text, 0 (the same) to 1, and 1 more when it babbles on."""
     def __init__(self):
         import espeakng_loader, onnxruntime
         from huggingface_hub import hf_hub_download
@@ -111,7 +111,7 @@ class Ear:
             last, row[0] = row[0], i
             for j, w in enumerate(want, 1):
                 last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (g != w))
-        return row[-1] / max(len(want), len(got), 1)
+        return row[-1] / max(len(want), len(got), 1) + (len(wav) / RATE > 0.45 + 0.08 * len(want))  # seconds a good clip never needs
 
 
 def build(tts, ear, lang, sex):

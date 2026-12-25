@@ -1697,7 +1697,7 @@ export class UI {
         h('b', { class: 'rep-acc' }, rv ? num(rv.acc[i]) : '…'),
         h('span', { class: 'rep-sub' }, t('accuracy')),
         h('span', { class: 'rep-elo', title: t('eloHint') }, rv?.acc[i] == null || busy ? '' : ((elo) => (elo ? t('estStrength', { elo }) : t('eloShort')))(
-          eloFor(rv.acc[i], Object.values(rv.counts[i]).reduce((x, y) => x + y, 0)))))));
+          eloFor(rv.acc[i], Object.values(rv.counts[i]).reduce((x, y) => x + y, 0), !a.by))))));
       const cell = (k) => h('td', {}, k ? badge(k, true) : h('span', { class: 'rep-none' }, '·'));
       const parts = [['partOpening', 0], ['partMiddlegame', 1], ['partEndgame', 2]];
       return h('aside', { class: 'analysis report' + (a.live ? ' live' : '') }, head, tabs,
