@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { loadAssets, makeTextures, PIECE_RADIUS } from './assets.js';
 import { boardLook, tableLook, pieceMaterial, PROP_LOOK } from './designs.js';
 import { modernPieces } from './modern.js';
@@ -16,6 +17,15 @@ export const worldToSq = (x, z) => {
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const BG = 0x060607;
+// The rooms the table can stand in (settings). The studio is darkness with a softbox over the table that turns with the
+// seat; the others are pictures all around (scripts/rooms.py) that light the table and stand behind it, out of focus by
+// `blur`. light, back: how brightly a picture lights and looks; key: the lamp's colour, strength and place.
+export const ROOMS = {
+  studio: { light: 1, key: [0xfff0dc, 1.3, [-4, 10, 6]] },
+  fireside: { light: 1.7, back: 1, blur: 0.1, key: [0xffb27a, 2, [2.5, 6, -8]] },
+  cafe: { light: 1.8, back: 1, blur: 0.12, key: [0xffe2bd, 1.4, [-4, 10, 5]] },
+  garden: { light: 1.5, back: 0.9, blur: 0.12, key: [0xfff2dc, 2.4, [-6, 10, 4]] },
+};
 export const TABLE_Y = -0.3; // the board is 0.3 thick and its playing surface is y = 0
 
 // Board UVs straight from above (x, z → u, v), for the drawn board designs.
@@ -43,8 +53,7 @@ export class Stage {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(BG);
-    this.scene.fog = new THREE.Fog(BG, 22, 46);
+    this.dark = new THREE.Color(BG);
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
     this.target = new THREE.Vector3(0, 0, 0.4);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -87,27 +96,57 @@ export class Stage {
 
   // ---------- environment & lighting ----------
   buildEnvironment(hdr) {
-    const pm = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pm.fromEquirectangular(hdr).texture;
-    pm.dispose();
-    hdr.dispose();
-    // key light for real shadows (medium/high); the studio HDRI does the rest
-    this.key = new THREE.DirectionalLight(0xfff0dc, 1.3); // a touch warm, like a lamp over the table
-    this.key.position.set(-4, 10, 6);
+    this.roomLights = { studio: this.blurs(hdr) };
+    // key light for real shadows (medium/high), a touch warm, like a lamp over the table; the room's picture does the rest
+    this.key = new THREE.DirectionalLight();
     Object.assign(this.key.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, near: 2, far: 30 });
     this.key.shadow.bias = -0.0004;
     this.key.shadow.normalBias = 0.02;
     this.key.shadow.radius = 4;
     this.scene.add(this.key);
+    this.room = ROOMS.studio;
+    this.furnish(this.roomLights.studio);
+  }
+
+  // A picture all around as the light it gives: sharp for polished things, ever softer for rougher ones and the background.
+  blurs(hdr) {
+    const pm = new THREE.PMREMGenerator(this.renderer), env = pm.fromEquirectangular(hdr).texture;
+    pm.dispose();
+    hdr.dispose();
+    return env;
+  }
+
+  async setRoom(name) {
+    const room = this.room = ROOMS[name];
+    const env = await (this.roomLights[name] ??= new HDRLoader().loadAsync(`./models/rooms/${name}.hdr`).then((hdr) => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      return this.blurs(hdr);
+    }));
+    if (this.room !== room) return; // another one was chosen meanwhile
+    this.furnish(env);
+    this.applyDesign(); // the table fades out differently
+  }
+
+  furnish(env) {
+    const { light, back, blur, key: [color, strength] } = this.room, s = this.scene;
+    s.environment = env;
+    s.environmentIntensity = light;
+    s.background = blur ? env : this.dark;
+    s.backgroundBlurriness = blur ?? 0;
+    s.backgroundIntensity = back ?? 1;
+    s.fog = blur ? null : new THREE.Fog(BG, 22, 46);
+    this.key.color.setHex(color);
+    this.key.intensity = strength;
     this.aimLight(this.viewColor === BLACK ? Math.PI : 0);
   }
 
-  // The studio light turns with the seat, so black's side of the table gets the same look as white's.
+  // The studio light turns with the seat, so black's side of the table gets the same look as white's; a room stands still.
   aimLight(a) {
     this.lightAngle = a;
     if (!this.key) return;
-    this.scene.environmentRotation.y = a;
-    this.key.position.set(-4 * Math.cos(a) + 6 * Math.sin(a), 10, 4 * Math.sin(a) + 6 * Math.cos(a));
+    const { blur, key: [,, [x, y, z]] } = this.room, b = blur ? 0 : a;
+    this.scene.environmentRotation.y = b;
+    this.key.position.set(x * Math.cos(b) + z * Math.sin(b), y, -x * Math.sin(b) + z * Math.cos(b));
     this.invalidate();
   }
 
@@ -239,10 +278,13 @@ export class Stage {
     const inv = new THREE.Matrix4(), base = rf.onBeforeRender;
     rf.onBeforeRender = (...args) => {
       // the board is not in its own mirror; drawing it there would also sample the image being drawn
-      const shown = this.board.visible;
+      // and neither is the room: the board's polish reflects that one already, twice would wash the squares out
+      const shown = this.board.visible, behind = this.scene.background;
       this.board.visible = false;
+      this.scene.background = this.dark;
       base.apply(rf, args);
       this.board.visible = shown;
+      this.scene.background = behind;
       this.reflMatrix.copy(rf.material.uniforms.textureMatrix.value).multiply(inv.copy(rf.matrixWorld).invert());
     };
     this.scene.add(rf);
@@ -290,6 +332,19 @@ export class Stage {
       : { map: tile(tex.table_diff), ...relief, color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
     const coat = tl ? tl.coat : 0.55;
     const table = q > 0 && coat ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: coat, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
+    // in a room it fades into the picture behind it instead
+    if (this.room.blur) table.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { roomBlur: { value: this.room.blur }, roomBack: { value: this.room.back } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+        .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float roomBlur, roomBack;\nvarying vec3 vAt;')
+        .replace('#include <tonemapping_fragment>', `
+          #ifdef ENVMAP_TYPE_PMREM
+            vec3 ray = vAt - cameraPosition;
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, textureLod(envMap, envMapRotation * normalize(ray), roughnessToMip(roomBlur)).rgb * roomBack, smoothstep(20.0, 44.0, length(ray)));
+          #endif
+          #include <tonemapping_fragment>`);
+    };
     const { pieces: set, style } = this.design;
     return { white: pieceMaterial(set, true, tex, q, img, style), black: pieceMaterial(set, false, tex, q, img, style), board, table };
   }

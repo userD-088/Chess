@@ -8,7 +8,7 @@ import '@fontsource/jost/500.css';
 import '@fontsource/caveat/700.css';
 import './style.css';
 import { Vector3 } from 'three';
-import { Stage, sqToWorld, TABLE_Y } from './three/stage.js';
+import { Stage, sqToWorld, TABLE_Y, ROOMS } from './three/stage.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { ChessClock, ScoreSheet, makeCup, makeBook, makeFrame, makeLamp, formatTime, CLOCK_TYPES, PENS } from './three/props.js';
 import { Library } from './three/library.js';
@@ -19,10 +19,10 @@ import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, 
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, endingOf, hangingSquares, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
-import { Sound } from './sound.js';
+import { Sound, AMBIENCES } from './sound.js';
 import { loadOpenings, openingOf } from './openings.js';
 import { parsePgn, typedMove, PGN_MAX_GAMES } from './pgn.js';
-import { Voice, moveWords } from './voice.js';
+import { Voice, VOICES, moveWords } from './voice.js';
 import { gameStats, outcome, dayKey } from './stats.js';
 import { puzzles, logTries } from './training.js';
 import { loadTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from './tactics.js';
@@ -56,12 +56,13 @@ try {
   throw e;
 }
 const autoQuality = detectQuality();
-for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS], ['cursor', ['normal', 'system']], ['ink', ['green', 'red', 'blue', 'yellow']]]) {
+for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS], ['cursor', ['normal', 'system']], ['voice', VOICES],
+  ['room', Object.keys(ROOMS)], ['ambience', ['off', ...Object.keys(AMBIENCES)]], ['ink', ['green', 'red', 'blue', 'yellow']]]) {
   if (!list.includes(settings[k])) settings[k] = DEFAULT_SETTINGS[k];
 }
 stage.design = { style: settings.style, pieces: settings.pieces, board: settings.board, table: settings.table };
 applyCursor();
-await Promise.all([stage.ready, loadFonts()]);
+await Promise.all([stage.ready.then(applyRoom), loadFonts()]);
 await applyQuality();
 stage.covered = () => ui.layer.classList.contains('is-desk'); // archive / reader hide the table: save the GPU
 const library = new Library(stage, BOOKS);
@@ -70,6 +71,10 @@ const clock3d = new ChessClock(stage);
 const sheet = new ScoreSheet(stage);
 const sound = new Sound(settings.volume);
 sound.setMaterial(settings.pieces);
+applyAmbience();
+document.addEventListener('visibilitychange', applyAmbience);
+if (settings.ambience !== 'off') sound.unlock(); // the app may play at once, a browser after the first click or key
+for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, () => sound.unlock(), { once: true, capture: true });
 const voice = new Voice(sound, settings.voice);
 loadOpenings().then(() => { if (S) drawSheet(false); }); // names appear once the table is in
 clock3d.setType(settings.clock);
@@ -96,6 +101,10 @@ function applyQuality() {
   const q = settings.quality === 'auto' ? autoQuality : { low: 0, medium: 1, high: 2, ultra: 3 }[settings.quality] ?? autoQuality;
   if (q !== stage.quality) return stage.setQuality(q);
 }
+// Without its picture (a broken installation) the table stays in the studio.
+function applyRoom() { return stage.setRoom(settings.room).catch((e) => { console.error(e); return stage.setRoom('studio'); }); }
+// Rain or fire falls silent while the window is out of sight.
+function applyAmbience() { sound.setAmbience(document.hidden ? 'off' : settings.ambience, settings.ambienceVolume); }
 // In "auto" mode, step down once if the menu's slow orbit can't hold ~25 fps.
 let slowFrames = 0;
 stage.onFrame((now, dt) => {
@@ -1276,6 +1285,9 @@ function showSettings(back) {
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
     if (key === 'clock') { clock3d.setType(value); sound.unlock(); if (value !== 'digital' && settings.clockTick) sound.tick(); }
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
+    if (key === 'room') applyRoom();
+    if (key === 'ambience' || key === 'ambienceVolume') { sound.unlock(); applyAmbience(); }
+    if (key === 'voice') { voice.sex = value; voice.hush(); voice.say('N', 'f3'); } // a sample
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
     if (key === 'cursor') applyCursor();

@@ -5,6 +5,9 @@ import { Position, BLACK, WHITE, KING, ROOK, START_FEN, fen960, fenProblem } fro
 import { drawPaper, drawDiagram, pageCount, pageOfPly, PAPER_RATIO } from './paper.js';
 import { PIECE_STYLES, PIECE_SETS, BOARD_SETS, TABLE_SETS } from './three/designs.js';
 import { formatTime, CLOCK_TYPES, PENS } from './three/props.js';
+import { ROOMS } from './three/stage.js';
+import { AMBIENCES } from './sound.js';
+import { VOICES } from './voice.js';
 import { winPercent, formatEval, evalWords, eloFor, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO } from './engine/search.js';
 import { diagram, defs } from './book/markup.js';
@@ -355,9 +358,6 @@ export class UI {
     const tabs = {
       general: () => [
         row(t('language'), select(LANGS.map((l) => [l.code, l.name]), settings.lang, set('lang'), t('language'))),
-        row(t('volume'), volume(settings.volume, set('volume'), t('volume'))),
-        row(t('penSound'), check(t('penSound'), settings.penSound, set('penSound'))),
-        row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
         row(t('fullscreen') + ' · F11', Object.assign(check(t('fullscreen'), !!settings.fullscreen, set('fullscreen')), { id: 'fullscreen-check' })),
         row(t('updates'), check(t('updates'), settings.updates, set('updates'))),
         backup && row(t('backup'), h('div', { class: 'backup' }, h('button', { class: 'link', onclick: backup.save }, t('backupSave')),
@@ -378,6 +378,15 @@ export class UI {
         row(t('clockType'), choice(opts(CLOCK_TYPES, 'clk_'), settings.clock, set('clock'))),
         row(t('penType'), choice(opts(PENS, 'pen_'), settings.pen, set('pen'))),
         row(t('tableLayout'), h('button', { class: 'link', onclick: onArrange }, t('arrange'))),
+      ],
+      sound: () => [
+        row(t('room'), choice(opts(Object.keys(ROOMS), 'rm_'), settings.room, set('room'))),
+        row(t('ambience'), choice(opts(['off', ...Object.keys(AMBIENCES)], 'amb_'), settings.ambience, set('ambience'))),
+        row(t('ambienceVolume'), volume(settings.ambienceVolume, set('ambienceVolume'), t('ambienceVolume'))),
+        row(t('volume'), volume(settings.volume, set('volume'), t('volume'))),
+        row(t('penSound'), check(t('penSound'), settings.penSound, set('penSound'))),
+        row(t('clockTick'), check(t('clockTick'), settings.clockTick, set('clockTick'))),
+        hinted(t('voice'), t('voiceHint'), choice(opts(VOICES, 'voice_'), settings.voice, set('voice'))),
       ],
     };
     const show = (k) => { this.settingsTab = k; this.render(); };

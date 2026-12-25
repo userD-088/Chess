@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = {
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
   arrows: { better: 'solid', next: 'dashed', own: 'solid' }, // how the analysis draws the better and the next move, and the pen the player's
   draw: false, ink: 'green', // the pen that draws on the board: on, its colour
+  room: 'studio', ambience: 'off', ambienceVolume: 0.5, // where the table stands and what sounds there
   voice: 'f', coordLabels: true, // the voice; the letters and numbers on the frame during coordinate training
   setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
