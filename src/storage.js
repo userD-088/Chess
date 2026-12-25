@@ -12,7 +12,8 @@ const ASSIST = { showMoves: true, showLast: true, showHanging: true, allowUndo: 
 export const DEFAULT_SETTINGS = {
   lang: 'en', quality: 'auto', camera: 'free', volume: 0.7, penSound: true, clockTick: true, fullscreen: false, updates: true, cursor: 'normal', premoves: true,
   style: 'classic', pieces: 'marble', board: 'marble', table: 'walnut', clock: 'digital', pen: 'ballpoint',
-  arrows: { better: 'solid', next: 'dashed' }, // how the analysis draws the better and the next move
+  arrows: { better: 'solid', next: 'dashed', own: 'solid' }, // how the analysis draws the better and the next move, and the pen the player's
+  draw: false, ink: 'green', // the pen that draws on the board: on, its colour
   setup: { color: 'white', level: 4, style: 'balanced', time: 'none', start: 'standard', n960: 518, fen: START_FEN, assist: ASSIST },
 };
 // before 1.5 the table's surface came with the board design
@@ -27,7 +28,7 @@ export function loadSettings() {
   // before 1.6 the assists were general settings
   for (const k in ASSIST) if (s?.[k] !== undefined) { old[k] = s[k]; delete s[k]; }
   return {
-    ...DEFAULT_SETTINGS, table: TABLE_OF_BOARD[s.board] ?? 'walnut', ...s,
+    ...DEFAULT_SETTINGS, table: TABLE_OF_BOARD[s.board] ?? 'walnut', ...s, arrows: { ...DEFAULT_SETTINGS.arrows, ...s.arrows },
     setup: { ...DEFAULT_SETTINGS.setup, ...(s.setup || {}), assist: { ...ASSIST, ...old, ...s.setup?.assist } },
   };
 }

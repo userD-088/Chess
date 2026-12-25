@@ -37,18 +37,11 @@ function toned(img, dark, light, size = 1024) {
   return c;
 }
 
-// Flat colour with fine grain: felt, vinyl, slate, frosted glass.
-function speckled(hex, amount, size = 512, blotches = 0) {
+// Flat colour with fine grain: felt, vinyl, frosted glass.
+function speckled(hex, amount, size = 512) {
   const c = canvas(size), ctx = c.getContext('2d');
   ctx.fillStyle = '#' + hex.toString(16).padStart(6, '0');
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < blotches; i++) { // soft larger patches, e.g. the veins of slate
-    const x = Math.random() * size, y = Math.random() * size, r = (0.04 + Math.random() * 0.12) * size;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const v = Math.random() < 0.5 ? 255 : 0;
-    g.addColorStop(0, `rgba(${v},${v},${v},0.05)`); g.addColorStop(1, `rgba(${v},${v},${v},0)`);
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
   const d = ctx.getImageData(0, 0, size, size), a = d.data;
   for (let i = 0; i < a.length; i += 4) {
     const n = (Math.random() - 0.5) * amount;
@@ -56,6 +49,68 @@ function speckled(hex, amount, size = 512, blotches = 0) {
   }
   ctx.putImageData(d, 0, 0);
   return c;
+}
+
+// Value noise that repeats after p cells, so a picture made of it tiles without an edge.
+function lattice(seed, N = 32) {
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const grid = Float32Array.from({ length: N * N }, rand);
+  return (x, y, p = N) => {
+    const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const g = (i, j) => grid[((j % p) & (N - 1)) * N + ((i % p) & (N - 1))];
+    return (g(xi, yi) * (1 - su) + g(xi + 1, yi) * su) * (1 - sv) + (g(xi, yi + 1) * (1 - su) + g(xi + 1, yi + 1) * su) * sv;
+  };
+}
+
+// A table surface computed point by point, seamless: at(u, v) gives [height 0…1, r, g, b] for u, v in 0…1.
+// Returns its colours and the relief (a normal map) of its heights.
+function surface(size, depth, at) {
+  const map = canvas(size), relief = canvas(size), heights = new Float32Array(size * size);
+  const ctx = map.getContext('2d'), img = ctx.createImageData(size, size), a = img.data;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x, [h, r, g, b] = at(x / size, y / size), n = (Math.random() - 0.5) * 7;
+    heights[i] = h;
+    a[i * 4] = r + n; a[i * 4 + 1] = g + n; a[i * 4 + 2] = b + n; a[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const rtx = relief.getContext('2d'), out = rtx.createImageData(size, size), o = out.data;
+  const h = (x, y) => heights[((y + size) % size) * size + ((x + size) % size)];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const nx = (h(x - 1, y) - h(x + 1, y)) * depth, ny = (h(x, y + 1) - h(x, y - 1)) * depth, l = Math.hypot(nx, ny, 1), i = (y * size + x) * 4;
+    o[i] = (nx / l * 0.5 + 0.5) * 255; o[i + 1] = (ny / l * 0.5 + 0.5) * 255; o[i + 2] = (1 / l * 0.5 + 0.5) * 255; o[i + 3] = 255;
+  }
+  rtx.putImageData(out, 0, 0);
+  return { map, relief };
+}
+
+// Slate: cleft layers that step down softly in flakes, with a fine rough grain and a few pale mineral bands.
+function slateImage(size) {
+  const noise = lattice(41);
+  const fbm = (u, v, p, n) => { let t = 0, f = 1; for (let o = 0; o < n; o++, f *= 2) t += noise(u * p * f, v * p * f, p * f) / f; return t / 2; };
+  return surface(size, 2.4, (u, v) => {
+    const bend = fbm(u, v, 3, 5), q = bend * 8, f = Math.min(1, Math.max(0, (q % 1 - 0.3) / 0.4)), layer = Math.floor(q) + f * f * (3 - 2 * f);
+    const rough = fbm(u, v, 40, 3), band = Math.max(0, 1 - Math.abs(fbm(u + 0.37, v, 4, 5) - 0.5) * 22) * 6;
+    const l = 26 + bend * 14 + (layer % 3) * 3 + rough * 14 + band;
+    return [layer * 0.22 + bend * 1.6 + rough * 0.5, l * 0.95, l, l * 1.1];
+  });
+}
+
+// Leather: rounded pebbles with creases between them (the distance to the two nearest of the scattered points).
+function leatherImage(size) {
+  const noise = lattice(23), jitter = lattice(77, 128), P = 96;
+  const point = (i, j, k) => jitter(((i + P) % P) + k * 13, ((j + P) % P) + k * 29, 128);
+  return surface(size, 1.3, (u, v) => {
+    const x = (u * P + noise(u * 24, v * 24, 24) * 0.9 + P) % P, y = (v * P + noise(u * 24 + 7, v * 24 + 5, 24) * 0.9 + P) % P;
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let a = 9, b = 9;
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
+      const dx = xi + i + point(xi + i, yi + j, 0) - x, dy = yi + j + point(xi + i, yi + j, 1) - y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < a) { b = a; a = d; } else if (d < b) b = d;
+    }
+    const e = Math.min(1, (b - a) * 2.4), h = e * (2 - e), tone = 0.94 + 0.12 * noise(u * 5, v * 5, 5);
+    const l = (0.38 + 0.62 * h) * tone;
+    return [h, 74 * l, 29 * l, 22 * l];
+  });
 }
 
 // Carbon fibre: a 2/2 twill of tows, n across, each lit along its fibres.
@@ -137,16 +192,18 @@ export function boardLook(set, img) {
   }
 }
 
+const tiled = ({ map, relief }, repeat) => ({ map: texture(map, { repeat }), relief: texture(relief, { srgb: false, repeat }) });
+
 // The table top. wood: the photo's grain and relief stay (normal and roughness maps), only its colour changes.
 export function tableLook(set, img) {
   switch (set) {
     case 'oak': return once('t-oak', () => ({ map: texture(toned(img, 0x3b2717, 0xc79d6a), { repeat: 9 }), color: 0xffffff, roughness: 0.5, coat: 0.35, wood: true }));
     case 'felt': return once('t-felt', () => ({ map: texture(speckled(0x15251d, 26, 512), { repeat: 40 }), color: 0xffffff, roughness: 1, coat: 0 }));
     case 'cloth': return once('t-cloth', () => ({ map: texture(speckled(0x1b2228, 22, 512), { repeat: 40 }), color: 0xffffff, roughness: 1, coat: 0 }));
-    case 'slate': return once('t-slate', () => ({ map: texture(speckled(0x141517, 14, 1024, 160), { repeat: 9 }), color: 0xffffff, roughness: 0.6, coat: 0.25 }));
+    case 'slate': return once('t-slate', () => ({ ...tiled(slateImage(1024), 6), color: 0xffffff, roughness: 0.62, coat: 0.2 }));
     case 'cherry': return once('t-cherry', () => ({ map: texture(toned(img, 0x2a0d06, 0xb45a3a), { repeat: 9 }), color: 0xffffff, roughness: 0.45, coat: 0.45, wood: true }));
-    case 'marble': return once('t-marble', () => ({ map: texture(marbleImage({ ...NERO, vein: [84, 84, 88], seed: 5 }, 1024), { repeat: 3 }), color: 0xffffff, roughness: 0.22, coat: 0.7 }));
-    case 'leather': return once('t-leather', () => ({ map: texture(speckled(0x3b1712, 20, 512, 220), { repeat: 16 }), color: 0xffffff, roughness: 0.68, coat: 0.12 }));
+    case 'marble': return once('t-marble', () => ({ map: texture(marbleImage({ ...NERO, vein: [84, 84, 88], seed: 5, tile: true }, 1024), { repeat: 3 }), color: 0xffffff, roughness: 0.22, coat: 0.7 }));
+    case 'leather': return once('t-leather', () => ({ ...tiled(leatherImage(1024), 11), color: 0xffffff, roughness: 0.6, coat: 0.15 }));
     default: return null; // walnut: the photo's own dark varnished wood
   }
 }
@@ -181,22 +238,16 @@ function grained(m) {
 const WHITE = { base: [236, 226, 208], vein: [138, 128, 116], cloud: 18, seed: 3 }, NERO = { base: [30, 30, 33], vein: [150, 150, 156], cloud: 14, seed: 7 };
 const CREAM = { base: [232, 222, 196], vein: [170, 150, 118], cloud: 16, seed: 13 }, VERDE = { base: [18, 64, 44], vein: [150, 196, 168], cloud: 16, seed: 9 };
 const JADE_W = { base: [208, 226, 196], vein: [150, 186, 150], cloud: 26, seed: 17 }, JADE_B = { base: [22, 74, 50], vein: [86, 150, 108], cloud: 22, seed: 19 };
-function marbleImage({ base, vein, cloud: cl, seed }, size = 512) {
-  const c = canvas(size), ctx = c.getContext('2d'), img = ctx.createImageData(size, size), a = img.data, N = 32;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const grid = Float32Array.from({ length: N * N }, rand);
-  const noise = (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
-    const g = (i, j) => grid[(j & (N - 1)) * N + (i & (N - 1))];
-    return (g(xi, yi) * (1 - su) + g(xi + 1, yi) * su) * (1 - sv) + (g(xi, yi + 1) * (1 - su) + g(xi + 1, yi + 1) * su) * sv;
-  };
-  const turb = (x, y) => { let t = 0, f = 1; for (let o = 0; o < 5; o++, f *= 2) t += noise(x * f, y * f) / f; return t; };
+function marbleImage({ base, vein, cloud: cl, seed, tile }, size = 512) {
+  const c = canvas(size), ctx = c.getContext('2d'), img = ctx.createImageData(size, size), a = img.data, noise = lattice(seed);
+  const turb = (x, y) => { let t = 0, f = 1; for (let o = 0; o < 5; o++, f *= 2) t += noise(x * f, y * f, tile ? 6 * f : 32) / f; return t; };
+  const [wu, wv, wc] = tile ? [Math.PI / 2, Math.PI / 3, 4 / 6] : [1.3, 0.5, 0.7]; // a tile holds whole waves
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const u = (x / size) * 6, v = (y / size) * 6, t = turb(u, v);
-      const s = Math.abs(Math.sin(u * 1.3 + v * 0.5 + t * 4.2));
+      const s = Math.abs(Math.sin(u * wu + v * wv + t * 4.2));
       const k = Math.pow(1 - s, 14) * 0.85 + Math.pow(1 - s, 3) * 0.12; // a sharp vein with a soft halo
-      const cloud = (noise(u * 0.7 + 9, v * 0.7) - 0.5) * cl;
+      const cloud = (noise(u * wc + 9, v * wc, tile ? 4 : 32) - 0.5) * cl;
       const i = (y * size + x) * 4;
       for (let j = 0; j < 3; j++) a[i + j] = base[j] + (vein[j] - base[j]) * k + cloud;
       a[i + 3] = 255;

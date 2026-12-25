@@ -43,6 +43,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #060607; cur
 #scene[data-cursor=hold] { cursor: var(--cur-hold, var(--cur-grabbing)); }
 :root[data-cursors=system] #scene[data-cursor=hold] { cursor: grabbing; }
 #scene[data-cursor=zoom] { cursor: var(--cur-zoom); }
+#scene[data-cursor=draw] { cursor: crosshair; }
 .hidden, #ui .hidden { display: none !important; }
 :focus { outline: none; }
 :focus-visible { outline: 1px solid var(--ivory); outline-offset: 5px; }
@@ -325,6 +326,13 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .hud-btn svg { width: 22px; height: 22px; }
 .hud-btn:hover { color: #fff !important; }
 .hud-btn.on { color: var(--ivory) !important; box-shadow: inset 0 -1px 0 var(--ivory); }
+.pen-bar { position: absolute; top: 68px; right: 24px; display: flex; align-items: center; gap: 9px; padding: 8px 12px; background: rgba(9, 9, 10, 0.86); border: 1px solid var(--hair); z-index: 1; }
+.hud.ana .pen-bar { top: 76px; right: calc(var(--ana-w) + 10px); }
+.pen-bar i { width: 1px; height: 18px; background: var(--hair); }
+.pen-bar .ink { width: 16px; height: 16px; opacity: 0.75; }
+.pen-bar .ink.on { opacity: 1; box-shadow: 0 0 0 2px #0a0a0b, 0 0 0 3.5px var(--ivory); }
+.pen-bar .swatch { margin: 0; height: 22px; color: var(--soft); }
+.pen-bar .swatch.on { color: var(--ink); background: rgba(236, 230, 218, 0.1); }
 .hud-btn.glyph { font: 500 23px var(--serif) !important; }
 .hud-btn[data-label]::after {
   content: attr(data-label); position: absolute; top: 46px; right: 4px; white-space: nowrap; pointer-events: none;
@@ -339,7 +347,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 .replay-pos { min-width: 140px; text-align: center; font: 400 11.5px var(--sans); letter-spacing: 0.22em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted); }
 .replay-close { margin-left: 22px !important; }
 /* reading the score sheet: only the status stays, page turning sits at the bottom */
-.hud.reading .hud-menu, .hud.reading .hud-actions, .hud.reading .replay { display: none !important; }
+.hud.reading .hud-menu, .hud.reading .hud-actions, .hud.reading .pen-bar, .hud.reading .replay { display: none !important; }
 .sheet-bar { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 4px; animation: rise 0.5s var(--ease); }
 .sheet-bar .hud-btn:disabled { opacity: 0.2; }
 .arrange-bar { gap: 26px; padding: 12px 28px; left: 50%; right: auto; transform: translateX(-50%); background: rgba(8, 8, 9, 0.88); border: 1px solid var(--hair); pointer-events: auto; animation: fade 0.4s; }

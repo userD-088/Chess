@@ -52,7 +52,7 @@ try {
   throw e;
 }
 const autoQuality = detectQuality();
-for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS], ['cursor', ['normal', 'system']]]) {
+for (const [k, list] of [['style', PIECE_STYLES], ['pieces', PIECE_SETS], ['board', BOARD_SETS], ['table', TABLE_SETS], ['clock', CLOCK_TYPES], ['pen', PENS], ['cursor', ['normal', 'system']], ['ink', ['green', 'red', 'blue', 'yellow']]]) {
   if (!list.includes(settings[k])) settings[k] = DEFAULT_SETTINGS[k];
 }
 stage.design = { style: settings.style, pieces: settings.pieces, board: settings.board, table: settings.table };
@@ -270,12 +270,11 @@ function refresh() {
   const fen = g.pos.fen();
   for (const sq of hangingNow(g, fen)) marks.push({ sq, kind: 'hanging' });
   if (S.drawn?.length && S.drawnAt !== fen) S.drawn = []; // a new position: the drawing goes
-  const drawn = [...(S.drawn ?? []), ...(pen ? [pen] : [])]; // the one being drawn shows as it goes
-  for (const d of drawn) if (d.from === d.to) marks.push({ sq: d.from, kind: 'ring-' + d.color });
+  const drawn = [...(S.drawn ?? []), ...(pen && (pen.button || pen.from !== pen.to) ? [pen] : [])]; // the one being drawn shows as it goes
   stage.setMarks(marks);
   const view = anaShown() ? S.anaView : null, style = settings.arrows;
   stage.setArrows([...(view?.arrows ?? []).filter((a) => style[a.kind] !== 'off').map((a) => ({ ...a, color: a.kind === 'better' ? GREEN : BLUE, style: style[a.kind] })),
-    ...drawn.filter((d) => d.from !== d.to).map((d) => ({ from: d.from, to: d.to, color: INK[d.color], style: 'solid' })),
+    ...drawn.map((d) => ({ from: d.from, to: d.to, color: INK[d.color], style: d.style })),
     ...(S.pre ?? []).map((p) => ({ from: p.from, to: p.to, color: PRE, style: 'dashed' }))]);
   showBadge(view?.badge);
   updateStatus();
@@ -452,6 +451,7 @@ function showGameHud() {
     showDraw: (S.mode === 'pvp' || net) && live,
     showResign: live && S.mode !== 'drill',
     chat: net && chatHud(net),
+    pen: penHud(),
   });
   stage.setInset(analysis ? panelInset() : 0);
 }
@@ -1192,7 +1192,7 @@ function showSettings(back) {
     if (key === 'quality') applyQuality();
     if (key === 'style' || key === 'pieces' || key === 'board' || key === 'table') stage.setDesign({ [key]: value });
     if (key === 'pieces') { sound.unlock(); sound.setMaterial(value); sound.move(); } // a sample of the new knock
-    if (key === 'clock') { clock3d.setType(value); sound.unlock(); if (value === 'analog' && settings.clockTick) sound.tick(); }
+    if (key === 'clock') { clock3d.setType(value); sound.unlock(); if (value !== 'digital' && settings.clockTick) sound.tick(); }
     if (key === 'pen') { sheet.setPen(value); fitSheet(); sound.unlock(); if (settings.penSound) sound.write(value, 600); } // a sample of each
     if (key === 'volume') { sound.unlock(); sound.setVolume(value); sound.move(); }
     if (key === 'camera') applyCameraMode();
@@ -2042,7 +2042,7 @@ const tryPlay = (ucis, uci) => { try { return new Game(S.entry.startFen, ucis).p
 const sanAt = (ucis, uci) => { const r = tryPlay(ucis, uci); return r ? localSan(r.san) : '?'; };
 const arrowAt = (ucis, uci, kind) => { const r = uci && tryPlay(ucis, uci); return r ? { from: r.from, to: r.to, kind } : null; };
 const GREEN = 0x4cc46a, BLUE = 0x3d9bff;
-const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6 }; // what the player draws on the board (stage.js has the circles' too)
+const INK = { green: 0x2f9e44, red: 0xe03131, blue: 0x1c5fd6, yellow: 0xf0a800 }; // what the player draws on the board
 const PRE = 0xd2483a; // the moves made ahead (stage.js: the 'pre' marks)
 // moves after which the engine's own choice is worth an arrow: everything short of the best
 const SHOW_BETTER = ['excellent', 'good', ...ERRORS];
@@ -2140,7 +2140,7 @@ function showReplayHud() {
   const view = S.anaView = analysisView();
   ui.showHud({
     onMenu: closeReplay, onSheet: openReader, onView: () => lookFromSeat(), showResign: false, analysis: view,
-    training: view.training,
+    training: view.training, pen: penHud(),
     replay: !S.training && {
       ply: S.vari ? S.vari.base : S.game.moves.length, total: S.full.moves.length, playing: !!autoplay,
       onFirst: () => replayJump(0), onPrev: () => replayStep(-1), onNext: () => replayStep(1),
@@ -2618,15 +2618,26 @@ function arrangeTurn(e) {
 
 // ---------- input ----------
 let drag = null;
-// The right mouse button draws on the board: pulled from one square to another an arrow, on one square a circle; green,
+// While the pen at the top right is on, a drag on the board draws an arrow from square to square instead of turning the
+// view, and a right click circles a square; a left click plays as always. In the colour and style chosen beside the pen,
 // with Shift red, with Ctrl blue. The same again takes it away, a left click on the board takes all, and so does a move.
-// pen: the one being drawn ({ from, to, color }); S.drawn: those drawn on the position S.drawnAt.
-function draw(p) {
-  const list = S.drawn ?? [], i = list.findIndex((d) => d.from === p.from && d.to === p.to);
-  if (i < 0) list.push(p); else if (list[i].color === p.color) list.splice(i, 1); else list[i] = p;
+// pen: the one being drawn ({ from, to, color, style, button, down: the press }); S.drawn: those on the position S.drawnAt.
+function draw({ from, to, color, style }) {
+  const list = S.drawn ?? [], i = list.findIndex((d) => d.from === from && d.to === to), p = { from, to, color, style };
+  if (i < 0) list.push(p); else if (list[i].color === color && list[i].style === style) list.splice(i, 1); else list[i] = p;
   S.drawn = list;
   S.drawnAt = (S.past || S.game).pos.fen();
 }
+function penHud() {
+  const set = (patch) => { Object.assign(settings, patch); saveSettings(settings); ui.updateHud({ pen: penHud() }); };
+  return {
+    on: settings.draw, color: settings.ink, style: settings.arrows.own, inks: INK,
+    onToggle: () => { set({ draw: !settings.draw }); if (S && !settings.draw) { S.drawn = []; refresh(); } },
+    onColor: (ink) => set({ ink }),
+    onStyle: (own) => set({ arrows: { ...settings.arrows, own } }),
+  };
+}
+let penHint = false; // said once that the pen is off
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock();
   if (arranging) return arrangeDown(e);
@@ -2639,14 +2650,20 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (S?.promo) { S.promo(e.button === 0 ? stage.promotionAt(e.clientX, e.clientY) : null); return; }
+  const sq = S && (e.button === 0 || e.button === 2) ? stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1 : -1;
+  if (S && e.button === 2) { S.selected = -1; S.pre = null; }
+  if (sq >= 0 && settings.draw) {
+    pen = { from: sq, to: sq, color: e.shiftKey ? 'red' : e.ctrlKey ? 'blue' : settings.ink, style: settings.arrows.own, button: e.button, down: e };
+    stage.controls.enabled = false;
+    canvas.setPointerCapture(e.pointerId);
+  } else if (sq >= 0 && e.button === 2 && !penHint) { penHint = true; ui.toast(t('penOff'), 5000); }
+  if (pen || e.button === 2) { if (S) refresh(); return; }
+  press(e);
+});
+
+// A press on the board or a thing on the table. pull: a piece pressed on can be dragged (not with the pen, which draws then).
+function press(e, pull = true) {
   if (S?.past && e.button === 0 && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { backToGame(true); return; }
-  if (e.button === 2 && S) {
-    const sq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
-    S.selected = -1; S.pre = null;
-    pen = sq >= 0 ? { from: sq, to: sq, color: e.shiftKey ? 'red' : e.ctrlKey ? 'blue' : 'green' } : null;
-    refresh();
-    return;
-  }
   if (e.button === 0 && S?.drawn?.length && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0) { S.drawn = []; refresh(); }
   if (e.button === 0 && S && stage.hits(e.clientX, e.clientY, sheet.hitTargets)) { openReader(); return; }
   if (e.button === 0 && decor.books.visible && stage.hits(e.clientX, e.clientY, decor.books.hitTargets)) { openLibrary(); return; }
@@ -2671,27 +2688,27 @@ canvas.addEventListener('pointerdown', (e) => {
     // its figure is dragged, unless a move made ahead sent the piece there: then it is picked up by a click alone
     const g = stage.pieces.get(sq), real = g && ownsPiece(g.userData.piece) && !S.pre?.some((p) => p.to === sq);
     const wasSelected = S.selected === sq;
-    if (!real && wasSelected) { S.selected = -1; refresh(); return; }
+    if (!(real && pull) && wasSelected) { S.selected = -1; refresh(); return; }
     S.selected = sq;
     if (!S.drill) S.hint = null; // the trainer's mark stays until its move is played
     canvas.style.setProperty('--cur-hold', holdCursor((pre ? ahead() : S.game.pos).board[sq]));
     canvas.dataset.cursor = 'hold';
     refresh();
-    if (!real) return;
+    if (!real || !pull) return;
     stage.controls.enabled = false;
     drag = { g, from: sq, x0: e.clientX, y0: e.clientY, active: false, wasSelected };
     canvas.setPointerCapture(e.pointerId);
     return;
   }
   if (S.selected >= 0 || S.pre) { S.selected = -1; S.pre = null; refresh(); } // a click elsewhere takes back the moves made ahead
-});
+}
 
 canvas.addEventListener('pointermove', (e) => {
   if (arranging) return arrangeMove(e);
   if (lib) return libraryPointer(e, false);
   if (den) return studyPointer(e, false);
   if (pen) {
-    if (!(e.buttons & 2)) { pen = null; refresh(); return; } // the button came up where the board did not hear it
+    if (!(e.buttons & (pen.button || 1))) { pen = null; applyControls(); refresh(); return; } // the button came up where the board did not hear it
     const sq = stage.pickBoard(e.clientX, e.clientY)?.sq ?? -1;
     if (sq >= 0 && sq !== pen.to) { pen.to = sq; refresh(); }
     return;
@@ -2725,15 +2742,20 @@ canvas.addEventListener('pointermove', (e) => {
   const piece = canMove() || preTurn() ? stage.pickPiece(e.clientX, e.clientY) : null, sq = piece?.userData.sq, held = S.selected >= 0;
   canvas.dataset.cursor = piece && mineAt(sq) && sq !== S.selected && !(held && goes(S.selected, sq)) ? 'grab'
     : stage.hits(e.clientX, e.clientY, sheet.hitTargets) ? 'zoom'
-    : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : held ? 'hold' : '';
+    : [decor.books, decor.lamp].some((g) => g.visible && stage.hits(e.clientX, e.clientY, g.hitTargets)) ? 'pointer' : held ? 'hold'
+    : settings.draw && stage.pickBoard(e.clientX, e.clientY)?.sq >= 0 ? 'draw' : '';
 });
 
 canvas.addEventListener('pointerup', async (e) => {
   if (arranging?.drag) return arrangeUp();
-  if (pen && e.button === 2) {
+  if (pen && e.button === pen.button) {
     const p = pen;
     pen = null;
-    if (S) { draw(p); refresh(); }
+    applyControls();
+    if (!S) return;
+    if (p.button === 0 && p.from === p.to) return press(p.down, false);
+    draw(p);
+    refresh();
     return;
   }
   if (!drag) return;

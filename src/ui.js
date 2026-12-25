@@ -42,6 +42,7 @@ const ICON = {
   tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   chart: svg('<path d="M3.5 20.5h17"/><path d="M4.5 16l4.5-5.5 4 3.5 6.5-8"/>'),
   chat: svg('<path d="M4 5h16v10.5h-8.5L7 19.5v-4H4z"/>'),
+  pen: svg('<path d="M4 20l1.2-4.6L16.6 4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.6 6l3.4 3.4"/>'),
 };
 
 // The move classes: a coloured badge each (glyphs of our own), a name, and a line on what the class means.
@@ -1358,6 +1359,7 @@ export class UI {
         h('div', { class: 'hud-actions' },
           o.chat && h('button', { class: 'hud-btn' + (o.chat.open ? ' on' : ''), 'aria-label': t('chat'), 'data-label': t('chat'), onclick: o.chat.onToggle, html: ICON.chat },
             o.chat.unread > 0 && h('span', { class: 'hud-badge' }, o.chat.unread > 9 ? '9+' : o.chat.unread)),
+          o.pen && btn(ICON.pen, t('penTool'), o.pen.onToggle, true, o.pen.on),
           btn(ICON.sheet, t('scoreSheet'), o.onSheet, !!o.onSheet),
           btn(ICON.undo, o.undoLabel || t('undo'), o.onUndo, o.showUndo),
           btn(ICON.hint, t('hint'), o.onHint, o.showHint),
@@ -1365,6 +1367,7 @@ export class UI {
           btn(ICON.view, t('resetView'), o.onView, true),
           o.showDraw && h('button', { class: 'hud-btn glyph', 'aria-label': o.drawLabel || t('draw'), 'data-label': o.drawLabel || t('draw'), onclick: o.onDraw }, '½'),
           o.onAbort ? btn(ICON.close, t('abort'), o.onAbort, true) : btn(ICON.flag, t('resign'), o.onResign, o.showResign)),
+        o.pen?.on && this.penBar(o.pen),
         o.replay && this.replayBar(o.replay),
         o.training && this.trainingBar(o.training),
       ].filter(Boolean));
@@ -1405,6 +1408,16 @@ export class UI {
   }
 
   updateHud(patch) { Object.assign(this.hudOpts, patch); this.hudRender(); }
+
+  // The pen's colours and line styles, below the buttons while it is on. o: { color, style, inks: { name: colour }, onColor, onStyle }
+  penBar(o) {
+    const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+    const opt = (cls, on, label, fn, attrs) => h('button', { class: cls + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': label, title: label, onclick: fn, ...attrs });
+    return h('div', { class: 'pen-bar', role: 'group', 'aria-label': t('penTool'), style: '--ink:' + hex(o.inks[o.color]) },
+      Object.entries(o.inks).map(([k, c]) => opt('ink', k === o.color, t('ink_' + k), () => o.onColor(k), { style: 'background:' + hex(c) })),
+      h('i'),
+      ARROW_STYLES.slice(0, 4).map((st) => opt('swatch', st === o.style, t('arr_' + st), () => o.onStyle(st), { html: arrowIcon(st) })));
+  }
 
   hideHud() {
     this.hudEl.classList.add('hidden');

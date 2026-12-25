@@ -51,6 +51,7 @@ export class Stage {
     Object.assign(this.controls, {
       enableDamping: true, dampingFactor: 0.09, enablePan: false, rotateSpeed: 0.55, zoomSpeed: 0.8,
       minDistance: 7, maxDistance: 30, minPolarAngle: 0.12, maxPolarAngle: 1.36,
+      mouseButtons: { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null }, // the right one draws: with Shift or Ctrl it would turn the view
     });
     this.controls.target.copy(this.target);
     this.controls.addEventListener('change', () => this.invalidate());
@@ -285,7 +286,7 @@ export class Stage {
     // the table, tiled; the fog fades it into the background. Wood keeps the photo's relief and varnish wear.
     const tile = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); return t; };
     const relief = { normalMap: tile(tex.table_nor_gl), roughnessMap: tile(tex.table_arm) };
-    const tp = tl ? { map: tl.map, color: new THREE.Color(tl.color), roughness: tl.roughness, envMapIntensity: 0.6, ...(tl.wood ? relief : {}) }
+    const tp = tl ? { map: tl.map, color: new THREE.Color(tl.color), roughness: tl.roughness, envMapIntensity: 0.6, ...(tl.wood ? relief : tl.relief ? { normalMap: tl.relief } : {}) }
       : { map: tile(tex.table_diff), ...relief, color: new THREE.Color(0x7d7470), envMapIntensity: 0.6 };
     const coat = tl ? tl.coat : 0.55;
     const table = q > 0 && coat ? new THREE.MeshPhysicalMaterial({ ...tp, clearcoat: coat, clearcoatRoughness: 0.2 }) : new THREE.MeshStandardMaterial(tp);
@@ -636,7 +637,7 @@ export class Stage {
     return this.overlayMats.get(key);
   }
 
-  // marks: [{ sq, kind: 'last'|'select'|'move'|'capture'|'check'|'hint'|'hover'|'pre'|'premove'|'ring-green'|'ring-red'|'ring-blue' }]
+  // marks: [{ sq, kind: 'last'|'select'|'move'|'capture'|'check'|'hint'|'hover'|'pre'|'premove' }]
   // (pre: the move made ahead, premove: where it can go, ring: a circle the player drew)
   setMarks(marks) {
     this.overlays.clear();
@@ -651,9 +652,6 @@ export class Stage {
       pre: ['soft', 0xd2483a, 0.55, 1],
       premove: ['dot', 0xd2483a, 0.75, 1],
       hanging: ['glow', 0xff9416, 0.9, 1.35], // a piece of the player's the opponent wins by taking it (main.js: hangingNow)
-      'ring-green': ['ring', 0x2f9e44, 0.9, 0.92], // what the player draws (main.js: INK)
-      'ring-red': ['ring', 0xe03131, 0.9, 0.92],
-      'ring-blue': ['ring', 0x1c5fd6, 0.9, 0.92],
     };
     for (const m of marks) {
       const [tex, color, opacity, size] = style[m.kind];
@@ -680,7 +678,7 @@ export class Stage {
   }
 
   // Moves as flat arrows on the board: [{ from, to, color, style: 'solid'|'dashed'|'dotted'|'pulse' }] (the analysis's
-  // better and next move); none removes them.
+  // better and next move, what the player draws), from a square to itself a circle around it; none removes them.
   setArrows(list = []) {
     const key = JSON.stringify(list);
     if (key === this.arrowKey) return; // refresh() asks on every hover
@@ -690,11 +688,19 @@ export class Stage {
     const bar = (a, b) => new THREE.Shape([V(a, -w), V(b, -w), V(b, w), V(a, w)]);
     this.arrows = list.map((a, i) => {
       const p = sqToWorld(a.from), q = sqToWorld(a.to), dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz), end = len - hl;
-      const shapes = [new THREE.Shape([V(end, -hw), V(len - 0.1, 0), V(end, hw)])];
-      if (a.style === 'dashed') for (let x = l0; x < end - 0.06; x += 0.32) shapes.push(bar(x, Math.min(x + 0.19, end)));
-      else if (a.style === 'dotted') for (let x = l0 + 0.07; x < end - 0.05; x += 0.2) shapes.push(new THREE.Shape().absarc(x, 0, 0.068, 0, Math.PI * 2));
-      else shapes.push(bar(l0, end));
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2),
+      let shapes;
+      if (!len) {
+        const [n, fill] = { dashed: [9, 0.62], dotted: [18, 0] }[a.style] ?? [1, 1], step = Math.PI * 2 / n, r = 0.42, rw = 0.04;
+        shapes = Array.from({ length: n }, (_, k) => (fill
+          ? new THREE.Shape().absarc(0, 0, r + rw, k * step, (k + fill) * step, false).absarc(0, 0, r - rw, (k + fill) * step, k * step, true)
+          : new THREE.Shape().absarc(Math.cos(k * step) * r, Math.sin(k * step) * r, 0.045, 0, Math.PI * 2)));
+      } else {
+        shapes = [new THREE.Shape([V(end, -hw), V(len - 0.1, 0), V(end, hw)])];
+        if (a.style === 'dashed') for (let x = l0; x < end - 0.06; x += 0.32) shapes.push(bar(x, Math.min(x + 0.19, end)));
+        else if (a.style === 'dotted') for (let x = l0 + 0.07; x < end - 0.05; x += 0.2) shapes.push(new THREE.Shape().absarc(x, 0, 0.068, 0, Math.PI * 2));
+        else shapes.push(bar(l0, end));
+      }
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(shapes, len ? 12 : 40).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.82, depthWrite: false, toneMapped: false }));
       // a faint copy drawn through the pieces: a short arrow mostly hides under its own piece otherwise
       const ghost = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.26, depthTest: false, depthWrite: false, toneMapped: false }));

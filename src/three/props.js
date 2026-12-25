@@ -26,7 +26,7 @@ export function formatTime(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
 }
 
-export const CLOCK_TYPES = ['digital', 'analog'];
+export const CLOCK_TYPES = ['digital', 'analog', 'skeleton'];
 export const PENS = ['pencil', 'ballpoint', 'fountain', 'quill', 'none'];
 
 // The chess clock beside the board, digital or analog (setType). Both are double-faced and lie parallel to the board's
@@ -52,7 +52,7 @@ export class ChessClock {
     if (type === this.type) return;
     this.type = type;
     this.kind?.group.removeFromParent();
-    this.kind = (this.kinds ??= {})[type] ??= type === 'analog' ? analogClock(this.stage) : digitalClock(this.stage);
+    this.kind = (this.kinds ??= {})[type] ??= type === 'digital' ? digitalClock(this.stage) : analogClock(this.stage, type === 'skeleton');
     this.group.add(this.kind.group);
     this.state = '';
     if (this.last) this.update(...this.last);
@@ -64,8 +64,8 @@ export class ChessClock {
     this.last = [times, active];
     const key = this.kind.key(times, active);
     if (key === this.state) return;
-    // the analog clock ticks once a second on the running side
-    if (this.type === 'analog' && active >= 0 && this.prev && this.prev.active === active) {
+    // a clock with hands ticks once a second on the running side
+    if (this.type !== 'digital' && active >= 0 && this.prev && this.prev.active === active) {
       const i = active ? 1 : 0;
       if (Math.floor(times[i] / 1000) < Math.floor(this.prev.times[i] / 1000)) this.onTick?.();
     }
@@ -152,8 +152,9 @@ function digitalClock(stage) {
 
 // Analog: a walnut case with two round dials on each face and two plungers on top. As on a real analog chess clock
 // a player's time runs out when the minute hand reaches twelve with the hour hand on six: the clock shows 6:00 minus
-// the time left, and the red flag is lifted in the last minutes before the hour and drops on it.
-function analogClock(stage) {
+// the time left, and the red flag is lifted in the last minutes before the hour and drops on it. skeleton: the same clock
+// in black lacquer with open dials, the works running behind the hands.
+function analogClock(stage, skeleton = false) {
   const g = new THREE.Group();
   const L = 2.3, B = 0.6, T = 0.34, H = 1.06, bevel = 0.05;
   const shape = new THREE.Shape();
@@ -163,23 +164,39 @@ function analogClock(stage) {
   bodyGeo.rotateY(-Math.PI / 2);
   bodyGeo.translate(L / 2, bevel, 0);
   boxUV(bodyGeo, 0.35);
-  const wood = new THREE.MeshPhysicalMaterial({ map: walnut(stage.assets.images.table_diff), roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.12 });
-  const body = new THREE.Mesh(bodyGeo, wood);
+  const body = new THREE.Mesh(bodyGeo, skeleton ? lacquer(0x0a0b0d)
+    : new THREE.MeshPhysicalMaterial({ map: walnut(stage.assets.images.table_diff), roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.12 }));
   body.castShadow = body.receiveShadow = true;
   g.add(body);
   const brass = new THREE.MeshStandardMaterial({ color: 0xc9a25a, metalness: 1, roughness: 0.28 });
   const black = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.4 });
-  const red = new THREE.MeshStandardMaterial({ color: 0xb3241c, roughness: 0.45 });
+  const pale = new THREE.MeshStandardMaterial({ color: 0xfffaee, roughness: 0.5, emissive: 0xfff4dc, emissiveIntensity: skeleton ? 0.35 : 0 }); // luminous paint
+  const red = new THREE.MeshStandardMaterial({ color: skeleton ? 0xe0392b : 0xb3241c, roughness: 0.45 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, depthWrite: false });
-  const dialMat = new THREE.MeshStandardMaterial({ map: dialTexture(), roughness: 0.55 });
+  const dialMat = skeleton ? new THREE.MeshStandardMaterial({ map: ringTexture(), roughness: 0.35, metalness: 0.5 }) : new THREE.MeshStandardMaterial({ map: dialTexture(), roughness: 0.55 });
   const R = 0.36, tilt = Math.atan2(B - T, H), n = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt));
   const centre = new THREE.Vector3(0, H / 2 + bevel, (B + T) / 2).addScaledVector(n, bevel + 0.002);
-  // flat hands pointing up the dial (+y) from its centre
-  const hand = (len, w, tail, mat, z) => {
+  // Hands pointing up the dial (+y) from its centre: a broad lance with a rim of the other shade, so it stands out from
+  // the numerals (or the wheels) behind it.
+  const [core, rim, lift] = skeleton ? [pale, black, 0.09] : [black, pale, 0];
+  const lance = (len, w, tail) => {
     const s = new THREE.Shape();
-    s.moveTo(-w / 2, -tail); s.lineTo(w / 2, -tail); s.lineTo(w * 0.35, len * 0.85); s.lineTo(0, len); s.lineTo(-w * 0.35, len * 0.85);
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat);
-    m.position.z = z;
+    s.moveTo(-w * 0.28, -tail); s.lineTo(w * 0.28, -tail); s.lineTo(w / 2, len * 0.62); s.lineTo(0, len); s.lineTo(-w / 2, len * 0.62);
+    return new THREE.ShapeGeometry(s);
+  };
+  const hand = (len, w, tail, z) => {
+    const m = new THREE.Group(), front = new THREE.Mesh(lance(len, w, tail), core), back = new THREE.Mesh(lance(len + 0.02, w + 0.022, tail + 0.006), rim);
+    front.position.z = z + lift + 0.002; back.position.z = z + lift;
+    m.add(back, front);
+    return m;
+  };
+  const sweep = () => { // the second hand, thin with a round counterweight
+    const s = new THREE.Shape();
+    s.moveTo(-0.007, -0.08); s.lineTo(0.007, -0.08); s.lineTo(0.004, 0.325); s.lineTo(-0.004, 0.325);
+    const m = new THREE.Group(), w = new THREE.Mesh(new THREE.CircleGeometry(0.022, 20), red);
+    w.position.y = -0.085;
+    m.add(new THREE.Mesh(new THREE.ShapeGeometry(s), red), w);
+    m.position.z = 0.017 + lift;
     return m;
   };
   const flagShape = new THREE.Shape();
@@ -194,20 +211,28 @@ function analogClock(stage) {
       const d = new THREE.Group();
       d.position.copy(centre).setX(k ? 0.56 : -0.56);
       d.rotation.x = -tilt;
-      d.add(new THREE.Mesh(new THREE.CircleGeometry(R, 48), dialMat));
+      d.scale.setScalar(1.18);
       const bezel = new THREE.Mesh(new THREE.TorusGeometry(R + 0.012, 0.024, 10, 56), brass);
+      bezel.position.z = lift;
       bezel.castShadow = true;
       const cover = new THREE.Mesh(new THREE.CircleGeometry(R, 48), glass);
-      cover.position.z = 0.04;
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 16).rotateX(Math.PI / 2), brass);
-      pin.position.z = 0.02;
+      cover.position.z = 0.04 + lift;
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 20).rotateX(Math.PI / 2), brass);
+      pin.position.z = 0.02 + lift;
       const it = {
-        hour: hand(0.2, 0.034, 0.04, black, 0.006), minute: hand(0.3, 0.024, 0.05, black, 0.011),
-        second: hand(0.31, 0.008, 0.07, red, 0.016), flag: new THREE.Mesh(new THREE.ShapeGeometry(flagShape), red),
+        hour: hand(0.2, 0.07, 0.03, 0.006), minute: hand(0.3, 0.05, 0.04, 0.011), second: sweep(), flag: new THREE.Mesh(new THREE.ShapeGeometry(flagShape), red),
         color: (f === 0) === (k === 0) ? 0 : 8, // own time on the reader's left
       };
+      if (skeleton) {
+        it.works = clockworks(brass);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.275, R, 64), dialMat);
+        ring.position.z = lift - 0.012;
+        const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, lift, 56, 1, true).rotateX(Math.PI / 2), brass);
+        wall.position.z = lift / 2;
+        d.add(it.works.group, ring, wall);
+      } else d.add(new THREE.Mesh(new THREE.CircleGeometry(R, 48), dialMat));
       it.flagPivot = new THREE.Group();
-      it.flagPivot.position.set(0.05, 0.255, 0.004);
+      it.flagPivot.position.set(0.05, 0.255, 0.004 + lift);
       it.flagPivot.add(it.flag);
       d.add(bezel, cover, pin, it.hour, it.minute, it.second, it.flagPivot);
       face.add(d);
@@ -231,7 +256,8 @@ function analogClock(stage) {
   const shown = (ms) => 21600 - Math.max(0, ms) / 1000; // seconds past noon on the dial
   return {
     group: g,
-    key: (times, active) => `${Math.floor(shown(times[0]))}|${Math.floor(shown(times[1]))}|${active}`,
+    // the works move thirty times a second, plain hands once
+    key: (times, active) => times.map((ms) => Math.floor(shown(ms) * (skeleton ? 30 : 1))) + '|' + active,
     draw(times, active) {
       pressButtons(buttons, top, active, 0.06);
       for (const row of dials) {
@@ -239,7 +265,8 @@ function analogClock(stage) {
           const ms = times[d.color ? 1 : 0], s = shown(ms), m = (s % 3600) / 3600;
           d.hour.rotation.z = -((s % 43200) / 43200) * Math.PI * 2;
           d.minute.rotation.z = -m * Math.PI * 2;
-          d.second.rotation.z = -(Math.floor(s % 60) / 60) * Math.PI * 2;
+          d.second.rotation.z = -(Math.floor((s % 60) * (skeleton ? 4 : 1)) / (skeleton ? 240 : 60)) * Math.PI * 2;
+          d.works?.run(s, d.color === active);
           // the flag: hanging down, lifted by the minute hand in the last three minutes before the hour
           const lift = ms > 0 ? Math.max(0, (m - 0.95) / 0.05) : 0;
           d.flagPivot.rotation.z = Math.PI * 0.85 - lift * Math.PI * 0.75;
@@ -250,6 +277,87 @@ function analogClock(stage) {
 }
 
 // UVs projected along each vertex's main normal axis, so the wood grain runs straight across every face of a case.
+// The works of the skeleton clock, seen through its dials: the wheel train from the barrel over the centre, third and
+// fourth wheel to the escape wheel, the lever, and the balance swinging twice a second with its hairspring; rubies in the
+// bearings. Each wheel turns as fast as in a real movement. run(s, going): s seconds on the dial.
+function clockworks(brass) {
+  const group = new THREE.Group(), T = Math.PI * 2;
+  const metal = (color, roughness = 0.3) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
+  const steel = metal(0xc3c8d0, 0.25), rose = metal(0xd99a72), blued = metal(0x3b62c4, 0.3);
+  const ruby = new THREE.MeshPhysicalMaterial({ color: 0xd01038, roughness: 0.1, clearcoat: 1, emissive: 0x8a0420, emissiveIntensity: 0.5 });
+  // the plate behind it all, with Geneva stripes
+  const { ctx, tex } = texCanvas(256, 256);
+  for (let i = 0; i < 9; i++) {
+    const g = ctx.createLinearGradient(i * 30 - 8, 0, i * 30 + 22, 0);
+    g.addColorStop(0, '#15171b'); g.addColorStop(0.5, '#3c4148'); g.addColorStop(1, '#15171b');
+    ctx.fillStyle = g; ctx.fillRect(i * 30 - 8, 0, 30, 256);
+  }
+  tex.needsUpdate = true;
+  const plate = new THREE.Mesh(new THREE.CircleGeometry(0.36, 48), new THREE.MeshStandardMaterial({ map: tex, metalness: 0.7, roughness: 0.4 }));
+  plate.position.z = 0.003;
+  plate.rotation.z = 0.6;
+  group.add(plate);
+  const flat = (shape, mat, x, y, z, depth = 0.012) => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 }), mat);
+    m.position.set(x, y, z);
+    group.add(m);
+    return m;
+  };
+  // a wheel: n teeth (saw: slanted, for the escape wheel), the rim cut open between its spokes
+  const wheel = (x, y, z, r, n, spokes, mat, saw = false) => {
+    const s = new THREE.Shape(), h = r * (saw ? 0.24 : 0.09);
+    for (let i = 0; i < n; i++) for (const [a, d] of saw ? [[0, 0], [0.75, -h]] : [[0, -h], [0.25, 0], [0.5, 0], [0.75, -h]]) {
+      const t = (i + a) / n * T;
+      s[i || a ? 'lineTo' : 'moveTo'](Math.cos(t) * (r + d), Math.sin(t) * (r + d));
+    }
+    for (let i = 0; i < spokes; i++) {
+      const a = (i + 0.14) / spokes * T, b = (i + 0.86) / spokes * T, hole = new THREE.Path();
+      hole.absarc(0, 0, (r - h) * 0.82, a, b, false).absarc(0, 0, r * 0.26, b - 0.1, a + 0.1, true);
+      s.holes.push(hole);
+    }
+    const jewel = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.01, 16).rotateX(Math.PI / 2), ruby);
+    jewel.position.set(x, y, z + 0.02);
+    group.add(jewel);
+    return flat(s, mat, x, y, z);
+  };
+  const barrel = wheel(-0.125, 0.125, 0.008, 0.145, 60, 6, brass), centre = wheel(0, 0, 0.026, 0.12, 48, 5, rose), third = wheel(0.125, 0.125, 0.01, 0.1, 42, 5, brass);
+  const fourth = wheel(0.185, -0.035, 0.03, 0.078, 36, 4, rose), escape = wheel(0.105, -0.165, 0.014, 0.062, 15, 4, steel, true);
+  // the lever between escape wheel and balance
+  const fork = new THREE.Shape();
+  fork.moveTo(-0.075, -0.012); fork.lineTo(-0.075, 0.012); fork.lineTo(0, 0.007); fork.lineTo(0.025, 0.04); fork.lineTo(0.037, 0.034); fork.lineTo(0.014, 0); fork.lineTo(0.037, -0.034); fork.lineTo(0.025, -0.04); fork.lineTo(0, -0.007);
+  const lever = flat(fork, steel, 0.018, -0.172, 0.034, 0.006);
+  // the balance: a heavy rim on two arms with its screws, the hairspring below
+  const bal = new THREE.Group(), rim = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.0085, 8, 48), brass);
+  bal.position.set(-0.105, -0.145, 0.05);
+  bal.add(rim, new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.013, 0.008), brass), new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 16).rotateX(Math.PI / 2), ruby));
+  for (let i = 0; i < 12; i++) {
+    const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 8), rose);
+    screw.position.set(Math.cos(i / 12 * T) * 0.1, Math.sin(i / 12 * T) * 0.1, 0);
+    screw.rotation.z = i / 12 * T - Math.PI / 2;
+    bal.add(screw);
+  }
+  group.add(bal);
+  const coil = new THREE.CatmullRomCurve3(Array.from({ length: 90 }, (_, i) => new THREE.Vector3(Math.cos(i * 0.36) * (0.014 + i * 0.00062), Math.sin(i * 0.36) * (0.014 + i * 0.00062), 0)));
+  const hair = new THREE.Mesh(new THREE.TubeGeometry(coil, 260, 0.0016, 4), blued);
+  hair.position.set(-0.105, -0.145, 0.04);
+  group.add(hair);
+  return {
+    group,
+    run(s, going) {
+      const beat = Math.floor(s * 4), swing = going ? Math.sin(s * T * 2) : 0; // two full swings a second, four beats
+      fourth.rotation.z = -beat / 240 * T;
+      third.rotation.z = beat / 1800 * T;
+      centre.rotation.z = -beat / 14400 * T;
+      barrel.rotation.z = beat / 72000 * T;
+      escape.rotation.z = beat / 30 * T;
+      lever.rotation.z = beat % 2 ? 0.13 : -0.13;
+      bal.rotation.z = swing * 2.1;
+      hair.scale.setScalar(1 + swing * 0.07);
+      hair.rotation.z = swing * 0.5;
+    },
+  };
+}
+
 export function boxUV(geo, scale) {
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) {
@@ -261,6 +369,23 @@ export function boxUV(geo, scale) {
 }
 
 // The dial: ivory, minute marks, serif numerals.
+// The skeleton clock's chapter ring: ivory bars and numerals on dark steel (mapped over the whole dial, the middle is open).
+function ringTexture() {
+  const { ctx, tex } = texCanvas(512, 512), r = 256;
+  ctx.fillStyle = '#14161a'; ctx.fillRect(0, 0, 512, 512);
+  ctx.translate(r, r);
+  for (let i = 0; i < 60; i++) {
+    const five = i % 5 === 0;
+    ctx.save();
+    ctx.rotate(i / 60 * Math.PI * 2);
+    ctx.fillStyle = i === 0 ? '#e0392b' : five ? '#f6efdc' : '#9b978c';
+    ctx.fillRect(five ? -4.5 : -1.2, -(r - 8), five ? 9 : 2.4, five ? 40 : 12);
+    ctx.restore();
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function dialTexture() {
   const { ctx, tex } = texCanvas(512, 512), r = 256;
   const bg = ctx.createRadialGradient(r, r * 0.8, 10, r, r, r);
@@ -276,7 +401,7 @@ function dialTexture() {
     ctx.lineTo(Math.sin(a) * (r - (five ? 44 : 30)), -Math.cos(a) * (r - (five ? 44 : 30)));
     ctx.stroke();
   }
-  ctx.fillStyle = '#1b1814';
+  ctx.fillStyle = '#6d6558'; // paler than the hands, which are what is read
   ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let i = 1; i <= 12; i++) {
