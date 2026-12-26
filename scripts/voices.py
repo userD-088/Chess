@@ -15,13 +15,14 @@ STYLES = {'m': 'M2', 'f': 'F1'}  # deep and calm, both
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'voices'
 
 # files a to h, ranks 1 to 8, "takes <square>", knight to king, check, mate, castling short and long, promoted to knight
-# to queen, white wins, black wins, draw, not possible. Letters are spelled out where the plain letter would be misread (a lone G makes the voice babble).
+# to queen, white wins, black wins, draw, not possible. Letters are spelled out where the plain letter would be misread:
+# a lone G makes the voice babble, and the French "eux" would tie itself to the "un" behind it.
 WORDS = {
     'en': ('Ay B C D E F G aitch', 'one two three four five six seven eight', 'takes {}', 'Knight|Bishop|Rook|Queen|King', 'Check|Checkmate',
            'Castles kingside|Castles queenside', 'becomes a knight|becomes a bishop|becomes a rook|becomes a queen', 'White wins|Black wins|Draw|Not possible'),
     'de': ('Ah Beh Zeh Deh Eh Eff Geh Hah', 'eins zwei drei vier fünf sechs sieben acht', 'schlägt {}', 'Springer|Läufer|Turm|Dame|König', 'Schach|Schachmatt',
            'Kurze Rochade|Lange Rochade', 'wird zum Springer|wird zum Läufer|wird zum Turm|wird zur Dame', 'Weiß gewinnt|Schwarz gewinnt|Remis|Das geht nicht'),
-    'fr': ('ah bé cé dé eux effe gé ache', 'un deux trois quatre cinq six sept huit', 'prend {}', 'Cavalier|Fou|Tour|Dame|Roi', 'Échec|Échec et mat',
+    'fr': ('ah bé cé dé euh effe gé ache', 'un deux trois quatre cinq six sept huit', 'prend {}', 'Cavalier|Fou|Tour|Dame|Roi', 'Échec|Échec et mat',
            'Petit roque|Grand roque', 'devient cavalier|devient fou|devient tour|devient dame', 'Les Blancs gagnent|Les Noirs gagnent|Partie nulle|Coup impossible'),
     'es': ('a be ce de e efe ge hache', 'uno dos tres cuatro cinco seis siete ocho', 'por {}', 'Caballo|Alfil|Torre|Dama|Rey', 'Jaque|Jaque mate',
            'Enroque corto|Enroque largo', 'corona caballo|corona alfil|corona torre|corona dama', 'Ganan las blancas|Ganan las negras|Tablas|No es posible'),
@@ -66,8 +67,8 @@ def trimmed(wav):
 
 
 ESPEAK = {'en': 'en-us', 'fr': 'fr-fr', 'pt': 'pt-br'}
-# phonemes told apart too finely, for the recogniser as for the comparison
-ALIKE = {'s': 's z θ ð ts dz', 'S': 'ʃ ʒ tʃ dʒ ɕ ʑ tɕ dʑ ʂ ʐ tʂ dʐ', 'r': 'r ɾ ɹ ʁ', 'i': 'i ɪ ɨ j y ʏ', 'e': 'e ɛ ø œ ə ɜ eɪ', 'a': 'a ɑ ɐ ʌ æ',
+# phonemes told apart too finely, for the recogniser as for the comparison (to it the French nasals are an a, or onɡ5)
+ALIKE = {'s': 's z θ ð ts dz', 'S': 'ʃ ʒ tʃ dʒ ɕ ʑ tɕ dʑ ʂ ʐ tʂ dʐ', 'r': 'r ɾ ɹ ʁ', 'i': 'i ɪ ɨ j y ʏ', 'e': 'e ɛ ø œ ə ɜ eɪ', 'a': 'a ɑ ɐ ʌ æ onɡ5 ɛ\u0303 œ\u0303',
          'o': 'o ɔ oʊ', 'u': 'u ʊ', 'v': 'v w ʋ β ɥ f', 'b': 'b p', 'd': 'd t', 'k': 'k ɡ g x h χ ç ɣ', 'n': 'n m ŋ ɲ', 'l': 'l ɫ ʎ'}
 SOUND = {p: k for k, ps in ALIKE.items() for p in ps.split()}
 
@@ -93,8 +94,8 @@ class Ear:
     def plain(self, phones):
         out = []
         for p in phones:
-            p = p.replace('ː', '').replace('ʲ', '').replace('\u0303', '')
-            for x in ([p] if p in SOUND else p):  # a diphthong as its vowels
+            p = p.replace('ː', '').replace('ʲ', '')
+            for x in ([p] if p in SOUND else p):  # a diphthong as its vowels, other nasals as the plain ones
                 if x in SOUND and out[-1:] != [SOUND[x]]:
                     out.append(SOUND[x])
         return out
@@ -106,12 +107,15 @@ class Ear:
         return self.plain([self.names[i] for i, before in zip(ids.tolist(), [-1, *ids.tolist()]) if i != before and self.names[i][0] not in '<|'])
 
     def off(self, wav, want):
-        got, row = self.heard(wav), list(range(len(want) + 1))
-        for i, g in enumerate(got, 1):
-            last, row[0] = row[0], i
-            for j, w in enumerate(want, 1):
-                last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (g != w))
-        return row[-1] / max(len(want), len(got), 1) + (len(wav) / RATE > 0.45 + 0.08 * len(want))  # seconds a good clip never needs
+        far = 0
+        for shift in (0, RATE // 100):  # heard twice, 10 ms apart: with clips this short the recogniser is fickle
+            got, row = self.heard(np.pad(wav, (shift, 0))), list(range(len(want) + 1))
+            for i, g in enumerate(got, 1):
+                last, row[0] = row[0], i
+                for j, w in enumerate(want, 1):
+                    last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (g != w))
+            far += row[-1] / max(len(want), len(got), 1) / 2
+        return far + (len(wav) / RATE > 0.45 + 0.08 * len(want))  # seconds a good clip never needs
 
 
 def build(tts, ear, lang, sex):
@@ -120,11 +124,11 @@ def build(tts, ear, lang, sex):
     # English letters are read by their names from "A1" only
     wanted = ear.written(lang, [k.upper() + '.' if i < 64 else 'takes ' + k[1:].upper() + '.' if i < 128 else x for i, (k, x) in enumerate(phrases(lang))] if lang == 'en' else texts)
     for text, want in zip(texts, wanted):
-        best = (2, None)
-        for _ in range(8):
+        best = (3, None)
+        for n in range(20):
             w = trimmed(tts.synthesize(text, voice_style=style, lang=lang)[0])
             best = min(best, (ear.off(w, want), w), key=lambda x: x[0])
-            if best[0] <= 0.25:
+            if best[0] <= 0.25 + 0.03 * n:  # the longer it takes, the less we ask
                 break
         else:
             print(f'  {lang}-{sex} "{text}" is {best[0]:.2f} off: {"".join(ear.heard(best[1]))} for {"".join(want)}', flush=True)
