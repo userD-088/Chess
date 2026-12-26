@@ -1249,9 +1249,9 @@ body.close-read #vignette { opacity: 0; } /* up close the pages fill the window,
 .book-bar { gap: 6px; }
 .book-bar .replay-pos { min-width: 210px; }
 #ui .book-bar .link { margin-left: 18px; }
-/* the library's bar stands over the scene: a dark fall-off behind it keeps it readable */
-.book-bar, .shelf-bar { isolation: isolate; }
-.book-bar::before, .shelf-bar::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: -22px; height: 100px; pointer-events: none;
+/* a bar with no box of its own stands over the scene: a dark fall-off behind it keeps it readable */
+.sheet-bar { isolation: isolate; }
+.sheet-bar:not(.arrange-bar, .photo-bar)::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: -22px; height: 100px; pointer-events: none;
   background: linear-gradient(to top, rgba(10, 8, 6, 0.9), rgba(10, 8, 6, 0.6) 50%, rgba(10, 8, 6, 0)); }
 .shelf-label { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 340px; text-align: center; }
 .shelf-label b { font: 500 24px/1.1 var(--serif); color: var(--ivory); }
