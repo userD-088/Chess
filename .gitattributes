@@ -1,0 +1,2 @@
+# Stockfish ships byte for byte as published, from the Windows build too
+public/stockfish/* -text
