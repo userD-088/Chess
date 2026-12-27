@@ -13,7 +13,8 @@ import { parseTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from '../src/tactic
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
-import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink, Link, diagnose, netReport, patienceOf } from '../src/online.js';
+import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink, Link, diagnose, netReport, patienceOf,
+  parseCall, keepsWord, codeBetween, genuine, openGames, offerGame, takeGame, PROTOCOL } from '../src/online.js';
 import { schnorr } from '@noble/secp256k1';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
@@ -797,6 +798,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     { t: 'game', fen: START_FEN, start: 'standard', base: 1000, inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 0, inc: 2000, you: 'w' },
     { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: 0, you: 'white' }, { t: 'game', fen: START_FEN, start: 'odd', base: 0, inc: 0, you: 'w' },
     { t: 'game', fen: START_FEN, start: 'standard', base: 90000, inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: 1500, you: 'w' },
+    { t: 'game', fen: START_FEN, start: 'standard', base: '60000', inc: 0, you: 'w' }, { t: 'game', fen: START_FEN, start: 'standard', base: 60000, inc: [1000], you: 'w' },
     { t: 'game', fen: START_FEN, start: 'standard', base: 181 * 60000, inc: 0, you: 'w' }, { t: 'move', ply: 20001, uci: 'e2e4', left: 1 },
     { t: 'offer', what: 'everything', ply: 1 }, { t: 'answer', what: 'draw', ply: 1, yes: 'yes' }, { t: 'answer', what: 'draw', ply: 1 },
     { t: 'chat' }, { t: 'chat', text: 5 }, { t: 'chat', say: 'toString' }, { t: 'chat', say: 'gg', text: 'x' }, { t: 'chat', text: 'x'.repeat(401) },
@@ -846,6 +848,73 @@ console.log(`perft ok (${Date.now() - t} ms)`);
     assert.deepEqual(states, ['closed', 'left']);
     assert.ok(lh.over && lg.over);
     console.log('relay link ok in', Date.now() - t0, 'ms');
+  }
+  // open games: what a call may say, and that the host keeps to it
+  {
+    const call = { base: 600000, inc: 5000, start: 'standard', rule: '', you: 'b' }, text = (more) => JSON.stringify({ k: 'call', v: PROTOCOL, ...call, ...more });
+    assert.deepEqual(parseCall(text({ text: '<img src=x>', key: 'x' })), call, 'only the terms are taken over');
+    assert.deepEqual(parseCall(text({ base: 0, inc: 0, start: '960', rule: 'hill', you: 'r' })), { base: 0, inc: 0, start: '960', rule: 'hill', you: 'r' });
+    for (const x of [{ v: PROTOCOL + 1 }, { k: 'over' }, { base: 0 }, { base: 1000 }, { base: '600000' }, { inc: -1000 }, { start: 'x' }, { start: '__proto__' }, { rule: 'toString' }, { rule: null }, { you: 'white' }, { pad: 'x'.repeat(300) }]) {
+      assert.equal(parseCall(text(x)), null, JSON.stringify(x));
+    }
+    for (const x of ['null', '[]', '"call"', 'not json', '', undefined, 7]) assert.equal(parseCall(x), null);
+    const game = { fen: START_FEN, base: 600000, inc: 5000, you: 'b' }, says = (c, g) => keepsWord({ ...call, ...c }, { ...game, ...g });
+    assert.ok(says() && says({ you: 'r' }) && says({ you: 'r' }, { you: 'w' }));
+    assert.ok(says({ start: '960' }, { fen: fen960(7) }) && says({ start: '960', rule: 'hill' }, { fen: fen960(518) + ' hill' }) && says({ start: 'custom' }, { fen: '4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1' }));
+    for (const [c, g] of [[{}, { you: 'w' }], [{}, { base: 60000 }], [{}, { inc: 0 }], [{}, { fen: START_FEN + ' hill' }], [{ rule: '3check' }, {}], [{}, { fen: fen960(7) }], [{ start: '960' }, { fen: '4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1' }]]) {
+      assert.equal(says(c, g), false, JSON.stringify([c, g]));
+    }
+    // the code two strangers come to from each other's public key, and nobody else; a signature stands for its own note only
+    const [h, g, x] = [0, 0, 0].map(() => { const k = schnorr.keygen(); return { secret: k.secretKey, pub: Buffer.from(k.publicKey).toString('hex') }; });
+    const own = await codeBetween(h.secret, g.pub);
+    assert.equal(readCode(own), own);
+    assert.equal(await codeBetween(g.secret, h.pub), own);
+    assert.notEqual(await codeBetween(x.secret, h.pub), own);
+    for (const junk of ['', 'zz', 'f'.repeat(64), undefined]) assert.equal(await codeBetween(h.secret, junk), null, String(junk));
+    const note = await nostrEvent(h, 'a'.repeat(64), text());
+    assert.ok(await genuine(note));
+    for (const wrong of [{ content: text({ base: 60000 }) }, { pubkey: x.pub }, { created_at: note.created_at + 60 }, { sig: '0'.repeat(128) }, { sig: 5 }, { pubkey: null }]) assert.equal(await genuine({ ...note, ...wrong }), false, JSON.stringify(wrong));
+    // a whole meeting over one relay (in memory): listed, taken by the first guest, gone from the list. There is no WebRTC
+    // here, so anything but the way round would fail
+    const hub = new Set(), sent = [], relays = config.relays, usual = globalThis.WebSocket;
+    globalThis.WebSocket = class {
+      constructor() { Object.assign(this, { readyState: 0, topics: [] }); setTimeout(() => { if (this.readyState) return; this.readyState = 1; hub.add(this); this.onopen(); }); }
+      send(data) {
+        const m = JSON.parse(data);
+        if (m[0] === 'REQ') Object.assign(this, { sub: m[1], topics: m[2]['#x'] }); else { sent.push(m[1]); this.pass(m[1]); }
+      }
+      pass(note) { for (const ws of hub) if (ws.topics.includes(note.tags[0][1])) setTimeout(() => ws.onmessage({ data: JSON.stringify(['EVENT', ws.sub, note]) })); }
+      close() { this.readyState = 3; hub.delete(this); setTimeout(() => this.onclose()); }
+    };
+    config.relays = ['wss://one'];
+    const until = async (fn, what) => { const t0 = Date.now(); while (!fn()) { assert.ok(Date.now() - t0 < 6000, what); await new Promise((r) => setTimeout(r, 20)); } };
+    let list = [];
+    const steps = [], seen = openGames((l) => { list = l; }), offer = offerGame(call, (k) => steps.push(k));
+    await until(() => list.length, 'the game is listed');
+    assert.deepEqual(list.map(({ base, inc, start, rule, you }) => ({ base, inc, start, rule, you })), [call]);
+    const first = sent.find((n) => parseCall(n.content)), [ws] = hub;
+    ws.pass({ ...first, id: undefined }); // forged or changed notes are not listed: no id, another content, another's key
+    ws.pass({ ...first, content: text({ base: 60000 }) });
+    const forged = await nostrEvent(x, first.tags[0][1], text({ base: 60000 }));
+    ws.pass({ ...forged, sig: first.sig });
+    const early = takeGame(list[0], () => {}); // gives up at once: its place must not stay taken
+    early.cancel();
+    await assert.rejects(early.ready, /cancelled/);
+    const guest = takeGame(list[0], () => {}), late = takeGame(list[0], () => {});
+    const { link, code } = await guest.ready;
+    link.send({ t: 'hello', v: PROTOCOL, name: '' }); // its first word decides
+    const met = await offer.ready;
+    assert.equal(met.code, code);
+    assert.deepEqual([met.link.via, link.via], ['relay', 'relay']);
+    await assert.rejects(late.ready.then(({ link: l }) => { l.drop(); throw new Error('nobody'); }), /nobody/); // too late, or left without an answer
+    await until(() => !list.length, 'a game taken leaves the list');
+    assert.ok(steps[0] === 'relays' && steps.includes('open') && steps.includes('guest'), steps.join());
+    assert.ok(!sent.some((n) => /v=0|candidate/.test(n.content)), 'no address goes out');
+    link.close(); met.link.close(); seen.close();
+    await until(() => !hub.size, 'every connection is closed in the end');
+    Object.assign(globalThis, { WebSocket: usual });
+    config.relays = relays;
+    console.log('open games ok');
   }
   // the ping: answered by the other side's link itself, never handed to the game
   {

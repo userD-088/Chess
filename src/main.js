@@ -35,7 +35,7 @@ import { playedGame } from './book/markup.js';
 import { GAMES } from './book/games.js';
 import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
-import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, patienceOf, config as netConfig } from './online.js';
+import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, openGames, offerGame, takeGame, keepsWord, probeRelays, diagnose, netReport, patienceOf, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire, loadTactic, saveTactic, loadCoords, saveCoords, loadSchool, saveSchool } from './storage.js';
 
 const settings = loadSettings();
@@ -870,7 +870,7 @@ function showSetup(mode, back = showMainMenu, kind = '') {
       settings.setup = { ...last, ...setup };
       saveSettings(settings);
       if (kind === 'blind') Object.assign(setup, { blind: true, assist: { ...setup.assist, showMoves: false, showHanging: false } });
-      if (mode === 'online') hostOnline(setup); else openSession(newEntry(mode, setup));
+      if (kind === 'openOffer') offerOpen(setup); else if (mode === 'online') hostOnline(setup); else openSession(newEntry(mode, setup));
     },
   }, kind);
 }
@@ -879,7 +879,7 @@ function showSetup(mode, back = showMainMenu, kind = '') {
 // Two computers, one game. online.js finds the other one and checks what comes from it; here every move of theirs is
 // checked again with the rules, and each side keeps the game in its own archive. Draws and take-backs are offered while
 // the opponent is to move and answered by them: neither side can move on meanwhile, so the two games never part.
-// the opponent: { link, host, name, setup (the host's), pending: this side's offer, down: why the link ended, queue, chat: [{ who, text, mine }], chatOpen, unread }
+// the opponent: { link, host, call (the terms of an open game, or null), talk: in one, who wants to write freely, name, setup (the host's), pending: this side's offer, down: why the link ended, queue, chat: [{ who, text, mine }], chatOpen, unread }
 let match = null;
 let netTimer = 0;
 const LAG = 1000; // what the opponent's clock may say beyond the time measured here: the way there and back
@@ -895,6 +895,7 @@ function showOnline(error = null, code = '') {
     name: settings.onlineName ?? '', code, error: error && t('err_' + error),
     onName: (v) => { settings.onlineName = cleanName(v); saveSettings(settings); },
     onHost: () => showSetup('online', () => showOnline()),
+    onOpen: () => showOpen(),
     onJoin: (text) => { const c = readCode(text); if (c) joinOnline(c); return !!c; },
     onCheck: () => checkRelays(view),
     onBack: showPlay,
@@ -934,41 +935,73 @@ function joinOnline(code) {
 }
 const netFailed = (code) => (e) => { if (e.message !== 'cancelled') showOnline(['offline', 'nobody', 'clock', 'direct'].includes(e.message) ? e.message : 'lost', code); };
 
-// Both say hello (protocol and name); then the host sends the game it set up, and both sit down to it.
-function meet(link, code, setup = null) {
-  const net = { link, code: readCode(code), host: !!setup, name: '', setup, pending: null, down: null, again: null, queue: Promise.resolve(), chat: [], chatOpen: false, unread: 0 };
+// Open games: found in a list, without a code, so played with a stranger. That means no names, the way round through the
+// meeting points only (neither side learns the other's address), and quick words in the chat until both want to write
+// freely. What to look out for is said before the first one, and has to be accepted.
+const safety = (onOk) => ui.info(t('openWarnTitle'), t('openWarn'), onOk);
+function showOpen(error = null) {
+  if (!settings.openOk) return safety(() => { settings.openOk = true; saveSettings(settings); showOpen(); });
+  let list = null;
+  const leave = (next) => (x) => { list.close(); next(x); };
+  const view = ui.showOpen({
+    error: error && t('err_' + error), onSafety: () => safety(),
+    onTake: leave(takeOpen), onOffer: leave(() => showSetup('online', () => showOpen(), 'openOffer')), onBack: leave(() => showOnline()),
+  });
+  list = openGames(view.games, view.live);
+}
+function offerOpen(setup) {
+  const [min, inc] = parseTc(setup.time) ?? [0, 0];
+  const call = { base: min * 60000, inc: inc * 1000, start: setup.start, rule: setup.rule, you: { white: 'b', black: 'w', random: 'r' }[setup.color] };
+  let job = null;
+  const step = ui.showWaiting({ open: true, host: true, onCancel: () => { job.cancel(); showOpen(); } });
+  job = offerGame(call, step, step.live);
+  job.ready.then(({ link, code }) => meet(link, code, setup, call), openFailed);
+}
+function takeOpen(call) {
+  let job = null;
+  const step = ui.showWaiting({ open: true, onCancel: () => { job.cancel(); showOpen(); } });
+  job = takeGame(call, step, step.live);
+  job.ready.then(({ link, code }) => meet(link, code, null, call), openFailed);
+}
+const openFailed = (e) => { if (e.message !== 'cancelled') showOpen(['offline', 'clock'].includes(e.message) ? e.message : 'taken'); };
+
+// Both say hello (protocol and name); then the host sends the game it set up, and both sit down to it. call: the terms of
+// an open game, which the host has to keep.
+function meet(link, code, setup = null, call = null) {
+  const net = { link, code: readCode(code), host: !!setup, call, talk: { mine: false, theirs: false }, name: '', setup, pending: null, down: null, again: null, queue: Promise.resolve(), chat: [], chatOpen: false, unread: 0 };
   let hello = false, over = false;
   const fail = (why) => {
     if (over) return;
     over = true;
     clearTimeout(timer);
     link.close();
-    showOnline(why === 'cancelled' ? null : why);
+    if (call) showOpen(why === 'cancelled' ? null : why === 'lost' ? 'taken' : why); // the host takes the first who comes
+    else showOnline(why === 'cancelled' ? null : why);
   };
-  const timer = setTimeout(() => fail('lost'), 20000);
+  const timer = setTimeout(() => fail('lost'), call ? 10000 : 20000);
   const start = (e) => {
     over = true;
     clearTimeout(timer);
     link.listen((m) => netMessage(net, m), (state) => netMessage(net, null, state));
     openSession(e, net);
-    if (link.via === 'relay') ui.toast(t('net_viaRelay'), 6000);
+    if (link.via === 'relay') ui.toast(t(call ? 'openHello' : 'net_viaRelay'), call ? 9000 : 6000);
     pingLink(net);
   };
-  ui.showWaiting({ code, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
-  link.send({ t: 'hello', v: PROTOCOL, name: myName(), goals: true }); // first: the host may hold the guest's hello already and answer it with the game
+  ui.showWaiting({ code, open: !!call, host: net.host, step: 'hello', onCancel: () => fail('cancelled') });
+  link.send({ t: 'hello', v: PROTOCOL, name: call ? '' : myName(), goals: true }); // first: the host may hold the guest's hello already and answer it with the game
   link.listen((m) => {
     if (over) return;
     if (m.t === 'hello' && !hello) {
       if (m.v !== PROTOCOL) return fail('version');
       hello = true;
-      net.name = cleanName(m.name);
+      net.name = call ? '' : cleanName(m.name);
       if (!net.host) return;
       if (setup.rule && !m.goals) return fail('version'); // before 1.25 the extra rules were not known
       const e = onlineEntry(net, setup);
       link.send(gameMessage(e));
       return start(e);
     }
-    if (m.t === 'game' && hello && !net.host) return start(onlineEntry(net, null, m));
+    if (m.t === 'game' && hello && !net.host && (!call || keepsWord(call, m))) return start(onlineEntry(net, null, m));
     fail('bad');
   }, (state) => { if (state !== 'ok' && state !== 'unstable') fail(state === 'bad' ? 'bad' : 'lost'); });
 }
@@ -1027,19 +1060,28 @@ function netHandle(s, net, m, at) {
       return goMainMenu();
     case 'offer': return offered(s, net, m);
     case 'answer': return answered(s, net, m);
-    case 'game': return !net.host && s.rematch && g.result ? openSession(onlineEntry(net, null, m), net) : bad();
+    case 'game': return !net.host && s.rematch && g.result && (!net.call || keepsWord({ ...net.call, you: 'r' }, m)) ? openSession(onlineEntry(net, null, m), net) : bad();
     case 'chat': return heard(net, m);
+    case 'talk':
+      if (!net.call) return bad();
+      net.talk.theirs = m.on;
+      if (m.on && !net.talk.mine && !net.talk.told && !settings.chatMuted) { net.talk.told = true; if (!net.chatOpen) { net.unread++; ui.toast(t('talkAsked'), 6000); } } // told once
+      return showChat(net);
     default: return bad(); // a second hello
   }
 }
 
 // The chat: text only, a line of at most 200 signs or one of the quick words, which each side shows in its own language.
+// In an open game quick words only, unless both want to write freely (each side sees to it for what it sends and shows).
+const quickOnly = (net) => !!net.call && !(net.talk.mine && net.talk.theirs);
 const chatHud = (net) => ({
   open: net.chatOpen, unread: net.unread, log: net.chat, quick: QUICK, muted: !!settings.chatMuted,
   onToggle: () => { net.chatOpen = !net.chatOpen; net.unread = 0; showChat(net); },
   onSend: (text) => chat(net, { text: cleanChat(text) }),
   onQuick: (say) => chat(net, { say }),
   onMute: () => { settings.chatMuted = !settings.chatMuted; saveSettings(settings); showChat(net); },
+  talk: net.call && net.talk,
+  onTalk: () => { if (match === net && !net.down) { net.talk.mine = !net.talk.mine; net.link.send({ t: 'talk', on: net.talk.mine }); showChat(net); } },
 });
 function showChat(net) { if (S?.net === net && ui.hudRender) ui.updateHud({ chat: chatHud(net) }); }
 function chatLine(net, x) {
@@ -1052,17 +1094,17 @@ function chatLine(net, x) {
 function chat(net, m) {
   const now = performance.now();
   net.saidAt = (net.saidAt ?? []).filter((x) => now - x < 10000);
-  if (match !== net || net.down || (!m.text && !m.say) || net.saidAt.length >= 6) return false;
+  if (match !== net || net.down || (!m.text && !m.say) || (m.text && quickOnly(net)) || net.saidAt.length >= 6) return false;
   net.saidAt.push(now);
   net.link.send({ t: 'chat', ...m });
-  chatLine(net, { who: myName() || t('you'), text: m.text || t('chat_' + m.say), mine: true });
+  chatLine(net, { who: (!net.call && myName()) || t('you'), text: m.text || t('chat_' + m.say), mine: true });
   return true;
 }
 // What the other side says: not shown while hidden, nor beyond 8 lines in 10 s.
 function heard(net, m) {
   const now = performance.now(), text = m.say ? t('chat_' + m.say) : cleanChat(m.text);
   net.heardAt = (net.heardAt ?? []).filter((x) => now - x < 10000);
-  if (settings.chatMuted || !text || net.heardAt.push(now) > 8) return;
+  if (settings.chatMuted || !text || (!m.say && quickOnly(net)) || net.heardAt.push(now) > 8) return;
   const who = net.name || t('opponent');
   if (!net.chatOpen) { net.unread++; ui.toast(`${who}: ${text}`, 6000); }
   chatLine(net, { who, text, mine: false });
@@ -1129,7 +1171,7 @@ function meetAgain(s, net) {
   const quiet = () => {};
   const look = () => {
     if (!live()) return;
-    again.job = net.host ? hostGame(net.code, quiet) : joinGame(net.code, quiet, quiet, 60);
+    again.job = net.host ? hostGame(net.code, quiet, quiet, !net.call) : joinGame(net.code, quiet, quiet, 60, !net.call);
     again.job.ready.then((link) => resumeOn(s, net, again, link, look), () => { if (live()) again.timer2 = setTimeout(look, 1000); });
   };
   again.timer = setInterval(() => {
@@ -1174,8 +1216,10 @@ function resumeOn(s, net, again, link, look) {
     net.down = null;
     link.listen((x) => netMessage(net, x), (state) => netMessage(net, null, state));
     pingLink(net);
+    if (net.call) link.send({ t: 'talk', on: net.talk.mine }); // it may have changed, or been lost, at the break
     ui.toast(t('netBack'), 4000);
-    if (s.clock && m.times) s.times = s.times.map((x, i) => (i === (s.human ? 1 : 0) ? x : m.times[i])); // their time as they counted it
+    // their time as they counted it, but not more than they had when the turn began (and their increment, if they have moved since)
+    if (s.clock && m.times) s.times = s.times.map((x, i) => (i === (s.human ? 1 : 0) ? x : Math.min(m.times[i], s.timeLog.at(-1)[i] + (theirs ? s.clock.inc : 0))));
     showGameHud();
     if (ui.render === s.lost) ui.closePanel(); // the question what now
     if (theirs) return commitMove(m.tail.at(-1), { left: s.clock ? s.times[s.human ? 0 : 1] : null, at: performance.now() });
@@ -1234,8 +1278,10 @@ async function offered(s, net, m) {
   if (m.what === 'rematch') {
     if (!g.result || s.rematch) return;
     if (net.pending?.what === 'rematch') return startRematch(s); // both asked at once
-    if (s.noRematch) return net.link.send({ t: 'answer', what: m.what, ply: m.ply, yes: false }); // asked again after a no
   } else if (g.result || g.turn !== s.human || m.ply !== g.moves.length || (m.what === 'takeback' && !m.ply)) return;
+  // asked again after a no, on the same move or by a stranger within ten moves: the question would only keep this side from playing
+  const last = g.moves.at(-1), no = s.refused?.[m.what];
+  if (no && (m.what === 'rematch' || no.last === last || (net.call && m.ply <= no.ply + 20))) return net.link.send({ t: 'answer', what: m.what, ply: m.ply, yes: false });
   if (s.asked) return;
   s.asked = m;
   const yes = await ui.confirm(t('ask_' + m.what, { name: net.name || t('theOpponent') }));
@@ -1243,7 +1289,7 @@ async function offered(s, net, m) {
   if (S !== s || match !== net || net.down) return;
   const ok = yes && (m.what === 'rematch' ? !!g.result && !s.rematch : !g.result && g.moves.length === m.ply); // a move of its own said no
   net.link.send({ t: 'answer', what: m.what, ply: m.ply, yes: ok });
-  if (!ok) { if (m.what === 'rematch') s.noRematch = true; return; }
+  if (!ok) { (s.refused ??= {})[m.what] = { last, ply: m.ply }; return; }
   if (m.what === 'rematch') return startRematch(s);
   if (m.what === 'draw') { g.finish('1/2-1/2', 'agreement'); return finishGame(); }
   return takeBack();
@@ -1682,7 +1728,7 @@ function titleBooks() {
 }
 
 function openLibrary(bookId) {
-  if (lib || den || reading || arranging || drag || S?.promo || S?.net) return; // online the game would go on unseen
+  if (lib || den || reading || arranging || drag || S?.promo || S?.net || document.querySelector('.page.online')) return; // online a game would go on, or begin, unseen
   const live = !!living;
   stopLiving();
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;

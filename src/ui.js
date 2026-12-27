@@ -238,7 +238,7 @@ export class UI {
       if (on === 'assist') {
         fields.push(...(kind === 'blind' ? [help('showLast')] : [help('showMoves'), help('showLast'), help('showHanging')]), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
       }
-      if (on === tabs[0] && kind) {
+      if (on === tabs[0] && kind === 'blind') {
         fields.push(field(t('opponent'), choice([['ai', t('computer')], ['pvp', t('twoPlayers')]], mode, (m) => again(m))));
       }
       if (on === 'game') {
@@ -509,17 +509,57 @@ export class UI {
         h('p', { class: 'message' }, t('onlineIntro')),
         box,
         field(t('yourName'), name),
-        h('nav', { class: 'items' }, item('01', t('hostGame'), () => { o.onName(name.value); o.onHost(); }, t('hostGameSub'))),
+        h('nav', { class: 'items' },
+          item('01', t('hostGame'), () => { o.onName(name.value); o.onHost(); }, t('hostGameSub')),
+          item('02', t('openGames'), () => { o.onName(name.value); o.onOpen(); }, t('openSub'))),
         field(t('enterCode'), h('div', { class: 'net-join' }, code, h('button', { class: 'primary', onclick: join }, t('join')))),
         problem,
-        h('button', { class: 'link net-how', onclick: () => this.info(t('onlineHowTitle'), t('onlineHow')) }, t('onlineHowLink')),
-        h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back'))));
+        h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onBack }, t('back')),
+          h('button', { class: 'link', onclick: () => this.info(t('onlineHowTitle'), t('onlineHow')) }, t('onlineHowLink'))));
     }, 'veil', escTo(o.onBack));
     return (next) => { st = next; paint(); };
   }
 
-  // On the way to the other side: the host's code to pass on, and how far it got. o: { code, host, step, onCancel }.
-  // Returns step(name) for the next stage, and step.live(n, of) for the meeting points reached.
+  // The open games, a row each. o: { error, onTake(game), onOffer, onSafety, onBack }. Returns { games(list), live(n, of) }.
+  showOpen(o) {
+    const rows = new Map(); // by the game's key, each kept while its game is listed: the focus stays where it is
+    let games = [], up = null, seeking = true, el = {};
+    const row = (g) => {
+      const tc = [g.base / 60000, g.inc / 1000];
+      const color = { w: 'white', b: 'black', r: 'random' }[g.you];
+      const start = { 960: 'chess960', custom: 'customPos' }[g.start];
+      return item(h('span', { class: 'disc ' + color }), g.base ? tc.join(' + ') : `${t('timeControl')}: ${t('noClock')}`, () => o.onTake(g),
+        [g.base && tcBand(tc), `${t('yourColor')}: ${t(color)}`, start && t(start), g.rule && t(RULES[g.rule])].filter(Boolean).join(' · '));
+    };
+    const paint = () => {
+      for (const [key, r] of rows) if (!games.some((g) => g.key === key)) { r.remove(); rows.delete(key); }
+      for (const g of games) { if (!rows.has(g.key)) rows.set(g.key, row(g)); if (!rows.get(g.key).isConnected) el.list.append(rows.get(g.key)); }
+      el.list.hidden = !games.length;
+      el.note.textContent = games.length ? '' : t(seeking ? 'openSeek' : 'openNone');
+      if (up) el.live.textContent = t('relaysLive', { n: up[0], m: up[1] });
+      el.live.classList.toggle('warn', up?.[0] === 0);
+    };
+    this.panel(() => {
+      el = { list: h('nav', { class: 'items open-list', 'aria-label': t('openGames') }), note: h('p', { class: 'net-step', role: 'status' }), live: h('p', { class: 'net-live' }) };
+      rows.clear();
+      const page = h('div', { class: 'page online open' },
+        h('div', { class: 'overline' }, t('online')),
+        h('h1', { class: 'title' }, t('openGames')),
+        h('p', { class: 'message' }, t('openIntro')),
+        o.error && h('div', { class: 'ed-problem', role: 'alert' }, o.error),
+        el.list, el.note, el.live,
+        h('button', { class: 'link net-how', onclick: o.onSafety }, t('safety')),
+        h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: o.onOffer }, t('openOffer')), h('button', { class: 'link', onclick: o.onBack }, t('back'))));
+      paint();
+      return page;
+    }, 'veil', escTo(o.onBack));
+    setTimeout(() => { seeking = false; paint(); }, 9000); // by then every game called out has been heard
+    return { games: (list) => { games = list; paint(); }, live: (n, of) => { up = [n, of]; paint(); } };
+  }
+
+  // On the way to the other side: the host's code to pass on (none in an open game), and how far it got.
+  // o: { code, open, host, step, onCancel }. Returns step(name) for the next stage, and step.live(n, of) for the meeting
+  // points reached.
   showWaiting(o) {
     const note = h('p', { class: 'net-step', role: 'status' }), live = h('p', { class: 'net-live' });
     const step = (k) => { note.textContent = t('net_' + k); note.classList.toggle('warn', k === 'offline' || k === 'clock'); };
@@ -529,9 +569,9 @@ export class UI {
     this.panel(() => h('div', { class: 'page online' },
       h('div', { class: 'overline' }, t('online')),
       h('h1', { class: 'title' }, t(o.host ? 'waitTitle' : 'joinTitle')),
-      o.host && h('p', { class: 'message' }, t('waitHint')),
-      h('div', { class: 'net-code' }, o.code),
-      o.host && h('div', { class: 'net-copy' }, h('button', { class: 'link', onclick: copy }, t('copyCode'))),
+      o.host && h('p', { class: 'message' }, t(o.open ? 'openWaitHint' : 'waitHint')),
+      !o.open && h('div', { class: 'net-code' }, o.code),
+      o.host && !o.open && h('div', { class: 'net-copy' }, h('button', { class: 'link', onclick: copy }, t('copyCode'))),
       h('div', { class: 'net-wait' }, h('i', { class: 'ld-line' }), note), live,
       h('div', { class: 'actions' }, h('button', { class: 'link', onclick: o.onCancel }, t('cancel')))),
     'veil', escTo(o.onCancel));
@@ -1316,13 +1356,15 @@ export class UI {
   }
 
   // A text to read: paragraphs with a blank line between them, each may begin with a **bold** phrase. Its button or Esc closes it.
-  info(title, text) {
+  // onOk: the text is there to be accepted, and this follows once it is.
+  info(title, text, onOk = null) {
     this.cancelDialog?.();
     const done = () => { this.dialogEl.classList.add('hidden'); this.dialogEl.replaceChildren(); this.cancelDialog = null; };
-    const close = h('button', { class: 'primary', onclick: done }, t('close'));
+    const close = h('button', { class: onOk ? 'link' : 'primary', onclick: done }, t(onOk ? 'back' : 'close'));
+    const ok = onOk && h('button', { class: 'primary', onclick: () => { done(); onOk(); } }, t('openAccept'));
     const para = (p) => { const m = p.match(/^\*\*(.+?)\*\* ([^]*)$/); return h('p', {}, m ? [h('b', {}, m[1]), ' ' + m[2]] : p); };
     this.dialogEl.replaceChildren(h('div', { class: 'dialog info', role: 'dialog', 'aria-label': title },
-      h('p', { class: 'dialog-text' }, title), h('div', { class: 'info-text' }, text.split('\n\n').map(para)), h('div', { class: 'actions' }, close)));
+      h('p', { class: 'dialog-text' }, title), h('div', { class: 'info-text' }, text.split('\n\n').map(para)), h('div', { class: 'actions' }, ok, close)));
     this.dialogEl.classList.remove('hidden');
     this.cancelDialog = done;
     close.focus();
@@ -1493,7 +1535,8 @@ export class UI {
   // The chat beside an online game, open in the HUD: what was said (the newest at the bottom), the quick words, a line to
   // write (Enter sends, Esc closes) and the switch that hides the other side's words. It stays in place when the HUD is
   // drawn anew, so a line half written stays too. o: { log: [{ who, text, mine }], quick: [key], muted, onSend(text) →
-  // sent?, onQuick(key), onMute, onToggle }
+  // sent?, onQuick(key), onMute, onToggle, talk (with a stranger: { mine, theirs }, who wants more than the quick words:
+  // the line comes once both do), onTalk }
   chat(o) {
     this.chatOpts = o;
     if (this.chatEl?.dataset.lang !== getLang()) { // first, or in another language
@@ -1510,7 +1553,16 @@ export class UI {
           h('button', { class: 'ana-close', onclick: () => this.chatOpts.onToggle(), html: ICON.close, 'aria-label': t('close'), title: t('close') })),
         h('div', { class: 'chat-log', role: 'log' }),
         h('div', { class: 'chat-quick' }, o.quick.map((k) => h('button', { class: 'chat-chip', onclick: () => this.chatOpts.onQuick(k) }, t('chat_' + k)))),
-        h('div', { class: 'chat-line' }, input, h('button', { class: 'link', onclick: send }, t('chatSend'))));
+        h('div', { class: 'chat-line' }, input, h('button', { class: 'link', onclick: send }, t('chatSend'))),
+        h('div', { class: 'chat-talk' }, h('span', { role: 'status' }), h('button', { class: 'link', onclick: () => this.chatOpts.onTalk() })));
+    }
+    const talk = this.chatEl.querySelector('.chat-talk'), free = !o.talk || (o.talk.mine && o.talk.theirs);
+    this.chatEl.querySelector('.chat-line').hidden = !free;
+    talk.hidden = !o.talk;
+    if (o.talk) {
+      const k = free ? 'Both' : o.talk.mine ? 'Mine' : o.talk.theirs ? 'Theirs' : 'None';
+      talk.firstChild.textContent = t('talk' + k);
+      talk.lastChild.textContent = t('talkDo' + k);
     }
     const log = this.chatEl.querySelector('.chat-log'), mute = this.chatEl.querySelector('.chat-mute');
     log.replaceChildren(...o.log.map((x) => h('p', { class: x.mine ? 'mine' : '' }, h('b', {}, x.who), x.text)),

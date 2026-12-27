@@ -147,6 +147,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   ipcMain.on('quit', () => app.quit());
   ipcMain.on('fullscreen', (_e, on) => win?.setFullScreen(!!on));
+  ipcMain.on('awake', (_e, on) => win?.webContents.setBackgroundThrottling(!on)); // an online game goes on behind other windows
   createWindow();
 });
 
