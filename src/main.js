@@ -1652,7 +1652,7 @@ function closePhoto() {
 // ---------- the library ----------
 // The bookcase stands beside the table. The camera goes over to it; a book is taken out, laid on the table, opened and
 // read there, from the chair or up close (library.js, book.js). A running game waits meanwhile (its clock stops).
-let lib = null; // { back, waits, pos, target, orbit, view, zoomed, busy, hovered }
+let lib = null; // { back, live (the menu's board was playing), waits, pos, target, orbit, view, zoomed, busy, hovered }
 // the titles on the spines and covers, and on the book lying on the table: the one read last
 let titles = null; // bookInfo, once loaded
 function titleBooks() {
@@ -1665,12 +1665,13 @@ function titleBooks() {
 }
 
 function openLibrary(bookId) {
-  stopLiving();
   if (lib || den || reading || arranging || drag || S?.promo || S?.net) return; // online the game would go on unseen
+  const live = !!living;
+  stopLiving();
   const waits = !!S && !S.paused && S.mode !== 'replay' && !S.game.result;
   if (waits) pause();
   if (autoplay) stopAutoplay();
-  lib = { back: ui.snapshot(), waits, pos: stage.camera.position.clone(), target: stage.controls.target.clone(), fit: stage.fit, orbit: stage.orbiting, busy: true };
+  lib = { back: ui.snapshot(), live, waits, pos: stage.camera.position.clone(), target: stage.controls.target.clone(), fit: stage.fit, orbit: stage.orbiting, busy: true };
   bookInfo().then((info) => { if (lib) lib.info = info; });
   ui.closePanel();
   ui.hideHud();
@@ -1778,6 +1779,7 @@ function leaveLibrary() {
   });
   if (S) { if (S.mode === 'replay') showReplayHud(); else showGameHud(); refresh(); }
   l.back?.();
+  if (l.live) liveBoard();
   if (l.waits) resume();
 }
 
