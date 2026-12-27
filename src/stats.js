@@ -1,7 +1,7 @@
 // The numbers behind the statistics desk: the player's finished games against the computer (thrown-away and imported
 // games left out), as a rating over time, a cross table by level, trophies, a calendar, an opening book, a monthly
 // report card, the balance of white against black and certificates for milestones.
-import { WHITE, BLACK, VARIANTS } from './engine/chess.js';
+import { WHITE, BLACK, ruleOf } from './engine/chess.js';
 import { LEVEL_ELO } from './engine/search.js';
 
 export const outcome = (e) => (e.result === '1/2-1/2' ? 'd' : (e.result === '1-0') === (e.human === WHITE) ? 'w' : 'l');
@@ -75,7 +75,7 @@ function milestones(games, side, rating) {
 export function gameStats(entries, opening = () => null, side = () => null, books = []) {
   // a position played out from a book is practice, and a variant with a goal of its own another game: they count for no
   // rating and win no trophy
-  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book && !VARIANTS.includes(e.setup?.start)).sort((a, b) => a.created - b.created);
+  const games = entries.filter((e) => e.mode === 'ai' && e.result && !e.trashed && !e.setup?.book && !ruleOf(e.startFen)).sort((a, b) => a.created - b.created);
   const rating = ratingCurve(games);
   const colors = [WHITE, BLACK].map((color) => {
     const x = tally(games.filter((e) => e.human === color));

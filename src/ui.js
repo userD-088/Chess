@@ -210,23 +210,27 @@ export class UI {
 
   // ---------- new game setup ----------
   // cb.onPreview(fen) shows the chosen start position on the 3D board
-  // kind: 'variant' (a chess variant) or 'blind' (blindfold chess), which ask for the opponent here too, '' a usual game
+  // kind: 'blind' (blindfold chess), which asks for the opponent here too, '' a usual game
   showSetup(mode, setup, cb, kind = '') {
     const { onStart, onBack, onPreview } = cb, s = { ...setup, assist: { ...setup.assist } };
     if (fenProblem(s.fen || '')) s.fen = START_FEN; // settings come from storage
+    if (!Object.hasOwn(RULES, s.rule)) s.rule = '';
     const again = (m, x = s) => this.showSetup(m, x, cb, kind);
     if (s.start === '960') s.n960 = roll960(); // a fresh shuffle for every new game; the number field picks a given one
     const edit = () => this.showEditor(s.fen, {
       onDone: (fen) => { s.fen = fen; again(mode); },
       onBack: () => again(mode),
     });
-    // tabs: the game itself · its clock (with the other choices against the computer the page gets too tall for a laptop)
-    // · what it helps with; everything is kept for the next game
-    const tabs = mode === 'ai' ? ['game', 'clock', 'assist'] : mode === 'online' ? ['game', 'clock'] : ['game', 'assist'];
+    // tabs: the game itself · its rules (start position, extra rule) · its clock · what it helps with: on one page they
+    // would be too tall for a laptop. Everything is kept for the next game.
+    const tabs = mode === 'ai' ? ['game', 'rules', 'clock', 'assist'] : mode === 'online' ? ['game', 'clock'] : ['rules', 'clock', 'assist'];
     this.panel(() => {
-      if (!tabs.includes(this.setupTab)) this.setupTab = 'game';
+      if (!tabs.includes(this.setupTab)) this.setupTab = tabs[0];
       const on = this.setupTab, fields = [];
-      const names = { game: t('tab_game'), clock: t('timeControl'), assist: t('tab_assist') };
+      const names = { game: t('tab_game'), rules: t('tab_rules'), clock: t('timeControl'), assist: t('tab_assist') };
+      const over = h('div', { class: 'overline' }); // names the extra rule, which stays chosen for the next game too
+      const heading = () => { over.textContent = [t(mode === 'online' ? 'online' : 'newGame'), s.rule && t(RULES[s.rule])].filter(Boolean).join(' · '); };
+      heading();
       const tab = (k) => h('button', {
         class: 'tab' + (k === on ? ' on' : ''), role: 'tab', 'aria-selected': String(k === on), onclick: () => { this.setupTab = k; this.render(); },
       }, names[k]);
@@ -234,14 +238,10 @@ export class UI {
       if (on === 'assist') {
         fields.push(...(kind === 'blind' ? [help('showLast')] : [help('showMoves'), help('showLast'), help('showHanging')]), help('allowUndo'), help('allowHints', mode === 'ai' ? undefined : t('allowHintsPvp')), help('liveAnalysis'));
       }
-      if (on === 'game' && kind) {
-        fields.push(field(t('opponent'), choice([['ai', t('computer')], ['pvp', t('twoPlayers')], ...(kind === 'variant' ? [['online', t('playOnline')]] : [])], mode, (m) => again(m))));
+      if (on === tabs[0] && kind) {
+        fields.push(field(t('opponent'), choice([['ai', t('computer')], ['pvp', t('twoPlayers')]], mode, (m) => again(m))));
       }
-      if (on === 'game' && kind === 'variant') { // first: what is played
-        const rule = h('p', { class: 'ed-hint rule' });
-        fields.unshift(field(t('variant'), [startPicker(s, rule, onPreview, edit, true), rule]));
-      }
-      if (on === 'game' && mode !== 'pvp') {
+      if (on === 'game') {
         fields.push(field(t('yourColor'), choice([['white', t('white')], ['black', t('black')], ['random', t('random')]], s.color,
           (v) => { s.color = v; }, { deco: (v) => h('span', { class: 'disc ' + v }) })));
       }
@@ -254,17 +254,19 @@ export class UI {
         fields.push(field([h('span', {}, t('char')), charNote], choice(['balanced', 'attacker', 'defender', 'endgame'].map((k) => [k, t('char_' + k)]), style,
           (v) => { s.style = v; charNote.textContent = t('charHint_' + v); })));
       }
-      if (on === 'clock' || (on === 'game' && mode === 'pvp')) {
+      if (on === 'clock') {
         const tcName = h('em');
         fields.push(field([h('span', {}, t('timeControl')), tcName], clockPicker(s.time, (v) => { s.time = v; }, tcName)));
       }
-      if (on === 'game' && kind !== 'variant') {
-        const startName = h('em');
-        fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)));
+      if (on === 'rules' || (on === 'game' && mode === 'online')) {
+        const startName = h('em'), rule = h('p', { class: 'ed-hint rule' });
+        const explain = () => { rule.textContent = s.rule ? t(RULES[s.rule] + 'Hint') : ''; rule.hidden = !s.rule; heading(); };
+        explain();
+        fields.push(field([h('span', {}, t('startPos')), startName], startPicker(s, startName, onPreview, edit)),
+          field(t('extraRule'), [choice([['', t('noRule')], ...Object.entries(RULES).map(([k, name]) => [k, t(name)])], s.rule ?? '', (v) => { s.rule = v; explain(); }), rule]));
       }
-      return h('div', { class: 'page' },
-        h('div', { class: 'overline' }, t(mode === 'online' ? 'online' : 'newGame')),
-        h('h1', { class: 'title' }, t({ blind: 'blind', variant: 'variants' }[kind] ?? { ai: 'playComputer', online: 'hostGame' }[mode] ?? 'twoPlayers')),
+      return h('div', { class: 'page' }, over,
+        h('h1', { class: 'title' }, t(kind || ({ ai: 'playComputer', online: 'hostGame' }[mode] ?? 'twoPlayers'))),
         h('div', { class: 'tablist set-tabs', role: 'tablist' }, tabs.map(tab)),
         h('div', { class: 'fields' + (on === 'assist' ? ' set-rows' : ''), role: 'tabpanel' }, fields),
         h('div', { class: 'actions' },
@@ -1885,6 +1887,7 @@ function clockPicker(value, onChange, nameEl) {
   return el;
 }
 
+const RULES = { hill: 'hill', '3check': 'threeCheck' }; // the extra rules and their names in the texts
 const GLYPH = ['', '♟', '♞', '♝', '♜', '♛', '♚'];
 const PAWN_W = 1;
 const roll960 = () => Math.floor(Math.random() * 960);
@@ -1900,12 +1903,11 @@ function editorFen(pos) {
 }
 
 // Standard, a Chess960 shuffle (its number, or a new one) or an own position from the editor, with a photo of it.
-// variants: a choice of the chess variants, each with its rule in a line, instead of the start positions
-function startPicker(s, nameEl, onPreview, onEdit, variants = false) {
+function startPicker(s, nameEl, onPreview, onEdit) {
   const tools = h('div', { class: 'start-tools' }), photoBox = h('div', { class: 'start-photo' });
   const show = () => {
     const fen = s.start === '960' ? fen960(s.n960) : s.start === 'custom' ? s.fen : START_FEN;
-    nameEl.textContent = variants ? t({ 960: 'chess960Hint', hill: 'hillHint', '3check': 'threeCheckHint' }[s.start]) : s.start === '960' ? `${t('chess960')} · ${t('number')} ${s.n960}` : t(s.start === 'custom' ? 'customPos' : 'standard');
+    nameEl.textContent = s.start === '960' ? `${t('chess960')} · ${t('number')} ${s.n960}` : t(s.start === 'custom' ? 'customPos' : 'standard');
     const photo = h('canvas', { width: 168, height: 168 });
     drawDiagram(photo.getContext('2d'), 0, 0, 168, new Position(fen).board);
     const num = h('input', { class: 'num-input', type: 'number', min: 0, max: 959, value: s.n960, 'aria-label': t('chess960') + ' ' + t('number') });
@@ -1916,7 +1918,7 @@ function startPicker(s, nameEl, onPreview, onEdit, variants = false) {
       : s.start === 'custom' ? [h('button', { class: 'link', onclick: onEdit }, t('editPos'))] : []));
     onPreview?.(fen);
   };
-  const el = h('div', { class: 'start-pick' }, h('div', {}, choice(variants ? [['hill', t('hill')], ['3check', t('threeCheck')], ['960', t('chess960')]] : [['standard', t('standard')], ['960', t('chess960')], ['custom', t('customPos')]], s.start,
+  const el = h('div', { class: 'start-pick' }, h('div', {}, choice([['standard', t('standard')], ['960', t('chess960')], ['custom', t('customPos')]], s.start,
     (v) => { s.start = v; if (v === '960') s.n960 = roll960(); show(); }), tools), photoBox);
   show();
   return el;

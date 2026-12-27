@@ -72,6 +72,7 @@ const Z_CHECKS_LO = Int32Array.from({ length: 16 }, (_, i) => (i ? rnd() : 0)), 
 // king on one of the four centre squares wins; '3check', the third check wins. So the variant goes wherever a game's
 // start position goes (archive, workers, replays).
 export const VARIANTS = ['hill', '3check'];
+export const ruleOf = (fen) => VARIANTS.find((v) => fen?.endsWith(' ' + v)); // the one a game with this start position has
 export const HILL = [0x33, 0x34, 0x43, 0x44];
 
 export class Position {

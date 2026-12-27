@@ -16,7 +16,7 @@ import { Study } from './three/study.js';
 import { Photo, VIEWS } from './three/photo.js';
 import { loadFonts, localSan, TRY_ROWS, crowded, pageOfPly } from './paper.js';
 import { Game } from './engine/game.js';
-import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, PAWN, QUEEN, VARIANTS, HILL } from './engine/chess.js';
+import { Position, START_FEN, BLACK, WHITE, sqName, F_CAPTURE, F_CASTLE, mFrom, mTo, mFlags, mPromo, toUci, castleSquares, fen960, fenProblem, premoveSquares, PAWN, QUEEN, ruleOf, HILL } from './engine/chess.js';
 import { AI, analyseGame } from './ai.js';
 import { review, judge, grade, motifOf, endingOf, hangingSquares, ERRORS } from './engine/analysis.js';
 import { LEVEL_ELO, STYLES } from './engine/search.js';
@@ -173,7 +173,7 @@ function applyCameraMode() {
 }
 
 // What the score sheet shows for a game: names, date, mode, moves, result and its stamp.
-const variantOf = (entry) => ({ 960: 'chess960', custom: 'customPos', hill: 'hill', '3check': 'threeCheck' })[entry.setup?.start];
+const startNote = (e) => [{ 960: 'chess960', custom: 'customPos' }[e.setup?.start], { hill: 'hill', '3check': 'threeCheck' }[ruleOf(e.startFen)]].filter(Boolean).map((k) => t(k)).join(' · ');
 
 function sheetData(entry, game, current = -1) {
   const tag = (k) => (entry.tags?.[k] && entry.tags[k] !== '?' ? entry.tags[k] : ''); // an imported game's PGN tags
@@ -182,10 +182,9 @@ function sheetData(entry, game, current = -1) {
     (entry.mode === 'online' && (entry.human === color ? entry.me || t('you') : entry.opponent || t('opponent'))) ||
     (entry.mode === 'ai' || entry.mode === 'drill' ? (entry.human === color ? t('you') : t(entry.mode === 'ai' ? 'computer' : entry.drill.tactic ? 'opponent' : 'dr_book')) : t(color === WHITE ? 'white' : 'black'));
   const clock = entry.clock ? `${entry.clock.base / 60000}+${entry.clock.inc / 1000}` : '';
-  const v = variantOf(entry);
-  const info = imported ? [tag('Event') || t('imported'), v && t(v)].filter(Boolean).join(' · ')
+  const info = imported ? [tag('Event') || t('imported'), startNote(entry)].filter(Boolean).join(' · ')
     : [entry.mode === 'ai' ? t('level', { n: LEVEL_ELO[entry.level] }) : entry.mode === 'drill' ? t(entry.drill.tactic ? 'tactics' : 'dr_title') : entry.mode === 'online' ? t('online') : t('twoPlayers'),
-      entry.mode === 'ai' && STYLES[entry.setup?.style] && t('char_' + entry.setup.style), clock, v && t(v)].filter(Boolean).join(' · ');
+      entry.mode === 'ai' && STYLES[entry.setup?.style] && t('char_' + entry.setup.style), clock, startNote(entry)].filter(Boolean).join(' · ');
   const r = game.result;
   // black to move first: the first line starts with an ellipsis in white's column, as on a paper score sheet
   const off = game.startFen.split(' ')[1] === 'b' ? 1 : 0;
@@ -404,14 +403,16 @@ function resume() {
 const whenResumed = (s) => (s.paused ? new Promise((r) => (s.resumeWaiters ||= []).push(r)) : null);
 
 // ---------- sessions ----------
+const startOf = (fen, is960) => (fen.startsWith(START_FEN) ? 'standard' : is960 ? '960' : 'custom'); // whatever extra rule follows
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function newEntry(mode, setup) {
   const human = mode === 'ai' || mode === 'online' ? (setup.color === 'random' ? (Math.random() < 0.5 ? WHITE : BLACK) : setup.color === 'black' ? BLACK : WHITE) : null;
   const tc = parseTc(setup.time);
   const clock = tc ? { base: tc[0] * 60000, inc: tc[1] * 1000 } : null;
+  const from = setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN;
   return {
     id: newId(), mode, level: setup.level, human,
-    startFen: VARIANTS.includes(setup.start) ? `${START_FEN} ${setup.start}` : setup.start === '960' ? fen960(Math.min(959, Math.max(0, setup.n960 | 0))) : setup.start === 'custom' && !fenProblem(setup.fen) ? setup.fen : START_FEN,
+    startFen: [...from.split(' ').slice(0, 6), ...(setup.rule ? [setup.rule] : [])].join(' '), // an extra rule is the FEN's seventh field
     moves: [], result: null, reason: null, clock,
     timeLog: clock ? [[clock.base, clock.base]] : null, created: Date.now(), updated: Date.now(), setup,
   };
@@ -653,7 +654,7 @@ function showGameOver(s) {
     title: resultTitle(), subtitle: t('r_' + r.reason), stamp: t('s_' + r.reason),
     outcome: winner === null ? 'draw' : s.mode === 'ai' || net ? (winner === s.human ? 'win' : 'lose') : 'win',
     // online the opponent is asked first; once they have left, there is no one to ask
-    onRematch: net ? !net.down && (() => offer('rematch')) : () => openSession(newEntry(s.mode, { ...s.entry.setup })),
+    onRematch: net ? !net.down && (() => offer('rematch')) : () => openSession(newEntry(s.mode, { ...s.entry.setup, rule: ruleOf(s.entry.startFen) })), // (1.25 kept the rule as the start)
     note: net?.down && t(net.down === 'left' ? 'opponentLeft' : 'netLost'),
     onToBook: bookOf(s) && (() => backToBook(bookOf(s))),
     onReview: () => openReplay(bookOf(s) ? { ...s.entry, book: bookOf(s) } : s.entry), // its analysis closes back to the book
@@ -815,7 +816,6 @@ function showPlay() {
     [t('twoPlayers'), () => showSetup('pvp', showPlay)],
     [t('playOnline'), () => showOnline()],
     [t('blind'), () => showSetup('ai', showPlay, 'blind'), t('blindSub')],
-    [t('variants'), () => showSetup('ai', showPlay, 'variant'), `${t('hill')} · ${t('threeCheck')} · ${t('chess960')}`],
   ], showMainMenu);
 }
 
@@ -860,14 +860,14 @@ function showSetup(mode, back = showMainMenu, kind = '') {
   // the 3D board shows the chosen start position; a running game (paused under the menu) gets its own back
   const preview = (fen) => { stage.setBlind(false); stage.setPosition(new Position(fen).board); stage.setMarks([]); };
   const last = settings.setup;
-  ui.showSetup(mode, kind === 'variant' ? { ...last, start: last.variant ?? 'hill' } : last, {
+  ui.showSetup(mode, last, {
     onPreview: preview,
     onBack: () => {
       if (S) { const g = S.past || S.game; stage.setBlind(!!S.blind); stage.setPosition(g.pos.board, capturedOf(g)); refresh(); } else preview(START_FEN);
       back();
     },
     onStart: (setup, mode) => {
-      settings.setup = { ...last, ...setup, ...(kind === 'variant' && { start: last.start, variant: setup.start }) }; // the variant is asked for here only
+      settings.setup = { ...last, ...setup };
       saveSettings(settings);
       if (kind === 'blind') Object.assign(setup, { blind: true, assist: { ...setup.assist, showMoves: false, showHanging: false } });
       if (mode === 'online') hostOnline(setup); else openSession(newEntry(mode, setup));
@@ -963,7 +963,7 @@ function meet(link, code, setup = null) {
       hello = true;
       net.name = cleanName(m.name);
       if (!net.host) return;
-      if (VARIANTS.includes(setup.start) && !m.goals) return fail('version'); // before 1.25 the variants were not known
+      if (setup.rule && !m.goals) return fail('version'); // before 1.25 the extra rules were not known
       const e = onlineEntry(net, setup);
       link.send(gameMessage(e));
       return start(e);
@@ -985,11 +985,12 @@ function pingLink(net) {
 function onlineEntry(net, setup, g = null) {
   const assist = { ...(setup ?? settings.setup).assist, ...ONLINE_ASSIST };
   const e = newEntry('online', setup ? { ...setup, assist }
-    : { time: g.base ? `${g.base / 60000}+${g.inc / 1000}` : 'none', start: 'custom', fen: g.fen, color: g.you === 'w' ? 'white' : 'black', assist });
-  if (g) e.setup.start = g.start === 'standard' && g.fen !== START_FEN ? 'custom' : g.start; // the variant's name
+    : { time: g.base ? `${g.base / 60000}+${g.inc / 1000}` : 'none', start: 'custom', fen: g.fen, rule: ruleOf(g.fen), color: g.you === 'w' ? 'white' : 'black', assist });
+  if (g) e.setup.start = startOf(g.fen, g.start === '960');
   return Object.assign(e, { me: myName(), opponent: net.name, host: net.host });
 }
-const gameMessage = (e) => ({ t: 'game', fen: e.startFen, start: e.setup.start, base: e.clock?.base ?? 0, inc: e.clock?.inc ?? 0, you: e.human === WHITE ? 'b' : 'w' });
+// start: 1.25 looks there for the extra rule's name
+const gameMessage = (e) => ({ t: 'game', fen: e.startFen, start: (e.setup.start === 'standard' && ruleOf(e.startFen)) || e.setup.start, base: e.clock?.base ?? 0, inc: e.clock?.inc ?? 0, you: e.human === WHITE ? 'b' : 'w' });
 
 // What the opponent's computer says, and what becomes of the link, in the order it happens: one at a time, each once
 // the board is still (a move may still be landing).
@@ -1251,7 +1252,7 @@ function startRematch(s) {
   s.rematch = true;
   net.pending = null;
   if (!net.host) return ui.toast(t('rematchSoon'));
-  const e = onlineEntry(net, { ...s.entry.setup, color: s.human === WHITE ? 'black' : 'white' });
+  const e = onlineEntry(net, { ...s.entry.setup, rule: ruleOf(s.entry.startFen), color: s.human === WHITE ? 'black' : 'white' });
   net.link.send(gameMessage(e));
   openSession(e, net);
 }
@@ -1365,7 +1366,7 @@ function pgnOf(e) {
   const g = gameOf(e), d = sheetData(e, g), op = openingOf(g.startFen, g.ucis());
   return g.pgn({
     ...(e.mode === 'import' ? e.tags : { Event: d.info, Date: new Date(e.created).toISOString().slice(0, 10).replace(/-/g, '.'), White: d.white, Black: d.black }),
-    ...(PGN_VARIANT[e.setup?.start] && { Variant: PGN_VARIANT[e.setup.start] }),
+    ...(PGN_VARIANT[ruleOf(e.startFen) ?? e.setup?.start] && { Variant: PGN_VARIANT[ruleOf(e.startFen) ?? e.setup.start] }),
     ...(op && { ECO: op.eco, Opening: op.name }),
   });
 }
@@ -1570,7 +1571,7 @@ function importGames(text) {
       startFen: g.fen, moves: g.ucis, result, reason: game.result?.reason ?? (end === 'timeout' && result === '1/2-1/2' ? 'timeoutDraw' : end || null),
       clock: null, timeLog: null, created: now, updated: now, finalFen: game.pos.fen(),
       tags: Object.fromEntries(KEEP_TAGS.filter((k) => g.tags[k]).map((k) => [k, g.tags[k].replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80)])),
-      setup: { start: VARIANTS.find((v) => g.fen.endsWith(' ' + v)) ?? (/960|fischer/i.test(g.tags.Variant || '') ? '960' : g.fen === START_FEN ? 'standard' : 'custom') },
+      setup: { start: startOf(g.fen, /960|fischer/i.test(g.tags.Variant || '')) },
     };
     if (seen.has(gameKey(e))) { dup++; return; }
     seen.add(gameKey(e));
@@ -1727,7 +1728,7 @@ function bookToBoard(start) {
 function playFromBook(fen) {
   if (!lib?.view || lib.busy) return;
   const book = lib.view.id;
-  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: 10, time: 'none', start: 'custom', fen, book }))); // 2200: the expert levels think too long for practice
+  bookToBoard(() => openSession(newEntry('ai', { ...settings.setup, color: fen.split(' ')[1] === 'b' ? 'black' : 'white', level: 10, time: 'none', start: 'custom', fen, rule: '', book }))); // 2200: the expert levels think too long for practice
 }
 // the book a game was played out from (before 1.12 only `true`: none to go back to), or whose opening it started with
 const bookOf = (s) => (typeof s?.entry.setup?.book === 'string' ? s.entry.setup.book : s?.entry.fromBook ?? null);
@@ -1863,7 +1864,7 @@ function playOpening(ucis, color) {
   if (!lib?.view || lib.busy) return;
   const book = lib.view.id;
   bookToBoard(() => {
-    const e = newEntry('ai', { ...settings.setup, color, start: 'standard' });
+    const e = newEntry('ai', { ...settings.setup, color, start: 'standard', rule: '' });
     e.moves = ucis;
     e.fromBook = book; // a real game (it counts), with the way back to the lexicon
     if (e.clock) e.timeLog = ucis.concat('').map(() => [e.clock.base, e.clock.base]); // one entry per ply, as if played at once
@@ -2117,7 +2118,7 @@ function keepAnalysis(e, a, ucis) {
 
 // Analyses the finished games of these modes that have no review yet, newest first, one after another.
 // onStep(finished) after each; the scores of an interrupted game are lost, the finished ones are kept.
-const unreviewed = (modes) => (e) => modes.includes(e.mode) && e.result && !e.trashed && !e.analysis?.acc && e.moves.length && !VARIANTS.includes(e.setup?.start); // neither the statistics nor the training use those
+const unreviewed = (modes) => (e) => modes.includes(e.mode) && e.result && !e.trashed && !e.analysis?.acc && e.moves.length && !ruleOf(e.startFen); // neither the statistics nor the training use those
 function analyseMissing(onStep, modes = ['ai']) {
   const todo = loadArchive().filter(unreviewed(modes));
   const run = { done: 0, total: todo.length, job: null, stopped: false, cancel() { this.stopped = true; this.job?.cancel(); } };

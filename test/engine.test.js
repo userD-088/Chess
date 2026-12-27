@@ -1,6 +1,6 @@
 // Self-check for the chess engine: perft (move generation), SAN, draws, AI sanity. Run: npm test
 import assert from 'node:assert/strict';
-import { Position, toUci, fen960, fenProblem, START_FEN, WHITE, BLACK, premoveSquares, sqName, sqFromName } from '../src/engine/chess.js';
+import { Position, toUci, fen960, fenProblem, START_FEN, WHITE, BLACK, premoveSquares, sqName, sqFromName, ruleOf } from '../src/engine/chess.js';
 import { Game } from '../src/engine/game.js';
 import { Searcher, levelOptions, evaluate, STYLES, MATE } from '../src/engine/search.js';
 import { winChance, formatEval, judge, moveAccuracy, accuracy, review, grade, materialAfter, hangingSquares, motifOf, phaseOf, endingOf, eloFor } from '../src/engine/analysis.js';
@@ -219,6 +219,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual([bare('4k3/8/8/8/8/8/8/4K3 w - - 0 1 hill'), bare('4k3/8/8/8/8/8/8/4KN2 w - - 0 1 3check'), bare('4k3/8/8/8/8/8/8/4K3 w - - 0 1 3check')], [false, false, true]);
   assert.ok(!hill.pgn({ Variant: 'King of the Hill' }).includes('[FEN'), 'the usual start, with the variant as a tag');
   for (const [tag, field] of [['King of the Hill', 'hill'], ['Three-check', '3check']]) assert.equal(parsePgn(`[Variant "${tag}"]\n\n1. e4 e5 *`).games[0].fen, `${START_FEN} ${field}`);
+  assert.deepEqual(['', ' hill', ' 3check', ' atomic'].map((x) => ruleOf(fen960(17) + x)), [undefined, 'hill', '3check', undefined], 'an extra rule goes with any start position');
   // online the variant goes with the start position, and nothing else does
   const setUp = (fen, start) => parseMessage(JSON.stringify({ t: 'game', fen, start, base: 0, inc: 0, you: 'w' }));
   assert.ok(setUp(START_FEN + ' hill', 'hill') && setUp(START_FEN, 'standard') && !setUp(START_FEN + ' atomic', 'custom'));
@@ -569,6 +570,7 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   assert.deepEqual([2, 4, 6].map((l) => st.trophies.classic[l]), [{ white: true, black: false }, { white: false, black: true }, { white: false, black: false }]);
   assert.equal(Object.values(st.trophies.c960).some((x) => x.white || x.black), false);
   assert.equal(gameStats([g('10', 3, 0, '1-0', null, { setup: { start: '960' } })]).trophies.c960[3].white, true); // Chess960 on its own shelf
+  assert.equal(gameStats([g('10', 3, 0, '1-0', null, { startFen: START_FEN + ' hill' })]).total.n, 0, 'a game under an extra rule counts for no statistics');
   assert.deepEqual(st.colors.map((x) => x.score), [1.5 / 3, 0.5]);
   assert.deepEqual(Object.values(st.days).flat().map((e) => e.id), ['1', '2', '3', '4', '5']);
   // the rating: starts at the first opponent's, rises with a win, a stamp for a new best from the fifth game on
