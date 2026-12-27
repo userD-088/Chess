@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run dist
+      - run: node test/app.mjs "release/win-unpacked/Marble Chess.exe" # it starts, speaks and reviews with Stockfish, or nothing is published
       - id: v
         shell: bash
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"

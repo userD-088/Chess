@@ -1,15 +1,25 @@
 # Marble Chess
 
-3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2600 Elo), zu zweit an einem PC oder online gegen einen Freund, auch als Blindschach und in drei Varianten, mit Schachuhr, Partieformular, Archiv, Analyse durch Stockfish, Taktikaufgaben, Schachschule, Statistik, einer Bibliothek mit acht Schachbüchern, Fotomodus und 10 Sprachen.
+3D-Schach im Hochglanz-Marmor-Look für Windows: gegen den Computer (400 bis 2600 Elo), zu zweit an einem PC oder online gegen Freunde und Fremde, auch als Blindschach und mit Zusatzregeln, mit Schachuhr, Partieformular, Archiv, Analyse durch Stockfish, Taktikaufgaben, Schachschule, Statistik, einer Bibliothek mit acht Schachbüchern, Fotomodus und 10 Sprachen.
 
 ## Herunterladen und spielen
 
 1. Rechts auf dieser Seite auf **Releases** klicken (oder oben im Tab „Releases“).
-2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.25.0-portable.exe`).
+2. Beim obersten Release unter **Assets** die Datei `MarbleChess-…-portable.exe` herunterladen (aktuell `MarbleChess-1.26.0-portable.exe`).
 3. Die Datei doppelklicken, eine Installation ist nicht nötig.
 4. Falls Windows „Der Computer wurde durch Windows geschützt“ meldet: **Weitere Informationen** → **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht kostenpflichtig signiert ist.
 
 Einstellungen und gespeicherte Partien liegen unter `%APPDATA%\Marble Chess`.
+
+## Neu in 1.26
+
+- **Offene Partien:** Unter **Online spielen** gibt es jetzt neben der Partie mit Code die Liste **Offene Partien**. Dort findest du auch ohne Freund einen Gegner: Ein Klick auf eine Partie, und es geht los. Oder du bietest selbst eine an, mit Farbe, Schachuhr, Startstellung und Zusatzregel. Während du wartest, kannst du in ein anderes Fenster wechseln, ein Klang meldet dir den Gegner. Ein Konto braucht niemand, beide Spieler brauchen 1.26.
+- **Sicher gegen Fremde:** Offene Partien laufen immer verschlüsselt über den Umweg der Treffpunkte und nie direkt von Computer zu Computer. Dein Gegner erfährt deine IP-Adresse deshalb nicht, und dein Name wird nicht mitgeschickt. Im Chat gibt es zuerst nur Schnellnachrichten. Frei schreiben könnt ihr erst, wenn beide zustimmen, und jeder kann das jederzeit beenden. Vor der ersten offenen Partie erklärt das Spiel die Risiken, und erst wenn du sie bestätigst, geht es weiter. Unter **Sicherheit und Risiken** kannst du sie später nachlesen.
+- **Grenzen der offenen Partien:** Niemand prüft, wer mitspielt, und niemand beaufsichtigt Partien oder Chat. Ohne Konten lässt sich auch niemand melden oder sperren. Die Treffpunkte sind öffentliche Nostr-Relays: Sie sehen deine IP-Adresse, wie jede Webseite, die du besuchst, aber nicht, was ihr spielt oder schreibt. Die Liste ist öffentlich, und Störer können falsche Partien hineinstellen.
+- **Realistische Stimmen:** Alle 20 Stimmen für Blindschach und Koordinatentraining sind neu, für jede der 10 Sprachen eine weibliche und eine männliche. Sie stammen von VoxCPM2, einem der natürlichsten frei verfügbaren Sprachmodelle, und ersetzen die bisherigen eines viel kleineren Modells. Es sind erfundene Stimmen, kein echter Mensch wurde nachgemacht. Sie sind wieder fest eingebaut und brauchen kein Internet. Welche spricht, wählst du unter **Einstellungen → Raum & Klang**.
+- **Online wiederverbinden, passend zur Bedenkzeit:** Reißt die Verbindung ab, suchen sich beide Computer wie bisher von selbst wieder, gleichen die Züge ab und spielen mit den alten Uhrzeiten weiter. Neu ist, wann die Frage nach **Sieg beanspruchen** oder **Verlassen** kommt: in einer Partie von einer Minute nach etwa sieben Sekunden, bei zehn Minuten nach 30, bei langen Partien und ohne Uhr nach einer Minute. Bisher waren es immer zwei Minuten. Die Suche läuft unter der Frage noch fünf Minuten weiter: Kommt dein Gegner doch zurück, verschwindet die Frage, und die Partie geht weiter. Auch das erste Verbinden geht schneller.
+- **Varianten als Zusatzregel:** Der Knopf **Variantenschach** ist weg. **König der Hügel** und **Dreimal Schach** wählst du jetzt bei **Gegen Computer**, **Zwei Spieler** und **Online spielen** im Reiter **Regeln** als **Zusatzregel**. So lassen sie sich auch mit Schach960 oder einer eigenen Stellung verbinden.
+- **Menübrett:** Nach einem Besuch in der Bibliothek spielt das Brett hinter dem Hauptmenü wieder weiter.
 
 ## Neu in 1.25
 
@@ -275,7 +285,7 @@ Jeder Push baut über GitHub Actions eine neue exe und veröffentlicht sie als R
 - Tischholz: „Wood Table 001“ von Dimitrios Savva und Rico Cilliers, [Poly Haven](https://polyhaven.com/a/wood_table_001), CC0.
 - Räume: „Fireplace“ und „Pond“ von Greg Zaal, „Warm Restaurant Night“ von Greg Zaal und Jarod Guest, [Poly Haven](https://polyhaven.com/hdris), CC0, gedreht und abgedunkelt.
 - Taktikaufgaben: Auswahl aus der [Lichess-Aufgabendatenbank](https://database.lichess.org/#puzzles), CC0.
-- Stimmen: am Computer erzeugt mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) von Supertone, Lizenz BigScience Open RAIL-M.
+- Stimmen: am Computer erzeugt mit [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) von OpenBMB, Lizenz Apache 2.0. Es sind erfundene Stimmen, keine Aufnahmen von Menschen.
 - Analyse: [Stockfish 19](https://github.com/nmrugg/stockfish.js), GPL 3, siehe unten.
 - Klänge: Aufnahmen von [freesound.org](https://freesound.org), CC0, gekürzt und normalisiert. Die einzelnen Quellen stehen in `public/CREDITS.txt`.
 - Schriften Cormorant Garamond, Jost und Caveat: SIL Open Font License 1.1, siehe `public/CREDITS.txt`.
