@@ -35,7 +35,7 @@ import { playedGame } from './book/markup.js';
 import { GAMES } from './book/games.js';
 import { holdCursor } from './cursors.js';
 import { t, setLang, getLang } from './i18n.js';
-import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, config as netConfig } from './online.js';
+import { PROTOCOL, QUICK, newCode, showCode, readCode, cleanName, cleanChat, hostGame, joinGame, probeRelays, diagnose, netReport, patienceOf, config as netConfig } from './online.js';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, initArchive, onArchiveError, backupText, readBackup, restoreBackup, loadArchive, saveEntry, addEntries, patchEntries, deleteEntries, loadSolved, saveSolved, loadFiled, saveFiled, loadReading, saveReading, loadQuiz, saveQuiz, loadRepertoire, saveRepertoire, loadTactic, saveTactic, loadCoords, saveCoords, loadSchool, saveSchool } from './storage.js';
 
 const settings = loadSettings();
@@ -887,7 +887,7 @@ const GRACE = 2000; // how far past their time this side waits for the opponent'
 const ONLINE_ASSIST = { allowUndo: false, allowHints: false, liveAnalysis: false, showHanging: false }; // no engine at the board while it is played
 const myName = () => cleanName(settings.onlineName);
 const timeLeft = (s) => s.times[s.game.turn ? 1 : 0] - (s.running ? performance.now() - s.lastTick : 0); // under 0 once it ran out
-const netNote = (net) => (net.again ? t('netAgain', { s: Math.max(0, Math.ceil((net.again.until - Date.now()) / 1000)) })
+const netNote = (net) => (net.again && !net.again.asked ? t('netAgain', { s: Math.max(0, Math.ceil((net.again.until - Date.now()) / 1000)) })
   : net.down ? null : net.link.state === 'unstable' ? t('netUnstable') : net.pending && t('offered_' + net.pending.what));
 
 function showOnline(error = null, code = '') {
@@ -1072,7 +1072,14 @@ function heard(net, m) {
 function netState(net, state) {
   if (match !== net) return;
   const s = S?.net === net ? S : null;
-  if (state === 'ok' || state === 'unstable') { if (s) updateStatus(); return; }
+  clearTimeout(net.shaky);
+  if (state === 'ok' || state === 'unstable') {
+    net.brokeAt = state === 'ok' ? null : Date.now();
+    // the link may come back by itself for a third of the wait, then the two look for each other anew
+    if (s && net.brokeAt) net.shaky = setTimeout(() => { if (match === net && !s.game.result) net.link.end('lost'); }, patienceOf(s.clock) / 3);
+    if (s) updateStatus();
+    return;
+  }
   net.down = state;
   if (!s) return;
   net.pending = null;
@@ -1109,22 +1116,28 @@ function netGone(s, net) {
 }
 
 // The link broke off in the middle of a game: the two sides look for each other again under the game's code, the host
-// waiting and the guest asking, for up to AGAIN_MS (one side may notice the break a minute after the other: round through
-// the relays a link is given up after a minute of silence). The first message on the new link tells how far each game
-// has come (resume); where one side lacks the other's last move, it takes it, and each clock goes on with the time its
-// player's own computer counted, as with every move. Only when that fails does the question come (netGone).
-const AGAIN_MS = 120000;
+// waiting and the guest asking. The first message on the new link tells how far each game has come (resume); where one
+// side lacks the other's last move, it takes it, and each clock goes on with the time its player's own computer counted,
+// as with every move. After a while (patienceOf) the question comes what now (netGone); the search goes on under it, as
+// one side may notice the break well after the other, and a game found again takes the question away.
+const SEARCH_MS = 300000;
 function meetAgain(s, net) {
-  const again = net.again = { until: Date.now() + AGAIN_MS, job: null, link: null };
+  const now = Date.now(), again = net.again = { until: Math.max(now + 3000, (net.brokeAt ?? now) + patienceOf(s.clock)), asked: false, job: null, link: null };
+  net.brokeAt = null;
   const live = () => net.again === again && match === net && S === s && !s.game.result;
   const fail = () => { if (net.again !== again) return; stopAgain(net); if (match === net && S === s && !s.game.result) netGone(s, net); };
   const quiet = () => {};
   const look = () => {
     if (!live()) return;
-    again.job = net.host ? hostGame(net.code, quiet) : joinGame(net.code, quiet, quiet, Math.max(5, (again.until - Date.now()) / 1000)); // asking all the while
+    again.job = net.host ? hostGame(net.code, quiet) : joinGame(net.code, quiet, quiet, 60);
     again.job.ready.then((link) => resumeOn(s, net, again, link, look), () => { if (live()) again.timer2 = setTimeout(look, 1000); });
   };
-  again.timer = setInterval(() => (Date.now() >= again.until ? fail() : S === s && updateStatus()), 1000);
+  again.timer = setInterval(() => {
+    const late = Date.now() - again.until;
+    if (late > SEARCH_MS) fail(); // nobody came: the question stays
+    else if (late >= 0 && !again.asked) { again.asked = true; netGone(s, net); }
+    else if (S === s) updateStatus();
+  }, 1000);
   again.fail = fail;
   look();
   showGameHud();
@@ -1164,6 +1177,7 @@ function resumeOn(s, net, again, link, look) {
     ui.toast(t('netBack'), 4000);
     if (s.clock && m.times) s.times = s.times.map((x, i) => (i === (s.human ? 1 : 0) ? x : m.times[i])); // their time as they counted it
     showGameHud();
+    if (ui.render === s.lost) ui.closePanel(); // the question what now
     if (theirs) return commitMove(m.tail.at(-1), { left: s.clock ? s.times[s.human ? 0 : 1] : null, at: performance.now() });
     s.running = !!s.clock;
     s.lastTick = performance.now();
@@ -1177,27 +1191,29 @@ function resumeOn(s, net, again, link, look) {
 }
 
 function showNetLost(s) {
-  const down = s.net.down;
+  const { down, again } = s.net;
   ui.showNetLost({
+    hint: t(again ? 'netLostWait' : 'netLostHint'),
     title: t(down === 'bad' ? 'netBad' : down === 'left' ? 'opponentLeft' : 'netLost'),
     onClaim: () => { if (S === s && !s.game.result) { s.game.finish(s.human === WHITE ? '1-0' : '0-1', 'abandon'); finishGame(); } },
     onLeave: () => goMainMenu(),
   });
+  s.lost = ui.render;
 }
 // back to the game from its menu (online, once the link is gone: to the question what now)
 function backFromMenu() {
-  if (S?.net?.down && !S.net.again && !S.game.result && !S.entry.gone) showNetLost(S);
+  if (S?.net?.down && (!S.net.again || S.net.again.asked) && !S.game.result && !S.entry.gone) showNetLost(S);
   else { ui.closePanel(); resume(); }
 }
 
 // Online the clock never stops. This side's flag is reported as it falls; the opponent's is called once their time is
-// well past without word from their computer, which would have said so itself.
+// well past without word from their computer, which would have said so itself (over an interrupted link it cannot).
 function netTick() {
   const s = S;
   if (!s?.net || !s.clock || !s.running || s.game.result || s.net.down) return;
   const left = timeLeft(s);
   if (s.game.turn === s.human) { if (left <= 0) { s.net.link.send({ t: 'timeout' }); flag(s.human); } }
-  else if (left <= -GRACE) { s.net.link.send({ t: 'flag' }); flag(s.game.turn); }
+  else if (left <= -GRACE && s.net.link.state === 'ok') { s.net.link.send({ t: 'flag' }); flag(s.game.turn); }
 }
 
 // This side offers a draw or to take its last move back, while the opponent is to move; or another game after one.

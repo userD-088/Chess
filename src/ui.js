@@ -539,12 +539,12 @@ export class UI {
   }
 
   // The link to the opponent is gone in the middle of the game: claim the win, or leave the game without a result.
-  // Esc does not close it: the question stays until it is answered. o: { title, onClaim, onLeave }
+  // Esc does not close it: the question stays until it is answered. o: { title, hint, onClaim, onLeave }
   showNetLost(o) {
     this.panel(() => h('div', { class: 'band lost' },
       h('div', { class: 'band-text' },
-        h('div', { class: 'overline' }, t('netLostHint')),
-        h('h1', { class: 'title' }, o.title)),
+        h('h1', { class: 'title' }, o.title),
+        h('p', { class: 'band-note' }, o.hint)),
       h('div', { class: 'actions' },
         h('button', { class: 'primary', onclick: o.onClaim }, t('claimWin')),
         h('button', { class: 'link', onclick: o.onLeave }, t('leaveOpen')))),

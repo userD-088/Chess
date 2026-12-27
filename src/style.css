@@ -263,6 +263,7 @@ button.check { width: 20px; height: 20px; flex: none; border: 1px solid var(--ha
 }
 .band-text { flex: 1; min-width: 0; }
 .band .title { font-size: clamp(44px, 5.4vw, 78px); margin-top: 12px; }
+.band.lost .title { font-size: clamp(28px, 3.2vw, 46px); } /* a whole sentence */
 .band .actions { margin: 0 0 8px; }
 .band .close { position: absolute; right: 26px; top: calc(14vh - 46px); width: 40px; height: 40px; display: grid !important; place-items: center; color: var(--muted) !important; }
 .band .close:hover { color: var(--ivory) !important; }

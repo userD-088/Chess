@@ -13,7 +13,7 @@ import { parseTactics, dailyPuzzle, nextPuzzle, ratePuzzle } from '../src/tactic
 import { puzzles, difficulty, resultSign, logTries } from '../src/training.js';
 import { parse, diagram, playedGame, citedLine, boardPos } from '../src/book/markup.js';
 import { GAMES } from '../src/book/games.js';
-import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink, Link, diagnose, netReport } from '../src/online.js';
+import { newCode, showCode, readCode, cleanName, cleanChat, keysOf, seal, unseal, nostrEvent, parseMessage, config, CODE_LENGTH, ecdhPair, sessionOf, relayLink, Link, diagnose, netReport, patienceOf } from '../src/online.js';
 import { schnorr } from '@noble/secp256k1';
 import bookDe from '../src/book/de.js';
 import bookEn from '../src/book/en.js';
@@ -888,6 +888,8 @@ console.log(`perft ok (${Date.now() - t} ms)`);
   // the relays the game talks to are the ones the desktop app lets it reach (electron/main.cjs)
   const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf8');
   assert.deepEqual(JSON.parse(/const RELAYS = (\[[^\]]*\])/.exec(main)?.[1].replace(/'/g, '"') ?? '[]'), config.relays);
+  assert.deepEqual([[60, 0], [180, 2], [600, 0], [900, 10], [1800, 0]].map(([base, inc]) => Math.round(patienceOf({ base: base * 1000, inc: inc * 1000 }) / 1000)).concat(patienceOf(null) / 1000),
+    [8, 16, 30, 59, 60, 60], 'after a break a fast game waits only briefly');
   console.log('online ok');
 }
 

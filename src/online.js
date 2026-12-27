@@ -270,13 +270,16 @@ const peer = () => {
 const isId = (x) => typeof x === 'string' && /^[0-9a-f]{24}$/.test(x);
 const isSdp = (x) => typeof x === 'string' && x.length < 20000 && x.startsWith('v=0');
 
-// The local description once its addresses are gathered (at most ms: a router that does not answer is not waited for).
+// The local description once its addresses are gathered: half a second after a STUN server named the first one, or after
+// ms (a server or a network card that does not answer is not waited for).
 function described(pc, ms = 4000) {
   return new Promise((resolve) => {
-    const done = () => { clearTimeout(timer); resolve(pc.localDescription.sdp); };
+    let known = 0;
+    const done = () => { clearTimeout(timer); clearTimeout(known); resolve(pc.localDescription.sdp); };
     const timer = setTimeout(done, ms);
-    if (pc.iceGatheringState === 'complete') done();
-    else pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') done(); });
+    if (pc.iceGatheringState === 'complete') return done();
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') done(); });
+    pc.addEventListener('icecandidate', (e) => { if (e.candidate?.type === 'srflx') known ||= setTimeout(done, 500); });
   });
 }
 
@@ -286,6 +289,10 @@ const opened = (dc, ms) => new Promise((resolve, reject) => {
   dc.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
   dc.addEventListener('close', () => { clearTimeout(timer); reject(new Error('direct')); }, { once: true });
 });
+
+// How long after a break the two look for each other before the players are asked what now (ms): by the length of the
+// game as its clock has it (40 moves), a few seconds with one minute each, half a minute with ten, a minute at most.
+export const patienceOf = (clock) => (clock ? Math.min(60000, 5000 + (clock.base + 40 * clock.inc) / 24) : 60000);
 
 // The offers this computer took up, by id. Some relays keep notes after all and hand them out again: when the two meet
 // again under the same code (after a break), the offer of an earlier meeting would hold the real guest off for 45 s.
@@ -411,11 +418,11 @@ export function joinGame(code, onStep, onLive = () => {}, patience = 30) {
       });
       onStep('relays');
       meeting.say(topic, offer);
-      // the offer again every 5 s (a relay may have been late); given up after `patience` s without an answer, or after
+      // the offer again, each second at first (after a break the host may not listen yet), then every 5 s; given up after `patience` s without an answer, or after
       // 20 s without any relay (a slow network, or a security program that checks each connection, takes a while)
       tick = setInterval(() => {
         if (answered) return;
-        if (++seconds % 5 === 0) meeting.say(topic, offer);
+        if (++seconds < 4 || seconds % 5 === 0) meeting.say(topic, offer);
         if (seconds >= patience || (seconds >= 20 && !everLive)) fail(new Error(meeting.clockOff ? 'clock' : everLive ? 'nobody' : 'offline'));
       }, 1000);
     })().catch(() => fail(new Error('direct')));
