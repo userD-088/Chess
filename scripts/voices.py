@@ -1,36 +1,57 @@
 """Builds public/voices: what blindfold chess and the coordinate trainer say, in every language with a male and a female
 voice. One Opus file per voice with all its phrases one after the other, and index.json with where each of them lies.
 
-The voices are made by a computer: Supertonic 3 (Supertone, OpenRAIL-M), run here on the CPU. So short a phrase now and
-then loses a syllable or gains some, so each take is heard by a recogniser of phonemes and said again until it is right.
+The voices are made by a computer, with VoxCPM2 (OpenBMB, Apache 2.0). None is a copy of a person: each was made up from
+a description, "(A woman in her thirties, warm clear voice, calm and natural, close to the microphone in a quiet studio)"
+or "(A man in his forties, warm deep voice, …)" before HELLO, the best of twelve. What it said then is kept in
+scripts/voices, and the model goes on from there in the same voice. So short a phrase now and then loses a syllable or
+gains some, so each is said several times: a recogniser of phonemes hears whether it is right, and DistillMOS, which
+knows the marks of many listeners, how natural it sounds.
 
-  python3 -m venv venv && venv/bin/pip install supertonic phonemizer-fork espeakng-loader
-  venv/bin/python scripts/voices.py [languages, all without any]        (ffmpeg with libopus has to be on the path)
+shortcut: a square said wrongly can slip through, as the recogniser tells only how far off it sounds. For the voices of
+1.26 Whisper was asked as well which of the 64 squares it hears, and 73 squares that no take said well were put
+together from two others, the letter from one and the number from the other. Do the same when new ones are made.
+
+  python3 -m venv venv && venv/bin/pip install voxcpm distillmos phonemizer-fork espeakng-loader onnxruntime
+  venv/bin/python scripts/voices.py [voices such as de-f, all without any]
+  (ffmpeg with libopus has to be on the path; hours for all of them without a graphics card)
 """
 import json, pathlib, subprocess, sys
 import numpy as np
 
-RATE, GAP = 44100, 0.06
-STYLES = {'m': 'M2', 'f': 'F1'}  # deep and calm, both
-OUT = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'voices'
+RATE, GAP, TAKES = 48000, 0.06, 5
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE.parent / 'public' / 'voices'
+HELLO = {
+    'de': 'Springer f drei. Läufer schlägt c vier, Schach. Eine schöne Partie, und jetzt geht der Turm nach e eins.',
+    'en': 'Knight F three. Bishop takes C four, check. What a lovely game, and now the rook goes to E one.',
+    'fr': 'Cavalier f trois. Fou prend c quatre, échec. Quelle belle partie, et maintenant la tour va en e un.',
+    'es': 'Caballo f tres. Alfil por c cuatro, jaque. Qué partida tan bonita, y ahora la torre va a e uno.',
+    'it': 'Cavallo f tre. Alfiere prende c quattro, scacco. Una bella partita, e adesso la torre va in e uno.',
+    'pt': 'Cavalo f três. Bispo captura c quatro, xeque. Que bela partida, e agora a torre vai para e um.',
+    'pl': 'Skoczek f trzy. Goniec bije na c cztery, szach. Piękna partia, a teraz wieża idzie na e jeden.',
+    'tr': 'At f üç. Fil alır c dört, şah çekti. Çok güzel bir oyun, ve şimdi kale e bire gidiyor.',
+    'ru': 'Конь эф три. Слон бьёт цэ четыре, шах. Красивая партия, и теперь ладья идёт на е один.',
+    'nl': 'Paard f drie. Loper slaat c vier, schaak. Een mooie partij, en nu gaat de toren naar e één.',
+}
 
 # files a to h, ranks 1 to 8, "takes <square>", knight to king, check, mate, castling short and long, promoted to knight
-# to queen, white wins, black wins, draw, not possible. Letters are spelled out where the plain letter would be misread:
-# a lone G makes the voice babble, and the French "eux" would tie itself to the "un" behind it.
+# to queen, white wins, black wins, draw, not possible. The letters by their names, or as capitals where the model says
+# those better.
 WORDS = {
     'en': ('Ay B C D E F G aitch', 'one two three four five six seven eight', 'takes {}', 'Knight|Bishop|Rook|Queen|King', 'Check|Checkmate',
            'Castles kingside|Castles queenside', 'becomes a knight|becomes a bishop|becomes a rook|becomes a queen', 'White wins|Black wins|Draw|Not possible'),
-    'de': ('Ah Beh Zeh Deh Eh Eff Geh Hah', 'eins zwei drei vier fünf sechs sieben acht', 'schlägt {}', 'Springer|Läufer|Turm|Dame|König', 'Schach|Schachmatt',
+    'de': ('A B C D E F G H', 'eins zwei drei vier fünf sechs sieben acht', 'schlägt {}', 'Springer|Läufer|Turm|Dame|König', 'Schach|Schachmatt',
            'Kurze Rochade|Lange Rochade', 'wird zum Springer|wird zum Läufer|wird zum Turm|wird zur Dame', 'Weiß gewinnt|Schwarz gewinnt|Remis|Das geht nicht'),
     'fr': ('ah bé cé dé euh effe gé ache', 'un deux trois quatre cinq six sept huit', 'prend {}', 'Cavalier|Fou|Tour|Dame|Roi', 'Échec|Échec et mat',
            'Petit roque|Grand roque', 'devient cavalier|devient fou|devient tour|devient dame', 'Les Blancs gagnent|Les Noirs gagnent|Partie nulle|Coup impossible'),
-    'es': ('a be ce de e efe ge hache', 'uno dos tres cuatro cinco seis siete ocho', 'por {}', 'Caballo|Alfil|Torre|Dama|Rey', 'Jaque|Jaque mate',
+    'es': ('A B C D E F G H', 'uno dos tres cuatro cinco seis siete ocho', 'por {}', 'Caballo|Alfil|Torre|Dama|Rey', 'Jaque|Jaque mate',
            'Enroque corto|Enroque largo', 'corona caballo|corona alfil|corona torre|corona dama', 'Ganan las blancas|Ganan las negras|Tablas|No es posible'),
     'it': ('a bi ci di e effe gi acca', 'uno due tre quattro cinque sei sette otto', 'prende {}', 'Cavallo|Alfiere|Torre|Donna|Re', 'Scacco|Scacco matto',
            'Arrocco corto|Arrocco lungo', 'promuove a cavallo|promuove ad alfiere|promuove a torre|promuove a donna', 'Vince il Bianco|Vince il Nero|Patta|Non è possibile'),
     'pt': ('a bê cê dê é efe gê agá', 'um dois três quatro cinco seis sete oito', 'captura {}', 'Cavalo|Bispo|Torre|Dama|Rei', 'Xeque|Xeque-mate',
            'Roque pequeno|Roque grande', 'vira cavalo|vira bispo|vira torre|vira dama', 'As brancas vencem|As pretas vencem|Empate|Não é possível'),
-    'pl': ('a be ce de e ef gie ha', 'jeden dwa trzy cztery pięć sześć siedem osiem', 'bije na {}', 'Skoczek|Goniec|Wieża|Hetman|Król', 'Szach|Szach i mat',
+    'pl': ('A B C D E F G H', 'jeden dwa trzy cztery pięć sześć siedem osiem', 'bije na {}', 'Skoczek|Goniec|Wieża|Hetman|Król', 'Szach|Szach i mat',
            'Krótka roszada|Długa roszada', 'zmienia się w skoczka|zmienia się w gońca|zmienia się w wieżę|zmienia się w hetmana', 'Wygrywają białe|Wygrywają czarne|Remis|Tak się nie da'),
     'tr': ('a be ce de e fe ge he', 'bir iki üç dört beş altı yedi sekiz', 'alır {}', 'At|Fil|Kale|Vezir|Şah', 'Şah çekti|Şah mat',
            'Kısa rok|Uzun rok', 'at oldu|fil oldu|kale oldu|vezir oldu', 'Beyaz kazandı|Siyah kazandı|Berabere|Bu hamle olmaz'),
@@ -52,18 +73,24 @@ def phrases(lang):
 
 
 def trimmed(wav):
-    """Without the silence around it, at one loudness, its ends faded."""
-    w = np.asarray(wav, dtype=np.float32).squeeze()
+    """Without the silence around it and with pauses of 0.1 s at most, at one loudness, its ends faded."""
     n = RATE // 100
+    w = np.pad(np.asarray(wav, dtype=np.float32).squeeze(), 6 * n)
     level = np.sqrt(np.convolve(w ** 2, np.ones(n) / n, 'same'))
-    loud = np.flatnonzero(level > level.max() * 0.03)
-    w = w[max(0, loud[0] - n):loud[-1] + 3 * n].copy()
-    voiced = level[loud[0]:loud[-1]]
-    w *= 0.11 / np.sqrt(np.mean(voiced[voiced > level.max() * 0.1] ** 2))
+    heard = np.flatnonzero(level > level.max() * 0.004)  # as soft as the last f of "fünf"
+    runs = [r for r in np.split(heard, np.flatnonzero(np.diff(heard) > 10 * n) + 1) if level[r].max() > level.max() * 0.03]  # no breaths
+    w = np.concatenate([w[r[0] - 5 * n:r[-1] + 5 * n] for r in runs])[4 * n:-2 * n]
+    w *= 0.11 / np.sqrt(np.mean(level[level > level.max() * 0.1] ** 2))
     w *= min(1, 0.95 / np.abs(w).max())
     w[:n] *= np.linspace(0, 1, n)
     w[-2 * n:] *= np.linspace(1, 0, 2 * n)
     return w
+
+
+def to16(wav):
+    """At 16 kHz with silence around it, as both listeners want it."""
+    n, spec = int(len(wav) * 16000 / RATE), np.fft.rfft(wav)
+    return np.pad(np.fft.irfft(spec[:n // 2 + 1], n) * n / len(wav), 4000)
 
 
 ESPEAK = {'en': 'en-us', 'fr': 'fr-fr', 'pt': 'pt-br'}
@@ -101,8 +128,7 @@ class Ear:
         return out
 
     def heard(self, wav):
-        n, spec = int(len(wav) * 16000 / RATE), np.fft.rfft(wav)
-        x = np.pad(np.fft.irfft(spec[:n // 2 + 1], n), 4000)
+        x = to16(wav)
         ids = self.net.run(None, {'input_values': ((x - x.mean()) / x.std()).astype(np.float32)[None]})[0][0].argmax(-1)
         return self.plain([self.names[i] for i, before in zip(ids.tolist(), [-1, *ids.tolist()]) if i != before and self.names[i][0] not in '<|'])
 
@@ -118,36 +144,44 @@ class Ear:
         return far + (len(wav) / RATE > 0.45 + 0.08 * len(want))  # seconds a good clip never needs
 
 
-def build(tts, ear, lang, sex):
-    style, parts, at, where = tts.get_voice_style(voice_name=STYLES[sex]), [], 0.0, []
+class Taste:
+    """How natural listeners would call a clip, 1 to 5."""
+    def __init__(self):
+        import distillmos
+        self.net = distillmos.ConvTransformerSQAModel().eval()
+
+    def mark(self, wav):
+        import torch
+        with torch.inference_mode():
+            return float(self.net(torch.from_numpy(to16(wav).astype(np.float32))[None]).ravel()[0])
+
+
+def build(vox, ear, taste, voice):
+    lang, said, parts, at, where = voice[:2], str(HERE / 'voices' / f'{voice}.ogg'), [], 0.0, []
     texts = [text for _, text in phrases(lang)]
     # English letters are read by their names from "A1" only
     wanted = ear.written(lang, [k.upper() + '.' if i < 64 else 'takes ' + k[1:].upper() + '.' if i < 128 else x for i, (k, x) in enumerate(phrases(lang))] if lang == 'en' else texts)
     for text, want in zip(texts, wanted):
-        best = (3, None)
-        for n in range(20):
-            w = trimmed(tts.synthesize(text, voice_style=style, lang=lang)[0])
-            best = min(best, (ear.off(w, want), w), key=lambda x: x[0])
-            if best[0] <= 0.25 + 0.03 * n:  # the longer it takes, the less we ask
-                break
-        else:
-            print(f'  {lang}-{sex} "{text}" is {best[0]:.2f} off: {"".join(ear.heard(best[1]))} for {"".join(want)}', flush=True)
-        w = best[1]
+        # without the space behind HELLO, "uno.b" would be read "uno punto b"
+        takes = [vox.generate(text=text, prompt_wav_path=said, prompt_text=HELLO[lang] + ' ', reference_wav_path=said) for _ in range(TAKES)]
+        # now and then it says nothing at all
+        _, _, w = min((ear.off(w, want) - taste.mark(w) / 2, n, w) for n, w in enumerate(trimmed(w) for w in takes if np.abs(w).max() > 0.01))
         where.append([round(at, 3), round(len(w) / RATE, 3)])
         parts += [w, np.zeros(int(GAP * RATE), np.float32)]
         at += (len(w) + int(GAP * RATE)) / RATE
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '32k', str(OUT / f'{lang}-{sex}.ogg')],
+    save(voice, parts, where)
+
+
+def save(voice, parts, where):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '32k', str(OUT / f'{voice}.ogg')],
                    input=np.concatenate(parts).tobytes(), check=True)
-    return where
+    index = OUT / 'index.json'
+    index.write_text(json.dumps({**json.loads(index.read_text()), voice: where}, separators=(',', ':')))
 
 
 if __name__ == '__main__':
-    from supertonic import TTS
-    tts, ear, index = TTS(auto_download=True), Ear(), OUT / 'index.json'
-    for lang in sys.argv[1:] or WORDS:
-        for sex in STYLES:
-            where = build(tts, ear, lang, sex)
-            data = json.loads(index.read_text()) if index.exists() else {}
-            data[f'{lang}-{sex}'] = where
-            index.write_text(json.dumps(data, separators=(',', ':')))
-            print(lang, sex, round(sum(d for _, d in where)), 's', flush=True)
+    from voxcpm import VoxCPM
+    vox, ear, taste = VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False), Ear(), Taste()
+    for voice in sys.argv[1:] or [f'{lang}-{sex}' for lang in WORDS for sex in 'mf']:
+        build(vox, ear, taste, voice)
+        print(voice, flush=True)
